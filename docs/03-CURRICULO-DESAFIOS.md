@@ -1,0 +1,305 @@
+# 03 — CURRÍCULO E DESAFIOS
+
+Este é o documento mais importante do projeto: define **o que** o Jorge vai aprender, **em que ordem**,
+**com quais exercícios** e **sob quais regras o jogo libera o próximo passo**.
+
+## 1. Princípios pedagógicos (por que isto destrava a lógica)
+
+1. **Rastrear antes de escrever.** Lógica de programação é, no fundo, simular o programa na cabeça.
+   Por isso o Nível 1 tem um módulo inteiro de rastreio (M05) e quase todo exercício de saída exige simular o código.
+2. **Escada de dificuldade** (d1 a d5, seção 4): cada conceito é treinado do reconhecimento até a síntese.
+3. **Recuperação ativa e repetição espaçada:** errou, o item volta em 1, 3, 7, 14 e 30 dias (caixas de Leitner). Revisar é mais eficiente que reler.
+4. **Erro como dado:** cada distrator (alternativa errada) representa **um engano real e comum**, e a explicação diz por que a tentação existe.
+5. **Domínio antes de avançar:** módulos só liberam com 80% de acerto e um chefe. Ninguém sobe com buracos.
+6. **Mistura (interleaving):** a revisão diária mistura módulos diferentes; isso melhora a retenção de longo prazo.
+7. **Tipos variados de exercício:** ler, completar, ordenar e depurar treinam habilidades diferentes. A mistura está na seção 3.
+8. **Do mercado para o currículo:** os tópicos de N3 a N5 foram escolhidos a partir do que vagas e entrevistas de Java pedem (seção 7).
+
+## 2. Visão geral: 5 níveis
+
+Mapeamento para as três faixas pedidas: **Iniciante** = N1 e N2 · **Intermediário** = N3 e N4 · **Avançado** = N4 (final) e N5.
+
+| Nível | Nome | Faixa | Módulos | Exercícios dos módulos | + Boss de nível |
+|---|---|---|---|---|---|
+| N1 | Fundamentos de Lógica | Iniciante | 9 | 135 | 10 |
+| N2 | Core Java | Iniciante → Júnior | 11 | 154 | 10 |
+| N3 | Backend Júnior | Intermediário (Júnior) | 10 | 120 | 10 |
+| N4 | Pleno | Intermediário → Avançado (Pleno) | 10 | 120 | 10 |
+| N5 | Sênior | Avançado (Sênior) | 11 | 110 | 10 |
+| **Total** | | | **51** | | **689 exercícios** |
+
+Todo módulo tem exatamente **5 exercícios boss** (mini-chefe do módulo) além dos regulares. Metas são **mínimos**: mais exercícios é melhor, desde que passem no validador.
+
+### N1 — Fundamentos de Lógica (Iniciante)
+
+*Pense como um programa.* **O que o mercado pede neste ponto:** Pré-requisito de tudo: sem lógica sólida, nenhuma vaga se sustenta.
+
+Dificuldade dos exercícios **regulares** deste nível: d1 25% · d2 35% · d3 25% · d4 10% · d5 5% (tolerância de 10 pontos percentuais por faixa; em módulos com poucos exercícios, arredonde).
+
+| Código | Módulo | Tópicos obrigatórios | Meta |
+|---|---|---|---|
+| `N1-M01` | Variáveis, tipos e atribuição | int, double, boolean, char, String; declarar x atribuir; final; var; cast; overflow básico; nomes válidos | 15 (10 regulares + 5 boss) |
+| `N1-M02` | Operadores e expressões | aritméticos, divisão inteira, %, ++/--, relacionais, lógicos, curto-circuito, precedência | 15 (10 regulares + 5 boss) |
+| `N1-M03` | Condicionais | if/else if/else, switch (clássico e expressão), ternário, condições compostas, valores de fronteira | 15 (10 regulares + 5 boss) |
+| `N1-M04` | Laços de repetição | for, while, do-while, break/continue, contadores, acumuladores, laços aninhados, condição de parada | 15 (10 regulares + 5 boss) |
+| `N1-M05` | Rastreio de código | tabela de variáveis passo a passo, valor final, ordem de execução, depuração mental | 15 (10 regulares + 5 boss) |
+| `N1-M06` | Arrays | declarar e indexar, percorrer, índice fora do limite, soma/máximo/mínimo, cópia x referência | 15 (10 regulares + 5 boss) |
+| `N1-M07` | Strings | length, charAt, substring, equals x ==, imutabilidade, concatenação, StringBuilder | 15 (10 regulares + 5 boss) |
+| `N1-M08` | Métodos | parâmetros, retorno, void, escopo, passagem por valor, sobrecarga, decomposição de problemas | 15 (10 regulares + 5 boss) |
+| `N1-M09` | Padrões clássicos de lógica | contar, somar, máx/mín, filtrar, buscar, inverter, flag, primos, fatorial, Fibonacci, FizzBuzz, troca de valores | 15 (10 regulares + 5 boss) |
+| `N1-BOSS` | Chefe: Guardião da Lógica | mistura de TODOS os módulos do nível | 10 (todos boss) |
+
+### N2 — Core Java (Iniciante → Júnior)
+
+*Orientação a objetos e a biblioteca padrão.* **O que o mercado pede neste ponto:** Java 8+ sólido, OO, coleções e exceções: base cobrada em toda entrevista júnior; Collections é o tópico mais testado.
+
+Dificuldade dos exercícios **regulares** deste nível: d1 20% · d2 30% · d3 30% · d4 15% · d5 5% (tolerância de 10 pontos percentuais por faixa; em módulos com poucos exercícios, arredonde).
+
+| Código | Módulo | Tópicos obrigatórios | Meta |
+|---|---|---|---|
+| `N2-M01` | Classes e objetos | atributos, construtores, this, static x instância, toString, referências, null | 14 (9 regulares + 5 boss) |
+| `N2-M02` | Encapsulamento | private/public/protected, getters/setters, invariantes, imutabilidade, final | 14 (9 regulares + 5 boss) |
+| `N2-M03` | Herança e polimorfismo | extends, super, @Override, upcast/downcast, ligação dinâmica | 14 (9 regulares + 5 boss) |
+| `N2-M04` | Interfaces e classes abstratas | contratos, default methods, abstract, composição x herança | 14 (9 regulares + 5 boss) |
+| `N2-M05` | Exceções | try/catch/finally, checked x unchecked, throw/throws, exceção customizada, try-with-resources, ordem dos catch | 14 (9 regulares + 5 boss) |
+| `N2-M06` | Collections | List/ArrayList/LinkedList, Set, Map/HashMap/TreeMap, Queue/Deque, equals/hashCode, Comparable/Comparator | 14 (9 regulares + 5 boss) |
+| `N2-M07` | Generics, boxing e imutabilidade | generics, wildcards básicos, wrappers, autoboxing, cache de Integer, String pool | 14 (9 regulares + 5 boss) |
+| `N2-M08` | Lambdas, Streams e Optional | interfaces funcionais, map/filter/reduce/collect, groupingBy, Optional, method reference | 14 (9 regulares + 5 boss) |
+| `N2-M09` | Java moderno (17 a 21) | records, enums, switch expressions, pattern matching, sealed, text blocks, var, virtual threads (conceito) | 14 (9 regulares + 5 boss) |
+| `N2-M10` | Algoritmos e complexidade | busca linear e binária, ordenações simples, two pointers, mapa de frequência, recursão, Big-O introdutório | 14 (9 regulares + 5 boss) |
+| `N2-M11` | Problemas de entrevista júnior | palíndromo, anagrama, duplicatas, contagem de caracteres, matrizes, parênteses balanceados | 14 (9 regulares + 5 boss) |
+| `N2-BOSS` | Chefe: Mestre dos Objetos | mistura de TODOS os módulos do nível | 10 (todos boss) |
+
+### N3 — Backend Júnior (Intermediário (Júnior))
+
+*Pronto para a primeira vaga.* **O que o mercado pede neste ponto:** Vagas júnior pedem Java 8+, Spring Boot, APIs REST, JPA/Hibernate, SQL básico, Git e noções de testes (JUnit/Mockito) e Clean Code.
+
+Dificuldade dos exercícios **regulares** deste nível: d1 15% · d2 25% · d3 35% · d4 20% · d5 5% (tolerância de 10 pontos percentuais por faixa; em módulos com poucos exercícios, arredonde).
+
+| Código | Módulo | Tópicos obrigatórios | Meta |
+|---|---|---|---|
+| `N3-M01` | HTTP e REST | verbos, status, idempotência, headers, JSON, contratos, versionamento | 12 (7 regulares + 5 boss) |
+| `N3-M02` | Spring Boot essencial | IoC/DI, beans, estereótipos, camadas, properties/profiles, starters, auto-configuration | 12 (7 regulares + 5 boss) |
+| `N3-M03` | Controllers, DTOs e validação | @RequestBody/@PathVariable/@RequestParam, ResponseEntity, DTO x entidade, Bean Validation, Jackson (setters e construtor vazio) | 12 (7 regulares + 5 boss) |
+| `N3-M04` | JPA e Hibernate | @Entity, @Id/IDENTITY, relacionamentos, LAZY/EAGER, N+1, save x merge, ddl-auto, Flyway, transações básicas | 12 (7 regulares + 5 boss) |
+| `N3-M05` | SQL | SELECT, WHERE, JOIN, GROUP BY/HAVING, subconsultas, índices, ACID, normalização | 12 (7 regulares + 5 boss) |
+| `N3-M06` | Tratamento de erros em APIs | @ControllerAdvice, ProblemDetail, 400/404/409/422/500, mensagens seguras | 12 (7 regulares + 5 boss) |
+| `N3-M07` | Testes | pirâmide, JUnit 5, AAA, Mockito, @WebMvcTest, @DataJpaTest, o que testar | 12 (7 regulares + 5 boss) |
+| `N3-M08` | Git, Maven e ambiente | branches, commits, PR, merge x rebase, .gitignore, segredos e .env, 12-factor, escopos de dependência | 12 (7 regulares + 5 boss) |
+| `N3-M09` | Clean Code | nomes, funções pequenas, comentários, DRY/KISS/YAGNI, code smells, refatoração | 12 (7 regulares + 5 boss) |
+| `N3-M10` | Depuração e leitura de erros | stack trace, logs, bugs reais (inclui os do StreamVerse), reproduzir → isolar → corrigir | 12 (7 regulares + 5 boss) |
+| `N3-BOSS` | Chefe: Revisor de Pull Request | mistura de TODOS os módulos do nível | 10 (todos boss) |
+
+### N4 — Pleno (Intermediário → Avançado (Pleno))
+
+*Qualidade, escala e autonomia.* **O que o mercado pede neste ponto:** Vagas plenas pedem microsserviços, Docker, CI/CD, testes (JUnit, Mockito, Testcontainers), Spring Security, mensageria (Kafka/RabbitMQ), SOLID, padrões de projeto, Redis e nuvem.
+
+Dificuldade dos exercícios **regulares** deste nível: d1 10% · d2 20% · d3 35% · d4 25% · d5 10% (tolerância de 10 pontos percentuais por faixa; em módulos com poucos exercícios, arredonde).
+
+| Código | Módulo | Tópicos obrigatórios | Meta |
+|---|---|---|---|
+| `N4-M01` | SOLID | SRP, OCP, LSP, ISP, DIP aplicados em código | 12 (7 regulares + 5 boss) |
+| `N4-M02` | Padrões de projeto | Strategy, Factory, Builder, Observer, Decorator, Adapter, Singleton e seus problemas | 12 (7 regulares + 5 boss) |
+| `N4-M03` | Concorrência | threads, synchronized, volatile, race condition, deadlock, ExecutorService, CompletableFuture, thread-safety, virtual threads | 12 (7 regulares + 5 boss) |
+| `N4-M04` | Collections e Streams avançados | complexidade das coleções, ConcurrentHashMap, imutáveis, collectors, armadilhas de streams | 12 (7 regulares + 5 boss) |
+| `N4-M05` | Spring avançado | AOP, @Transactional (armadilhas), cache, eventos, @ConfigurationProperties, Actuator, ciclo de vida dos beans | 12 (7 regulares + 5 boss) |
+| `N4-M06` | Segurança | Spring Security, autenticação x autorização, JWT, OAuth2/OIDC básico, OWASP Top 10, SQL injection, CORS/CSRF, BCrypt | 12 (7 regulares + 5 boss) |
+| `N4-M07` | Persistência avançada | isolamento de transações, lock otimista e pessimista, paginação, N+1 e soluções, EXPLAIN e índices, Testcontainers | 12 (7 regulares + 5 boss) |
+| `N4-M08` | Docker e CI/CD | Dockerfile, compose, camadas, pipelines (GitHub Actions/Jenkins), variáveis, ambientes | 12 (7 regulares + 5 boss) |
+| `N4-M09` | Mensageria e integrações | filas, RabbitMQ/Kafka (conceitos), idempotência, retry, REST clients, contratos | 12 (7 regulares + 5 boss) |
+| `N4-M10` | Performance, cache e qualidade | Big-O aplicado, gargalos de API, Redis, estratégias de cache, perfilamento, Sonar, TDD, revisão de código | 12 (7 regulares + 5 boss) |
+| `N4-BOSS` | Chefe: Arquiteto de Plantão | mistura de TODOS os módulos do nível | 10 (todos boss) |
+
+### N5 — Sênior (Avançado (Sênior))
+
+*Arquitetura, sistemas distribuídos e liderança.* **O que o mercado pede neste ponto:** Vagas sêniores pedem Kafka avançado (partições, consumer groups, DLQ), observabilidade (logs, métricas, tracing), DDD, arquitetura hexagonal, TDD, AWS, resiliência, performance de API, OAuth2/OIDC, code review e mentoria.
+
+Dificuldade dos exercícios **regulares** deste nível: d1 0% · d2 15% · d3 35% · d4 35% · d5 15% (tolerância de 10 pontos percentuais por faixa; em módulos com poucos exercícios, arredonde).
+
+| Código | Módulo | Tópicos obrigatórios | Meta |
+|---|---|---|---|
+| `N5-M01` | JVM por dentro | heap/stack/metaspace, GC (G1, ZGC), classloading, JIT, vazamento de memória, flags básicas | 10 (5 regulares + 5 boss) |
+| `N5-M02` | Concorrência avançada e Java Memory Model | happens-before, locks, atômicos, contenção, estruturas lock-free, virtual threads em profundidade | 10 (5 regulares + 5 boss) |
+| `N5-M03` | Arquitetura | Clean/Hexagonal, DDD (agregados, contextos), monólito modular x microsserviços, trade-offs, ADRs | 10 (5 regulares + 5 boss) |
+| `N5-M04` | Sistemas distribuídos | CAP, consistência eventual, Saga, Outbox, idempotência, ordenação, relógios, "exactly-once" | 10 (5 regulares + 5 boss) |
+| `N5-M05` | Kafka e mensageria avançada | partições, consumer groups, offsets, rebalanceamento, DLQ, retenção, ordenação e entrega | 10 (5 regulares + 5 boss) |
+| `N5-M06` | Resiliência | timeouts, retry com backoff e jitter, circuit breaker, bulkhead, rate limiting, backpressure, degradação | 10 (5 regulares + 5 boss) |
+| `N5-M07` | Observabilidade | logs estruturados, métricas, tracing distribuído, SLI/SLO, alertas, runbooks, diagnóstico de incidente | 10 (5 regulares + 5 boss) |
+| `N5-M08` | Dados em escala | índices avançados, particionamento, replicação, estratégias de cache, SQL x NoSQL, migrações sem downtime | 10 (5 regulares + 5 boss) |
+| `N5-M09` | Cloud e Kubernetes | AWS essencial (EC2, S3, RDS, IAM, Lambda, API Gateway), contêineres, Kubernetes básico, IaC | 10 (5 regulares + 5 boss) |
+| `N5-M10` | System design | encurtador de URL, rate limiter, fila de pedidos, feed, notificações: decisões e trade-offs | 10 (5 regulares + 5 boss) |
+| `N5-M11` | Liderança técnica | code review, mentoria, estimativas, dívida técnica, incidentes e postmortem, comunicação, uso responsável de IA | 10 (5 regulares + 5 boss) |
+| `N5-BOSS` | Chefe: Comitê de Arquitetura | mistura de TODOS os módulos do nível | 10 (todos boss) |
+
+
+## 3. Tipos de exercício e mistura alvo
+
+| Tipo | O que o usuário faz | Treina |
+|---|---|---|
+| `SAIDA_DO_CODIGO` | Lê o código e escolhe a saída exata | rastreio, precisão |
+| `LACUNA` | Completa um trecho do código escolhendo a peça certa | sintaxe, condições |
+| `ACHE_O_BUG` | Aponta a linha com defeito | depuração, casos de borda |
+| `ORDENAR_LINHAS` | Coloca linhas na ordem certa | sequência, dependências |
+| `MULTIPLA_ESCOLHA` | Escolhe a melhor resposta (4 opções) | conceito, decisão |
+| `VERDADEIRO_FALSO` | Julga uma afirmação ou se o código compila | precisão conceitual |
+
+Mistura alvo **por módulo** (tolerância ±10 pontos percentuais):
+
+| Grupo | SAIDA | LACUNA | ACHE_O_BUG | ORDENAR | MULT. ESCOLHA | V/F |
+|---|---|---|---|---|---|---|
+| N1 e N2 | 35% | 15% | 15% | 15% | 10% | 10% |
+| N3 a N5, módulos de **Java puro** (N3-M09, N4-M01 a M04, N5-M01, M02) | 20% | 10% | 15% | 5% | 35% | 15% |
+| N3 a N5, módulos de **framework/infraestrutura/arquitetura** (demais) | 0% | 0% | 0% | 0% | 70% | 30% |
+
+Nos módulos de framework, o código aparece em `trecho` (exibido, **não** compilado) e a pergunta é conceitual ou de diagnóstico ("qual a causa do erro?", "qual status HTTP?", "o que acontece?").
+
+## 4. Escada de dificuldade
+
+| d | Nome | O que exige | Exemplo (laços) |
+|---|---|---|---|
+| 1 | Reconhecer | identificar o conceito, 1 passo de raciocínio | "Qual laço repete enquanto a condição for verdadeira?" |
+| 2 | Aplicar | simular 1 conceito com valores pequenos | saída de um `for` somando 1..4 |
+| 3 | Combinar | 2–3 conceitos juntos, com uma armadilha comum | laço + condicional com `continue` |
+| 4 | Analisar | caso de borda, bug sutil, efeito colateral | `<=` x `<` com array e `IndexOutOfBounds` |
+| 5 | Sintetizar | problema de entrevista, trade-off, mais de uma etapa | inverter palavras sem `split` |
+
+**Exercícios boss de módulo (5):** 2 de d3, 2 de d4 e 1 de d5 (ou o máximo do nível), **sem dicas** (`"dicas": []`, `"boss": true`).
+**Boss de nível (10):** misturam todos os módulos do nível, d3 a d5, sem dicas.
+
+## 5. Formato do exercício (contrato do JSON)
+
+Um arquivo por módulo: `conteudo/nX/NX-MYY-slug.json`.
+
+```json
+{
+  "modulo": "N1-M04",
+  "nivel": 1,
+  "titulo": "Laços de repetição (for, while)",
+  "descricao": "Repetir ações e acumular resultados.",
+  "exercicios": [ /* ... */ ]
+}
+```
+
+**Campos comuns a todo exercício**
+
+| Campo | Obrigatório | Regra |
+|---|---|---|
+| `codigo` | sim | `NX-MYY-NNN` (ou `NX-BOSS-NNN`), único, e começa com o código do módulo |
+| `tipo` | sim | um dos 6 tipos |
+| `dificuldade` | sim | inteiro de 1 a 5 |
+| `enunciado` | sim | claro, curto, termina com a pergunta; no mínimo 10 caracteres |
+| `dicas` | sim | **exatamente 3**, da mais sutil à mais direta; em boss: `[]` |
+| `explicacao` | sim | mínimo de 30 caracteres; explica o **porquê**; **nunca cita letras de opção** ("opção B"); cite o texto |
+| `conceitos` | sim | lista com 1 a 4 conceitos |
+| `boss` | só nos boss | `true` |
+| `erroComum` | recomendado | qual engano o principal distrator representa |
+| `origem` | opcional | por exemplo "bug real do StreamVerse" |
+| `trecho` + `linguagem` | opcional | código só para exibir (não compila). `linguagem`: java, sql, yaml, properties, json, bash, dockerfile, http, xml |
+
+**Campos por tipo**
+
+| Tipo | Campos específicos | O que o validador confere rodando o Java |
+|---|---|---|
+| `SAIDA_DO_CODIGO` | `codigoFonte`, `saidaEsperada`, `opcoes` (A–D), `respostaCorreta` | compila, roda e imprime exatamente `saidaEsperada`; **uma** opção igual à saída real |
+| `LACUNA` | `codigoFonte` com **uma** `___`, `saidaEsperada`, `opcoes`, `respostaCorreta` | a opção certa produz a saída; **cada distrator falha** (compila errado ou saída diferente) |
+| `ACHE_O_BUG` | `codigoFonte` (com bug), `codigoCorrigido`, `linhaDoBug`, `saidaEsperada`, `opcoes` ("Linha N"), `respostaCorreta` | corrigido imprime a saída; o com bug **não**; as versões diferem **só** na `linhaDoBug` |
+| `ORDENAR_LINHAS` | `codigoFonte` com a linha `//__LINHAS__`, `linhas` (embaralhadas), `ordemCorreta` (índices), `saidaEsperada` | na ordem certa roda e imprime; **trocar quaisquer duas linhas vizinhas quebra** (garante ordem única) |
+| `MULTIPLA_ESCOLHA` | `opcoes` (A–D), `respostaCorreta`; opcionais: `codigoFonte` (executável, verificado), `deveCompilar`, `saidaEsperada` | se houver `codigoFonte`, confere compilação/saída |
+| `VERDADEIRO_FALSO` | `opcoes` fixas `V` "Verdadeiro" e `F` "Falso", `respostaCorreta`; opcionais como acima | idem |
+
+Exemplos reais, **já aprovados pelo validador**, estão em `conteudo/exemplos/`. **Use-os como modelo.**
+
+**Regras do código executável (`codigoFonte`, `codigoCorrigido`)**
+- Classe `public class Main` com `main`, Java 21, sem dependências externas, sem entrada do usuário (`System.in` é proibido).
+- Determinístico: sem `Random`, data/hora, `hashCode()` impresso, identidade de objeto, threads sem sincronização determinística.
+- Não imprima iterando `HashMap`/`HashSet` com ordem imprevisível: use `TreeMap`, `LinkedHashMap` ou ordene antes.
+- Tamanho: até 12 linhas no N1 e até 25 nos demais.
+- Proibidos (o validador recusa): `System.exit`, `Runtime`, `ProcessBuilder`, arquivos, rede, `Thread.sleep`, reflexão.
+
+**Regras das alternativas**
+- Sempre 4 (A–D). Cada errada precisa corresponder a **um engano plausível**; tamanhos parecidos.
+- Proibido "todas as anteriores", "nenhuma das anteriores", "A e B".
+- Distribua a letra correta: nenhuma acima de 45% no arquivo (o validador avisa).
+
+## 6. Regras de jogo (fonte única da verdade; o backend implementa exatamente isto)
+
+**6.1 Estados do módulo:** `BLOQUEADO`, `DISPONIVEL`, `EM_ANDAMENTO`, `CONCLUIDO`.
+- `N1-M01` começa `DISPONIVEL`. O módulo seguinte fica `DISPONIVEL` quando o anterior está `CONCLUIDO`.
+- O `NX-BOSS` fica `DISPONIVEL` quando **todos** os módulos do nível estão `CONCLUIDO`.
+- O primeiro módulo do nível seguinte fica `DISPONIVEL` quando o `NX-BOSS` do nível anterior está `CONCLUIDO`.
+- `EM_ANDAMENTO` = disponível com ao menos 1 resposta registrada.
+
+**6.2 Conclusão do módulo**
+1. Todos os exercícios **regulares** do módulo respondidos ao menos uma vez; **e**
+2. considerando o **último resultado** de cada regular, **≥ 80%** corretos. Então o **boss do módulo** é liberado; **e**
+3. no boss (5 exercícios seguidos, sem dicas): **≥ 4 de 5** certos. Aprovado: módulo `CONCLUIDO` (+50 XP).
+4. Reprovou no boss: pode tentar de novo **no dia seguinte** ou depois de **rever 5 itens** do Caderno de erros.
+
+**6.3 Boss de nível:** 10 exercícios, sem dicas, aprovado com **≥ 7 de 10** (+200 XP). Reprovou: mesma regra de nova tentativa.
+
+**6.4 Próximo exercício regular (adaptativo)** — implementar de forma pura e testada:
+- `alvo` começa em 1. Depois de 2 acertos seguidos: `alvo+1` (máx. 5). Depois de 2 erros seguidos: `alvo-1` (mín. 1). Zere as sequências ao mudar o alvo.
+- Candidatos = regulares **nunca respondidos** + regulares cujo último resultado foi erro **e** que tiveram ao menos 2 outros exercícios respondidos desde então (reforço espaçado).
+- Escolha o candidato com menor `|dificuldade - alvo|`; empate: menor `ordem`. Sem candidatos: não há próximo regular (`204`).
+
+**6.5 XP por resposta**
+`base`: d1 = 10 · d2 = 15 · d3 = 25 · d4 = 40 · d5 = 60.
+`xp = base × fator_tentativa × fator_dicas × fator_boss × fator_streak`, arredondado para baixo.
+- `fator_tentativa`: 1,0 se certo na 1ª tentativa daquele exercício; 0,5 se certo em tentativa posterior; 0 se errou.
+- `fator_dicas`: `max(0,25; 1 − 0,25 × dicasUsadas)`.
+- `fator_boss`: 1,5 em exercício boss; 1,0 nos demais.
+- `fator_streak`: `1 + min(0,5; 0,10 × diasDeStreak)`.
+- Bônus fixos: módulo concluído +50; nível concluído +200.
+
+**6.6 Nível do jogador:** XP total necessário para o nível `L` = `50 × L × (L − 1)` (L1 = 0, L2 = 100, L3 = 300, L4 = 600, L5 = 1000...). O nível é o maior `L` cujo mínimo foi atingido.
+
+**6.7 Streak:** conta o dia (fuso `America/Sao_Paulo`, configurável) em que houve **ao menos 1 resposta**. Se o último dia estudado foi ontem: `+1`; se foi hoje: mantém; caso contrário: volta a `1`. Guardar também o maior streak.
+
+**6.8 Revisão espaçada (Leitner):** caixas 1 a 5 com intervalos de 1, 3, 7, 14 e 30 dias.
+- Errou qualquer exercício (em qualquer contexto): entra/volta para a **caixa 1**, próxima revisão = hoje + 1 dia.
+- Acertou na revisão: sobe uma caixa e a próxima revisão = hoje + intervalo da nova caixa. Acertou estando na caixa 5: o item sai da revisão (dominado).
+- A revisão diária entrega até **10** itens com `proxima_revisao <= hoje`, mais antigos primeiro, misturando módulos.
+
+**6.9 Dicas:** 3 por exercício, reveladas em ordem; cada uma reduz o XP (fator em 6.5). Boss não tem dicas.
+
+**6.10 Teste de nivelamento (opcional, Fase 6):** 10 questões d3–d4 do módulo; ≥ 9 certas marcam o módulo `CONCLUIDO` sem o bônus de XP de módulo.
+
+## 7. Conquistas
+
+| Código | Título | Condição |
+|---|---|---|
+| `PRIMEIRO_PASSO` | Primeiro passo | responder o 1º exercício |
+| `CEM_EXERCICIOS` | Maratonista | 100 exercícios respondidos |
+| `QUINHENTOS` | Veterano | 500 exercícios respondidos |
+| `SEQ_3` | Pegando o ritmo | streak de 3 dias |
+| `SEQ_7` | Semana de fogo | streak de 7 dias |
+| `SEQ_30` | Hábito de ferro | streak de 30 dias |
+| `DEZ_SEGUIDOS` | Em chamas | 10 acertos seguidos |
+| `SEM_DICAS` | Sem muletas | concluir um módulo sem usar nenhuma dica |
+| `RASTREADOR` | Rastreador | 20 acertos em `SAIDA_DO_CODIGO` |
+| `CACADOR_DE_BUGS` | Caçador de bugs | 20 acertos em `ACHE_O_BUG` |
+| `MODULO_1` | Módulo concluído | concluir o 1º módulo |
+| `PERFEICAO` | Perfeição | 5 de 5 em um boss de módulo |
+| `RESILIENTE` | Resiliente | acertar um exercício que já errou 3 vezes |
+| `REVISOR` | Revisor | 50 itens acertados na revisão |
+| `NIVEL_1` … `NIVEL_5` | Nível N concluído | concluir o boss do nível N |
+
+## 8. O que o mercado pede (base da seleção de tópicos)
+
+Levantamento feito em vagas brasileiras de Java (Indeed, CI&T, Accenture e outras) e em guias de entrevista de 2026. Resumo:
+
+- **Júnior:** Java 8+ e Spring Boot, APIs REST, JPA/Hibernate, SQL e bancos relacionais, Git, e noções de testes (JUnit/Mockito) e Clean Code.
+- **Pleno:** microsserviços, Docker, CI/CD, testes (JUnit 5, Mockito, Testcontainers), Spring Security, mensageria (Kafka, RabbitMQ), bancos SQL e NoSQL, nuvem, SOLID e padrões de projeto, cache com Redis.
+- **Sênior:** Kafka avançado (tópicos, partições, consumer groups, DLQ), observabilidade (logs, métricas, tracing), DDD e arquitetura hexagonal, TDD, AWS, resiliência e performance de API, OAuth2/OIDC, code review e mentoria, e uso de IA no dia a dia com padrão de qualidade.
+- **Entrevistas:** Collections é o tópico mais cobrado; Java 17–21 (records, sealed classes, pattern matching, virtual threads) aparece cada vez mais; para sênior, JVM/GC, concorrência avançada e system design.
+
+Fontes consultadas (dezembro de 2026):
+- https://br.indeed.com/q-java-junior-vagas.html e https://br.indeed.com/q-java-spring-boot-developer-vagas.html
+- https://jobs.lever.co/ciandt/387f1f26-b175-4da6-993f-7ed83d597bb0 (sênior: TDD, DDD, hexagonal)
+- https://jobs.lever.co/bv/7f603308-47b2-41a4-8cbd-e8b1d8ae6f33 (sênior: Kafka, CI/CD, observabilidade)
+- https://jobs.lever.co/jobgether/95eca220-3861-459f-94d3-2dcc5f48b980 (Kafka avançado, DDD, CQRS)
+- https://jobs.lever.co/ciandt/989677cc-9d10-4108-9684-5e918ddb23b3 (OWASP, JUnit, Mockito)
+- https://job-boards.greenhouse.io/vagasinternas/jobs/7528397003 (performance de API, AWS)
+- https://www.datacamp.com/blog/java-interview-questions
+- https://hackajob.com/talent/technical-assessment/java-technical-interview-preparation-guide
+- https://www.scaler.com/blog/must-have-java-developer-skills/

@@ -1,0 +1,74 @@
+{
+  "modulo": "N1-M01",
+  "nivel": 1,
+  "titulo": "Variáveis, tipos e atribuição",
+  "descricao": "Guardar valores na memória com o tipo certo.",
+  "exercicios": [
+    {
+      "codigo": "N1-M01-001",
+      "tipo": "MULTIPLA_ESCOLHA",
+      "dificuldade": 1,
+      "enunciado": "Qual tipo primitivo do Java é o mais adequado para guardar um valor com casas decimais, como 19.90?",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "int"
+        },
+        {
+          "id": "B",
+          "texto": "double"
+        },
+        {
+          "id": "C",
+          "texto": "boolean"
+        },
+        {
+          "id": "D",
+          "texto": "char"
+        }
+      ],
+      "respostaCorreta": "B",
+      "dicas": [
+        "Pense no que acontece com as casas decimais quando você usa int.",
+        "Dois tipos primitivos guardam números com parte fracionária: float e double.",
+        "Em Java, um literal como 19.90 é do tipo double por padrão."
+      ],
+      "explicacao": "double guarda números de ponto flutuante, com parte decimal. O tipo int só guarda números inteiros e descartaria a parte decimal.",
+      "erroComum": "Escolher int por achar que qualquer número cabe nele.",
+      "conceitos": [
+        "tipos primitivos",
+        "double"
+      ]
+    },
+    {
+      "codigo": "N1-M01-002",
+      "tipo": "VERDADEIRO_FALSO",
+      "dificuldade": 2,
+      "enunciado": "O código abaixo compila sem erros.",
+      "codigoFonte": "public class Main {\n    public static void main(String[] args) {\n        int x = 3.5;\n        System.out.println(x);\n    }\n}",
+      "deveCompilar": false,
+      "opcoes": [
+        {
+          "id": "V",
+          "texto": "Verdadeiro"
+        },
+        {
+          "id": "F",
+          "texto": "Falso"
+        }
+      ],
+      "respostaCorreta": "F",
+      "dicas": [
+        "Olhe o tipo da variável e o tipo do valor que está sendo guardado nela.",
+        "3.5 é um número com casas decimais. Qual tipo primitivo ele é?",
+        "Guardar um double em um int perderia informação, então o Java exige um cast explícito."
+      ],
+      "explicacao": "3.5 é um double. Atribuir um double a um int perderia a parte decimal, então o compilador recusa. Para forçar, seria preciso um cast: int x = (int) 3.5;",
+      "conceitos": [
+        "conversão de tipos",
+        "cast",
+        "erro de compilação"
+      ]
+    }
+  ]
+}

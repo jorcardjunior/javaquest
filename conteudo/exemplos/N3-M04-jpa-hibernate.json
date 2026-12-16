@@ -1,0 +1,48 @@
+{
+  "modulo": "N3-M04",
+  "nivel": 3,
+  "titulo": "JPA e Hibernate",
+  "descricao": "Persistência com Spring Data JPA.",
+  "exercicios": [
+    {
+      "codigo": "N3-M04-001",
+      "tipo": "MULTIPLA_ESCOLHA",
+      "dificuldade": 3,
+      "enunciado": "Veja a entidade e a chamada abaixo. O cliente enviou POST com o corpo indicado no comentário e a tabela está vazia. O que acontece em repository.save(entidade)?",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "Insere a linha normalmente usando o id 1."
+        },
+        {
+          "id": "B",
+          "texto": "Trata como atualização (merge) do registro 1 e falha, porque essa linha não existe."
+        },
+        {
+          "id": "C",
+          "texto": "Ignora o id enviado e insere com um id novo gerado pelo banco."
+        },
+        {
+          "id": "D",
+          "texto": "Retorna null e não grava nada."
+        }
+      ],
+      "respostaCorreta": "B",
+      "dicas": [
+        "O save() decide entre INSERT e UPDATE olhando o id da entidade.",
+        "Um id já preenchido indica uma entidade existente, não uma nova.",
+        "Com id preenchido o Spring Data chama merge, que não encontra a linha e lança erro de lock otimista."
+      ],
+      "explicacao": "Com o id preenchido, o Spring Data JPA considera a entidade existente e usa merge (UPDATE). Como não há linha com esse id, o Hibernate lança StaleObjectStateException, e o Spring o traduz para ObjectOptimisticLockingFailureException. Para um INSERT, o id deve vir nulo.",
+      "erroComum": "Achar que o save() sempre insere. Ele escolhe entre inserir e atualizar conforme o id.",
+      "origem": "bug real visto no projeto StreamVerse (Spring Data JPA 4.2 / Hibernate 7)",
+      "conceitos": [
+        "save() vs merge",
+        "IDENTITY",
+        "ObjectOptimisticLockingFailureException"
+      ],
+      "trecho": "@Entity\npublic class Conteudo {\n    @Id\n    @GeneratedValue(strategy = GenerationType.IDENTITY)\n    private Long id;\n    private String titulo;\n}\n\n// POST /conteudos  corpo: {\"id\": 1, \"titulo\": \"X\"}\nconteudoRepository.save(conteudo);",
+      "linguagem": "java"
+    }
+  ]
+}

@@ -1,0 +1,202 @@
+# 05 — DADOS E API (contrato único; não improvise)
+
+## 1. Configuração
+
+`.env` (na raiz do repositório; **nunca versionado**):
+
+```
+DB_URL=jdbc:postgresql://<HOST_DO_SESSION_POOLER>:5432/postgres?sslmode=require
+DB_USER=postgres.<REFERENCIA_DO_PROJETO>
+DB_PASSWORD=<senha>
+```
+
+`backend/src/main/resources/application.properties` (trecho essencial):
+
+```properties
+spring.application.name=javaquest
+spring.config.import=optional:file:../.env[.properties]
+
+spring.datasource.url=${DB_URL}
+spring.datasource.username=${DB_USER}
+spring.datasource.password=${DB_PASSWORD}
+
+spring.jpa.hibernate.ddl-auto=validate
+spring.jpa.properties.hibernate.default_schema=javaquest
+spring.flyway.schemas=javaquest
+spring.flyway.default-schema=javaquest
+
+app.conteudo.importar=true
+app.conteudo.pasta=../conteudo
+app.conteudo.incluir-exemplos=false
+app.fuso=America/Sao_Paulo
+```
+
+Use o **Session pooler** do Supabase (porta 5432); o Flyway precisa de sessões completas. Se o host direto (`db.<ref>.supabase.co`) falhar por falta de IPv6, use o pooler.
+O caminho `../.env` assume que o app é iniciado a partir da pasta `backend/`; confira e ajuste se for iniciado de outro lugar.
+
+## 2. Esquema SQL (Flyway `V1__esquema_inicial.sql`) — copie, não reescreva
+
+Os arquivos prontos estão em `docs/sql/` (`V1__esquema_inicial.sql`, `V2__usuario_padrao.sql`, `V3__conquistas.sql`) e **são idênticos** ao SQL abaixo. Copie os arquivos.
+
+```sql
+create table nivel (
+  codigo      varchar(4)   primary key,
+  ordem       int          not null unique,
+  titulo      varchar(80)  not null,
+  subtitulo   varchar(160),
+  cor         varchar(9)   not null,
+  faixa       varchar(40)
+);
+
+create table modulo (
+  codigo        varchar(12)  primary key,
+  nivel_codigo  varchar(4)   not null references nivel(codigo),
+  ordem         int          not null,
+  tipo          varchar(8)   not null check (tipo in ('NORMAL','BOSS')),
+  titulo        varchar(120) not null,
+  descricao     text,
+  unique (nivel_codigo, ordem)
+);
+
+create table exercicio (
+  codigo         varchar(16) primary key,
+  modulo_codigo  varchar(12) not null references modulo(codigo),
+  ordem          int         not null,
+  tipo           varchar(24) not null check (tipo in
+                   ('MULTIPLA_ESCOLHA','VERDADEIRO_FALSO','SAIDA_DO_CODIGO','LACUNA','ACHE_O_BUG','ORDENAR_LINHAS','CODIGO')),
+  dificuldade    smallint    not null check (dificuldade between 1 and 5),
+  boss           boolean     not null default false,
+  publico        jsonb       not null,
+  gabarito       jsonb       not null,
+  ativo          boolean     not null default true,
+  unique (modulo_codigo, ordem)
+);
+create index idx_exercicio_modulo on exercicio(modulo_codigo, boss, dificuldade);
+
+create table usuario (
+  id                   bigint generated always as identity primary key,
+  nome                 varchar(80) not null,
+  xp_total             int         not null default 0,
+  streak_atual         int         not null default 0,
+  maior_streak         int         not null default 0,
+  ultimo_dia_estudo    date,
+  meta_diaria          int         not null default 10
+);
+
+create table tentativa (
+  id                  bigint generated always as identity primary key,
+  usuario_id          bigint      not null references usuario(id),
+  exercicio_codigo    varchar(16) not null references exercicio(codigo),
+  correto             boolean     not null,
+  resposta            jsonb       not null,
+  dicas_usadas        smallint    not null default 0,
+  tempo_ms            int,
+  primeira_tentativa  boolean     not null,
+  xp_ganho            int         not null default 0,
+  criado_em           timestamptz not null default now()
+);
+create index idx_tentativa_usuario_ex on tentativa(usuario_id, exercicio_codigo, criado_em desc);
+
+create table progresso_modulo (
+  usuario_id     bigint      not null references usuario(id),
+  modulo_codigo  varchar(12) not null references modulo(codigo),
+  boss_aprovado  boolean     not null default false,
+  concluido_em   timestamptz,
+  primary key (usuario_id, modulo_codigo)
+);
+
+create table revisao_item (
+  usuario_id        bigint      not null references usuario(id),
+  exercicio_codigo  varchar(16) not null references exercicio(codigo),
+  caixa             smallint    not null check (caixa between 1 and 5),
+  proxima_revisao   date        not null,
+  primary key (usuario_id, exercicio_codigo)
+);
+create index idx_revisao_proxima on revisao_item(usuario_id, proxima_revisao);
+
+create table conquista (
+  codigo     varchar(24) primary key,
+  titulo     varchar(80) not null,
+  descricao  varchar(200) not null,
+  icone      varchar(40) not null
+);
+
+create table usuario_conquista (
+  usuario_id       bigint      not null references usuario(id),
+  conquista_codigo varchar(24) not null references conquista(codigo),
+  obtida_em        timestamptz not null default now(),
+  primary key (usuario_id, conquista_codigo)
+);
+```
+
+Decisões embutidas: o **status do módulo é calculado** (regras do doc 03, seção 6.1), não armazenado; o progresso é derivado de `tentativa` (último resultado por exercício) e de `progresso_modulo`.
+As conquistas são inseridas pela migração `V3__conquistas.sql` (uma linha por conquista da tabela do doc 03, seção 7).
+
+## 3. Divisão público x gabarito (importador)
+
+| Campo do JSON de conteúdo | Vai para |
+|---|---|
+| `codigo`, `tipo`, `dificuldade`, `boss` | colunas |
+| `enunciado`, `codigoFonte`, `trecho`, `linguagem`, `opcoes`, `linhas`, `conceitos` | `publico` |
+| `dicas` | `gabarito` (servidas uma a uma por endpoint, nunca em lote) |
+| `respostaCorreta`, `ordemCorreta`, `saidaEsperada`, `explicacao`, `codigoCorrigido`, `linhaDoBug`, `deveCompilar`, `erroComum`, `origem` | `gabarito` |
+
+Exceção: em `ACHE_O_BUG`, `codigoFonte` (com bug) **é público**; `codigoCorrigido` **não**.
+`publico` ainda carrega `dicasDisponiveis` (0 a 3) para o frontend desenhar o botão Dica.
+
+## 4. API REST
+
+Prefixo `/api`. JSON em UTF-8. Erros: `ProblemDetail` (RFC 9457) com `type`, `title`, `status`, `detail` e, quando útil, `codigoErro`.
+O usuário vem de `UsuarioAtual` (hoje: id 1). **Nenhum endpoint aceita `usuarioId` do cliente.**
+
+| Método e rota | Descrição | Resposta |
+|---|---|---|
+| `GET /api/saude` | saúde da API e do banco | `200 {"status":"ok","banco":"ok"}` / `503` |
+| `GET /api/trilha` | níveis, módulos e status | `200 TrilhaDto` |
+| `GET /api/modulos/{codigo}` | detalhe do módulo e progresso | `200 ModuloDetalheDto` / `404` |
+| `GET /api/modulos/{codigo}/proximo` | próximo exercício (regular, ou boss se liberado e solicitado com `?fase=BOSS`) | `200 ExercicioDto` / `204` / `409` se módulo bloqueado |
+| `GET /api/exercicios/{codigo}/dicas/{n}` | texto da dica `n` (1 a 3) | `200 {"numero":n,"texto":"..."}` / `404` |
+| `POST /api/exercicios/{codigo}/respostas` | corrige e atualiza tudo | `200 ResultadoDto` / `404` / `422` |
+| `GET /api/revisao/hoje` | até 10 itens vencidos | `200 {"total":n,"itens":[ExercicioDto]}` |
+| `GET /api/revisao/caderno` | todos os itens em revisão | `200 [CadernoItemDto]` |
+| `GET /api/perfil` | XP, nível, streak, meta, conquistas | `200 PerfilDto` |
+| `POST /api/modulos/{codigo}/nivelamento` | (opcional, F6) teste de nivelamento | `200` / `409` |
+
+### DTOs (todos `record`)
+
+```text
+TrilhaDto        { niveis: [NivelDto] }
+NivelDto         { codigo, ordem, titulo, subtitulo, cor, faixa, status, modulosConcluidos, totalModulos, modulos: [ModuloResumoDto] }
+ModuloResumoDto  { codigo, ordem, tipo, titulo, status, respondidos, totalRegulares, percentualAcerto, bossLiberado }
+ModuloDetalheDto { codigo, titulo, descricao, status, respondidos, totalRegulares, percentualAcerto, bossLiberado, bossAprovado }
+ExercicioDto     { codigo, tipo, dificuldade, boss, enunciado, codigoFonte?, trecho?, linguagem?, opcoes?: [{id, texto}],
+                   linhas?: [string], dicasDisponiveis, conceitos }
+RespostaRequest  { resposta: { id?: "A".."D"|"V"|"F", ordem?: [int] }, dicasUsadas: 0..3, tempoMs: int }
+ResultadoDto     { correto, respostaCorreta?: {id?, ordem?}, explicacao, saidaEsperada?, codigoCorrigido?, linhaDoBug?,
+                   xpGanho, xpTotal, nivelJogador, subiuDeNivel, streakAtual,
+                   conquistasNovas: [ConquistaDto], moduloConcluido, bossLiberado, entrouNaRevisao }
+PerfilDto        { nome, xpTotal, nivelJogador, xpNivelAtual, xpProximoNivel, streakAtual, maiorStreak, metaDiaria, respondidasHoje,
+                   conquistas: [{codigo, titulo, descricao, icone, obtidaEm?}] }
+CadernoItemDto   { exercicioCodigo, moduloCodigo, enunciado, conceitos, caixa, proximaRevisao }
+```
+
+Regras de validação da resposta: o campo certo para o tipo (`id` para MC/VF/SAIDA/LACUNA/ACHE_O_BUG; `ordem` para ORDENAR_LINHAS); `ordem` deve ser permutação de `0..n-1`; `dicasUsadas` de 0 a 3 (0 em boss). Violação: `422`.
+
+## 5. Fórmulas
+
+As fórmulas de XP, nível do jogador, streak, Leitner, seleção adaptativa e desbloqueio estão em **`docs/03-CURRICULO-DESAFIOS.md`, seção 6**. São a única fonte da verdade: implemente como classes puras e teste cada uma.
+
+## 6. Avaliação por tipo (`AvaliadorDeResposta`)
+
+| Tipo | Correto quando |
+|---|---|
+| MULTIPLA_ESCOLHA, VERDADEIRO_FALSO, SAIDA_DO_CODIGO, LACUNA | `resposta.id == gabarito.respostaCorreta` |
+| ACHE_O_BUG | `resposta.id == gabarito.respostaCorreta` (a opção "Linha N" correta) |
+| ORDENAR_LINHAS | `resposta.ordem == gabarito.ordemCorreta` (igualdade exata da lista) |
+
+## 7. Segurança básica do backend
+
+- CORS: em dev, o proxy do Vite evita CORS; para produção, `app.cors.origens` configurável, sem `*`.
+- Nunca registrar (log) o corpo das respostas nem o gabarito.
+- Logs sem dados pessoais. Sem stack trace para o cliente (`ProblemDetail` genérico em 500).
+- Limite de tamanho do corpo da requisição (ex.: 16 KB).

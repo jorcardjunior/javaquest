@@ -1,0 +1,447 @@
+{
+  "versao": 1,
+  "niveis": [
+    {
+      "codigo": "N1",
+      "ordem": 1,
+      "titulo": "Fundamentos de Lógica",
+      "subtitulo": "Pense como um programa",
+      "cor": "#34D399",
+      "faixa": "Iniciante",
+      "modulos": [
+        {
+          "codigo": "N1-M01",
+          "ordem": 1,
+          "tipo": "NORMAL",
+          "titulo": "Variáveis, tipos e atribuição",
+          "descricao": "int, double, boolean, char, String; declarar x atribuir; final; var; cast; overflow básico; nomes válidos"
+        },
+        {
+          "codigo": "N1-M02",
+          "ordem": 2,
+          "tipo": "NORMAL",
+          "titulo": "Operadores e expressões",
+          "descricao": "aritméticos, divisão inteira, %, ++/--, relacionais, lógicos, curto-circuito, precedência"
+        },
+        {
+          "codigo": "N1-M03",
+          "ordem": 3,
+          "tipo": "NORMAL",
+          "titulo": "Condicionais",
+          "descricao": "if/else if/else, switch (clássico e expressão), ternário, condições compostas, valores de fronteira"
+        },
+        {
+          "codigo": "N1-M04",
+          "ordem": 4,
+          "tipo": "NORMAL",
+          "titulo": "Laços de repetição",
+          "descricao": "for, while, do-while, break/continue, contadores, acumuladores, laços aninhados, condição de parada"
+        },
+        {
+          "codigo": "N1-M05",
+          "ordem": 5,
+          "tipo": "NORMAL",
+          "titulo": "Rastreio de código",
+          "descricao": "tabela de variáveis passo a passo, valor final, ordem de execução, depuração mental"
+        },
+        {
+          "codigo": "N1-M06",
+          "ordem": 6,
+          "tipo": "NORMAL",
+          "titulo": "Arrays",
+          "descricao": "declarar e indexar, percorrer, índice fora do limite, soma/máximo/mínimo, cópia x referência"
+        },
+        {
+          "codigo": "N1-M07",
+          "ordem": 7,
+          "tipo": "NORMAL",
+          "titulo": "Strings",
+          "descricao": "length, charAt, substring, equals x ==, imutabilidade, concatenação, StringBuilder"
+        },
+        {
+          "codigo": "N1-M08",
+          "ordem": 8,
+          "tipo": "NORMAL",
+          "titulo": "Métodos",
+          "descricao": "parâmetros, retorno, void, escopo, passagem por valor, sobrecarga, decomposição de problemas"
+        },
+        {
+          "codigo": "N1-M09",
+          "ordem": 9,
+          "tipo": "NORMAL",
+          "titulo": "Padrões clássicos de lógica",
+          "descricao": "contar, somar, máx/mín, filtrar, buscar, inverter, flag, primos, fatorial, Fibonacci, FizzBuzz, troca de valores"
+        },
+        {
+          "codigo": "N1-BOSS",
+          "ordem": 10,
+          "tipo": "BOSS",
+          "titulo": "Chefe: Guardião da Lógica",
+          "descricao": "10 exercícios sem dicas. Passe com 7 acertos para concluir o nível."
+        }
+      ]
+    },
+    {
+      "codigo": "N2",
+      "ordem": 2,
+      "titulo": "Core Java",
+      "subtitulo": "Orientação a objetos e a biblioteca padrão",
+      "cor": "#38BDF8",
+      "faixa": "Iniciante → Júnior",
+      "modulos": [
+        {
+          "codigo": "N2-M01",
+          "ordem": 1,
+          "tipo": "NORMAL",
+          "titulo": "Classes e objetos",
+          "descricao": "atributos, construtores, this, static x instância, toString, referências, null"
+        },
+        {
+          "codigo": "N2-M02",
+          "ordem": 2,
+          "tipo": "NORMAL",
+          "titulo": "Encapsulamento",
+          "descricao": "private/public/protected, getters/setters, invariantes, imutabilidade, final"
+        },
+        {
+          "codigo": "N2-M03",
+          "ordem": 3,
+          "tipo": "NORMAL",
+          "titulo": "Herança e polimorfismo",
+          "descricao": "extends, super, @Override, upcast/downcast, ligação dinâmica"
+        },
+        {
+          "codigo": "N2-M04",
+          "ordem": 4,
+          "tipo": "NORMAL",
+          "titulo": "Interfaces e classes abstratas",
+          "descricao": "contratos, default methods, abstract, composição x herança"
+        },
+        {
+          "codigo": "N2-M05",
+          "ordem": 5,
+          "tipo": "NORMAL",
+          "titulo": "Exceções",
+          "descricao": "try/catch/finally, checked x unchecked, throw/throws, exceção customizada, try-with-resources, ordem dos catch"
+        },
+        {
+          "codigo": "N2-M06",
+          "ordem": 6,
+          "tipo": "NORMAL",
+          "titulo": "Collections",
+          "descricao": "List/ArrayList/LinkedList, Set, Map/HashMap/TreeMap, Queue/Deque, equals/hashCode, Comparable/Comparator"
+        },
+        {
+          "codigo": "N2-M07",
+          "ordem": 7,
+          "tipo": "NORMAL",
+          "titulo": "Generics, boxing e imutabilidade",
+          "descricao": "generics, wildcards básicos, wrappers, autoboxing, cache de Integer, String pool"
+        },
+        {
+          "codigo": "N2-M08",
+          "ordem": 8,
+          "tipo": "NORMAL",
+          "titulo": "Lambdas, Streams e Optional",
+          "descricao": "interfaces funcionais, map/filter/reduce/collect, groupingBy, Optional, method reference"
+        },
+        {
+          "codigo": "N2-M09",
+          "ordem": 9,
+          "tipo": "NORMAL",
+          "titulo": "Java moderno (17 a 21)",
+          "descricao": "records, enums, switch expressions, pattern matching, sealed, text blocks, var, virtual threads (conceito)"
+        },
+        {
+          "codigo": "N2-M10",
+          "ordem": 10,
+          "tipo": "NORMAL",
+          "titulo": "Algoritmos e complexidade",
+          "descricao": "busca linear e binária, ordenações simples, two pointers, mapa de frequência, recursão, Big-O introdutório"
+        },
+        {
+          "codigo": "N2-M11",
+          "ordem": 11,
+          "tipo": "NORMAL",
+          "titulo": "Problemas de entrevista júnior",
+          "descricao": "palíndromo, anagrama, duplicatas, contagem de caracteres, matrizes, parênteses balanceados"
+        },
+        {
+          "codigo": "N2-BOSS",
+          "ordem": 12,
+          "tipo": "BOSS",
+          "titulo": "Chefe: Mestre dos Objetos",
+          "descricao": "10 exercícios sem dicas. Passe com 7 acertos para concluir o nível."
+        }
+      ]
+    },
+    {
+      "codigo": "N3",
+      "ordem": 3,
+      "titulo": "Backend Júnior",
+      "subtitulo": "Pronto para a primeira vaga",
+      "cor": "#A78BFA",
+      "faixa": "Intermediário (Júnior)",
+      "modulos": [
+        {
+          "codigo": "N3-M01",
+          "ordem": 1,
+          "tipo": "NORMAL",
+          "titulo": "HTTP e REST",
+          "descricao": "verbos, status, idempotência, headers, JSON, contratos, versionamento"
+        },
+        {
+          "codigo": "N3-M02",
+          "ordem": 2,
+          "tipo": "NORMAL",
+          "titulo": "Spring Boot essencial",
+          "descricao": "IoC/DI, beans, estereótipos, camadas, properties/profiles, starters, auto-configuration"
+        },
+        {
+          "codigo": "N3-M03",
+          "ordem": 3,
+          "tipo": "NORMAL",
+          "titulo": "Controllers, DTOs e validação",
+          "descricao": "@RequestBody/@PathVariable/@RequestParam, ResponseEntity, DTO x entidade, Bean Validation, Jackson (setters e construtor vazio)"
+        },
+        {
+          "codigo": "N3-M04",
+          "ordem": 4,
+          "tipo": "NORMAL",
+          "titulo": "JPA e Hibernate",
+          "descricao": "@Entity, @Id/IDENTITY, relacionamentos, LAZY/EAGER, N+1, save x merge, ddl-auto, Flyway, transações básicas"
+        },
+        {
+          "codigo": "N3-M05",
+          "ordem": 5,
+          "tipo": "NORMAL",
+          "titulo": "SQL",
+          "descricao": "SELECT, WHERE, JOIN, GROUP BY/HAVING, subconsultas, índices, ACID, normalização"
+        },
+        {
+          "codigo": "N3-M06",
+          "ordem": 6,
+          "tipo": "NORMAL",
+          "titulo": "Tratamento de erros em APIs",
+          "descricao": "@ControllerAdvice, ProblemDetail, 400/404/409/422/500, mensagens seguras"
+        },
+        {
+          "codigo": "N3-M07",
+          "ordem": 7,
+          "tipo": "NORMAL",
+          "titulo": "Testes",
+          "descricao": "pirâmide, JUnit 5, AAA, Mockito, @WebMvcTest, @DataJpaTest, o que testar"
+        },
+        {
+          "codigo": "N3-M08",
+          "ordem": 8,
+          "tipo": "NORMAL",
+          "titulo": "Git, Maven e ambiente",
+          "descricao": "branches, commits, PR, merge x rebase, .gitignore, segredos e .env, 12-factor, escopos de dependência"
+        },
+        {
+          "codigo": "N3-M09",
+          "ordem": 9,
+          "tipo": "NORMAL",
+          "titulo": "Clean Code",
+          "descricao": "nomes, funções pequenas, comentários, DRY/KISS/YAGNI, code smells, refatoração"
+        },
+        {
+          "codigo": "N3-M10",
+          "ordem": 10,
+          "tipo": "NORMAL",
+          "titulo": "Depuração e leitura de erros",
+          "descricao": "stack trace, logs, bugs reais (inclui os do StreamVerse), reproduzir → isolar → corrigir"
+        },
+        {
+          "codigo": "N3-BOSS",
+          "ordem": 11,
+          "tipo": "BOSS",
+          "titulo": "Chefe: Revisor de Pull Request",
+          "descricao": "10 exercícios sem dicas. Passe com 7 acertos para concluir o nível."
+        }
+      ]
+    },
+    {
+      "codigo": "N4",
+      "ordem": 4,
+      "titulo": "Pleno",
+      "subtitulo": "Qualidade, escala e autonomia",
+      "cor": "#F59E0B",
+      "faixa": "Intermediário → Avançado (Pleno)",
+      "modulos": [
+        {
+          "codigo": "N4-M01",
+          "ordem": 1,
+          "tipo": "NORMAL",
+          "titulo": "SOLID",
+          "descricao": "SRP, OCP, LSP, ISP, DIP aplicados em código"
+        },
+        {
+          "codigo": "N4-M02",
+          "ordem": 2,
+          "tipo": "NORMAL",
+          "titulo": "Padrões de projeto",
+          "descricao": "Strategy, Factory, Builder, Observer, Decorator, Adapter, Singleton e seus problemas"
+        },
+        {
+          "codigo": "N4-M03",
+          "ordem": 3,
+          "tipo": "NORMAL",
+          "titulo": "Concorrência",
+          "descricao": "threads, synchronized, volatile, race condition, deadlock, ExecutorService, CompletableFuture, thread-safety, virtual threads"
+        },
+        {
+          "codigo": "N4-M04",
+          "ordem": 4,
+          "tipo": "NORMAL",
+          "titulo": "Collections e Streams avançados",
+          "descricao": "complexidade das coleções, ConcurrentHashMap, imutáveis, collectors, armadilhas de streams"
+        },
+        {
+          "codigo": "N4-M05",
+          "ordem": 5,
+          "tipo": "NORMAL",
+          "titulo": "Spring avançado",
+          "descricao": "AOP, @Transactional (armadilhas), cache, eventos, @ConfigurationProperties, Actuator, ciclo de vida dos beans"
+        },
+        {
+          "codigo": "N4-M06",
+          "ordem": 6,
+          "tipo": "NORMAL",
+          "titulo": "Segurança",
+          "descricao": "Spring Security, autenticação x autorização, JWT, OAuth2/OIDC básico, OWASP Top 10, SQL injection, CORS/CSRF, BCrypt"
+        },
+        {
+          "codigo": "N4-M07",
+          "ordem": 7,
+          "tipo": "NORMAL",
+          "titulo": "Persistência avançada",
+          "descricao": "isolamento de transações, lock otimista e pessimista, paginação, N+1 e soluções, EXPLAIN e índices, Testcontainers"
+        },
+        {
+          "codigo": "N4-M08",
+          "ordem": 8,
+          "tipo": "NORMAL",
+          "titulo": "Docker e CI/CD",
+          "descricao": "Dockerfile, compose, camadas, pipelines (GitHub Actions/Jenkins), variáveis, ambientes"
+        },
+        {
+          "codigo": "N4-M09",
+          "ordem": 9,
+          "tipo": "NORMAL",
+          "titulo": "Mensageria e integrações",
+          "descricao": "filas, RabbitMQ/Kafka (conceitos), idempotência, retry, REST clients, contratos"
+        },
+        {
+          "codigo": "N4-M10",
+          "ordem": 10,
+          "tipo": "NORMAL",
+          "titulo": "Performance, cache e qualidade",
+          "descricao": "Big-O aplicado, gargalos de API, Redis, estratégias de cache, perfilamento, Sonar, TDD, revisão de código"
+        },
+        {
+          "codigo": "N4-BOSS",
+          "ordem": 11,
+          "tipo": "BOSS",
+          "titulo": "Chefe: Arquiteto de Plantão",
+          "descricao": "10 exercícios sem dicas. Passe com 7 acertos para concluir o nível."
+        }
+      ]
+    },
+    {
+      "codigo": "N5",
+      "ordem": 5,
+      "titulo": "Sênior",
+      "subtitulo": "Arquitetura, sistemas distribuídos e liderança",
+      "cor": "#FB7185",
+      "faixa": "Avançado (Sênior)",
+      "modulos": [
+        {
+          "codigo": "N5-M01",
+          "ordem": 1,
+          "tipo": "NORMAL",
+          "titulo": "JVM por dentro",
+          "descricao": "heap/stack/metaspace, GC (G1, ZGC), classloading, JIT, vazamento de memória, flags básicas"
+        },
+        {
+          "codigo": "N5-M02",
+          "ordem": 2,
+          "tipo": "NORMAL",
+          "titulo": "Concorrência avançada e Java Memory Model",
+          "descricao": "happens-before, locks, atômicos, contenção, estruturas lock-free, virtual threads em profundidade"
+        },
+        {
+          "codigo": "N5-M03",
+          "ordem": 3,
+          "tipo": "NORMAL",
+          "titulo": "Arquitetura",
+          "descricao": "Clean/Hexagonal, DDD (agregados, contextos), monólito modular x microsserviços, trade-offs, ADRs"
+        },
+        {
+          "codigo": "N5-M04",
+          "ordem": 4,
+          "tipo": "NORMAL",
+          "titulo": "Sistemas distribuídos",
+          "descricao": "CAP, consistência eventual, Saga, Outbox, idempotência, ordenação, relógios, \"exactly-once\""
+        },
+        {
+          "codigo": "N5-M05",
+          "ordem": 5,
+          "tipo": "NORMAL",
+          "titulo": "Kafka e mensageria avançada",
+          "descricao": "partições, consumer groups, offsets, rebalanceamento, DLQ, retenção, ordenação e entrega"
+        },
+        {
+          "codigo": "N5-M06",
+          "ordem": 6,
+          "tipo": "NORMAL",
+          "titulo": "Resiliência",
+          "descricao": "timeouts, retry com backoff e jitter, circuit breaker, bulkhead, rate limiting, backpressure, degradação"
+        },
+        {
+          "codigo": "N5-M07",
+          "ordem": 7,
+          "tipo": "NORMAL",
+          "titulo": "Observabilidade",
+          "descricao": "logs estruturados, métricas, tracing distribuído, SLI/SLO, alertas, runbooks, diagnóstico de incidente"
+        },
+        {
+          "codigo": "N5-M08",
+          "ordem": 8,
+          "tipo": "NORMAL",
+          "titulo": "Dados em escala",
+          "descricao": "índices avançados, particionamento, replicação, estratégias de cache, SQL x NoSQL, migrações sem downtime"
+        },
+        {
+          "codigo": "N5-M09",
+          "ordem": 9,
+          "tipo": "NORMAL",
+          "titulo": "Cloud e Kubernetes",
+          "descricao": "AWS essencial (EC2, S3, RDS, IAM, Lambda, API Gateway), contêineres, Kubernetes básico, IaC"
+        },
+        {
+          "codigo": "N5-M10",
+          "ordem": 10,
+          "tipo": "NORMAL",
+          "titulo": "System design",
+          "descricao": "encurtador de URL, rate limiter, fila de pedidos, feed, notificações: decisões e trade-offs"
+        },
+        {
+          "codigo": "N5-M11",
+          "ordem": 11,
+          "tipo": "NORMAL",
+          "titulo": "Liderança técnica",
+          "descricao": "code review, mentoria, estimativas, dívida técnica, incidentes e postmortem, comunicação, uso responsável de IA"
+        },
+        {
+          "codigo": "N5-BOSS",
+          "ordem": 12,
+          "tipo": "BOSS",
+          "titulo": "Chefe: Comitê de Arquitetura",
+          "descricao": "10 exercícios sem dicas. Passe com 7 acertos para concluir o nível."
+        }
+      ]
+    }
+  ]
+}
