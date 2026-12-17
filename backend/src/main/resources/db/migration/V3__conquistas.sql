@@ -1,0 +1,21 @@
+-- Conquistas (doc 03, seção 7). Mantenha sincronizado com o doc.
+insert into conquista (codigo, titulo, descricao, icone) values
+  ('PRIMEIRO_PASSO', 'Primeiro passo', 'Responda o seu primeiro exercício.', 'footprints'),
+  ('CEM_EXERCICIOS', 'Maratonista', 'Responda 100 exercícios.', 'medal'),
+  ('QUINHENTOS', 'Veterano', 'Responda 500 exercícios.', 'award'),
+  ('SEQ_3', 'Pegando o ritmo', 'Estude 3 dias seguidos.', 'flame'),
+  ('SEQ_7', 'Semana de fogo', 'Estude 7 dias seguidos.', 'flame'),
+  ('SEQ_30', 'Hábito de ferro', 'Estude 30 dias seguidos.', 'flame'),
+  ('DEZ_SEGUIDOS', 'Em chamas', 'Acerte 10 exercícios seguidos.', 'zap'),
+  ('SEM_DICAS', 'Sem muletas', 'Conclua um módulo sem usar nenhuma dica.', 'shield-check'),
+  ('RASTREADOR', 'Rastreador', 'Acerte 20 exercícios de saída do código.', 'scan-search'),
+  ('CACADOR_DE_BUGS', 'Caçador de bugs', 'Acerte 20 exercícios de achar o bug.', 'bug'),
+  ('MODULO_1', 'Módulo concluído', 'Conclua o seu primeiro módulo.', 'check-circle'),
+  ('PERFEICAO', 'Perfeição', 'Acerte 5 de 5 em um chefe de módulo.', 'star'),
+  ('RESILIENTE', 'Resiliente', 'Acerte um exercício que você já errou 3 vezes.', 'dumbbell'),
+  ('REVISOR', 'Revisor', 'Acerte 50 itens na revisão.', 'rotate-ccw'),
+  ('NIVEL_1', 'Nível 1 concluído', 'Derrote o chefe do nível 1.', 'trophy'),
+  ('NIVEL_2', 'Nível 2 concluído', 'Derrote o chefe do nível 2.', 'trophy'),
+  ('NIVEL_3', 'Nível 3 concluído', 'Derrote o chefe do nível 3.', 'trophy'),
+  ('NIVEL_4', 'Nível 4 concluído', 'Derrote o chefe do nível 4.', 'trophy'),
+  ('NIVEL_5', 'Nível 5 concluído', 'Derrote o chefe do nível 5.', 'trophy');
