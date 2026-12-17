@@ -6,6 +6,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Optional;
 
 public interface RevisaoItemRepository extends JpaRepository<RevisaoItem, RevisaoItemId> {
 
@@ -13,4 +14,6 @@ public interface RevisaoItemRepository extends JpaRepository<RevisaoItem, Revisa
             Long usuarioId, LocalDate data);
 
     List<RevisaoItem> findByUsuarioIdOrderByProximaRevisao(Long usuarioId);
+
+    Optional<RevisaoItem> findByUsuarioIdAndExercicioCodigo(Long usuarioId, String exercicioCodigo);
 }

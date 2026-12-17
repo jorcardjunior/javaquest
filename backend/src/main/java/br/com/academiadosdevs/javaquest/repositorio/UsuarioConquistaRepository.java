@@ -9,4 +9,6 @@ import java.util.List;
 public interface UsuarioConquistaRepository extends JpaRepository<UsuarioConquista, UsuarioConquistaId> {
 
     List<UsuarioConquista> findByUsuarioIdOrderByObtidaEmDesc(Long usuarioId);
+
+    boolean existsByUsuarioIdAndConquistaCodigo(Long usuarioId, String conquistaCodigo);
 }

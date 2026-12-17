@@ -11,5 +11,7 @@ public interface ExercicioRepository extends JpaRepository<Exercicio, String> {
 
     List<Exercicio> findByModuloCodigoAndBossTrueAndAtivoTrueOrderByOrdem(String moduloCodigo);
 
+    List<Exercicio> findByModuloCodigoAndBossFalseAndAtivoTrueOrderByOrdem(String moduloCodigo);
+
     long countByModuloCodigoAndBossFalseAndAtivoTrue(String moduloCodigo);
 }
