@@ -1,0 +1,87 @@
+### JavaQuest — roteiro da API (Fase 3)
+# Abra este arquivo no VS Code (extensão "REST Client") ou no IntelliJ.
+# Suba o backend com o conteúdo dos exemplos:
+#   set SERVER_PORT=8081 && set APP_CONTEUDO_INCLUIR_EXEMPLOS=true && mvnw spring-boot:run
+# A porta padrão é 8080; troque a URL se estiver usando outra.
+
+### 1. Saúde da API e do banco → 200
+GET http://localhost:8081/api/saude
+
+### 2. Trilha completa: 5 níveis, 56 módulos → 200
+GET http://localhost:8081/api/trilha
+
+### 3. Detalhe do primeiro módulo → 200
+GET http://localhost:8081/api/modulos/N1-M01
+
+### 4. Módulo inexistente → 404 ProblemDetail
+GET http://localhost:8081/api/modulos/ZZZ
+
+### 5. Módulo bloqueado pedindo exercício → 409 ProblemDetail
+GET http://localhost:8081/api/modulos/N1-M02/proximo
+
+### 6. Próximo exercício regular (adaptativo) → 200, sem gabarito
+GET http://localhost:8081/api/modulos/N1-M01/proximo
+
+### 7. Próximo do boss ainda não liberado → 204
+GET http://localhost:8081/api/modulos/N1-M01/proximo?fase=BOSS
+
+### 8. Fase inválida → 400 ProblemDetail
+GET http://localhost:8081/api/modulos/N1-M01/proximo?fase=QUALQUER
+
+### 9. Dica 1 → 200 {"numero":1,"texto":"..."}
+GET http://localhost:8081/api/exercicios/N1-M01-001/dicas/1
+
+### 10. Dica fora do intervalo → 404
+GET http://localhost:8081/api/exercicios/N1-M01-001/dicas/9
+
+### 11. Exercício inexistente → 404
+GET http://localhost:8081/api/exercicios/ZZZ/dicas/1
+
+### 12. Resposta errada → 200, zero XP e item para a revisão (caixa 1, amanhã)
+POST http://localhost:8081/api/exercicios/N1-M01-001/respostas
+Content-Type: application/json
+
+{
+  "resposta": { "id": "A" },
+  "dicasUsadas": 0,
+  "tempoMs": 4200
+}
+
+### 13. Resposta certa com 1 dica → 200, XP com o fator de dicas
+POST http://localhost:8081/api/exercicios/N1-M01-001/respostas
+Content-Type: application/json
+
+{
+  "resposta": { "id": "B" },
+  "dicasUsadas": 1,
+  "tempoMs": 3100
+}
+
+### 14. Resposta com dicas demais → 422 ProblemDetail
+POST http://localhost:8081/api/exercicios/N1-M01-001/respostas
+Content-Type: application/json
+
+{
+  "resposta": { "id": "B" },
+  "dicasUsadas": 9,
+  "tempoMs": 10
+}
+
+### 15. Resposta sem opção → 422 ProblemDetail
+POST http://localhost:8081/api/exercicios/N1-M01-001/respostas
+Content-Type: application/json
+
+{
+  "resposta": {},
+  "dicasUsadas": 0,
+  "tempoMs": 10
+}
+
+### 16. Revisão de hoje (itens vencidos, até 10) → 200
+GET http://localhost:8081/api/revisao/hoje
+
+### 17. Caderno de erros → 200
+GET http://localhost:8081/api/revisao/caderno
+
+### 18. Perfil: XP, nível, sequência e conquistas → 200
+GET http://localhost:8081/api/perfil

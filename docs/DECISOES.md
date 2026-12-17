@@ -84,5 +84,51 @@
   variável de ambiente (`APP_CONTEUDO_INCLUIR_EXEMPLOS=true`) ou `@DynamicPropertySource` no
   teste; o default do `application.properties` continua `false` como manda o doc 05. No
   desenvolvimento local, o backend roda com essa variável para ter os 9 exemplos no banco.
+- 2026-12-17 — F3 — `EstadoModulo` é um `record` aninhado e público dentro de `TrilhaService`
+  (campos: código, disponibilidade, status, respondidos, regulares, acertos, percentual,
+  bossLiberado, bossAprovado/concluído, total/acertos do boss), porque `RespostaService` e
+  `ConquistaService` (conquista `PERFEICAO`) precisam dos mesmos números. Alternativa
+  descartada: DTO em `web/` (criaria dependência de service para web e duplicaria campos).
+- 2026-12-17 — F3 — Boss reprovado só volta **no dia seguinte**: `GET /modulos/{c}/proximo?fase=BOSS`
+  não reentrega boss respondido hoje (`proximoBoss` filtra por último resultado do dia). Doc 03
+  §6.2.4 ("pode tentar de novo no dia seguinte"). Alternativa descartada: contador de tentativas
+  do boss (o doc não define limite por tentativa).
+- 2026-12-17 — F3 — Status do **nível** derivado dos módulos: `CONCLUIDO` se todos concluídos;
+  `EM_ANDAMENTO` se algum em andamento; `DISPONIVEL` se algum disponível; senão `BLOQUEADO`.
+  O doc 03 §6.1 só define estados de módulo; escolhida a derivação mais simples (o doc 04 usa o
+  mesmo campo na tela). Alternativa descartada: não devolver status de nível (quebraria a tela).
+- 2026-12-17 — F3 — `percentualAcerto` é inteiro arredondado para baixo (ex.: 1/2 = 50).
+  Alternativa descartada: decimal com 2 casas (o doc 05 não especifica; inteiro é o mais simples).
+- 2026-12-17 — F3 — `entrouNaRevisao` = o item **existe** no caderno depois da resposta: acerto
+  em item já errado mantém o item e sobe a caixa (doc 03 §6.8), erro (re)abre na caixa 1.
+- 2026-12-17 — F3 — Interpretação das conquistas do doc 03 §7: `REVISOR` = ≥50 acertos em
+  exercícios que o usuário já tinha errado antes; `RESILIENTE` = acerto num exercício com ≥3
+  erros anteriores (qualquer ordenação). Alternativa descartada: contar só a revisão do caderno
+  para o `REVISOR` (o doc diz "itens acertados na revisão", mas não há marcação de "isto foi
+  revisão" na `tentativa`; a leitura por histórico é a única verificável com o esquema atual).
+- 2026-12-17 — F3 — Os exercícios de exemplo **não têm `boss`**, então nenhum módulo conclui
+  pela API com o conteúdo de exemplo (`aprovarBossSeCompleto` devolve `false` quando o módulo
+  não tem boss). O fluxo "responder boss → módulo CONCLUIDO → próximo desbloqueia" é coberto
+  pelo teste `RespostaServiceTest.bossDoModuloConcluiComQuatroDeCincoEDesbloqueiaOProximo`, que
+  cria os 5 boss do módulo no próprio teste. Alternativa descartada: concluir módulo sem boss
+  com 80% dos regulares (contraria o doc 03 §6.2, que exige aprovação no boss) — o conteúdo
+  definitivo (F7–F11) traz os boss de cada módulo.
+- 2026-12-17 — F3 — `dicasDisponiveis` vem de `SeparadorDeGabarito` (`dicas.size()`): o JSON de
+  conteúdo não tem esse campo (doc 03 §6.9 define "3 por exercício", mas o número real é o do
+  arquivo). Alternativa descartada: exigir o campo no validador (mudaria o contrato da F2).
+- 2026-12-17 — F3 — Handler explícito de `MethodArgumentTypeMismatchException` → 400 no
+  `TratadorDeProblemas`: essa exceção **não** implementa `ErrorResponse` no Spring 6/7, então
+  cairia no handler genérico e devolveria 500 para `?fase=QUALQUER`. Confirmado em execução
+  (500 antes, 400 depois).
+- 2026-12-17 — F3 — `RevisaoService` resolve o exercício por
+  `exercicioRepository.findById(item.getExercicioCodigo())` em vez de `item.getExercicio()`: o
+  mapeamento da coluna duplicada (`exercicio_codigo` como FK e como `@IdClass`) devolve `null`
+  na associação.
+- 2026-12-17 — F3 — A suíte de testes **parte de banco limpo** e compartilha o banco de
+  desenvolvimento com o roteiro HTTP: rodar o `roteiro-api.http` (ou o app) antes de `mvnw test`
+  deixa dados commitados e a suíte falha (6 falhas após3 execuções do roteiro). Correção:
+  `docker exec javaquest-pg psql -U postgres -c "DROP SCHEMA javaquest CASCADE;" -c "CREATE SCHEMA javaquest;"`
+  e rodar de novo (o Flyway recria tudo). Alternativa descartada: afrouxar as asserções
+  (violaria R14) ou migrar para Testcontainers agora (fora do escopo da F3).
 
 
