@@ -68,3 +68,20 @@
     }
   }
 }
+
+/* Nó disponível pulsa uma única vez (doc 04, seção 3). */
+@keyframes pulso-uma-vez {
+  0% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.08);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.pulso-uma-vez {
+  animation: pulso-uma-vez 600ms ease-out 1;
+}
