@@ -121,3 +121,29 @@ docker exec javaquest-pg psql -U postgres -d postgres -c "select count(*) from j
 Resultado esperado: `9` (os exercícios de `conteudo/exemplos/`). Repetir o comando depois de
 subir o app de novo: continua `9`.
 
+## API (Fase 3 — motor do jogo)
+
+| Método | Rota | O que faz |
+|---|---|---|
+| GET | `/api/saude` | saúde da API e do banco |
+| GET | `/api/trilha` | 5 níveis com os módulos e o status de cada um |
+| GET | `/api/modulos/{codigo}` | detalhe do módulo (respondidos, percentual, boss) |
+| GET | `/api/modulos/{codigo}/proximo?fase=NORMAL` | próximo exercício (204 se não houver, 409 se bloqueado) |
+| GET | `/api/exercicios/{codigo}/dicas/{numero}` | dica 1 a 3 do exercício |
+| POST | `/api/exercicios/{codigo}/respostas` | corrige, dá XP e devolve `respostaCorreta`/`explicacao` |
+| GET | `/api/revisao/hoje` | até 10 itens vencidos, mais antigos primeiro |
+| GET | `/api/revisao/caderno` | todos os itens em revisão (caixa e próxima revisão) |
+| GET | `/api/perfil` | XP, nível, sequência, meta diária e conquistas |
+
+Roteiro completo (18 requisições) em `docs/roteiro-api.http`: abra o arquivo no VS Code
+(extensão REST Client) ou no IntelliJ com o backend em `APP_CONTEUDO_INCLUIR_EXEMPLOS=true`.
+
+Os testes de integração partem de **banco limpo** e compartilham o banco de desenvolvimento
+com o app. Depois de usar a API, se `mvnw test` falhar com dados que sobraram, resete:
+
+```powershell
+docker exec javaquest-pg psql -U postgres -c "DROP SCHEMA javaquest CASCADE;" -c "CREATE SCHEMA javaquest;"
+```
+
+O Flyway recria o esquema na próxima subida (app ou testes).
+
