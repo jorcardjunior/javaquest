@@ -41,7 +41,7 @@ public class RevisaoItem {
     @Column(name = "proxima_revisao", nullable = false)
     private LocalDate proximaRevisao;
 
-    protected RevisaoItem() {
+    public RevisaoItem() {
     }
 
     public Long getUsuarioId() {

@@ -1,0 +1,202 @@
+package br.com.academiadosdevs.javaquest.servico;
+
+import br.com.academiadosdevs.javaquest.dominio.Exercicio;
+import br.com.academiadosdevs.javaquest.dominio.RevisaoItem;
+import br.com.academiadosdevs.javaquest.dominio.Tentativa;
+import br.com.academiadosdevs.javaquest.dominio.Usuario;
+import br.com.academiadosdevs.javaquest.regras.RespostaInvalidaException;
+import br.com.academiadosdevs.javaquest.repositorio.ExercicioRepository;
+import br.com.academiadosdevs.javaquest.repositorio.RevisaoItemRepository;
+import br.com.academiadosdevs.javaquest.repositorio.TentativaRepository;
+import br.com.academiadosdevs.javaquest.repositorio.UsuarioRepository;
+import br.com.academiadosdevs.javaquest.web.RespostaRequest;
+import br.com.academiadosdevs.javaquest.web.ResultadoDto;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.test.context.DynamicPropertyRegistry;
+import org.springframework.test.context.DynamicPropertySource;
+import org.springframework.transaction.annotation.Transactional;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
+
+import java.time.LocalDate;
+import java.time.ZoneId;
+import java.util.List;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+/**
+ * Fluxo completo de resposta: correção, XP, streak, revisão e progresso.
+ */
+@SpringBootTest
+@Transactional
+class RespostaServiceTest {
+
+    private static final ZoneId ZONA = ZoneId.of("America/Sao_Paulo");
+    private static final String EXERCICIO = "N1-M01-001";
+    private static final String EXERCICIO_2 = "N1-M01-002";
+
+    @DynamicPropertySource
+    static void ligarExemplos(DynamicPropertyRegistry registro) {
+        registro.add("app.conteudo.incluir-exemplos", () -> "true");
+    }
+
+    private final ObjectMapper mapper = new ObjectMapper();
+
+    @Autowired
+    private RespostaService respostaService;
+
+    @Autowired
+    private ExercicioRepository exercicioRepository;
+
+    @Autowired
+    private TentativaRepository tentativaRepository;
+
+    @Autowired
+    private RevisaoItemRepository revisaoItemRepository;
+
+    @Autowired
+    private UsuarioRepository usuarioRepository;
+
+    @Test
+    void respostaErradaNaoDaXpEVaiParaARevisao() {
+        ResultadoDto resultado = respostaService.responder(EXERCICIO, enviar("A", 0));
+
+        assertFalse(resultado.correto());
+        assertEquals(0, resultado.xpGanho());
+        assertEquals(0, resultado.xpTotal());
+        assertEquals(1, resultado.nivelJogador());
+        assertFalse(resultado.subiuDeNivel());
+        assertEquals(1, resultado.streakAtual());
+        assertTrue(resultado.entrouNaRevisao());
+        assertFalse(resultado.moduloConcluido());
+        assertFalse(resultado.bossLiberado());
+
+        assertNotNull(resultado.respostaCorreta(), "a resposta certa so sai depois de responder");
+        assertEquals("B", resultado.respostaCorreta().id());
+        assertFalse(resultado.explicacao().isBlank());
+
+        assertEquals(1, resultado.conquistasNovas().size());
+        assertEquals("PRIMEIRO_PASSO", resultado.conquistasNovas().get(0).codigo());
+
+        RevisaoItem item = revisaoItemRepository
+                .findByUsuarioIdAndExercicioCodigo(1L, EXERCICIO).orElseThrow();
+        assertEquals(1, item.getCaixa());
+        assertEquals(LocalDate.now(ZONA).plusDays(1), item.getProximaRevisao());
+
+        List<Tentativa> tentativas = tentativaRepository
+                .findByUsuarioIdAndExercicioCodigoOrderByCriadoEmDesc(1L, EXERCICIO);
+        assertEquals(1, tentativas.size());
+        assertFalse(tentativas.get(0).isCorreto());
+        assertTrue(tentativas.get(0).isPrimeiraTentativa());
+    }
+
+    @Test
+    void respostaCertaNaPrimeiraTentativaGanhaXp() {
+        ResultadoDto resultado = respostaService.responder(EXERCICIO, enviar(respostaCerta(EXERCICIO), 0));
+
+        assertTrue(resultado.correto());
+        assertEquals(11, resultado.xpGanho(), "10 x 1,1 de streak");
+        assertEquals(11, resultado.xpTotal());
+        assertEquals(1, resultado.streakAtual());
+        assertFalse(resultado.entrouNaRevisao());
+        assertFalse(resultado.moduloConcluido());
+        assertFalse(resultado.bossLiberado(), "falta o segundo regular");
+        assertTrue(revisaoItemRepository.findByUsuarioIdAndExercicioCodigo(1L, EXERCICIO).isEmpty());
+    }
+
+    @Test
+    void bossLiberaDepoisDeTodosRegularesCom80PorCento() {
+        respostaService.responder(EXERCICIO, enviar(respostaCerta(EXERCICIO), 0));
+        ResultadoDto segundo = respostaService.responder(EXERCICIO_2, enviar(respostaCerta(EXERCICIO_2), 0));
+
+        assertTrue(segundo.correto());
+        assertTrue(segundo.bossLiberado(), "2 de 2 corretos = 100%");
+        assertTrue(segundo.xpGanho() > 0);
+        assertEquals(11 + segundo.xpGanho(), segundo.xpTotal());
+    }
+
+    @Test
+    void bossSoLiberaComTodosRegularesRespondidos() {
+        respostaService.responder(EXERCICIO, enviar("A", 0));
+
+        assertFalse(respostaService.responder(EXERCICIO_2, enviar("A", 0)).bossLiberado(),
+                "errou o segundo: 50% < 80%");
+    }
+
+    @Test
+    void formatoInvalidoRetorna422() {
+        assertThrows(RespostaInvalidaException.class,
+                () -> respostaService.responder(EXERCICIO, new RespostaRequest(null, 0, null)));
+        assertThrows(RespostaInvalidaException.class,
+                () -> respostaService.responder(EXERCICIO,
+                        new RespostaRequest(new RespostaRequest.RespostaCampo(null, null), 5, null)));
+        assertThrows(RespostaInvalidaException.class,
+                () -> respostaService.responder(EXERCICIO,
+                        new RespostaRequest(new RespostaRequest.RespostaCampo(null, List.of(0, 1)), 0, null)));
+        assertTrue(tentativaRepository.findAll().isEmpty(), "nada pode ser gravado em 422");
+    }
+
+    @Test
+    void exercicioInexistenteRetorna404() {
+        assertThrows(NaoEncontradoException.class,
+                () -> respostaService.responder("ZZZ-999", enviar("A", 0)));
+    }
+
+    @Test
+    void streakDeOntemIncrementaEUsaFatorNoXp() {
+        Usuario usuario = usuarioRepository.findById(1L).orElseThrow();
+        usuario.setStreakAtual(3);
+        usuario.setMaiorStreak(3);
+        usuario.setUltimoDiaEstudo(LocalDate.now(ZONA).minusDays(1));
+        usuarioRepository.save(usuario);
+
+        ResultadoDto resultado = respostaService.responder(EXERCICIO, enviar(respostaCerta(EXERCICIO), 0));
+
+        assertEquals(4, resultado.streakAtual());
+        assertEquals(4, usuario.getMaiorStreak());
+        assertEquals(14, resultado.xpGanho(), "10 x 1,4 de streak");
+        assertEquals(1, resultado.nivelJogador());
+    }
+
+    @Test
+    void acertoEmItemRevisadoSobeDeCaixa() {
+        respostaService.responder(EXERCICIO, enviar("A", 0));
+        ResultadoDto segundo = respostaService.responder(EXERCICIO, enviar(respostaCerta(EXERCICIO), 0));
+
+        assertTrue(segundo.correto());
+        assertTrue(segundo.entrouNaRevisao(), "item continua na revisao, subiu de caixa");
+        assertEquals(5, segundo.xpGanho(), "segunda tentativa: metade do base");
+
+        RevisaoItem item = revisaoItemRepository
+                .findByUsuarioIdAndExercicioCodigo(1L, EXERCICIO).orElseThrow();
+        assertEquals(2, item.getCaixa());
+        assertEquals(LocalDate.now(ZONA).plusDays(3), item.getProximaRevisao());
+    }
+
+    @Test
+    void dicaReduzXP() {
+        ResultadoDto comDica = respostaService.responder(EXERCICIO, enviar(respostaCerta(EXERCICIO), 1));
+
+        assertEquals(8, comDica.xpGanho(), "10 x 0,75 x 1,1");
+    }
+
+    private RespostaRequest enviar(String id, int dicasUsadas) {
+        return new RespostaRequest(new RespostaRequest.RespostaCampo(id, null), dicasUsadas, 1500);
+    }
+
+    private String respostaCerta(String codigoExercicio) {
+        try {
+            Exercicio exercicio = exercicioRepository.findById(codigoExercicio).orElseThrow();
+            JsonNode gabarito = mapper.readTree(exercicio.getGabarito());
+            return gabarito.path("respostaCorreta").asString();
+        } catch (Exception e) {
+            throw new IllegalStateException("nao consegui ler o gabarito de " + codigoExercicio, e);
+        }
+    }
+}

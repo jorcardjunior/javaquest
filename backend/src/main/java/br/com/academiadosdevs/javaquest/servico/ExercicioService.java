@@ -12,12 +12,15 @@ import br.com.academiadosdevs.javaquest.web.DicaDto;
 import br.com.academiadosdevs.javaquest.web.ExercicioDto;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import tools.jackson.core.JacksonException;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 
+import java.time.LocalDate;
+import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -45,15 +48,18 @@ public class ExercicioService {
     private final TrilhaService trilhaService;
     private final UsuarioAtual usuarioAtual;
     private final ObjectMapper mapper = new ObjectMapper();
+    private final ZoneId zona;
 
     public ExercicioService(ExercicioRepository exercicioRepository,
                             TentativaRepository tentativaRepository,
                             TrilhaService trilhaService,
-                            UsuarioAtual usuarioAtual) {
+                            UsuarioAtual usuarioAtual,
+                            @Value("${app.fuso:America/Sao_Paulo}") String fuso) {
         this.exercicioRepository = exercicioRepository;
         this.tentativaRepository = tentativaRepository;
         this.trilhaService = trilhaService;
         this.usuarioAtual = usuarioAtual;
+        this.zona = ZoneId.of(fuso);
     }
 
     /**
@@ -79,10 +85,14 @@ public class ExercicioService {
         if (!estado.bossLiberado()) {
             return Optional.empty();
         }
-        Set<String> respondidos = exerciciosRespondidos(codigoModulo);
+        // Boss respondido hoje não é servido de novo: quem reprovou tenta no dia seguinte.
+        LocalDate hoje = LocalDate.now(zona);
+        Map<String, Tentativa> ultimas = ultimasPorExercicio(codigoModulo);
         for (Exercicio exercicio
                 : exercicioRepository.findByModuloCodigoAndBossTrueAndAtivoTrueOrderByOrdem(codigoModulo)) {
-            if (!respondidos.contains(exercicio.getCodigo())) {
+            Tentativa ultima = ultimas.get(exercicio.getCodigo());
+            if (ultima == null
+                    || ultima.getCriadoEm().atZoneSameInstant(zona).toLocalDate().isBefore(hoje)) {
                 return Optional.of(montarDto(exercicio));
             }
         }
@@ -150,15 +160,16 @@ public class ExercicioService {
         return outros.size();
     }
 
-    private Set<String> exerciciosRespondidos(String codigoModulo) {
-        Set<String> respondidos = new HashSet<>();
+    /** Última tentativa de cada exercício do módulo (a mais recente vence). */
+    private Map<String, Tentativa> ultimasPorExercicio(String codigoModulo) {
+        Map<String, Tentativa> ultimas = new HashMap<>();
         for (Tentativa tentativa : tentativaRepository.findByUsuarioIdOrderByCriadoEmAscIdAsc(usuarioAtual.id())) {
             Exercicio exercicio = tentativa.getExercicio();
             if (exercicio.getModulo().getCodigo().equals(codigoModulo)) {
-                respondidos.add(exercicio.getCodigo());
+                ultimas.put(exercicio.getCodigo(), tentativa);
             }
         }
-        return respondidos;
+        return ultimas;
     }
 
     /**
