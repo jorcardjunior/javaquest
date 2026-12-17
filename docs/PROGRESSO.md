@@ -35,7 +35,11 @@
 ## Plano da sessão atual
 
 1. ~~F0~~, ~~F1~~ e ~~F2~~ concluídas.
-2. F3: regras puras do jogo, services, controllers e `docs/roteiro-api.http`.
+2. F3: (a) regras puras em `regras/` — `CalculadoraXp`, `NivelDoJogador`, `RegrasDeStreak`,
+   `CaixasLeitner`, `SeletorDeProximoExercicio`, `RegrasDeDesbloqueio`, `AvaliadorDeResposta`,
+   cada uma com teste; (b) `UsuarioAtual` + DTOs `record` do doc 05; (c) services
+   (`Trilha`, `Exercicio`, `Resposta`, `Revisao`, `Perfil`, `Conquista`); (d) controllers finos +
+   `ProblemDetail`; (e) `docs/roteiro-api.http` de ponta a ponta.
 3. F4: base do frontend, design system e trilha.
 
 ## Log de sessões
