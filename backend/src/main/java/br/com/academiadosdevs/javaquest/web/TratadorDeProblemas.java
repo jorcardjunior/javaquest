@@ -12,6 +12,7 @@ import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.web.ErrorResponse;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 
 import java.net.URI;
 
@@ -61,26 +62,38 @@ public class TratadorDeProblemas {
                 "Corpo da requisicao invalido.");
     }
 
+    @ExceptionHandler(MethodArgumentTypeMismatchException.class)
+    public ProblemDetail parametroInvalido(MethodArgumentTypeMismatchException e) {
+        log.warn("Respondendo 400: parametro invalido '{}'", e.getName());
+        return problema(HttpStatus.BAD_REQUEST, "Requisicao invalida",
+                "urn:javaquest:problema:requisicao-invalida",
+                "Valor invalido para o parametro '" + e.getName() + "'.");
+    }
+
     /**
-     * Qualquer outra exceção vira ProblemDetail. Se a exceção já tem status
-     * HTTP (404 de recurso inexistente, 405, 415…), o status é preservado.
+     * Qualquer outra exceção vira ProblemDetail. Se a exceção (ou alguma das
+     * suas causas) já tem status HTTP (404, 405, 415, parâmetro inválido…),
+     * o status é preservado.
      */
     @ExceptionHandler(Exception.class)
     public ProblemDetail erroInesperado(Exception e) {
         HttpStatus status = HttpStatus.INTERNAL_SERVER_ERROR;
-        if (e instanceof ErrorResponse resposta
-                && resposta.getStatusCode().value() >= 400
-                && resposta.getStatusCode().value() < 600) {
-            status = HttpStatus.valueOf(resposta.getStatusCode().value());
+        Throwable causa = e;
+        while (causa != null && causa.getCause() != causa) {
+            if (causa instanceof ErrorResponse resposta
+                    && resposta.getStatusCode().value() >= 400
+                    && resposta.getStatusCode().value() < 600) {
+                status = HttpStatus.valueOf(resposta.getStatusCode().value());
+                break;
+            }
+            causa = causa.getCause();
         }
         log.error("Erro nao tratado ({}): {}", status.value(), e.getMessage(), e);
-        String detalhe = status == HttpStatus.INTERNAL_SERVER_ERROR
-                ? "Erro interno. Tente novamente."
-                : "Requisicao invalida.";
-        return problema(status, status == HttpStatus.INTERNAL_SERVER_ERROR
-                        ? "Erro interno" : "Requisicao invalida",
-                "urn:javaquest:problema:" + (status == HttpStatus.INTERNAL_SERVER_ERROR
-                        ? "erro-interno" : "requisicao-invalida"), detalhe);
+        boolean interno = status == HttpStatus.INTERNAL_SERVER_ERROR;
+        String detalhe = interno ? "Erro interno. Tente novamente." : "Requisicao invalida.";
+        return problema(status, interno ? "Erro interno" : "Requisicao invalida",
+                "urn:javaquest:problema:" + (interno ? "erro-interno" : "requisicao-invalida"),
+                detalhe);
     }
 
     private ProblemDetail problema(HttpStatus status, String titulo, String tipo, String detalhe) {
