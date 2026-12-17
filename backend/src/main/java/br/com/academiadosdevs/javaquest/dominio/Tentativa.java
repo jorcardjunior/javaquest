@@ -56,7 +56,7 @@ public class Tentativa {
     @Column(name = "criado_em", nullable = false)
     private OffsetDateTime criadoEm;
 
-    protected Tentativa() {
+    public Tentativa() {
     }
 
     public Long getId() {

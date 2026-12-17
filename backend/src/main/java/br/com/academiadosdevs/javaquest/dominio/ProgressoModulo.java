@@ -41,7 +41,7 @@ public class ProgressoModulo {
     @Column(name = "concluido_em")
     private OffsetDateTime concluidoEm;
 
-    protected ProgressoModulo() {
+    public ProgressoModulo() {
     }
 
     public Long getUsuarioId() {
