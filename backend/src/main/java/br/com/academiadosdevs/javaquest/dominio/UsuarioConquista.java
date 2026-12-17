@@ -38,7 +38,7 @@ public class UsuarioConquista {
     @Column(name = "obtida_em", nullable = false)
     private OffsetDateTime obtidaEm;
 
-    protected UsuarioConquista() {
+    public UsuarioConquista() {
     }
 
     public Long getUsuarioId() {

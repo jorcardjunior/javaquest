@@ -62,6 +62,14 @@ public class TrilhaService {
     }
 
     /**
+     * Estado de todos os módulos para o usuário atual (usado por outros serviços).
+     */
+    @Transactional(readOnly = true)
+    public Map<String, EstadoModulo> estadosDoUsuario() {
+        return estadosPorModulo(usuarioAtual.id());
+    }
+
+    /**
      * Estado de um módulo para o usuário atual.
      *
      * @throws NaoEncontradoException se o módulo não existe
