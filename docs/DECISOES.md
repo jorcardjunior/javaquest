@@ -35,4 +35,18 @@
   `servico` (services e exceções de domínio); `dominio` e `repositorio` serão criados na F1.
   Motivo: o docs/ não define pacotes; escolhido o mais simples, com termos técnicos em inglês
   (R10).
+- 2026-12-16 — F1 — Chaves compostas (`progresso_modulo`, `revisao_item`, `usuario_conquista`)
+  mapeadas com `@IdClass` + campos básicos (`usuarioId`, `moduloCodigo`, …) e `@ManyToOne`
+  **somente leitura** (`insertable = false, updatable = false`). Alternativa descartada:
+  `@EmbeddedId` (consultas do Spring Data ficariam mais verbosas).
+- 2026-12-16 — F1 — Colunas `jsonb` (`exercicio.publico`, `exercicio.gabarito`,
+  `tentativa.resposta`) mapeadas como `String` com `@JdbcTypeCode(SqlTypes.JSON)`, como manda o
+  doc 05. O `ddl-auto=validate` passou com essas colunas (Hibernate 7.4 + PostgreSQLDialect).
+- 2026-12-16 — F1 — Derivação de query do Spring Data: `findAllByOrdem()` foi rejeitada na subida
+  do contexto ("Method expects at least 1 arguments"); corrigido para `findAllByOrderByOrdem()`.
+  Nenhum teste foi alterado ou desativado.
+- 2026-12-16 — F1 — Migrações copiadas de `docs/sql/` para
+  `backend/src/main/resources/db/migration/` com hash idêntico ao original (verificado com
+  `Get-FileHash`). Nenhuma linha de SQL foi editada.
+
 
