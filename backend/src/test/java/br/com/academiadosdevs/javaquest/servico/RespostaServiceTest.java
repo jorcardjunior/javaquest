@@ -1,11 +1,15 @@
 package br.com.academiadosdevs.javaquest.servico;
 
 import br.com.academiadosdevs.javaquest.dominio.Exercicio;
+import br.com.academiadosdevs.javaquest.dominio.Modulo;
 import br.com.academiadosdevs.javaquest.dominio.RevisaoItem;
+import br.com.academiadosdevs.javaquest.dominio.StatusModulo;
 import br.com.academiadosdevs.javaquest.dominio.Tentativa;
+import br.com.academiadosdevs.javaquest.dominio.TipoExercicio;
 import br.com.academiadosdevs.javaquest.dominio.Usuario;
 import br.com.academiadosdevs.javaquest.regras.RespostaInvalidaException;
 import br.com.academiadosdevs.javaquest.repositorio.ExercicioRepository;
+import br.com.academiadosdevs.javaquest.repositorio.ModuloRepository;
 import br.com.academiadosdevs.javaquest.repositorio.RevisaoItemRepository;
 import br.com.academiadosdevs.javaquest.repositorio.TentativaRepository;
 import br.com.academiadosdevs.javaquest.repositorio.UsuarioRepository;
@@ -62,6 +66,12 @@ class RespostaServiceTest {
 
     @Autowired
     private UsuarioRepository usuarioRepository;
+
+    @Autowired
+    private ModuloRepository moduloRepository;
+
+    @Autowired
+    private TrilhaService trilhaService;
 
     @Test
     void respostaErradaNaoDaXpEVaiParaARevisao() {
@@ -184,6 +194,49 @@ class RespostaServiceTest {
         ResultadoDto comDica = respostaService.responder(EXERCICIO, enviar(respostaCerta(EXERCICIO), 1));
 
         assertEquals(8, comDica.xpGanho(), "10 x 0,75 x 1,1");
+    }
+
+    @Test
+    void bossDoModuloConcluiComQuatroDeCincoEDesbloqueiaOProximo() {
+        criarBossDoModulo(5);
+
+        respostaService.responder(EXERCICIO, enviar(respostaCerta(EXERCICIO), 0));
+        assertTrue(respostaService.responder(EXERCICIO_2, enviar(respostaCerta(EXERCICIO_2), 0))
+                .bossLiberado(), "regulares com 100% liberam o boss");
+
+        ResultadoDto ultimo = null;
+        for (int i = 1; i <= 5; i++) {
+            String escolha = i <= 4 ? "B" : "A";
+            ultimo = respostaService.responder("N1-M01-B0" + i, enviar(escolha, 0));
+        }
+
+        assertNotNull(ultimo);
+        assertTrue(ultimo.moduloConcluido(), "4 de 5 no boss aprova o modulo");
+        assertTrue(ultimo.xpGanho() >= 50, "inclui o bonus de modulo concluido");
+        assertEquals(StatusModulo.CONCLUIDO, trilhaService.estadoDoModulo("N1-M01").status());
+        assertTrue(trilhaService.estadoDoModulo("N1-M02").disponivel(),
+                "modulo seguinte so desbloqueia com o anterior concluido");
+        assertTrue(trilhaService.estadoDoModulo("N1-M02").disponivel()
+                && !trilhaService.estadoDoModulo("N1-M02").concluido());
+    }
+
+    private void criarBossDoModulo(int quantidade) {
+        Modulo modulo = moduloRepository.findById("N1-M01").orElseThrow();
+        for (int i = 1; i <= quantidade; i++) {
+            Exercicio boss = new Exercicio();
+            boss.setCodigo("N1-M01-B0" + i);
+            boss.setModulo(modulo);
+            boss.setOrdem(10 + i);
+            boss.setTipo(TipoExercicio.MULTIPLA_ESCOLHA);
+            boss.setDificuldade((short) 1);
+            boss.setBoss(true);
+            boss.setPublico("{\"enunciado\":\"boss " + i + "\",\"opcoes\":["
+                    + "{\"id\":\"A\",\"texto\":\"a\"},{\"id\":\"B\",\"texto\":\"b\"}],"
+                    + "\"dicasDisponiveis\":0,\"conceitos\":[\"boss\"]}");
+            boss.setGabarito("{\"respostaCorreta\":\"B\",\"explicacao\":\"ok\"}");
+            boss.setAtivo(true);
+            exercicioRepository.save(boss);
+        }
     }
 
     private RespostaRequest enviar(String id, int dicasUsadas) {
