@@ -1,0 +1,247 @@
+package br.com.academiadosdevs.javaquest.servico;
+
+import br.com.academiadosdevs.javaquest.dominio.Exercicio;
+import br.com.academiadosdevs.javaquest.dominio.Tentativa;
+import br.com.academiadosdevs.javaquest.regras.SeletorDeProximoExercicio;
+import br.com.academiadosdevs.javaquest.regras.SeletorDeProximoExercicio.Alvo;
+import br.com.academiadosdevs.javaquest.regras.SeletorDeProximoExercicio.Candidato;
+import br.com.academiadosdevs.javaquest.repositorio.ExercicioRepository;
+import br.com.academiadosdevs.javaquest.repositorio.TentativaRepository;
+import br.com.academiadosdevs.javaquest.servico.TrilhaService.EstadoModulo;
+import br.com.academiadosdevs.javaquest.web.DicaDto;
+import br.com.academiadosdevs.javaquest.web.ExercicioDto;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
+
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
+
+/**
+ * Serve o próximo exercício, as dicas e o DTO público de um exercício
+ * (doc 05, seção 4). O gabarito só sai por aqui depois da resposta.
+ */
+@Service
+public class ExercicioService {
+
+    private static final Logger log = LoggerFactory.getLogger(ExercicioService.class);
+
+    /** Fase pedida em {@code GET /api/modulos/{codigo}/proximo?fase=}. */
+    public enum Fase {
+        NORMAL, BOSS
+    }
+
+    private final ExercicioRepository exercicioRepository;
+    private final TentativaRepository tentativaRepository;
+    private final TrilhaService trilhaService;
+    private final UsuarioAtual usuarioAtual;
+    private final ObjectMapper mapper = new ObjectMapper();
+
+    public ExercicioService(ExercicioRepository exercicioRepository,
+                            TentativaRepository tentativaRepository,
+                            TrilhaService trilhaService,
+                            UsuarioAtual usuarioAtual) {
+        this.exercicioRepository = exercicioRepository;
+        this.tentativaRepository = tentativaRepository;
+        this.trilhaService = trilhaService;
+        this.usuarioAtual = usuarioAtual;
+    }
+
+    /**
+     * Próximo exercício do módulo.
+     *
+     * <p>Modulo bloqueado: exceção (409). Boss não liberado, boss já respondido
+     * ou nenhum candidato regular: vazio (204).</p>
+     */
+    @Transactional(readOnly = true)
+    public Optional<ExercicioDto> proximo(String codigoModulo, Fase fase) {
+        EstadoModulo estado = trilhaService.estadoDoModulo(codigoModulo);
+        if (!estado.disponivel()) {
+            log.info("Proximo recusado: modulo {} esta {}", codigoModulo, estado.status());
+            throw new ModuloBloqueadoException("Modulo bloqueado. Conclua o modulo anterior.");
+        }
+        if (fase == Fase.BOSS) {
+            return proximoBoss(codigoModulo, estado);
+        }
+        return proximoRegular(codigoModulo);
+    }
+
+    private Optional<ExercicioDto> proximoBoss(String codigoModulo, EstadoModulo estado) {
+        if (!estado.bossLiberado()) {
+            return Optional.empty();
+        }
+        Set<String> respondidos = exerciciosRespondidos(codigoModulo);
+        for (Exercicio exercicio
+                : exercicioRepository.findByModuloCodigoAndBossTrueAndAtivoTrueOrderByOrdem(codigoModulo)) {
+            if (!respondidos.contains(exercicio.getCodigo())) {
+                return Optional.of(montarDto(exercicio));
+            }
+        }
+        return Optional.empty();
+    }
+
+    private Optional<ExercicioDto> proximoRegular(String codigoModulo) {
+        List<Exercicio> regulares =
+                exercicioRepository.findByModuloCodigoAndBossFalseAndAtivoTrueOrderByOrdem(codigoModulo);
+        if (regulares.isEmpty()) {
+            return Optional.empty();
+        }
+
+        Set<String> codigosDoModulo = new HashSet<>();
+        for (Exercicio exercicio : regulares) {
+            codigosDoModulo.add(exercicio.getCodigo());
+        }
+
+        List<Tentativa> tentativas = new ArrayList<>();
+        for (Tentativa tentativa : tentativaRepository.findByUsuarioIdOrderByCriadoEmAscIdAsc(usuarioAtual.id())) {
+            if (codigosDoModulo.contains(tentativa.getExercicio().getCodigo())) {
+                tentativas.add(tentativa);
+            }
+        }
+
+        Map<String, Boolean> ultimoResultado = new HashMap<>();
+        Map<String, Integer> ultimaPosicao = new HashMap<>();
+        Alvo alvo = Alvo.inicial();
+        for (int i = 0; i < tentativas.size(); i++) {
+            Tentativa tentativa = tentativas.get(i);
+            String codigo = tentativa.getExercicio().getCodigo();
+            ultimoResultado.put(codigo, tentativa.isCorreto());
+            ultimaPosicao.put(codigo, i);
+            alvo = alvo.avancar(tentativa.isCorreto());
+        }
+
+        List<Candidato> candidatos = new ArrayList<>();
+        for (Exercicio exercicio : regulares) {
+            String codigo = exercicio.getCodigo();
+            Candidato candidato = new Candidato(codigo, exercicio.getDificuldade(), exercicio.getOrdem());
+            Boolean ultimo = ultimoResultado.get(codigo);
+            if (ultimo == null) {
+                candidatos.add(candidato);
+            } else if (!ultimo && outrosExerciciosRespondidosDesde(tentativas, ultimaPosicao.get(codigo)) >= 2) {
+                candidatos.add(candidato);
+            }
+        }
+
+        Optional<Candidato> escolhido = SeletorDeProximoExercicio.escolher(candidatos, alvo.valor());
+        if (escolhido.isEmpty()) {
+            log.debug("Sem proximo regular no modulo {} (alvo {})", codigoModulo, alvo.valor());
+            return Optional.empty();
+        }
+        Exercicio exercicio = exercicioRepository.findById(escolhido.get().codigo())
+                .orElseThrow(() -> new NaoEncontradoException("Exercicio nao encontrado."));
+        return Optional.of(montarDto(exercicio));
+    }
+
+    /** Exercícios diferentes (≠ do candidato) respondidos depois da última resposta dele. */
+    private int outrosExerciciosRespondidosDesde(List<Tentativa> tentativas, int posicao) {
+        Set<String> outros = new HashSet<>();
+        for (int i = posicao + 1; i < tentativas.size(); i++) {
+            outros.add(tentativas.get(i).getExercicio().getCodigo());
+        }
+        return outros.size();
+    }
+
+    private Set<String> exerciciosRespondidos(String codigoModulo) {
+        Set<String> respondidos = new HashSet<>();
+        for (Tentativa tentativa : tentativaRepository.findByUsuarioIdOrderByCriadoEmAscIdAsc(usuarioAtual.id())) {
+            Exercicio exercicio = tentativa.getExercicio();
+            if (exercicio.getModulo().getCodigo().equals(codigoModulo)) {
+                respondidos.add(exercicio.getCodigo());
+            }
+        }
+        return respondidos;
+    }
+
+    /**
+     * Texto da dica {@code numero} (1 a 3), uma por vez.
+     *
+     * @throws NaoEncontradoException se o exercício ou a dica não existem
+     */
+    @Transactional(readOnly = true)
+    public DicaDto dica(String codigoExercicio, int numero) {
+        Exercicio exercicio = exercicioRepository.findById(codigoExercicio)
+                .orElseThrow(() -> new NaoEncontradoException("Exercicio nao encontrado."));
+        int disponiveis = lerPublico(exercicio).path("dicasDisponiveis").asInt(0);
+        if (numero < 1 || numero > disponiveis) {
+            throw new NaoEncontradoException("Dica nao encontrada.");
+        }
+        JsonNode gabarito = lerJson(exercicio.getGabarito(), exercicio.getCodigo());
+        JsonNode dicas = gabarito.path("dicas");
+        if (!dicas.isArray() || dicas.size() < numero) {
+            throw new NaoEncontradoException("Dica nao encontrada.");
+        }
+        return new DicaDto(numero, dicas.get(numero - 1).asString());
+    }
+
+    /**
+     * DTO público do exercício: só o que está em {@code publico}.
+     * O gabarito (resposta, explicação, dicas) não entra aqui.
+     */
+    public ExercicioDto montarDto(Exercicio exercicio) {
+        JsonNode publico = lerPublico(exercicio);
+        return new ExercicioDto(
+                exercicio.getCodigo(),
+                exercicio.getTipo(),
+                exercicio.getDificuldade(),
+                exercicio.isBoss(),
+                texto(publico, "enunciado"),
+                texto(publico, "codigoFonte"),
+                texto(publico, "trecho"),
+                texto(publico, "linguagem"),
+                opcoes(publico),
+                textos(publico, "linhas"),
+                publico.path("dicasDisponiveis").asInt(0),
+                textos(publico, "conceitos"));
+    }
+
+    private JsonNode lerPublico(Exercicio exercicio) {
+        return lerJson(exercicio.getPublico(), exercicio.getCodigo());
+    }
+
+    private JsonNode lerJson(String json, String codigoExercicio) {
+        try {
+            return mapper.readTree(json);
+        } catch (JacksonException e) {
+            throw new IllegalStateException("JSON invalido no exercicio " + codigoExercicio, e);
+        }
+    }
+
+    private static String texto(JsonNode no, String campo) {
+        JsonNode valor = no.path(campo);
+        return valor.isMissingNode() || valor.isNull() ? null : valor.asString(null);
+    }
+
+    private static List<String> textos(JsonNode no, String campo) {
+        JsonNode valor = no.path(campo);
+        if (!valor.isArray()) {
+            return null;
+        }
+        List<String> saida = new ArrayList<>();
+        for (JsonNode item : valor) {
+            saida.add(item.asString());
+        }
+        return saida;
+    }
+
+    private static List<ExercicioDto.OpcaoDto> opcoes(JsonNode no) {
+        JsonNode valor = no.path("opcoes");
+        if (!valor.isArray()) {
+            return null;
+        }
+        List<ExercicioDto.OpcaoDto> saida = new ArrayList<>();
+        for (JsonNode item : valor) {
+            saida.add(new ExercicioDto.OpcaoDto(item.path("id").asString(),
+                    item.path("texto").asString()));
+        }
+        return saida;
+    }
+}

@@ -13,7 +13,8 @@ public interface TentativaRepository extends JpaRepository<Tentativa, Long> {
 
     List<Tentativa> findByUsuarioIdAndExercicioCodigoOrderByCriadoEmDesc(Long usuarioId, String exercicioCodigo);
 
-    List<Tentativa> findByUsuarioIdOrderByCriadoEmAsc(Long usuarioId);
+    /** Cronológica (criado_em, com id como desempate) para o alvo adaptativo. */
+    List<Tentativa> findByUsuarioIdOrderByCriadoEmAscIdAsc(Long usuarioId);
 
     long countByUsuarioId(Long usuarioId);
 

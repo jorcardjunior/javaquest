@@ -154,7 +154,7 @@ public class TrilhaService {
 
         Map<String, Boolean> ultimoResultado = new HashMap<>();
         Map<String, Integer> respostasPorModulo = new HashMap<>();
-        for (Tentativa tentativa : tentativaRepository.findByUsuarioIdOrderByCriadoEmAsc(usuarioId)) {
+        for (Tentativa tentativa : tentativaRepository.findByUsuarioIdOrderByCriadoEmAscIdAsc(usuarioId)) {
             Exercicio exercicio = tentativa.getExercicio();
             ultimoResultado.put(exercicio.getCodigo(), tentativa.isCorreto());
             respostasPorModulo.merge(exercicio.getModulo().getCodigo(), 1, Integer::sum);
