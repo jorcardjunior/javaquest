@@ -55,7 +55,7 @@ public class Exercicio {
     @Column(name = "ativo", nullable = false)
     private boolean ativo;
 
-    protected Exercicio() {
+    public Exercicio() {
     }
 
     public String getCodigo() {

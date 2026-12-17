@@ -41,7 +41,7 @@ public class Modulo {
     @Column(name = "descricao")
     private String descricao;
 
-    protected Modulo() {
+    public Modulo() {
     }
 
     public String getCodigo() {

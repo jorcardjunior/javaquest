@@ -31,7 +31,7 @@ public class Nivel {
     @Column(name = "faixa", length = 40)
     private String faixa;
 
-    protected Nivel() {
+    public Nivel() {
     }
 
     public String getCodigo() {
