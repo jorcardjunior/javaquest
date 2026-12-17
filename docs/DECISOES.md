@@ -48,5 +48,41 @@
 - 2026-12-16 — F1 — Migrações copiadas de `docs/sql/` para
   `backend/src/main/resources/db/migration/` com hash idêntico ao original (verificado com
   `Get-FileHash`). Nenhuma linha de SQL foi editada.
+- 2026-12-16 — F2 — Jackson **3** (`tools.jackson.databind.*`) confirmado no classpath com
+  `mvnw dependency:tree` (`tools.jackson.core:jackson-databind:3.1.8`); anotações continuam em
+  `com.fasterxml.jackson.annotation`. `SeparadorDeGabarito` e `ConteudoImportador` usam só esse
+  Jackson (`readTree`, `writeValueAsString`, `JsonNode.asString/asBoolean/asInt`, exceção não
+  checada `JacksonException`). Alternativa descartada: `com.fasterxml.jackson.databind.ObjectMapper`
+  (não está no classpath).
+- 2026-12-16 — F2 — `ordem` do exercício **não existe** no JSON de conteúdo (o doc 03 define só
+  `codigo`, `tipo`, `dificuldade`, …); o importador grava a posição do exercício no arquivo
+  (1, 2, 3, …). Seguro porque o doc 03 manda "um arquivo por módulo". Alternativa descartada:
+  pedir `ordem` no JSON (mudaria o contrato do conteúdo).
+- 2026-12-16 — F2 — Divisão público/gabarito: `publico` é **whitelist**
+  (`enunciado`, `codigoFonte`, `trecho`, `linguagem`, `opcoes`, `linhas`, `conceitos` +
+  `dicasDisponiveis`); `codigo`, `tipo`, `dificuldade` e `boss` vão só para as colunas; **todo o
+  resto vai para `gabarito`**, inclusive campos futuros que ainda não existam. Assim nada se perde
+  e nada vaza. Alternativa descartada: lista fechada de campos do gabarito (um campo novo seria
+  silenciosamente descartado).
+- 2026-12-16 — F2 — O cabeçalho do arquivo de exercício (`nivel`, `titulo`, `descricao`) é
+  **ignorado** na importação: `catalogo.json` é a fonte da verdade de níveis e módulos (o doc 03
+  diz que ele é o catálogo). O `modulo` do cabeçalho é que liga o arquivo ao módulo, e o
+  importador falha com mensagem clara se esse módulo não existir no catálogo.
+- 2026-12-16 — F2 — Importação **só insere/atualiza** (upsert por `codigo`); exercício removido do
+  conteúdo não é apagado do banco. Motivo: apagar em lote poderia quebrar `tentativa` e
+  `revisao_item` de quem já respondeu. Alternativa descartada: sincronização com delete (fora do
+  escopo da F2).
+- 2026-12-16 — F2 — Construtores sem argumentos de `Nivel`, `Modulo` e `Exercicio` mudaram de
+  `protected` para `public`: o importador (pacote `servico`) usa `findById(...).orElseGet(X::new)`
+  e não enxerga construtor protegido de outro pacote. Alternativa descartada: fábrica estática
+  `X.novo()` em cada entidade (mais código para o mesmo efeito).
+- 2026-12-16 — F2 — `@Transactional` está em `ConteudoImportador.run()`: a importação inteira
+  (catálogo + arquivos) é uma transação, e o `ApplicationRunner` chamado pela subida do Spring
+  passa pelo proxy. O teste chama `importador.run(null)` justamente para atravessar o proxy.
+  Atenção confirmada: `@SpringBootTest` **executa** os `ApplicationRunner` na subida do contexto.
+- 2026-12-16 — F2 — Propriedade `app.conteudo.incluir-exemplos` só pode ser ligada por
+  variável de ambiente (`APP_CONTEUDO_INCLUIR_EXEMPLOS=true`) ou `@DynamicPropertySource` no
+  teste; o default do `application.properties` continua `false` como manda o doc 05. No
+  desenvolvimento local, o backend roda com essa variável para ter os 9 exemplos no banco.
 
 

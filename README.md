@@ -98,3 +98,26 @@ python ferramentas/validar_conteudo.py conteudo/
 Linux/macOS: `python3 ferramentas/validar_conteudo.py conteudo/`.
 
 Saída esperada: `APROVADO`.
+
+### Importar o conteúdo para o banco
+
+Na subida, o backend lê `conteudo/catalogo.json` e todos os JSONs de exercícios e faz upsert
+por código (rodar de novo não duplica nada). Por padrão os exemplos ficam de fora
+(`app.conteudo.incluir-exemplos=false`); para importá-los:
+
+```powershell
+cd backend
+$env:APP_CONTEUDO_INCLUIR_EXEMPLOS="true"; .\mvnw.cmd spring-boot:run
+```
+
+Linux/macOS: `APP_CONTEUDO_INCLUIR_EXEMPLOS=true ./mvnw spring-boot:run`.
+
+Conferir no banco (com o container `javaquest-pg` rodando):
+
+```powershell
+docker exec javaquest-pg psql -U postgres -d postgres -c "select count(*) from javaquest.exercicio;"
+```
+
+Resultado esperado: `9` (os exercícios de `conteudo/exemplos/`). Repetir o comando depois de
+subir o app de novo: continua `9`.
+
