@@ -14,4 +14,25 @@
 
 ## Decisões da execução
 
-_(nada ainda)_
+- 2026-12-16 — F0 — Versão do Spring Boot fixada em **4.2.0** (sem sufixo `.RELEASE`) — o
+  `start.spring.io` devolveu o `pom.xml` com `4.2.0.RELEASE`, que **não existe** no Maven Central
+  (HTTP 404 em `spring-boot-starter-parent-4.2.0.RELEASE.pom`); o metadata de `repo.maven.apache.org`
+  lista `4.2.0` (publicado em 2026-11-19). Alternativa descartada: usar `4.2.0.RELEASE`.
+- 2026-12-16 — F0 — Pacote do `@WebMvcTest` em Spring Boot 4:
+  `org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest` (o de Spring Boot 3,
+  `org.springframework.boot.test.autoconfigure.webmvc`, não existe mais). Confirmado com
+  `ZipFile` sobre `spring-boot-webmvc-test-4.2.0.jar`.
+- 2026-12-16 — F0 — Porta HTTP: `server.port=${SERVER_PORT:8080}` e proxy do Vite com
+  `target: process.env.VITE_API_TARGET ?? 'http://localhost:8080'` — a porta 8080 desta máquina
+  está ocupada pelo serviço `AgentService.exe` (MiniTool ShadowMaker), que o Spring não consegue
+  substituir. O padrão continua 8080 (contrato do doc 05); a variável só permite rodar em outra
+  porta. Alternativa descartada: fixar 8081 no arquivo (foge do contrato).
+- 2026-12-16 — F0 — Banco de **desenvolvimento/verificação**: PostgreSQL 17 em container Docker
+  (`javaquest-pg`, porta 5432), com o `.env` (não versionado) apontando para ele. O contrato do
+  código não mudou: quando o `.env` do Supabase estiver pronto, basta substituir as três
+  variáveis. Aprovado pelo usuário nesta sessão.
+- 2026-12-16 — F0 — Pacotes do backend: `web` (controllers, DTOs de API, tratador de problemas),
+  `servico` (services e exceções de domínio); `dominio` e `repositorio` serão criados na F1.
+  Motivo: o docs/ não define pacotes; escolhido o mais simples, com termos técnicos em inglês
+  (R10).
+

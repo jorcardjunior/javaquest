@@ -5,7 +5,7 @@
 
 ## Fases
 
-- [ ] **F0** Fundação do repositório (backend + frontend + conexão com o banco)
+- [x] **F0** Fundação do repositório (backend + frontend + conexão com o banco)
 - [ ] **F1** Banco de dados (Flyway) e entidades
 - [ ] **F2** Contrato de conteúdo, validador e importador
 - [ ] **F3** Motor do jogo (API: trilha, exercício, resposta, XP, desbloqueio)
@@ -34,8 +34,9 @@
 
 ## Plano da sessão atual
 
-_(a IA escreve aqui os passos da sessão antes de começar)_
+1. F0: estrutura do repositório, backend `/api/saude`, frontend com "JavaQuest" + estado da API, README.
+2. F1: Flyway V1–V3 no schema `javaquest`, entidades e repositórios com `ddl-auto=validate`.
 
 ## Log de sessões
 
-_(uma linha por sessão: data, fase, status, resumo)_
+- 2026-12-16 — F0 — CONCLUÍDA — repo, backend Spring Boot 4.2.0 com `GET /api/saude`, frontend Vite 8 + React 19 + Tailwind 4, README. Verificado com Postgres 17 local em Docker (`.env` aponta para ele; será trocado pelo Supabase).
