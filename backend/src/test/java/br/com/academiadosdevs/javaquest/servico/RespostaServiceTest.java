@@ -220,6 +220,26 @@ class RespostaServiceTest {
                 && !trilhaService.estadoDoModulo("N1-M02").concluido());
     }
 
+    @Test
+    void bossDoModuloReprovaComTresDeCincoENaoConclui() {
+        criarBossDoModulo(5);
+        respostaService.responder(EXERCICIO, enviar(respostaCerta(EXERCICIO), 0));
+        respostaService.responder(EXERCICIO_2, enviar(respostaCerta(EXERCICIO_2), 0));
+
+        ResultadoDto ultimo = null;
+        for (int i = 1; i <= 5; i++) {
+            String escolha = i <= 3 ? "B" : "A";
+            ultimo = respostaService.responder("N1-M01-B0" + i, enviar(escolha, 0));
+        }
+
+        assertNotNull(ultimo);
+        assertFalse(ultimo.moduloConcluido(), "3 de 5 reprova o boss");
+        assertFalse(trilhaService.estadoDoModulo("N1-M01").concluido());
+        assertFalse(trilhaService.estadoDoModulo("N1-M02").disponivel(),
+                "sem aprovacao no boss o modulo seguinte continua bloqueado");
+        assertEquals(0, ultimo.xpGanho(), "resposta errada nao da XP nem bonus");
+    }
+
     private void criarBossDoModulo(int quantidade) {
         Modulo modulo = moduloRepository.findById("N1-M01").orElseThrow();
         for (int i = 1; i <= quantidade; i++) {
