@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { render, screen } from '@testing-library/react'
+import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router-dom'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -225,6 +225,72 @@ describe('TrilhaPage', () => {
 
     expect(await screen.findByRole('dialog')).toBeInTheDocument()
     expect(screen.getByRole('heading', { name: 'Operadores' })).toBeInTheDocument()
+    expect(screen.getByText('Tópicos')).toBeInTheDocument()
+    expect(screen.getByText('Aritméticos e relacionais')).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Começar' })).toBeInTheDocument()
+  })
+
+  it('a folha de um no bloqueado explica o que falta e esconde Comecar', async () => {
+    const usuario = userEvent.setup()
+    travarFetch((caminho) => {
+      if (caminho.includes('/api/modulos/N1-BOSS')) {
+        return resposta({
+          codigo: 'N1-BOSS',
+          titulo: 'Chefe: Guardião da Lógica',
+          descricao: '5 questões de lógica',
+          status: 'BLOQUEADO',
+          respondidos: 0,
+          totalRegulares: 0,
+          percentualAcerto: 0,
+          bossLiberado: false,
+          bossAprovado: false,
+        })
+      }
+      if (caminho.includes('/api/trilha')) {
+        return resposta(TRILHA)
+      }
+      return resposta({})
+    })
+
+    renderizar()
+
+    await usuario.click(await screen.findByRole('button', { name: 'chefe do mundo, bloqueado' }))
+
+    expect(await screen.findByRole('dialog')).toBeInTheDocument()
+    expect(screen.getByText('Conclua Condicionais para liberar.')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Começar' })).not.toBeInTheDocument()
+  })
+
+  it('a folha de um no de mundo bloqueado cita o chefe do nivel anterior', async () => {
+    const usuario = userEvent.setup()
+    travarFetch((caminho) => {
+      if (caminho.includes('/api/modulos/N2-M01')) {
+        return resposta({
+          codigo: 'N2-M01',
+          titulo: 'Classes e objetos',
+          descricao: 'Atributos e métodos',
+          status: 'BLOQUEADO',
+          respondidos: 0,
+          totalRegulares: 2,
+          percentualAcerto: 0,
+          bossLiberado: false,
+          bossAprovado: false,
+        })
+      }
+      if (caminho.includes('/api/trilha')) {
+        return resposta(TRILHA)
+      }
+      return resposta({})
+    })
+
+    renderizar()
+
+    await usuario.click(await screen.findByRole('button', { name: 'M01, bloqueado' }))
+
+    const dialogo = await screen.findByRole('dialog')
+    expect(
+      within(dialogo).getByText('Conclua Chefe: Guardião da Lógica para liberar.'),
+    ).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Começar' })).not.toBeInTheDocument()
   })
 })

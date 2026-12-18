@@ -86,7 +86,13 @@ export function TrilhaPage() {
           aoAbrir={setModuloAberto}
         />
       ))}
-      {moduloAberto && <FolhaDoModulo codigo={moduloAberto} aoFechar={() => setModuloAberto(null)} />}
+      {moduloAberto && (
+        <FolhaDoModulo
+          codigo={moduloAberto}
+          niveis={niveis}
+          aoFechar={() => setModuloAberto(null)}
+        />
+      )}
     </div>
   )
 }
@@ -166,12 +172,35 @@ function curto(codigo: string): string {
   return codigo.split('-').slice(1).join('-') || codigo
 }
 
-function FolhaDoModulo({ codigo, aoFechar }: { codigo: string; aoFechar: () => void }) {
+function FolhaDoModulo({
+  codigo,
+  niveis,
+  aoFechar,
+}: {
+  codigo: string
+  niveis: NivelTrilha[]
+  aoFechar: () => void
+}) {
   const navigate = useNavigate()
   const consulta = useQuery({
     queryKey: ['modulo', codigo],
     queryFn: () => buscar<ModuloDetalhe>(`/api/modulos/${codigo}`),
   })
+
+  const indiceNivel = niveis.findIndex((nivel) =>
+    nivel.modulos.some((modulo) => modulo.codigo === codigo),
+  )
+  const nivel = indiceNivel >= 0 ? niveis[indiceNivel] : undefined
+  const modulos = nivel?.modulos ?? []
+  const indiceModulo = modulos.findIndex((modulo) => modulo.codigo === codigo)
+  const modulo = indiceModulo >= 0 ? modulos[indiceModulo] : undefined
+  const anterior = indiceModulo > 0 ? modulos[indiceModulo - 1] : undefined
+  const requisito =
+    modulo?.status === 'BLOQUEADO'
+      ? anterior
+        ? `Conclua ${anterior.titulo} para liberar.`
+        : requisitoDoNivel(niveis, indiceNivel)
+      : undefined
 
   useEffect(() => {
     function aoPressionar(evento: KeyboardEvent) {
@@ -212,9 +241,19 @@ function FolhaDoModulo({ codigo, aoFechar }: { codigo: string; aoFechar: () => v
         {consulta.isPending && <Esqueleto className="mt-4 h-24 w-full" />}
         {consulta.isError && <EstadoDeErro aoTentarDeNovo={() => consulta.refetch()} />}
 
+        {requisito && (
+          <p className="mt-4 flex items-center gap-2 text-sm text-warning">
+            <Lock className="size-4 shrink-0" aria-hidden="true" focusable="false" />
+            {requisito}
+          </p>
+        )}
+
         {detalhe && (
           <div className="mt-4 flex flex-col gap-4">
-            <p className="text-base text-muted">{detalhe.descricao}</p>
+            <div>
+              <p className="text-sm font-semibold uppercase text-muted">Tópicos</p>
+              <p className="mt-1 text-base text-muted">{detalhe.descricao}</p>
+            </div>
 
             <BarraDeProgresso
               valor={detalhe.respondidos}
@@ -237,9 +276,11 @@ function FolhaDoModulo({ codigo, aoFechar }: { codigo: string; aoFechar: () => v
             </div>
 
             <div className="flex flex-wrap gap-2">
-              <Botao onClick={() => navigate(`/modulos/${codigo}`)}>
-                {detalhe.respondidos > 0 ? 'Continuar' : 'Começar'}
-              </Botao>
+              {!requisito && (
+                <Botao onClick={() => navigate(`/modulos/${codigo}`)}>
+                  {detalhe.respondidos > 0 ? 'Continuar' : 'Começar'}
+                </Botao>
+              )}
               {detalhe.bossLiberado && !detalhe.bossAprovado && (
                 <Botao variante="secundario" onClick={() => navigate(`/modulos/${codigo}?fase=BOSS`)}>
                   Enfrentar o chefe
