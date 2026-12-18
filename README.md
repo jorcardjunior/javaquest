@@ -85,7 +85,30 @@ cd frontend
 npm run build
 ```
 
-Os testes de frontend entram na Fase 4 (`npm test`).
+Testes e lint:
+
+```powershell
+cd frontend
+npm test
+npm run lint
+```
+
+Linux/macOS: `cd frontend && npm test && npm run lint`.
+
+### Conferir a trilha no navegador (Fase 4)
+
+Com o backend e o frontend rodando (ver acima), em outro terminal:
+
+```powershell
+python ferramentas/verificar_trilha.py
+```
+
+Linux/macOS: `python3 ferramentas/verificar_trilha.py`.
+
+Saída esperada: `RESULTADO: APROVADO (0 falhas)` — checa rolagem horizontal em 360 px e 1280 px,
+erros de console, dados reais da API, navegação por teclado em todos os nós, anel de foco e os
+contrastes do doc 04. As capturas ficam em `docs/evidencias/`.
+Requer `pip install playwright` e `playwright install chromium`.
 
 ## Conteúdo (exercícios)
 

@@ -130,5 +130,34 @@
   `docker exec javaquest-pg psql -U postgres -c "DROP SCHEMA javaquest CASCADE;" -c "CREATE SCHEMA javaquest;"`
   e rodar de novo (o Flyway recria tudo). Alternativa descartada: afrouxar as asserções
   (violaria R14) ou migrar para Testcontainers agora (fora do escopo da F3).
+- 2026-12-18 — F4 — Tokens de design no bloco `@theme` do `index.css` (Tailwind 4, CSS-first) em
+  vez de criar `tailwind.config.ts`: o passo 1 do roadmap menciona "tailwind.config", mas o
+  projeto usa Tailwind 4, cujo padrão é configurar tudo por CSS (`@import 'tailwindcss'` +
+  `@theme`); os valores são os exatos do doc 04 §2. Alternativa descartada: criar o arquivo de
+  config (o plugin v4 não o lê por padrão e seria configuração morta).
+- 2026-12-18 — F4 — Cor dos mundos como mapa de classes fixas (`--color-n1..n5` → `bg-n1`/
+  `text-n1`/`stroke-n1`) em `TrilhaPage` e `NoDaTrilha`, em vez do hex `cor` que a API devolve:
+  classes utilitárias do Tailwind só existem no bundle se escritas literalmente, e os valores
+  batem com o doc 04. Alternativa descartada: `style={{ backgroundColor: nivel.cor }}` (mistura
+  estilo inline e foge do sistema de tokens).
+- 2026-12-18 — F4 — Anel de progresso do nó = `percentualAcerto` do módulo (0 quando ninguém
+  respondeu): é o número que o doc 04 mostra no nó "em andamento" ("% de acerto"). Alternativa
+  descartada: fração de exercícios respondidos (outro indicador, não é o que o doc pede).
+- 2026-12-18 — F4 — `/revisao`, `/perfil` e `/modulos/:codigo` são páginas placeholder
+  ("Em breve.") com as rotas já montadas no `App.tsx`: o F4 só pede a tela da trilha; F5/F6
+  implementam exercícios, revisão e perfil. Alternativa descartada: não criar as rotas (quebraria
+  os botões da folha e da navegação).
+- 2026-12-18 — F4 — Na folha do módulo, "Tópicos" = o `descricao` do módulo e o requisito de
+  nó bloqueado é **calculado no cliente** a partir da própria trilha (módulo anterior no nível,
+  ou o chefe do nível anterior): o doc 04 §4 pede tópicos e "Conclua M03 para liberar", mas o
+  `ModuloDetalheDto` (doc 05 §4) não tem esses campos e o `Modulo` do banco também não.
+  Alternativa descartada: mudar o contrato da API para acrescentar campos (decisão de contrato,
+  fica para quando o doc 05 for revisto); com os dados existentes a informação é completa.
+- 2026-12-18 — F4 — Evidências de aceite do navegador em `docs/evidencias/` geradas pela
+  ferramenta versionada `ferramentas/verificar_trilha.py` (Playwright Python, mesma base do
+  `ferramentas/validar_conteudo.py`): checa 360/1280 px sem rolagem horizontal (inclusive nenhum
+  elemento fora da viewport), erros de console, dados reais da API, teclado em todos os nós,
+  anel de foco e os 13 contrastes WCAG do doc 04. Requer `pip install playwright` +
+  `playwright install chromium`. Alternativa descartada: só captura manual (não é reproduzível).
 
 
