@@ -1,0 +1,70 @@
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { render, screen } from '@testing-library/react'
+import { MemoryRouter, Route, Routes } from 'react-router-dom'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+import type { Perfil } from '../api/tipos'
+import Layout from './Layout'
+
+const { buscarMock } = vi.hoisted(() => ({ buscarMock: vi.fn() }))
+
+vi.mock('../api/cliente', () => ({
+  buscar: buscarMock,
+  buscarOpcional: vi.fn(),
+  ErroDeApi: class ErroDeApi extends Error {},
+}))
+
+const PERFIL: Perfil = {
+  nome: 'Jorge',
+  xpTotal: 1240,
+  nivelJogador: 3,
+  xpNivelAtual: 40,
+  xpProximoNivel: 100,
+  streakAtual: 7,
+  maiorStreak: 12,
+  metaDiaria: 10,
+  respondidasHoje: 4,
+  conquistas: [],
+}
+
+function montar(rota: string) {
+  const cliente = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+  return render(
+    <QueryClientProvider client={cliente}>
+      <MemoryRouter initialEntries={[rota]}>
+        <Routes>
+          <Route element={<Layout />}>
+            <Route path="/" element={<div>Página da trilha</div>} />
+            <Route path="/modulos/:codigo" element={<div>Página do exercício</div>} />
+          </Route>
+        </Routes>
+      </MemoryRouter>
+    </QueryClientProvider>,
+  )
+}
+
+beforeEach(() => {
+  buscarMock.mockImplementation((caminho: string) =>
+    Promise.resolve(caminho.includes('revisao') ? { total: 0, itens: [] } : PERFIL),
+  )
+})
+
+describe('Layout', () => {
+  it('esconde barra e navegação na tela de exercício', async () => {
+    montar('/modulos/N1-M04')
+
+    expect(await screen.findByText('Página do exercício')).toBeInTheDocument()
+    expect(screen.queryByRole('navigation')).not.toBeInTheDocument()
+    expect(screen.queryByRole('banner')).not.toBeInTheDocument()
+    expect(screen.queryByText('JavaQuest')).not.toBeInTheDocument()
+  })
+
+  it('mantém barra e navegação nas demais telas', async () => {
+    montar('/')
+
+    expect(await screen.findByText('Página da trilha')).toBeInTheDocument()
+    expect(screen.getAllByRole('navigation')).toHaveLength(2)
+    expect(screen.getByRole('banner')).toBeInTheDocument()
+    expect(screen.getAllByText('JavaQuest').length).toBeGreaterThan(0)
+    expect(await screen.findByText('1.240')).toBeInTheDocument()
+  })
+})

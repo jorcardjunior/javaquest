@@ -1,5 +1,5 @@
 import { Flame, Map, RotateCcw, User, Zap } from 'lucide-react'
-import { NavLink, Outlet } from 'react-router-dom'
+import { NavLink, Outlet, useLocation } from 'react-router-dom'
 import { buscar } from '../api/cliente'
 import type { Perfil, RevisaoHoje } from '../api/tipos'
 import Chip from '../componentes/Chip'
@@ -12,6 +12,21 @@ const ITENS_DE_NAVEGACAO = [
 ]
 
 export function Layout() {
+  const { pathname } = useLocation()
+
+  // Na tela de exercício a barra e a navegação ficam escondidas (doc 04 §4.2).
+  if (pathname.startsWith('/modulos/')) {
+    return (
+      <div className="min-h-dvh bg-bg">
+        <Outlet />
+      </div>
+    )
+  }
+
+  return <InterfacePadrao />
+}
+
+function InterfacePadrao() {
   const perfil = useQuery({ queryKey: ['perfil'], queryFn: () => buscar<Perfil>('/api/perfil') })
   const revisao = useQuery({
     queryKey: ['revisao', 'hoje'],
