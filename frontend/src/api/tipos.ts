@@ -7,6 +7,7 @@ export type TipoExercicio =
   | 'LACUNA'
   | 'ACHE_O_BUG'
   | 'ORDENAR_LINHAS'
+  | 'CODIGO'
 
 export interface ModuloResumo {
   codigo: string

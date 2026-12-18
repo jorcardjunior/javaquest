@@ -1,46 +1,36 @@
-import { useEffect, useState } from 'react'
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { BrowserRouter, Route, Routes } from 'react-router-dom'
+import Layout from './layout/Layout'
+import TrilhaPage from './paginas/TrilhaPage'
 
-type Saude = { status: string; banco: string }
+const clienteDeConsulta = new QueryClient({
+  defaultOptions: { queries: { retry: 1, staleTime: 30_000 } },
+})
+
+function PaginaEmBreve({ titulo }: { titulo: string }) {
+  return (
+    <section className="flex min-h-48 flex-col items-center justify-center gap-2 text-center">
+      <h1 className="text-2xl font-bold text-text">{titulo}</h1>
+      <p className="text-base text-muted">Em breve.</p>
+    </section>
+  )
+}
 
 function App() {
-  const [saude, setSaude] = useState<Saude | null>(null)
-  const [erro, setErro] = useState<string | null>(null)
-
-  useEffect(() => {
-    let ativo = true
-    fetch('/api/saude')
-      .then((res) => {
-        if (!res.ok) {
-          throw new Error(`HTTP ${res.status}`)
-        }
-        return res.json() as Promise<Saude>
-      })
-      .then((dados) => {
-        if (ativo) {
-          setSaude(dados)
-          setErro(null)
-        }
-      })
-      .catch(() => {
-        if (ativo) {
-          setErro('indisponivel')
-        }
-      })
-    return () => {
-      ativo = false
-    }
-  }, [])
-
   return (
-    <main className="mx-auto flex min-h-full max-w-3xl flex-col items-center justify-center gap-4 p-6 text-center">
-      <h1 className="text-4xl font-bold tracking-tight">JavaQuest</h1>
-      <p className="text-lg text-slate-300">
-        API: {erro ? 'erro' : (saude?.status ?? '...')}
-      </p>
-      <p className="text-sm text-slate-400">
-        Banco: {erro ? 'erro' : (saude?.banco ?? '...')}
-      </p>
-    </main>
+    <QueryClientProvider client={clienteDeConsulta}>
+      <BrowserRouter>
+        <Routes>
+          <Route element={<Layout />}>
+            <Route path="/" element={<TrilhaPage />} />
+            <Route path="/revisao" element={<PaginaEmBreve titulo="Revisão" />} />
+            <Route path="/perfil" element={<PaginaEmBreve titulo="Perfil" />} />
+            <Route path="/modulos/:codigo" element={<PaginaEmBreve titulo="Exercício" />} />
+            <Route path="*" element={<PaginaEmBreve titulo="Página não encontrada" />} />
+          </Route>
+        </Routes>
+      </BrowserRouter>
+    </QueryClientProvider>
   )
 }
 
