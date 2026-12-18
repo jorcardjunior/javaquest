@@ -35,8 +35,22 @@
 ## Plano da sessão atual
 
 1. ~~F0~~, ~~F1~~, ~~F2~~, ~~F3~~ e ~~F4~~ concluídas.
-2. Próxima: F5 (frontend: telas de exercício e feedback) — ver `docs/02-ROADMAP-FASES.md`,
-   FASE 5, e `docs/04-DESIGN-UX.md` (telas de exercício).
+2. F5 (frontend: telas de exercício e feedback) — em execução nesta sessão; plano abaixo.
+
+## Plano da sessão (F5 — telas de exercício)
+
+1. Tipos `RespostaEnviada`, `RespostaRequest`, `Resultado`, `Dica` em `src/api/tipos.ts`.
+2. Componentes por tipo em `src/componentes/exercicio/`: `MultiplaEscolha`, `VerdadeiroFalso`,
+   `SaidaDoCodigo`, `Lacuna`, `AcheOBug`, `OrdenarLinhas` (arrastar + subir/descer), cada um
+   com teste (selecionar, verificar, feedback).
+3. `PainelDeFeedback` (aria-live, foco em Continuar, microcopy do doc 04) e `ResumoDaSessao`.
+4. `ExercicioPage`: sessão até 10 via `GET /proximo` em laço até 204, barra de progresso, Dica
+   (próxima em faixa warning, some em boss), Verificar só com resposta, atalhos `1–4`/`V`/`F`/
+   `Enter`/`D`, opções embaralhadas no cliente, `X` com confirmação de saída.
+5. Rota `/modulos/:codigo` na página real; `Layout` esconde barra/navegação no exercício.
+6. Aceite: testes dos 6 tipos, sessão real com os 9 exemplos (XP sobe no `/api/perfil`),
+   sem `dangerouslySetInnerHTML`, tudo operável no teclado.
+7. `PROGRESSO`, `DECISOES`, `README` e relatório.
 
 ## Log de sessões
 

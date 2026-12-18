@@ -96,6 +96,42 @@ export interface RevisaoHoje {
   itens: ExercicioDto[]
 }
 
+/** O que o usuário enviou: a opção escolhida ou a ordem das linhas (doc 05 §4). */
+export interface RespostaEnviada {
+  id?: string
+  ordem?: number[]
+}
+
+export interface RespostaRequest {
+  resposta: RespostaEnviada
+  dicasUsadas: number
+  tempoMs?: number
+}
+
+/** Resultado de uma resposta, só depois que o usuário enviou (doc 05 §4). */
+export interface Resultado {
+  correto: boolean
+  respostaCorreta?: RespostaEnviada
+  explicacao: string
+  saidaEsperada?: string
+  codigoCorrigido?: string
+  linhaDoBug?: string
+  xpGanho: number
+  xpTotal: number
+  nivelJogador: number
+  subiuDeNivel: boolean
+  streakAtual: number
+  conquistasNovas: Conquista[]
+  moduloConcluido: boolean
+  bossLiberado: boolean
+  entrouNaRevisao: boolean
+}
+
+export interface Dica {
+  numero: number
+  texto: string
+}
+
 export interface ProblemDetail {
   type?: string
   title?: string
