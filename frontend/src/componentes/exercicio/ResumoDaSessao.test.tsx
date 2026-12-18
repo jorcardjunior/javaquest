@@ -1,7 +1,8 @@
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
-import ResumoDaSessao, { formatarTempo } from './ResumoDaSessao'
+import ResumoDaSessao from './ResumoDaSessao'
+import { formatarTempo } from './tempo'
 
 function montar(sobrescrita: Partial<Parameters<typeof ResumoDaSessao>[0]> = {}) {
   const aoProximaSessao = vi.fn()

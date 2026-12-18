@@ -1,5 +1,6 @@
 import { Trophy } from 'lucide-react'
 import Botao from '../Botao'
+import { formatarTempo } from './tempo'
 
 type Props = {
   acertos: number
@@ -11,12 +12,6 @@ type Props = {
   erros: string[]
   aoProximaSessao: () => void
   aoVoltarATrilha: () => void
-}
-
-export function formatarTempo(ms: number): string {
-  const segundos = Math.max(0, Math.round(ms / 1000))
-  const minutos = Math.floor(segundos / 60)
-  return `${minutos}:${String(segundos % 60).padStart(2, '0')}`
 }
 
 export function ResumoDaSessao({

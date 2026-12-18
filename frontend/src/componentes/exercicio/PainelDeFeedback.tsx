@@ -1,5 +1,5 @@
 import { Check, X } from 'lucide-react'
-import { useEffect, useMemo, useRef } from 'react'
+import { useEffect, useRef } from 'react'
 import type { Opcao, Resultado } from '../../api/tipos'
 import BlocoDeCodigo from '../BlocoDeCodigo'
 import Botao from '../Botao'
@@ -25,6 +25,13 @@ function primeiraLinhaDiferente(original: string, corrigido: string): number | u
   return undefined
 }
 
+/** Frase estável: mesma entrada, mesma frase (sem aleatoriedade durante o render). */
+function fraseEstavel(frases: readonly string[], entrada: string): string {
+  let soma = 0
+  for (const letra of entrada) soma += letra.charCodeAt(0)
+  return frases[soma % frases.length]
+}
+
 export function PainelDeFeedback({
   resultado,
   opcoes,
@@ -38,7 +45,7 @@ export function PainelDeFeedback({
   }, [])
 
   const frases = resultado.correto ? ACERTOS : ERROS
-  const frase = useMemo(() => frases[Math.floor(Math.random() * frases.length)], [frases])
+  const frase = fraseEstavel(frases, resultado.explicacao)
 
   const certa = resultado.respostaCorreta
   let textoCorreto = ''
