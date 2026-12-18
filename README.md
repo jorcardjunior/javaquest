@@ -110,6 +110,22 @@ erros de console, dados reais da API, navegação por teclado em todos os nós, 
 contrastes do doc 04. As capturas ficam em `docs/evidencias/`.
 Requer `pip install playwright` e `playwright install chromium`.
 
+### Conferir uma sessão de exercício no navegador (Fase 5)
+
+Com o backend e o frontend rodando (ver acima), em outro terminal:
+
+```powershell
+python ferramentas/verificar_sessao.py
+```
+
+Linux/macOS: `python3 ferramentas/verificar_sessao.py`.
+
+Saída esperada: `RESULTADO: APROVADO (0 falhas)` — joga uma sessão inteira **só com o teclado**
+(dica com `D`, atalhos `1–4`/`V`/`F`, `Enter` para verificar e continuar), confere o resumo, o XP
+subindo no `GET /api/perfil`, a tela de exercício sem navegação e erros de console. Precisa de um
+banco com exercícios ainda sem resposta (ou com módulos desbloqueados). As capturas ficam em
+`docs/evidencias/`.
+
 ## Conteúdo (exercícios)
 
 Validar os JSONs (compila e executa o Java dos exercícios):

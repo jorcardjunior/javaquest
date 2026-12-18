@@ -159,5 +159,43 @@
   elemento fora da viewport), erros de console, dados reais da API, teclado em todos os nós,
   anel de foco e os 13 contrastes WCAG do doc 04. Requer `pip install playwright` +
   `playwright install chromium`. Alternativa descartada: só captura manual (não é reproduzível).
+- 2026-12-18 — F5 — `Layout` esconde barra e navegação em `/modulos/*` (early return com
+  `<Outlet />` puro; o chrome completo virou o componente interno `InterfacePadrao`): o doc 04 §4.2
+  dá à sessão a própria barra (X, progresso, XP) e a navegação só faria o usuário sair no meio.
+  Alternativa descartada: esconder com CSS (as queries de perfil/revisão continuariam disparando
+  sem uso na tela de exercício).
+- 2026-12-18 — F5 — A sessão busca `proximo` num `useEffect` com estado `rodada` e callbacks em
+  `.then`, em vez de `useCallback` chamado direto do efeito: o oxlint (`set-state-in-effect`)
+  reprova `setState` síncrono no corpo do efeito; `Continuar`, `Próxima sessão` e `Tentar de novo`
+  apenas incrementam `rodada`. Alternativa descartada: TanStack Query para `proximo` (o 204/null e
+  o estado por exercício complicavam o cache) e `async/await` no efeito (o lint não enxerga o
+  `setState` pós-`await`).
+- 2026-12-18 — F5 — Frase do feedback escolhida por hash estável da explicação (soma de códigos
+  de caractere módulo nº de frases), não `Math.random` no render: aleatoriedade real mudaria o
+  texto a cada re-render e o `react(purity)` do oxlint reprova. Alternativa descartada:
+  `useMemo(..., [])` (mesma impureza, apenas escondida).
+- 2026-12-18 — F5 — `formatarTempo` mora em `src/componentes/exercicio/tempo.ts` (arquivo só de
+  função): exportar utilitário de arquivo de componente aciona o aviso
+  `react(only-export-components)` do fast refresh. Alternativa descartada: apagar os casos de borda
+  do teste (perderia cobertura de `0:00`/`60:00`).
+- 2026-12-18 — F5 — `ORDENAR_LINHAS` começa com a resposta = ordem identidade (o conteúdo já é
+  embaralhado no JSON), então `Verificar` fica habilitado sem o usuário mover nada e o `ordem`
+  sempre vai no corpo do POST; o backend valida a permutação. Alternativa descartada: exigir um
+  movimento antes de verificar (regra nova que nenhum doc manda).
+- 2026-12-18 — F5 — Atalhos de teclado: `Enter` é ignorado quando o foco está em um botão (o
+  clique nativo já dispara — evita verificar/continuar em dobro), `evento.repeat` é ignorado (tecla
+  segurada não dispara dicas em rajada) e `1–4`/`V`/`F` valem antes de verificar e podem trocar a
+  escolha. O gabarito nunca chega ao cliente: o atalho seleciona a opção visível e o servidor
+  julga (R9).
+- 2026-12-18 — F5 — A página lê o parâmetro da rota como `codigo` (renomeado para `codigoModulo`):
+  a rota criada na F4 é `/modulos/:codigo`; ler `codigoModulo` devolvia `''` e gerava
+  `/api/modulos//proximo` (404). Peguei com o script de aceite antes do relatório.
+- 2026-12-18 — F5 — Aceite de sessão em `ferramentas/verificar_sessao.py` (Playwright): joga uma
+  sessão real **só pelo teclado** (dica `D`, atalhos, `Enter`), confere a explicação no painel, o
+  XP subindo no `GET /api/perfil`, a tela sem navegação e erros de console, e grava
+  `docs/evidencias/f5-*.png`; escolhe módulos N1-M01..N1-M03 porque são os de resposta por
+  dígito/V-F, enquanto N1-M04 tem `ORDENAR_LINHAS` (coberto pelo teste de componente com
+  subir/descer). Alternativa descartada: mockar a API (não seria fluxo real) e usar mouse no
+  navegador (o aceite pede teclado).
 
 
