@@ -1,8 +1,8 @@
-import type { ButtonHTMLAttributes, ReactNode } from 'react'
+import type { ComponentPropsWithRef, ReactNode } from 'react'
 
 export type VarianteDoBotao = 'primario' | 'secundario' | 'fantasma' | 'perigo'
 
-type Props = ButtonHTMLAttributes<HTMLButtonElement> & {
+type Props = ComponentPropsWithRef<'button'> & {
   variante?: VarianteDoBotao
   carregando?: boolean
   children: ReactNode
