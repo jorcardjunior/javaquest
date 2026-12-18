@@ -106,7 +106,7 @@ function DialogoSaida({
 }
 
 export function ExercicioPage() {
-  const { codigoModulo = '' } = useParams<{ codigoModulo: string }>()
+  const { codigo: codigoModulo = '' } = useParams<{ codigo: string }>()
   const navigate = useNavigate()
 
   const modulo = useQuery({

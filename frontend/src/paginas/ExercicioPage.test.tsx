@@ -13,7 +13,7 @@ const { navigateMock, buscarMock, buscarOpcionalMock } = vi.hoisted(() => ({
 
 vi.mock('react-router-dom', () => ({
   useNavigate: () => navigateMock,
-  useParams: () => ({ codigoModulo: 'N1-M04' }),
+  useParams: () => ({ codigo: 'N1-M04' }),
 }))
 
 vi.mock('../api/cliente', () => ({
