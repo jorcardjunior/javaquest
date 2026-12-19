@@ -1,0 +1,556 @@
+{
+  "modulo": "N1-M05",
+  "nivel": 1,
+  "titulo": "Rastreio de código",
+  "descricao": "Dry run: prever a saída rastreando o valor das variáveis linha a linha e volta a volta",
+  "exercicios": [
+    {
+      "codigo": "N1-M05-001",
+      "tipo": "SAIDA_DO_CODIGO",
+      "dificuldade": 1,
+      "enunciado": "O que o programa imprime?",
+      "codigoFonte": "public class Main {\n    public static void main(String[] args) {\n        int x = 5;\n        x = x + 1;\n        x = x * 2;\n        System.out.println(x);\n    }\n}",
+      "saidaEsperada": "12",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "12"
+        },
+        {
+          "id": "B",
+          "texto": "11"
+        },
+        {
+          "id": "C",
+          "texto": "6"
+        },
+        {
+          "id": "D",
+          "texto": "5"
+        }
+      ],
+      "respostaCorreta": "A",
+      "dicas": [
+        "As linhas executam de cima para baixo, uma de cada vez.",
+        "Depois da primeira atribuição, x vale 6.",
+        "A segunda linha usa o valor novo de x."
+      ],
+      "explicacao": "x começa em 5; x = x + 1 deixa x valendo 6; depois x = x * 2 multiplica o valor atual (6) por 2 e x vira 12. O println mostra 12.",
+      "erroComum": "Usar o valor original (5) na segunda operação: 5 * 2 = 10.",
+      "conceitos": [
+        "atribuição",
+        "ordem de execução",
+        "rastreio"
+      ]
+    },
+    {
+      "codigo": "N1-M05-002",
+      "tipo": "SAIDA_DO_CODIGO",
+      "dificuldade": 2,
+      "enunciado": "O que o programa imprime?",
+      "codigoFonte": "public class Main {\n    public static void main(String[] args) {\n        int soma = 0;\n        for (int i = 1; i <= 4; i++) {\n            if (i % 2 == 0) {\n                soma += i;\n            }\n        }\n        System.out.println(soma);\n    }\n}",
+      "saidaEsperada": "6",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "10"
+        },
+        {
+          "id": "B",
+          "texto": "4"
+        },
+        {
+          "id": "C",
+          "texto": "6"
+        },
+        {
+          "id": "D",
+          "texto": "2"
+        }
+      ],
+      "respostaCorreta": "C",
+      "dicas": [
+        "O if filtra: só some quando i % 2 == 0.",
+        "Rastreie i de 1 a 4 e marque quem é par.",
+        "Os pares entre 1 e 4 são 2 e 4."
+      ],
+      "explicacao": "A cada volta o if só deixa somar os pares: i = 2 e i = 4 entram, 1 e 3 são pulados. soma = 2 + 4 = 6.",
+      "erroComum": "Somar todos os valores de i (10) ou contar apenas quantos pares existem (2).",
+      "conceitos": [
+        "rastreio de laço",
+        "condição",
+        "acumulador"
+      ]
+    },
+    {
+      "codigo": "N1-M05-003",
+      "tipo": "SAIDA_DO_CODIGO",
+      "dificuldade": 2,
+      "enunciado": "O que o programa imprime?",
+      "codigoFonte": "public class Main {\n    public static void main(String[] args) {\n        int a = 3;\n        int b = 5;\n        int t = a;\n        a = b;\n        b = t;\n        System.out.println(a + \"\" + b);\n    }\n}",
+      "saidaEsperada": "53",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "35"
+        },
+        {
+          "id": "B",
+          "texto": "53"
+        },
+        {
+          "id": "C",
+          "texto": "8"
+        },
+        {
+          "id": "D",
+          "texto": "5"
+        }
+      ],
+      "respostaCorreta": "B",
+      "dicas": [
+        "A variável t guarda o valor antigo de a antes de a mudar.",
+        "Depois de a = b, quanto valem a e t?",
+        "No fim, b recebe o que estava guardado em t."
+      ],
+      "explicacao": "t guarda 3 (valor original de a); a passa a valer 5 (valor de b); b recebe o que está em t, ou seja, 3. No fim a = 5 e b = 3, e a concatenação imprime 53.",
+      "erroComum": "Esperar 35 (ordem original) ou 8 (soma dos valores).",
+      "conceitos": [
+        "rastreio",
+        "variável temporária",
+        "concatenação"
+      ]
+    },
+    {
+      "codigo": "N1-M05-004",
+      "tipo": "LACUNA",
+      "dificuldade": 2,
+      "enunciado": "Complete a última linha de operações para que o programa imprima 3: x começa em 10 e recebe -= 4 antes.",
+      "codigoFonte": "public class Main {\n    public static void main(String[] args) {\n        int x = 10;\n        x -= 4;\n        ___\n        System.out.println(x);\n    }\n}",
+      "saidaEsperada": "3",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "x = x * 2;"
+        },
+        {
+          "id": "B",
+          "texto": "x = x - 2;"
+        },
+        {
+          "id": "C",
+          "texto": "x = x + 2;"
+        },
+        {
+          "id": "D",
+          "texto": "x = x / 2;"
+        }
+      ],
+      "respostaCorreta": "D",
+      "dicas": [
+        "Antes da linha que falta, quanto vale x?",
+        "x -= 4 deixa x valendo 6.",
+        "Que operação leva 6 a 3?"
+      ],
+      "explicacao": "Depois de x -= 4, x vale 6. Para chegar a 3 é preciso dividir por 2: x = x / 2 deixa x valendo 3, que é o que o programa imprime.",
+      "erroComum": "Escolher x = x - 2 por achar que precisa \"tirar 2\", sem rastrear o valor atual.",
+      "conceitos": [
+        "rastreio",
+        "atribuição composta",
+        "aritmética"
+      ]
+    },
+    {
+      "codigo": "N1-M05-005",
+      "tipo": "ORDENAR_LINHAS",
+      "dificuldade": 3,
+      "enunciado": "Coloque as linhas na ordem certa para o programa imprimir 5 3.",
+      "codigoFonte": "public class Main {\n    public static void main(String[] args) {\n        int a = 3;\n        int b = 5;\n        //__LINHAS__\n    }\n}",
+      "linhas": [
+        "        b = t;",
+        "        System.out.println(a + \" \" + b);",
+        "        int t = a;",
+        "        a = b;"
+      ],
+      "ordemCorreta": [
+        2,
+        3,
+        0,
+        1
+      ],
+      "saidaEsperada": "5 3",
+      "dicas": [
+        "Guarde o valor antigo de a ANTES de sobrescrever a.",
+        "Depois disso, a pode receber o valor de b.",
+        "Só no fim o b recebe o valor guardado — e então imprima."
+      ],
+      "explicacao": "A troca precisa da temporária: t = a guarda 3, a = b deixa a = 5 e b = t devolve 3 para b. Imprimindo depois das três atribuições, a saída é 5 3. Qualquer reordenação perde o valor original ou imprime no meio da troca.",
+      "conceitos": [
+        "rastreio",
+        "variável temporária",
+        "ordem de execução"
+      ]
+    },
+    {
+      "codigo": "N1-M05-006",
+      "tipo": "SAIDA_DO_CODIGO",
+      "dificuldade": 1,
+      "enunciado": "O que o programa imprime?",
+      "codigoFonte": "public class Main {\n    public static void main(String[] args) {\n        String s = \"a\";\n        s = s + \"b\";\n        s = s + \"c\";\n        System.out.println(s);\n    }\n}",
+      "saidaEsperada": "abc",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "abc"
+        },
+        {
+          "id": "B",
+          "texto": "cba"
+        },
+        {
+          "id": "C",
+          "texto": "ab"
+        },
+        {
+          "id": "D",
+          "texto": "bc"
+        }
+      ],
+      "respostaCorreta": "A",
+      "dicas": [
+        "Cada linha usa o valor atual de s.",
+        "Depois da segunda linha, s vale \"ab\".",
+        "A última linha acrescenta mais uma letra no fim."
+      ],
+      "explicacao": "s começa \"a\"; depois vira \"ab\" e por fim \"abc\" — a concatenação sempre acrescenta no fim do valor atual, na ordem em que as linhas executam.",
+      "erroComum": "Imprimir as letras na ordem inversa ou esquecer uma delas.",
+      "conceitos": [
+        "rastreio",
+        "concatenação",
+        "Strings"
+      ]
+    },
+    {
+      "codigo": "N1-M05-007",
+      "tipo": "ACHE_O_BUG",
+      "dificuldade": 2,
+      "enunciado": "O programa imprime 9 em vez de 6. Em qual linha está o erro?",
+      "codigoFonte": "public class Main {\n    public static void main(String[] args) {\n        int x = 1;\n        x = x + 2;\n        x = x * 3;\n        System.out.println(x);\n    }\n}",
+      "codigoCorrigido": "public class Main {\n    public static void main(String[] args) {\n        int x = 1;\n        x = x + 1;\n        x = x * 3;\n        System.out.println(x);\n    }\n}",
+      "linhaDoBug": 4,
+      "saidaEsperada": "6",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "Linha 3"
+        },
+        {
+          "id": "B",
+          "texto": "Linha 4"
+        },
+        {
+          "id": "C",
+          "texto": "Linha 5"
+        },
+        {
+          "id": "D",
+          "texto": "Linha 6"
+        }
+      ],
+      "respostaCorreta": "B",
+      "dicas": [
+        "Rastreie as duas atribuições com o valor que o programa realmente usa.",
+        "A linha errada muda o valor de x antes da multiplicação.",
+        "Para imprimir 6, quanto deve valer x depois da primeira soma?"
+      ],
+      "explicacao": "A linha 4 soma 2 em vez de 1: x vira 3 e depois 3 * 3 = 9. Com x = x + 1, x valeria 2 e a multiplicação daria 6. O erro é a constante da linha 4.",
+      "erroComum": "Consertar a multiplicação em vez da soma, sem fechar o rastreio completo.",
+      "conceitos": [
+        "rastreio",
+        "atribuição",
+        "constante"
+      ]
+    },
+    {
+      "codigo": "N1-M05-008",
+      "tipo": "ACHE_O_BUG",
+      "dificuldade": 3,
+      "enunciado": "O programa imprime 7 em vez de 4. Em qual linha está o erro?",
+      "codigoFonte": "public class Main {\n    public static void main(String[] args) {\n        int n = 7;\n        int div = 0;\n        while (n > 0) {\n            div = div + 1;\n            n = n - 1;\n        }\n        System.out.println(div);\n    }\n}",
+      "codigoCorrigido": "public class Main {\n    public static void main(String[] args) {\n        int n = 7;\n        int div = 0;\n        while (n > 0) {\n            div = div + 1;\n            n = n - 2;\n        }\n        System.out.println(div);\n    }\n}",
+      "linhaDoBug": 7,
+      "saidaEsperada": "4",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "Linha 5"
+        },
+        {
+          "id": "B",
+          "texto": "Linha 6"
+        },
+        {
+          "id": "C",
+          "texto": "Linha 7"
+        },
+        {
+          "id": "D",
+          "texto": "Linha 8"
+        }
+      ],
+      "respostaCorreta": "C",
+      "dicas": [
+        "div conta quantas voltas o while executa.",
+        "Anote a sequência de n a cada volta com o passo atual.",
+        "Com decremento de 1 são 7 voltas; o programa deveria dar 4."
+      ],
+      "explicacao": "O passo do laço está na linha 7: com n = n - 1, n percorre 7, 6, ..., 1 e o laço dá 7 voltas. Com n = n - 2, n percorre 7, 5, 3, 1 e para em -1 — 4 voltas, que é o valor esperado.",
+      "erroComum": "Achar que o erro está na condição do while ou na contagem de div.",
+      "conceitos": [
+        "rastreio de laço",
+        "passo",
+        "contador"
+      ]
+    },
+    {
+      "codigo": "N1-M05-009",
+      "tipo": "MULTIPLA_ESCOLHA",
+      "dificuldade": 4,
+      "enunciado": "Após int x = 5; x = x++ + 1; qual é o valor final de x?",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "7"
+        },
+        {
+          "id": "B",
+          "texto": "11"
+        },
+        {
+          "id": "C",
+          "texto": "5"
+        },
+        {
+          "id": "D",
+          "texto": "6"
+        }
+      ],
+      "respostaCorreta": "D",
+      "dicas": [
+        "x++ como expressão DEVOLVE o valor antigo e só depois incrementa.",
+        "A expressão da direita é avaliada antes da atribuição final.",
+        "5 + 1 = 6, e a atribuição sobrescreve o incremento que houve no meio."
+      ],
+      "explicacao": "x++ avalia para 5 (o incremento para 6 acontece em seguida); 5 + 1 = 6; por fim x = 6 sobrescreve o 6 do incremento — o resultado é 6. O pós-fixo só devolve o valor antigo quando é usado como expressão.",
+      "erroComum": "Esperar 7 (somando o incremento) ou 6 achando que o ++ \"sobrevive\" à atribuição.",
+      "conceitos": [
+        "pós-fixo",
+        "ordem de avaliação",
+        "rastreio"
+      ]
+    },
+    {
+      "codigo": "N1-M05-010",
+      "tipo": "VERDADEIRO_FALSO",
+      "dificuldade": 4,
+      "enunciado": "Em um método sem threads, as instruções de um mesmo bloco executam na ordem escrita, então rastrear o programa linha a linha, de cima para baixo, reflete o que o computador faz.",
+      "opcoes": [
+        {
+          "id": "V",
+          "texto": "Verdadeiro"
+        },
+        {
+          "id": "F",
+          "texto": "Falso"
+        }
+      ],
+      "respostaCorreta": "V",
+      "dicas": [
+        "O que muda a ordem de execução mesmo em Java?",
+        "Laços e condicionais mudam o CAMINHO, mas dentro de cada bloco a ordem é a escrita.",
+        "Sem threads, o programa é determinístico nesta contagem."
+      ],
+      "explicacao": "Num fluxo sequencial, cada instrução termina antes da próxima começar; laços e condicionais mudam qual caminho é percorrido, mas a ordem dentro de cada bloco é a escrita no código. É por isso que o rastreio linha a linha funciona — o compilador não embaralha a semântica observável.",
+      "erroComum": "Achar que otimizações do compilador trocam a ordem das instruções de forma visível.",
+      "conceitos": [
+        "rastreio",
+        "ordem de execução",
+        "modelo de execução"
+      ]
+    },
+    {
+      "codigo": "N1-M05-011",
+      "tipo": "SAIDA_DO_CODIGO",
+      "dificuldade": 3,
+      "enunciado": "O que o programa imprime?",
+      "codigoFonte": "public class Main {\n    public static void main(String[] args) {\n        int a = 0;\n        int b = 1;\n        for (int i = 0; i < 4; i++) {\n            int temp = a + b;\n            a = b;\n            b = temp;\n        }\n        System.out.println(a);\n    }\n}",
+      "saidaEsperada": "3",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "3"
+        },
+        {
+          "id": "B",
+          "texto": "5"
+        },
+        {
+          "id": "C",
+          "texto": "8"
+        },
+        {
+          "id": "D",
+          "texto": "2"
+        }
+      ],
+      "respostaCorreta": "A",
+      "boss": true,
+      "dicas": [],
+      "explicacao": "A cada volta, temp soma a e b, a recebe o antigo b e b recebe temp — a sequência de a é 0, 1, 1, 2, 3. Após 4 voltas a vale 3 (b vale 5). Rastreando linha a linha: (a,b) passa por (0,1), (1,1), (1,2), (2,3), (3,5).",
+      "erroComum": "Imprimir b (5) ou parar a sequência uma volta antes.",
+      "conceitos": [
+        "rastreio de laço",
+        "variável temporária",
+        "sequência"
+      ]
+    },
+    {
+      "codigo": "N1-M05-012",
+      "tipo": "LACUNA",
+      "dificuldade": 3,
+      "enunciado": "Complete a linha de y para que o programa imprima 8 (x começa em 4 e recebe x = x * x antes).",
+      "codigoFonte": "public class Main {\n    public static void main(String[] args) {\n        int x = 4;\n        x = x * x;\n        int y = ___;\n        System.out.println(y);\n    }\n}",
+      "saidaEsperada": "8",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "x * 2"
+        },
+        {
+          "id": "B",
+          "texto": "x / 2"
+        },
+        {
+          "id": "C",
+          "texto": "x - 2"
+        },
+        {
+          "id": "D",
+          "texto": "x + 2"
+        }
+      ],
+      "respostaCorreta": "B",
+      "boss": true,
+      "dicas": [],
+      "explicacao": "Depois de x = x * x, x vale 16 (4 × 4). Para y ser 8, a linha precisa dividir por 2: int y = x / 2. As outras operações dariam 32, 14 ou 18.",
+      "erroComum": "Usar o valor original de x (4) em vez do rastreado (16).",
+      "conceitos": [
+        "rastreio",
+        "atribuição",
+        "aritmética"
+      ]
+    },
+    {
+      "codigo": "N1-M05-013",
+      "tipo": "ACHE_O_BUG",
+      "dificuldade": 4,
+      "enunciado": "O programa imprime 024 em vez de 0123. Em qual linha está o erro?",
+      "codigoFonte": "public class Main {\n    public static void main(String[] args) {\n        int i = 0;\n        while (i < 3) {\n            System.out.print(i);\n            i = i + 2;\n        }\n        System.out.println(i);\n    }\n}",
+      "codigoCorrigido": "public class Main {\n    public static void main(String[] args) {\n        int i = 0;\n        while (i < 3) {\n            System.out.print(i);\n            i = i + 1;\n        }\n        System.out.println(i);\n    }\n}",
+      "linhaDoBug": 6,
+      "saidaEsperada": "0123",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "Linha 4"
+        },
+        {
+          "id": "B",
+          "texto": "Linha 5"
+        },
+        {
+          "id": "C",
+          "texto": "Linha 6"
+        },
+        {
+          "id": "D",
+          "texto": "Linha 8"
+        }
+      ],
+      "respostaCorreta": "C",
+      "boss": true,
+      "dicas": [],
+      "explicacao": "O passo do laço está na linha 6: com i = i + 2 as voltas são i = 0 e i = 2 (imprimindo 0 e 2) e o laço para em i = 4, que também é impresso no fim — 024. Com i = i + 1 as voltas imprimem 0, 1, 2 e o println final mostra 3: 0123.",
+      "erroComum": "Olhar só o print e esquecer de rastrear o valor final de i que o println mostra.",
+      "conceitos": [
+        "rastreio de laço",
+        "passo",
+        "print x println"
+      ]
+    },
+    {
+      "codigo": "N1-M05-014",
+      "tipo": "ORDENAR_LINHAS",
+      "dificuldade": 4,
+      "enunciado": "Coloque as linhas na ordem certa para o programa imprimir 7.",
+      "codigoFonte": "public class Main {\n    public static void main(String[] args) {\n        int n = 1;\n        //__LINHAS__\n    }\n}",
+      "linhas": [
+        "        System.out.println(n);",
+        "        n = n - 3;",
+        "        n = n + 4;",
+        "        n = n * 2;"
+      ],
+      "ordemCorreta": [
+        2,
+        3,
+        1,
+        0
+      ],
+      "saidaEsperada": "7",
+      "boss": true,
+      "dicas": [],
+      "explicacao": "A sequência certa é: n = n + 4 (5), n = n * 2 (10), n = n - 3 (7) e só então imprimir. Multiplicar e somar antes de subtrair dá resultados diferentes — as operações não são comutativas quando misturamos * e +, e imprimir cedo demais mostra um valor parcial.",
+      "conceitos": [
+        "rastreio",
+        "ordem de execução",
+        "não comutatividade"
+      ]
+    },
+    {
+      "codigo": "N1-M05-015",
+      "tipo": "SAIDA_DO_CODIGO",
+      "dificuldade": 5,
+      "enunciado": "O que o programa imprime?",
+      "codigoFonte": "public class Main {\n    public static void main(String[] args) {\n        int a = 2;\n        int b = 3;\n        int resultado = 0;\n        for (int i = 1; i <= 4; i++) {\n            if (i % 2 == 1) {\n                resultado += a;\n            } else {\n                resultado += b;\n            }\n        }\n        System.out.println(resultado);\n    }\n}",
+      "saidaEsperada": "10",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "7"
+        },
+        {
+          "id": "B",
+          "texto": "5"
+        },
+        {
+          "id": "C",
+          "texto": "12"
+        },
+        {
+          "id": "D",
+          "texto": "10"
+        }
+      ],
+      "respostaCorreta": "D",
+      "boss": true,
+      "dicas": [],
+      "explicacao": "Rastreando as voltas: i = 1 (ímpar, soma a = 2 → 2), i = 2 (par, soma b = 3 → 5), i = 3 (ímpar → 7), i = 4 (par → 10). O programa imprime 10.",
+      "erroComum": "Somar só um dos ramos ou parar o laço na metade.",
+      "conceitos": [
+        "rastreio de laço",
+        "condição",
+        "acumulador"
+      ]
+    }
+  ]
+}
