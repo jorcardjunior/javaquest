@@ -1,0 +1,556 @@
+{
+  "modulo": "N1-M04",
+  "nivel": 1,
+  "titulo": "Laços de repetição",
+  "descricao": "while, do-while, for, for-each, break/continue, contadores, acumuladores",
+  "exercicios": [
+    {
+      "codigo": "N1-M04-001",
+      "tipo": "SAIDA_DO_CODIGO",
+      "dificuldade": 1,
+      "enunciado": "O que o programa imprime?",
+      "codigoFonte": "public class Main {\n    public static void main(String[] args) {\n        int soma = 0;\n        for (int i = 1; i <= 3; i++) {\n            soma += i;\n        }\n        System.out.println(soma);\n    }\n}",
+      "saidaEsperada": "6",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "6"
+        },
+        {
+          "id": "B",
+          "texto": "3"
+        },
+        {
+          "id": "C",
+          "texto": "1"
+        },
+        {
+          "id": "D",
+          "texto": "4"
+        }
+      ],
+      "respostaCorreta": "A",
+      "dicas": [
+        "O laço soma o valor de i na variável soma a cada volta.",
+        "i percorre 1, depois 2, depois 3.",
+        "Some 1 + 2 + 3."
+      ],
+      "explicacao": "O for executa três vezes com i valendo 1, 2 e 3, somando cada valor em soma. No fim, soma = 1 + 2 + 3 = 6.",
+      "erroComum": "Imprimir o número de voltas (3) em vez da soma.",
+      "conceitos": [
+        "for",
+        "acumulador",
+        "contador"
+      ]
+    },
+    {
+      "codigo": "N1-M04-002",
+      "tipo": "SAIDA_DO_CODIGO",
+      "dificuldade": 2,
+      "enunciado": "O que o programa imprime?",
+      "codigoFonte": "public class Main {\n    public static void main(String[] args) {\n        int n = 0;\n        while (n < 5) {\n            n = n + 2;\n        }\n        System.out.println(n);\n    }\n}",
+      "saidaEsperada": "6",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "4"
+        },
+        {
+          "id": "B",
+          "texto": "5"
+        },
+        {
+          "id": "C",
+          "texto": "6"
+        },
+        {
+          "id": "D",
+          "texto": "0"
+        }
+      ],
+      "respostaCorreta": "C",
+      "dicas": [
+        "Rastreie n: ele começa em 0 e cresce de 2 em 2.",
+        "Volta 1: n = 2. Volta 2: n = 4. A condição ainda é verdadeira?",
+        "4 < 5 é verdadeiro, então há mais uma volta."
+      ],
+      "explicacao": "O laço soma 2 enquanto n < 5: 0 → 2 → 4 → 6. Na hora de testar 6 < 5 a condição fica falsa e o laço para, imprimindo o valor final 6 — maior que o limite, e não o limite.",
+      "erroComum": "Esperar 5, como se o laço parasse exatamente no valor da condição.",
+      "conceitos": [
+        "while",
+        "contador",
+        "condição de parada"
+      ]
+    },
+    {
+      "codigo": "N1-M04-003",
+      "tipo": "SAIDA_DO_CODIGO",
+      "dificuldade": 2,
+      "enunciado": "O que o programa imprime?",
+      "codigoFonte": "public class Main {\n    public static void main(String[] args) {\n        int n = 10;\n        do {\n            n = n + 1;\n        } while (n < 5);\n        System.out.println(n);\n    }\n}",
+      "saidaEsperada": "11",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "10"
+        },
+        {
+          "id": "B",
+          "texto": "11"
+        },
+        {
+          "id": "C",
+          "texto": "5"
+        },
+        {
+          "id": "D",
+          "texto": "0"
+        }
+      ],
+      "respostaCorreta": "B",
+      "dicas": [
+        "No do-while, o corpo executa antes do teste da condição.",
+        "n já começa em 10: a primeira volta acontece antes de qualquer teste.",
+        "Depois da primeira volta, 11 < 5 é falso."
+      ],
+      "explicacao": "Diferente do while, o do-while executa o corpo primeiro e só depois testa a condição. n vale 10, o corpo soma 1 e vira 11; aí 11 < 5 é falso e o laço termina, imprimindo 11.",
+      "erroComum": "Esperar 10, achando que a condição falsa impede o corpo de rodar.",
+      "conceitos": [
+        "do-while",
+        "ordem do teste",
+        "execução mínima"
+      ]
+    },
+    {
+      "codigo": "N1-M04-004",
+      "tipo": "LACUNA",
+      "dificuldade": 2,
+      "enunciado": "Complete a condição do while para que o programa imprima 9: i começa em 0 e cresce de 3 em 3.",
+      "codigoFonte": "public class Main {\n    public static void main(String[] args) {\n        int i = 0;\n        while (___) {\n            i = i + 3;\n        }\n        System.out.println(i);\n    }\n}",
+      "saidaEsperada": "9",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "i <= 9"
+        },
+        {
+          "id": "B",
+          "texto": "i < 10"
+        },
+        {
+          "id": "C",
+          "texto": "i > 10"
+        },
+        {
+          "id": "D",
+          "texto": "i < 9"
+        }
+      ],
+      "respostaCorreta": "D",
+      "dicas": [
+        "A condição é testada ANTES de cada volta: o corpo só roda enquanto ela for verdadeira.",
+        "i percorre 0, 3, 6, 9 — em que momento a condição precisa ficar falsa?",
+        "Com i = 9 a próxima volta não deve acontecer."
+      ],
+      "explicacao": "Enquanto i < 9, o corpo executa: 0 → 3 → 6 → 9. Com i = 9 a condição fica falsa e o laço para, imprimindo 9. Com i <= 9 ou i < 10 haveria mais uma volta e o resultado seria 12.",
+      "erroComum": "Escolher i <= 9 por causa do \"9\" do enunciado, esquecendo que o corpo soma mais 3.",
+      "conceitos": [
+        "while",
+        "condição de parada",
+        "limite do laço"
+      ]
+    },
+    {
+      "codigo": "N1-M04-005",
+      "tipo": "ORDENAR_LINHAS",
+      "dificuldade": 3,
+      "enunciado": "Coloque as linhas na ordem certa para o programa imprimir 10.",
+      "codigoFonte": "public class Main {\n    public static void main(String[] args) {\n        int soma = 0;\n        //__LINHAS__\n    }\n}",
+      "linhas": [
+        "        }",
+        "        System.out.println(soma);",
+        "        for (int i = 1; i <= 4; i++) {",
+        "            soma += i;"
+      ],
+      "ordemCorreta": [
+        2,
+        3,
+        0,
+        1
+      ],
+      "saidaEsperada": "10",
+      "dicas": [
+        "O laço vem antes do resultado: primeiro some, depois imprima.",
+        "O corpo do for fica entre a chave de abertura e a de fechamento.",
+        "A ordem é: for, soma += i, fechamento, impressão."
+      ],
+      "explicacao": "O for percorre i de 1 a 4 somando em soma (1+2+3+4 = 10); depois o laço é fechado e o resultado é impresso. Qualquer troca de vizinhos quebra a sintaxe (chave fora de lugar) ou muda o que é impresso.",
+      "conceitos": [
+        "for",
+        "acumulador",
+        "ordem de execução"
+      ]
+    },
+    {
+      "codigo": "N1-M04-006",
+      "tipo": "SAIDA_DO_CODIGO",
+      "dificuldade": 1,
+      "enunciado": "O que o programa imprime?",
+      "codigoFonte": "public class Main {\n    public static void main(String[] args) {\n        int total = 0;\n        for (int i = 0; i < 10; i += 2) {\n            total += 1;\n        }\n        System.out.println(total);\n    }\n}",
+      "saidaEsperada": "5",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "5"
+        },
+        {
+          "id": "B",
+          "texto": "10"
+        },
+        {
+          "id": "C",
+          "texto": "0"
+        },
+        {
+          "id": "D",
+          "texto": "4"
+        }
+      ],
+      "respostaCorreta": "A",
+      "dicas": [
+        "O incremento do for pula de 2 em 2, não de 1 em 1.",
+        "Quais valores de i satisfazem i < 10 com passo 2?",
+        "i vale 0, 2, 4, 6, 8 — e soma 1 em cada volta."
+      ],
+      "explicacao": "O laço roda com i valendo 0, 2, 4, 6 e 8 (cinco voltas), porque depois de 8 o i vira 10 e a condição i < 10 fica falsa. Como cada volta soma 1 em total, o resultado é 5.",
+      "erroComum": "Usar o valor do limite (10) ou contar só até 8 esquecendo o 0.",
+      "conceitos": [
+        "for",
+        "passo do laço",
+        "contador"
+      ]
+    },
+    {
+      "codigo": "N1-M04-007",
+      "tipo": "ACHE_O_BUG",
+      "dificuldade": 2,
+      "enunciado": "O programa imprime 3 em vez de 6. Em qual linha está o erro?",
+      "codigoFonte": "public class Main {\n    public static void main(String[] args) {\n        int soma = 0;\n        for (int i = 1; i < 3; i++) {\n            soma += i;\n        }\n        System.out.println(soma);\n    }\n}",
+      "codigoCorrigido": "public class Main {\n    public static void main(String[] args) {\n        int soma = 0;\n        for (int i = 1; i <= 3; i++) {\n            soma += i;\n        }\n        System.out.println(soma);\n    }\n}",
+      "linhaDoBug": 4,
+      "saidaEsperada": "6",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "Linha 3"
+        },
+        {
+          "id": "B",
+          "texto": "Linha 4"
+        },
+        {
+          "id": "C",
+          "texto": "Linha 5"
+        },
+        {
+          "id": "D",
+          "texto": "Linha 7"
+        }
+      ],
+      "respostaCorreta": "B",
+      "dicas": [
+        "Liste os valores de i que passam pelo corpo do laço.",
+        "Com i < 3, a volta com i igual a 3 acontece?",
+        "O limite da condição é exclusivo."
+      ],
+      "explicacao": "A condição i < 3 exclui o valor 3: o laço só soma 1 e 2, resultando em 3. Para incluir o 3 a condição precisa ser i <= 3, que soma 1 + 2 + 3 = 6. O erro está na linha 4.",
+      "erroComum": "Consertar o incremento ou a soma em vez da condição de limite.",
+      "conceitos": [
+        "for",
+        "limite exclusivo",
+        "off-by-one"
+      ]
+    },
+    {
+      "codigo": "N1-M04-008",
+      "tipo": "ACHE_O_BUG",
+      "dificuldade": 3,
+      "enunciado": "O programa imprime 9 em vez de 10. Em qual linha está o erro?",
+      "codigoFonte": "public class Main {\n    public static void main(String[] args) {\n        int cont = 0;\n        int i = 1;\n        while (i < 10) {\n            cont = cont + 1;\n            i = i + 1;\n        }\n        System.out.println(cont);\n    }\n}",
+      "codigoCorrigido": "public class Main {\n    public static void main(String[] args) {\n        int cont = 0;\n        int i = 1;\n        while (i <= 10) {\n            cont = cont + 1;\n            i = i + 1;\n        }\n        System.out.println(cont);\n    }\n}",
+      "linhaDoBug": 5,
+      "saidaEsperada": "10",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "Linha 3"
+        },
+        {
+          "id": "B",
+          "texto": "Linha 4"
+        },
+        {
+          "id": "C",
+          "texto": "Linha 5"
+        },
+        {
+          "id": "D",
+          "texto": "Linha 6"
+        }
+      ],
+      "respostaCorreta": "C",
+      "dicas": [
+        "O contador conta quantas vezes o corpo executa.",
+        "i percorre 1, 2, ..., até qual valor com a condição atual?",
+        "A última volta deixa de acontecer: qual comparação incluiria i = 10?"
+      ],
+      "explicacao": "Com i < 10, o laço para quando i chega a 10, ou seja, executa para i de 1 a 9 — nove voltas. Para contar dez voltas a condição deve incluir o limite: i <= 10. O erro está na condição da linha 5.",
+      "erroComum": "Procurar o erro no corpo do laço em vez de testar o último valor da condição.",
+      "conceitos": [
+        "while",
+        "limite exclusivo",
+        "contador"
+      ]
+    },
+    {
+      "codigo": "N1-M04-009",
+      "tipo": "MULTIPLA_ESCOLHA",
+      "dificuldade": 4,
+      "enunciado": "No for clássico do Java, com inicialização, condição e incremento separados por ponto e vírgula, o que a linguagem permite?",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "só omitir o incremento"
+        },
+        {
+          "id": "B",
+          "texto": "só omitir a condição"
+        },
+        {
+          "id": "C",
+          "texto": "não omitir nada: as três partes são obrigatórias"
+        },
+        {
+          "id": "D",
+          "texto": "omitir qualquer uma das três — for(;;) é válido e vira laço infinito"
+        }
+      ],
+      "respostaCorreta": "D",
+      "dicas": [
+        "Pense no que o compilador aceita como cabeçalho do for.",
+        "Um laço infinito precisa de uma forma de sair (break).",
+        "As três partes são opcionais em Java; a condição ausente é tratada como sempre verdadeira."
+      ],
+      "explicacao": "Em Java todas as partes do for são opcionais: for(;;) compila e representa um laço infinito, que só sai por break ou por retornar da rotina. O compilador não exige condição nem incremento — quem precisa garantir a parada é o programa.",
+      "erroComum": "Achar que a condição é obrigatória, como em outras linguagens ou pseudocódigo.",
+      "conceitos": [
+        "for",
+        "sintaxe",
+        "laço infinito"
+      ]
+    },
+    {
+      "codigo": "N1-M04-010",
+      "tipo": "VERDADEIRO_FALSO",
+      "dificuldade": 4,
+      "enunciado": "O break escrito dentro de um switch, quando esse switch está no corpo de um laço, encerra a execução do laço inteiro.",
+      "opcoes": [
+        {
+          "id": "V",
+          "texto": "Verdadeiro"
+        },
+        {
+          "id": "F",
+          "texto": "Falso"
+        }
+      ],
+      "respostaCorreta": "F",
+      "dicas": [
+        "O break se liga ao bloco mais próximo que ele fecha.",
+        "Um switch é um bloco que pode ser quebrado.",
+        "Para sair do laço que contém o switch, o que seria preciso?"
+      ],
+      "explicacao": "O break dentro de um switch encerra apenas o switch; o laço que o contém continua normalmente. Para interromper o laço de dentro de um switch seria preciso marcar o laço com um rótulo (label) e usar break seguido do nome do rótulo.",
+      "erroComum": "Achar que qualquer break encerra tudo o que está em volta.",
+      "conceitos": [
+        "break",
+        "switch",
+        "escopo do break"
+      ]
+    },
+    {
+      "codigo": "N1-M04-011",
+      "tipo": "SAIDA_DO_CODIGO",
+      "dificuldade": 3,
+      "enunciado": "O que o programa imprime?",
+      "codigoFonte": "public class Main {\n    public static void main(String[] args) {\n        int total = 0;\n        for (int i = 0; i < 3; i++) {\n            for (int j = 0; j < 2; j++) {\n                total += 1;\n            }\n        }\n        System.out.println(total);\n    }\n}",
+      "saidaEsperada": "6",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "6"
+        },
+        {
+          "id": "B",
+          "texto": "3"
+        },
+        {
+          "id": "C",
+          "texto": "2"
+        },
+        {
+          "id": "D",
+          "texto": "5"
+        }
+      ],
+      "respostaCorreta": "A",
+      "boss": true,
+      "dicas": [],
+      "explicacao": "O laço de fora executa 3 vezes (i = 0, 1, 2) e, em cada volta, o laço de dentro executa 2 vezes (j = 0, 1). Como total ganha 1 em cada volta interna, o resultado é 3 × 2 = 6.",
+      "erroComum": "Somar 3 + 2 = 5 em vez de multiplicar as voltas.",
+      "conceitos": [
+        "laços aninhados",
+        "contador",
+        "acumulador"
+      ]
+    },
+    {
+      "codigo": "N1-M04-012",
+      "tipo": "LACUNA",
+      "dificuldade": 3,
+      "enunciado": "Complete a condição do while para que o programa imprima 4: i começa em 10 e decresce de 3 em 3.",
+      "codigoFonte": "public class Main {\n    public static void main(String[] args) {\n        int i = 10;\n        int cont = 0;\n        while (___) {\n            i = i - 3;\n            cont = cont + 1;\n        }\n        System.out.println(cont);\n    }\n}",
+      "saidaEsperada": "4",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "i > 3"
+        },
+        {
+          "id": "B",
+          "texto": "i > 0"
+        },
+        {
+          "id": "C",
+          "texto": "i >= 7"
+        },
+        {
+          "id": "D",
+          "texto": "i > 10"
+        }
+      ],
+      "respostaCorreta": "B",
+      "boss": true,
+      "dicas": [],
+      "explicacao": "i percorre 10, 7, 4, 1 e para em -2. A condição é testada antes de cada volta, então i > 0 deixa o corpo rodar quatro vezes (para 10, 7, 4 e 1) e para quando i chega a -2 — cont = 4. As outras condições cortam cedo demais (i > 3 e i >= 7) ou nem entram no laço (i > 10).",
+      "erroComum": "Escolher uma condição com o valor intermediário do enunciado sem rastrear todas as voltas.",
+      "conceitos": [
+        "while",
+        "contagem decrescente",
+        "condição de parada"
+      ]
+    },
+    {
+      "codigo": "N1-M04-013",
+      "tipo": "ACHE_O_BUG",
+      "dificuldade": 4,
+      "enunciado": "O programa imprime 4 em vez de 10. Em qual linha está o erro?",
+      "codigoFonte": "public class Main {\n    public static void main(String[] args) {\n        int soma = 0;\n        for (int i = 1; i <= 4; i++) {\n            soma = i;\n        }\n        System.out.println(soma);\n    }\n}",
+      "codigoCorrigido": "public class Main {\n    public static void main(String[] args) {\n        int soma = 0;\n        for (int i = 1; i <= 4; i++) {\n            soma = soma + i;\n        }\n        System.out.println(soma);\n    }\n}",
+      "linhaDoBug": 5,
+      "saidaEsperada": "10",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "Linha 3"
+        },
+        {
+          "id": "B",
+          "texto": "Linha 4"
+        },
+        {
+          "id": "C",
+          "texto": "Linha 5"
+        },
+        {
+          "id": "D",
+          "texto": "Linha 6"
+        }
+      ],
+      "respostaCorreta": "C",
+      "boss": true,
+      "dicas": [],
+      "explicacao": "A linha 5 atribui i em soma a cada volta, apagando o valor acumulado — no fim só sobra o último i (4). O acumulador precisa somar: soma = soma + i. Com a correção, soma = 1 + 2 + 3 + 4 = 10. O erro está na linha 5, no corpo do laço.",
+      "erroComum": "Consertar o limite do for em vez de notar que a atribuição não acumula.",
+      "conceitos": [
+        "acumulador",
+        "for",
+        "sobrescrita de valor"
+      ]
+    },
+    {
+      "codigo": "N1-M04-014",
+      "tipo": "ORDENAR_LINHAS",
+      "dificuldade": 4,
+      "enunciado": "Coloque as linhas na ordem certa para o programa imprimir 8.",
+      "codigoFonte": "public class Main {\n    public static void main(String[] args) {\n        int resultado = 1;\n        //__LINHAS__\n    }\n}",
+      "linhas": [
+        "        }",
+        "        for (int i = 0; i < 3; i++) {",
+        "            resultado = resultado * 2;",
+        "        System.out.println(resultado);"
+      ],
+      "ordemCorreta": [
+        1,
+        2,
+        0,
+        3
+      ],
+      "saidaEsperada": "8",
+      "boss": true,
+      "dicas": [],
+      "explicacao": "O for precisa abrir antes do corpo e fechar depois dele: com três voltas duplicando resultado (1 → 2 → 4 → 8) e a impressão só depois do laço fechado. Qualquer troca de vizinhos deixa o corpo fora do bloco, cria uma chave sobrando ou imprime um valor parcial.",
+      "conceitos": [
+        "for",
+        "acumulador multiplicativo",
+        "sintaxe"
+      ]
+    },
+    {
+      "codigo": "N1-M04-015",
+      "tipo": "SAIDA_DO_CODIGO",
+      "dificuldade": 5,
+      "enunciado": "O que o programa imprime?",
+      "codigoFonte": "public class Main {\n    public static void main(String[] args) {\n        int x = 1;\n        int soma = 0;\n        while (x < 10) {\n            soma = soma + x;\n            x = x * 2;\n        }\n        System.out.println(soma);\n    }\n}",
+      "saidaEsperada": "15",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "9"
+        },
+        {
+          "id": "B",
+          "texto": "7"
+        },
+        {
+          "id": "C",
+          "texto": "16"
+        },
+        {
+          "id": "D",
+          "texto": "15"
+        }
+      ],
+      "respostaCorreta": "D",
+      "boss": true,
+      "dicas": [],
+      "explicacao": "Rastreando: x=1 soma 1 e vira 2; x=2 soma 2 (total 3) e vira 4; x=4 soma 4 (total 7) e vira 8; x=8 soma 8 (total 15) e vira 16. Com 16 < 10 falso, o laço para e imprime 15. O valor final de x (16) não é o que é impresso.",
+      "erroComum": "Somar 1+2+4+8 errando o total ou imprimir o x final.",
+      "conceitos": [
+        "while",
+        "acumulador",
+        "atualização não linear"
+      ]
+    }
+  ]
+}
