@@ -1,0 +1,142 @@
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { render, screen } from '@testing-library/react'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import type { Perfil, Trilha } from '../api/tipos'
+import PerfilPage from './PerfilPage'
+
+const { buscarMock } = vi.hoisted(() => ({ buscarMock: vi.fn() }))
+
+vi.mock('../api/cliente', () => ({
+  buscar: buscarMock,
+}))
+
+const PERFIL: Perfil = {
+  nome: 'Jorge',
+  xpTotal: 1240,
+  nivelJogador: 3,
+  xpNivelAtual: 240,
+  xpProximoNivel: 500,
+  streakAtual: 7,
+  maiorStreak: 12,
+  metaDiaria: 10,
+  respondidasHoje: 4,
+  conquistas: [
+    {
+      codigo: 'PRIMEIRO_PASSO',
+      titulo: 'Primeiro passo',
+      descricao: 'Respondeu o primeiro exercício',
+      icone: 'trophy',
+      obtidaEm: '2026-12-01T10:00:00-03:00',
+    },
+    {
+      codigo: 'NIVEL_5',
+      titulo: 'Nível 5',
+      descricao: 'Chegou ao nível 5 da trilha',
+      icone: 'star',
+    },
+  ],
+}
+
+const TRILHA: Trilha = {
+  niveis: [
+    {
+      codigo: 'N1',
+      ordem: 1,
+      titulo: 'Fundamentos',
+      subtitulo: 'Do zero ao primeiro programa',
+      cor: '#F89820',
+      faixa: '1-10',
+      status: 'EM_ANDAMENTO',
+      modulosConcluidos: 1,
+      totalModulos: 2,
+      modulos: [
+        {
+          codigo: 'N1-M01',
+          ordem: 1,
+          tipo: 'NORMAL',
+          titulo: 'Variáveis',
+          status: 'CONCLUIDO',
+          respondidos: 10,
+          totalRegulares: 10,
+          percentualAcerto: 80,
+          bossLiberado: true,
+        },
+        {
+          codigo: 'N1-M02',
+          ordem: 2,
+          tipo: 'NORMAL',
+          titulo: 'Operadores',
+          status: 'EM_ANDAMENTO',
+          respondidos: 6,
+          totalRegulares: 8,
+          percentualAcerto: 50,
+          bossLiberado: false,
+        },
+      ],
+    },
+  ],
+}
+
+function montar() {
+  const cliente = new QueryClient({
+    defaultOptions: { queries: { retry: false } },
+  })
+  return render(
+    <QueryClientProvider client={cliente}>
+      <PerfilPage />
+    </QueryClientProvider>,
+  )
+}
+
+beforeEach(() => {
+  buscarMock.mockReset()
+  buscarMock.mockImplementation((caminho: string) => {
+    if (caminho === '/api/perfil') return Promise.resolve(PERFIL)
+    if (caminho === '/api/trilha') return Promise.resolve(TRILHA)
+    return Promise.reject(new Error(`rota desconhecida: ${caminho}`))
+  })
+})
+
+afterEach(() => {
+  vi.clearAllMocks()
+})
+
+describe('PerfilPage', () => {
+  it('mostra nível, XP, streak, meta, estatísticas e conquistas', async () => {
+    montar()
+
+    expect(await screen.findByRole('heading', { level: 1, name: 'Perfil' })).toBeInTheDocument()
+    expect(screen.getByText('Jorge')).toBeInTheDocument()
+    expect(screen.getByText(/Nível 3/)).toBeInTheDocument()
+    expect(screen.getByText('1.240 XP no total')).toBeInTheDocument()
+
+    const barraDeXp = screen.getByRole('progressbar', { name: 'XP do próximo nível' })
+    expect(barraDeXp).toHaveAttribute('aria-valuenow', '240')
+    expect(barraDeXp).toHaveAttribute('aria-valuemax', '500')
+    expect(screen.getByText('240 / 500 XP')).toBeInTheDocument()
+
+    expect(screen.getByText('Sequência atual: 7 dias')).toBeInTheDocument()
+    expect(screen.getByText('Recorde: 12 dias')).toBeInTheDocument()
+
+    const meta = screen.getByRole('progressbar', { name: 'Meta de hoje' })
+    expect(meta).toHaveAttribute('aria-valuenow', '4')
+    expect(meta).toHaveAttribute('aria-valuemax', '10')
+    expect(screen.getByText('4/10')).toBeInTheDocument()
+
+    expect(await screen.findByText('16')).toBeInTheDocument()
+    expect(screen.getByText('69% de acerto')).toBeInTheDocument()
+
+    expect(screen.getByText('Primeiro passo')).toBeInTheDocument()
+    expect(screen.getByText('Obtida em 01/12/2026')).toBeInTheDocument()
+    expect(screen.getByText('Nível 5')).toBeInTheDocument()
+    expect(screen.getByText('Bloqueada')).toBeInTheDocument()
+    expect(screen.getByText('Chegou ao nível 5 da trilha')).toBeInTheDocument()
+  })
+
+  it('mostra o estado de erro quando o servidor não responde', async () => {
+    buscarMock.mockRejectedValue(new Error('boom'))
+    montar()
+
+    expect(await screen.findByText('Não consegui falar com o servidor')).toBeInTheDocument()
+  })
+})
