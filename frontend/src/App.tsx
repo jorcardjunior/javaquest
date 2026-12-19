@@ -2,6 +2,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { BrowserRouter, Route, Routes } from 'react-router-dom'
 import Layout from './layout/Layout'
 import ExercicioPage from './paginas/ExercicioPage'
+import RevisaoPage from './paginas/RevisaoPage'
 import TrilhaPage from './paginas/TrilhaPage'
 
 const clienteDeConsulta = new QueryClient({
@@ -24,7 +25,7 @@ function App() {
         <Routes>
           <Route element={<Layout />}>
             <Route path="/" element={<TrilhaPage />} />
-            <Route path="/revisao" element={<PaginaEmBreve titulo="Revisão" />} />
+            <Route path="/revisao" element={<RevisaoPage />} />
             <Route path="/perfil" element={<PaginaEmBreve titulo="Perfil" />} />
             <Route path="/modulos/:codigo" element={<ExercicioPage />} />
             <Route path="*" element={<PaginaEmBreve titulo="Página não encontrada" />} />

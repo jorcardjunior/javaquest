@@ -96,6 +96,16 @@ export interface RevisaoHoje {
   itens: ExercicioDto[]
 }
 
+/** Item do Caderno de erros (doc 05 §4). */
+export interface CadernoItem {
+  exercicioCodigo: string
+  moduloCodigo: string
+  enunciado: string
+  conceitos: string[]
+  caixa: number
+  proximaRevisao: string
+}
+
 /** O que o usuário enviou: a opção escolhida ou a ordem das linhas (doc 05 §4). */
 export interface RespostaEnviada {
   id?: string
