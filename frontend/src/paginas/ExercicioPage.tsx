@@ -12,7 +12,6 @@ import type {
   RespostaEnviada,
   RespostaRequest,
   Resultado,
-  TipoExercicio,
 } from '../api/tipos'
 import BarraDeProgresso from '../componentes/BarraDeProgresso'
 import BlocoDeCodigo from '../componentes/BlocoDeCodigo'
@@ -20,50 +19,13 @@ import Botao from '../componentes/Botao'
 import Chip from '../componentes/Chip'
 import EstadoDeErro from '../componentes/EstadoDeErro'
 import Esqueleto from '../componentes/Esqueleto'
-import AcheOBug from '../componentes/exercicio/AcheOBug'
-import Lacuna from '../componentes/exercicio/Lacuna'
-import MultiplaEscolha from '../componentes/exercicio/MultiplaEscolha'
-import OrdenarLinhas from '../componentes/exercicio/OrdenarLinhas'
+import ConteudoDoExercicio from '../componentes/exercicio/ConteudoDoExercicio'
 import PainelDeFeedback from '../componentes/exercicio/PainelDeFeedback'
 import ResumoDaSessao from '../componentes/exercicio/ResumoDaSessao'
-import SaidaDoCodigo from '../componentes/exercicio/SaidaDoCodigo'
-import VerdadeiroFalso from '../componentes/exercicio/VerdadeiroFalso'
+import { ROTULOS_DE_TIPO, TIPO_SEM_CODIGO_PROPRIO } from '../componentes/exercicio/rotulos'
 import { embaralhar } from '../componentes/exercicio/comum'
-import type { PropsDoTipo } from '../componentes/exercicio/comum'
-
-const ROTULOS_DE_TIPO: Record<TipoExercicio, string> = {
-  MULTIPLA_ESCOLHA: 'Múltipla escolha',
-  VERDADEIRO_FALSO: 'Verdadeiro ou falso',
-  SAIDA_DO_CODIGO: 'Saída do código',
-  LACUNA: 'Lacuna',
-  ACHE_O_BUG: 'Ache o bug',
-  ORDENAR_LINHAS: 'Ordenar linhas',
-  CODIGO: 'Código',
-}
 
 const LIMITE_DE_SESSAO = 10
-
-/** Tipos em que a página renderiza o código (os demais componentes já o mostram). */
-const TIPO_SEM_CODIGO_PROPRIO: TipoExercicio[] = ['MULTIPLA_ESCOLHA', 'VERDADEIRO_FALSO']
-
-function ConteudoDoExercicio(props: PropsDoTipo) {
-  switch (props.exercicio.tipo) {
-    case 'MULTIPLA_ESCOLHA':
-      return <MultiplaEscolha {...props} />
-    case 'VERDADEIRO_FALSO':
-      return <VerdadeiroFalso {...props} />
-    case 'SAIDA_DO_CODIGO':
-      return <SaidaDoCodigo {...props} />
-    case 'LACUNA':
-      return <Lacuna {...props} />
-    case 'ACHE_O_BUG':
-      return <AcheOBug {...props} />
-    case 'ORDENAR_LINHAS':
-      return <OrdenarLinhas {...props} />
-    default:
-      return <MultiplaEscolha {...props} />
-  }
-}
 
 function DialogoSaida({
   aoConfirmar,
