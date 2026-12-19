@@ -1,0 +1,553 @@
+{
+  "modulo": "N1-M01",
+  "nivel": 1,
+  "titulo": "Variáveis, tipos e atribuição",
+  "descricao": "int, double, boolean, char, String; declarar x atribuir; final; var; cast; overflow básico; nomes válidos",
+  "exercicios": [
+    {
+      "codigo": "N1-M01-001",
+      "tipo": "MULTIPLA_ESCOLHA",
+      "dificuldade": 1,
+      "enunciado": "Qual palavra-chave impede que uma variável tenha seu valor reatribuído depois da declaração?",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "final"
+        },
+        {
+          "id": "B",
+          "texto": "static"
+        },
+        {
+          "id": "C",
+          "texto": "var"
+        },
+        {
+          "id": "D",
+          "texto": "private"
+        }
+      ],
+      "respostaCorreta": "A",
+      "dicas": [
+        "Pense em uma variável que não pode mudar depois de criada.",
+        "static fala com a classe e private com o acesso; esta fala com o valor em si.",
+        "Depois de inicializar uma variável com essa palavra-chave, x = 10 não compila."
+      ],
+      "explicacao": "A palavra-chave final marca a variável como de atribuição única: depois de inicializada, qualquer tentativa de mudar o valor não compila. Ela não tem relação com static (membro da classe) nem com private (visibilidade).",
+      "erroComum": "Escolher static achando que torna o valor imutável.",
+      "conceitos": [
+        "final",
+        "atribuição",
+        "palavras-chave"
+      ]
+    },
+    {
+      "codigo": "N1-M01-002",
+      "tipo": "SAIDA_DO_CODIGO",
+      "dificuldade": 2,
+      "enunciado": "O que o programa imprime?",
+      "codigoFonte": "public class Main {\n    public static void main(String[] args) {\n        int a = 7;\n        int b = 2;\n        System.out.println(a / b);\n    }\n}",
+      "saidaEsperada": "3",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "3"
+        },
+        {
+          "id": "B",
+          "texto": "3.5"
+        },
+        {
+          "id": "C",
+          "texto": "4"
+        },
+        {
+          "id": "D",
+          "texto": "1"
+        }
+      ],
+      "respostaCorreta": "A",
+      "dicas": [
+        "Os dois operandos da divisão são do tipo int.",
+        "A divisão entre int resulta em int: a parte decimal é descartada.",
+        "7 dividido por 2 é 3,5 — mas o que sobra depois de descartar o .5?"
+      ],
+      "explicacao": "Divisão entre int resulta em int: o resultado é truncado para baixo. 7 / 2 vale 3. Para obter 3,5 seria preciso pelo menos um operando double, por exemplo 7.0 / 2.",
+      "erroComum": "Esperar 3.5 porque a conta tem parte decimal.",
+      "conceitos": [
+        "divisão inteira",
+        "tipos primitivos"
+      ]
+    },
+    {
+      "codigo": "N1-M01-003",
+      "tipo": "SAIDA_DO_CODIGO",
+      "dificuldade": 2,
+      "enunciado": "O que o programa imprime?",
+      "codigoFonte": "public class Main {\n    public static void main(String[] args) {\n        char c = 'a';\n        System.out.println(c + 1);\n    }\n}",
+      "saidaEsperada": "98",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "b"
+        },
+        {
+          "id": "B",
+          "texto": "98"
+        },
+        {
+          "id": "C",
+          "texto": "97"
+        },
+        {
+          "id": "D",
+          "texto": "99"
+        }
+      ],
+      "respostaCorreta": "B",
+      "dicas": [
+        "char é um número por baixo dos panos.",
+        "Cada caractere tem um código na tabela Unicode.",
+        "'a' vale 97 na tabela; o que é esse número somado com 1?"
+      ],
+      "explicacao": "No Java, char é um tipo numérico de 16 bits: em uma expressão aritmética ele vira seu código Unicode. 'a' vale 97, então c + 1 resulta em 98 — um int, não um caractere.",
+      "erroComum": "Achar que imprime a letra seguinte, 'b'.",
+      "conceitos": [
+        "char",
+        "Unicode",
+        "conversão implícita"
+      ]
+    },
+    {
+      "codigo": "N1-M01-004",
+      "tipo": "LACUNA",
+      "dificuldade": 1,
+      "enunciado": "Complete a declaração para que o programa compile e imprima 19.9.",
+      "codigoFonte": "public class Main {\n    public static void main(String[] args) {\n        ___ preco = 19.9;\n        System.out.println(preco);\n    }\n}",
+      "saidaEsperada": "19.9",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "int"
+        },
+        {
+          "id": "B",
+          "texto": "boolean"
+        },
+        {
+          "id": "C",
+          "texto": "double"
+        },
+        {
+          "id": "D",
+          "texto": "char"
+        }
+      ],
+      "respostaCorreta": "C",
+      "dicas": [
+        "19.9 tem parte fracionária.",
+        "Apenas dois tipos primitivos guardam números com decimal.",
+        "Literais com ponto como 19.9 são desse tipo por padrão em Java."
+      ],
+      "explicacao": "Literais com ponto decimal como 19.9 são do tipo double em Java, então a declaração compila e imprime 19.9. int e char não aceitam a fração e boolean não guarda número: os três não compilam aqui.",
+      "erroComum": "Escolher int achando que a parte decimal é arredondada para baixo.",
+      "conceitos": [
+        "tipos primitivos",
+        "double",
+        "literais"
+      ]
+    },
+    {
+      "codigo": "N1-M01-005",
+      "tipo": "ACHE_O_BUG",
+      "dificuldade": 3,
+      "enunciado": "O programa deveria imprimir 6000000000, mas imprime um número negativo. Em qual linha está o erro?",
+      "codigoFonte": "public class Main {\n    public static void main(String[] args) {\n        long total = 2000000000 + 1000000000;\n        long dobro = total * 2;\n        System.out.println(dobro);\n    }\n}",
+      "codigoCorrigido": "public class Main {\n    public static void main(String[] args) {\n        long total = 2000000000L + 1000000000;\n        long dobro = total * 2;\n        System.out.println(dobro);\n    }\n}",
+      "linhaDoBug": 3,
+      "saidaEsperada": "6000000000",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "Linha 2"
+        },
+        {
+          "id": "B",
+          "texto": "Linha 3"
+        },
+        {
+          "id": "C",
+          "texto": "Linha 4"
+        },
+        {
+          "id": "D",
+          "texto": "Linha 5"
+        }
+      ],
+      "respostaCorreta": "B",
+      "dicas": [
+        "Rode a conta de cabeça: 2000000000 + 1000000000 cabe em um int?",
+        "A soma é feita no tipo dos operandos — e os dois são int, antes de virar long.",
+        "Para a soma nascer em long, um dos lados precisa carregar o sufixo L."
+      ],
+      "explicacao": "A soma acontece nos tipos dos operandos antes da atribuição: os dois inteiros somados estouram o limite do int (2147483647) e viram um número negativo, que é então guardado em total. Com o sufixo L (2000000000L) a conta já começa em long e o resultado é 3000000000.",
+      "erroComum": "Achar que declarar total como long já protege a soma.",
+      "conceitos": [
+        "overflow",
+        "tipos na expressão",
+        "literal long"
+      ]
+    },
+    {
+      "codigo": "N1-M01-006",
+      "tipo": "ORDENAR_LINHAS",
+      "dificuldade": 2,
+      "enunciado": "Coloque as linhas na ordem certa para o programa imprimir 11.",
+      "codigoFonte": "public class Main {\n    public static void main(String[] args) {\n        //__LINHAS__\n    }\n}",
+      "linhas": [
+        "        x = x + 7;",
+        "        System.out.println(x);",
+        "        int x = 4;"
+      ],
+      "ordemCorreta": [
+        2,
+        0,
+        1
+      ],
+      "saidaEsperada": "11",
+      "dicas": [
+        "Uma variável precisa ser declarada antes de receber qualquer valor.",
+        "A atribuição que muda x só pode vir depois de x existir.",
+        "A ordem é: declarar x, somar 7 em x e só então imprimir x."
+      ],
+      "explicacao": "x precisa existir antes de ser usada: primeiro vem a declaração, depois a atribuição que soma 7 (x vira 11) e só então a impressão. Trocar qualquer par vizinho quebra a compilação ou imprime outro valor.",
+      "conceitos": [
+        "ordem de execução",
+        "atribuição",
+        "declaração"
+      ]
+    },
+    {
+      "codigo": "N1-M01-007",
+      "tipo": "SAIDA_DO_CODIGO",
+      "dificuldade": 3,
+      "enunciado": "O que o programa imprime?",
+      "codigoFonte": "public class Main {\n    public static void main(String[] args) {\n        var a = 10;\n        var b = 2.5;\n        System.out.println(a + b);\n    }\n}",
+      "saidaEsperada": "12.5",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "12"
+        },
+        {
+          "id": "B",
+          "texto": "102.5"
+        },
+        {
+          "id": "C",
+          "texto": "erro de compilação"
+        },
+        {
+          "id": "D",
+          "texto": "12.5"
+        }
+      ],
+      "respostaCorreta": "D",
+      "dicas": [
+        "var não é um tipo: ele descobre o tipo do valor à direita.",
+        "a recebe 10 (int) e b recebe 2.5 (double).",
+        "Somar int com double promove a conta para double."
+      ],
+      "explicacao": "var infere o tipo do valor inicial: a é int e b é double. Na soma, o int é promovido para double de forma implícita e o resultado é 12.5 — não há erro de compilação.",
+      "erroComum": "Esperar erro de compilação por misturar int e double, ou truncar a soma para 12.",
+      "conceitos": [
+        "var",
+        "promoção de tipos",
+        "soma"
+      ]
+    },
+    {
+      "codigo": "N1-M01-008",
+      "tipo": "VERDADEIRO_FALSO",
+      "dificuldade": 2,
+      "enunciado": "O código abaixo compila sem erros.",
+      "codigoFonte": "public class Main {\n    public static void main(String[] args) {\n        var total;\n        total = 10;\n        System.out.println(total);\n    }\n}",
+      "deveCompilar": false,
+      "opcoes": [
+        {
+          "id": "V",
+          "texto": "Verdadeiro"
+        },
+        {
+          "id": "F",
+          "texto": "Falso"
+        }
+      ],
+      "respostaCorreta": "F",
+      "dicas": [
+        "var não é um tipo: é um atalho para o compilador.",
+        "Na hora da declaração, o compilador já precisa saber o tipo.",
+        "Sem valor à direita do var, não há de onde inferir o tipo."
+      ],
+      "explicacao": "var exige inicialização na declaração, porque o tipo é inferido do valor à direita. Em var total; não há valor para observar, então o compilador não descobre o tipo e o código não compila.",
+      "erroComum": "Achar que var funciona como int: declara primeiro e atribui depois.",
+      "conceitos": [
+        "var",
+        "inferência de tipos",
+        "erro de compilação"
+      ]
+    },
+    {
+      "codigo": "N1-M01-009",
+      "tipo": "ACHE_O_BUG",
+      "dificuldade": 4,
+      "enunciado": "O programa deveria imprimir true (as duas palavras têm o mesmo conteúdo), mas imprime false. Em qual linha está o erro?",
+      "codigoFonte": "public class Main {\n    public static void main(String[] args) {\n        String a = new String(\"java\");\n        String b = new String(\"java\");\n        System.out.println(a == b);\n    }\n}",
+      "codigoCorrigido": "public class Main {\n    public static void main(String[] args) {\n        String a = new String(\"java\");\n        String b = new String(\"java\");\n        System.out.println(a.equals(b));\n    }\n}",
+      "linhaDoBug": 5,
+      "saidaEsperada": "true",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "Linha 3"
+        },
+        {
+          "id": "B",
+          "texto": "Linha 4"
+        },
+        {
+          "id": "C",
+          "texto": "Linha 5"
+        },
+        {
+          "id": "D",
+          "texto": "Linha 6"
+        }
+      ],
+      "respostaCorreta": "C",
+      "dicas": [
+        "O que o operador == compara quando os dois lados são objetos?",
+        "String é um objeto, não um tipo primitivo.",
+        "Existe um método que compara o texto caractere a caractere."
+      ],
+      "explicacao": "O operador == compara referências: se os dois lados apontam para o mesmo objeto. new String cria objetos distintos, mesmo com o mesmo conteúdo, então == imprime false. O método equals compara o conteúdo e imprime true.",
+      "erroComum": "Usar == em String achando que ele compara o texto.",
+      "conceitos": [
+        "String",
+        "== x equals",
+        "referências"
+      ]
+    },
+    {
+      "codigo": "N1-M01-010",
+      "tipo": "SAIDA_DO_CODIGO",
+      "dificuldade": 4,
+      "enunciado": "O que o programa imprime?",
+      "codigoFonte": "public class Main {\n    public static void main(String[] args) {\n        System.out.println(1 + 2 + \"3\");\n    }\n}",
+      "saidaEsperada": "33",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "3"
+        },
+        {
+          "id": "B",
+          "texto": "33"
+        },
+        {
+          "id": "C",
+          "texto": "123"
+        },
+        {
+          "id": "D",
+          "texto": "13"
+        }
+      ],
+      "respostaCorreta": "B",
+      "dicas": [
+        "Soma e concatenação disputam a mesma expressão.",
+        "A avaliação acontece da esquerda para a direita.",
+        "Enquanto os dois lados forem inteiros é soma; quando um vira texto, vira concatenação."
+      ],
+      "explicacao": "Da esquerda para a direita: 1 + 2 acontece primeiro como soma e vira 3; depois 3 encontra o texto \"3\" e a operação vira concatenação, resultando em \"33\". Se o texto viesse antes, tudo seria concatenado e o resultado seria \"123\".",
+      "erroComum": "Tratar a expressão toda como soma (63) ou toda como texto (\"123\").",
+      "conceitos": [
+        "concatenação",
+        "ordem de avaliação",
+        "precedência"
+      ]
+    },
+    {
+      "codigo": "N1-M01-011",
+      "tipo": "SAIDA_DO_CODIGO",
+      "dificuldade": 3,
+      "boss": true,
+      "enunciado": "O que o programa imprime?",
+      "codigoFonte": "public class Main {\n    public static void main(String[] args) {\n        char c = 'A';\n        int n = c + 1;\n        System.out.println((char) n);\n    }\n}",
+      "saidaEsperada": "B",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "B"
+        },
+        {
+          "id": "B",
+          "texto": "66"
+        },
+        {
+          "id": "C",
+          "texto": "A"
+        },
+        {
+          "id": "D",
+          "texto": "erro de compilação"
+        }
+      ],
+      "respostaCorreta": "A",
+      "dicas": [],
+      "explicacao": "'A' vale 65 na tabela Unicode, então c + 1 resulta em 66 (um int). O cast (char) converte 66 de volta para o caractere correspondente na tabela, que é 'B' — e é ele que aparece na saída.",
+      "conceitos": [
+        "char",
+        "cast",
+        "Unicode"
+      ]
+    },
+    {
+      "codigo": "N1-M01-012",
+      "tipo": "LACUNA",
+      "dificuldade": 3,
+      "boss": true,
+      "enunciado": "Complete a atribuição para que o programa imprima 3.5 (a média exata de 7 e 2).",
+      "codigoFonte": "public class Main {\n    public static void main(String[] args) {\n        int a = 7;\n        int b = 2;\n        double media = ___;\n        System.out.println(media);\n    }\n}",
+      "saidaEsperada": "3.5",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "a / b"
+        },
+        {
+          "id": "B",
+          "texto": "(int) a / b"
+        },
+        {
+          "id": "C",
+          "texto": "a % b"
+        },
+        {
+          "id": "D",
+          "texto": "a / (double) b"
+        }
+      ],
+      "respostaCorreta": "D",
+      "dicas": [],
+      "explicacao": "a / b é divisão entre int e resulta em 3 (truncado), assim como (int) a / b; a % b dá o resto, 1. Fazer o cast de um dos lados — a / (double) b — promove a conta inteira para double e o resultado 3.5 é guardado em media.",
+      "erroComum": "Escrever a / b esperando que a atribuição a double preserve a parte decimal.",
+      "conceitos": [
+        "cast",
+        "divisão inteira",
+        "conversão de tipos"
+      ]
+    },
+    {
+      "codigo": "N1-M01-013",
+      "tipo": "ACHE_O_BUG",
+      "dificuldade": 4,
+      "boss": true,
+      "enunciado": "O programa deveria imprimir 9.5 (metade de 19), mas imprime 9.0. Em qual linha está o erro?",
+      "codigoFonte": "public class Main {\n    public static void main(String[] args) {\n        double preco = 19.9;\n        int inteiro = (int) preco;\n        double desconto = inteiro / 2;\n        System.out.println(desconto);\n    }\n}",
+      "codigoCorrigido": "public class Main {\n    public static void main(String[] args) {\n        double preco = 19.9;\n        int inteiro = (int) preco;\n        double desconto = inteiro / 2.0;\n        System.out.println(desconto);\n    }\n}",
+      "linhaDoBug": 5,
+      "saidaEsperada": "9.5",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "Linha 3"
+        },
+        {
+          "id": "B",
+          "texto": "Linha 4"
+        },
+        {
+          "id": "C",
+          "texto": "Linha 5"
+        },
+        {
+          "id": "D",
+          "texto": "Linha 6"
+        }
+      ],
+      "respostaCorreta": "C",
+      "dicas": [],
+      "explicacao": "inteiro / 2 é uma divisão entre int: 19 / 2 vale 9, e o 9.0 impresso vem desse inteiro truncado sendo convertido para double na atribuição. Com inteiro / 2.0 a divisão acontece em double e o resultado é 9.5. O destino double não conserta uma conta feita inteira.",
+      "erroComum": "Achar que guardar o resultado em double já faz a divisão virar decimal.",
+      "conceitos": [
+        "divisão inteira",
+        "conversão de tipos",
+        "cast"
+      ]
+    },
+    {
+      "codigo": "N1-M01-014",
+      "tipo": "ORDENAR_LINHAS",
+      "dificuldade": 4,
+      "boss": true,
+      "enunciado": "Coloque as linhas na ordem certa para o programa imprimir 7.",
+      "codigoFonte": "public class Main {\n    public static void main(String[] args) {\n        int a = 7;\n        //__LINHAS__\n    }\n}",
+      "linhas": [
+        "        System.out.println(redondo);",
+        "        double media = (a + b) / 2.0;",
+        "        int b = a + 1;",
+        "        int redondo = (int) media;"
+      ],
+      "ordemCorreta": [
+        2,
+        1,
+        3,
+        0
+      ],
+      "saidaEsperada": "7",
+      "dicas": [],
+      "explicacao": "a já existe na moldura, então b pode vir em seguida; media depende de a e b, redondo depende de media e a impressão vem por último. Cada linha depende da anterior, então qualquer troca de vizinhos quebra a compilação ou muda o resultado.",
+      "conceitos": [
+        "ordem de execução",
+        "cast",
+        "declaração"
+      ]
+    },
+    {
+      "codigo": "N1-M01-015",
+      "tipo": "SAIDA_DO_CODIGO",
+      "dificuldade": 5,
+      "boss": true,
+      "enunciado": "O que o programa imprime?",
+      "codigoFonte": "public class Main {\n    public static void main(String[] args) {\n        int max = Integer.MAX_VALUE;\n        System.out.println(max + 1);\n    }\n}",
+      "saidaEsperada": "-2147483648",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "-2147483648"
+        },
+        {
+          "id": "B",
+          "texto": "2147483648"
+        },
+        {
+          "id": "C",
+          "texto": "0"
+        },
+        {
+          "id": "D",
+          "texto": "erro em tempo de execução"
+        }
+      ],
+      "respostaCorreta": "A",
+      "dicas": [],
+      "explicacao": "Integer.MAX_VALUE é 2147483647. Somar 1 estoura a faixa com sinal do int e o valor vira o extremo oposto, -2147483648 — não há erro em tempo de execução, apenas aritmética de overflow. Para a conta sair certa, ela precisa começar em long.",
+      "conceitos": [
+        "overflow",
+        "Integer.MAX_VALUE",
+        "limites do tipo"
+      ]
+    }
+  ]
+}
