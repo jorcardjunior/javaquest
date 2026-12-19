@@ -11,7 +11,7 @@
 - [x] **F3** Motor do jogo (API: trilha, exercício, resposta, XP, desbloqueio)
 - [x] **F4** Frontend: base, design system e trilha
 - [x] **F5** Frontend: telas de exercício (6 tipos) e feedback
-- [ ] **F6** Gamificação e retenção (revisão, streak, conquistas, perfil, boss)
+- [x] **F6** Gamificação e retenção (revisão, streak, conquistas, perfil, boss)
 - [ ] **F7** Conteúdo Nível 1 — Fundamentos de Lógica
 - [ ] **F8** Conteúdo Nível 2 — Core Java
 - [ ] **F9** Conteúdo Nível 3 — Backend Júnior
@@ -34,8 +34,39 @@
 
 ## Plano da sessão atual
 
-1. ~~F0~~, ~~F1~~, ~~F2~~, ~~F3~~, ~~F4~~ e ~~F5~~ concluídas.
-2. Próxima: **F6** — Gamificação e retenção (revisão, streak, conquistas, perfil, boss).
+1. ~~F0~~–~~F6~~ concluídas.
+2. Próxima: **F7** — Conteúdo Nível 1 (F8–F11 podem correr em paralelo, ver aviso acima).
+
+## Plano da sessão (F6 — gamificação e retenção)
+
+Auditoria inicial: backend F3 já tem `ConquistaService` (todas as condições do doc 03 §7),
+`RevisaoService` (hoje/caderno), `PerfilService`, boss 4/5 aprovado e `?fase=BOSS`. Lacunas:
+testes por conquista, reprovação 3/5, grade com conquistas bloqueadas, regra de nova tentativa
+após rever 5 itens (doc 03 §6.2.4) e todo o frontend (revisão, caderno, perfil, boss, celebrações).
+
+1. Backend: testes para **cada conquista** do doc 03 §7 que ainda falta (CEM, QUINHENTOS,
+   SEQ_30, RASTREADOR, CACADOR_DE_BUGS, REVISOR, PERFEICAO, NIVEL_1).
+2. Backend: fluxo de boss — teste de **reprovação com 3/5** (e aprovação 7/10 no boss de nível)
+   e a regra §6.2.4 (rever 5 itens do Caderno libera nova tentativa no mesmo dia).
+3. Backend: `/api/perfil` devolve **todas** as conquistas (bloqueadas com `obtidaEm` ausente)
+   para a grade do doc 04 §4.7.
+4. Frontend: extrair `ConteudoDoExercicio` (+ rótulos de tipo) para componente compartilhado.
+5. Frontend: página `/revisao` — cartão "Revisão de hoje" (vazio: "Nada para revisar hoje.
+   Volte amanhã!") + Caderno de erros com filtros por módulo, conceito e caixa; rota real.
+6. Frontend: **sessão de revisão** — cabeçalho "Revisão · N itens", itera `GET /api/revisao/hoje`,
+   mesmos componentes de tipo/feedback/resumo e atalhos de teclado.
+7. Frontend: página `/perfil` — nível + barra de XP, streak atual/recorde, meta diária com anel,
+   estatísticas derivadas da trilha e grade de conquistas (obtidas em cor, bloqueadas em cinza).
+8. Frontend: **boss** na `ExercicioPage` (`?fase=BOSS`) — cartão de entrada com a cor do nível,
+   vidas simbólicas, limite 5/10, sem dicas e tela final (vitória com confete / reprovação com
+   as regras de nova tentativa).
+9. Frontend: **celebrações** — overlay de subir de nível/concluir (confete ≤1,2 s, pulável,
+   `prefers-reduced-motion`) e toast de conquista; integrar nas sessões.
+10. Aceite: saída dos testes, SQL + `GET /api/revisao/hoje` com itens vencidos, reduced-motion
+    (teste/captura); `PROGRESSO`, `DECISOES`, `README` e relatório.
+
+Fora do escopo desta fase (opcional do roadmap): teste de nivelamento `POST /modulos/{c}/nivelamento`.
+
 
 ## Plano da sessão (F5 — telas de exercício)
 
@@ -60,3 +91,4 @@
 - 2026-12-17 — F3 — CONCLUÍDA — 7 regras puras testadas (`CalculadoraXp`, `NivelDoJogador`, `RegrasDeStreak`, `CaixasLeitner`, `SeletorDeProximoExercicio`, `RegrasDeDesbloqueio`, `AvaliadorDeResposta`); 6 services (`Trilha`, `Exercicio`, `Resposta`, `Conquista`, `Revisao`, `Perfil`) + `UsuarioAtual`/`UsuarioFixo`; DTOs `record` do doc 05; controllers de `trilha`, `modulos`, `exercicios`, `revisao` e `perfil` com `ProblemDetail` (400/404/409/422/503); `docs/roteiro-api.http` com 18 requisições. `mvnw test`: **99 testes, 0 falhas**. Roteiro rodou de ponta a ponta contra o backend em 8081 com os 9 exemplos: `ROTEIRO APROVADO (0 falhas)` — 200/204/409/422/400/404 conferidos, `GET /api/modulos/*/proximo` sem `respostaCorreta` nem `explicacao`, resposta errada gravou `revisao_item` caixa 1 com `proxima_revisao` = amanhã. Limite registrado: os exemplos não têm exercícios `boss`, então nenhum módulo conclui pela API com o conteúdo de exemplo (fluxo de conclusão verificado por teste que cria os 5 boss do módulo).
 - 2026-12-18 — F4 — CONCLUÍDA — tokens do doc 04 no `@theme` do `index.css` (Tailwind 4) + fontes Inter/JetBrains Mono; 9 componentes (`Botao`, `Cartao`, `BarraDeProgresso`, `Chip`, `NoDaTrilha`, `BlocoDeCodigo`, `Esqueleto`, `EstadoVazio`, `EstadoDeErro`) com 14 testes (4 estados do nó, estados de API, contraste de foco); cliente de API tipado em `src/api/` com `ProblemDetail` (400/404/409/422) e estados carregando/erro/vazio; `Layout` com barra superior (XP, streak, nível via `GET /api/perfil`), navegação lateral no desktop e inferior no celular; `TrilhaPage` consumindo `GET /api/trilha` com TanStack Query — 5 mundos, 56 nós nos 4 estados, folha do módulo em dialog (Escape fecha) e mundos bloqueados com requisito; rotas `/`, `/revisao`, `/perfil`, `/modulos/:codigo` (as três últimas com placeholder "Em breve.", telas da F5/F6). `npm run build` ok; `npm test`: **19 testes, 0 falhas**; `npm run lint` (oxlint) sem achados. Aceite de navegador com `python ferramentas/verificar_trilha.py` (Playwright, backend 8081 + Vite 5173): **`RESULTADO: APROVADO (0 falhas)`** — 360 px e 1280 px sem rolagem horizontal (`scrollWidth` = `innerWidth` e nenhum elemento fora da viewport), 0 erros de console, topbar com dados reais (5 mundos, 56 nós), teclado alcança 56/56 nós e 3/3 links, anel de foco `2px solid #38BDF8` com offset 2 px e os 13 contrastes WCAG iguais aos do doc 04. Capturas em `docs/evidencias/`.
 - 2026-12-18 — F5 — CONCLUÍDA — tipos `RespostaEnviada`/`RespostaRequest`/`Resultado`/`Dica` em `src/api/tipos.ts`; os 6 componentes de exercício (`MultiplaEscolha`, `VerdadeiroFalso`, `SaidaDoCodigo`, `Lacuna`, `AcheOBug`, `OrdenarLinhas` — arrastar + subir/descer) cada um com teste (selecionar, feedback, travar após verificar); `PainelDeFeedback` (aria-live, foco em Continuar, microcopy do doc 04, resposta correta, nota de revisão, código corrigido com linha destacada em ACHE_O_BUG) e `ResumoDaSessao` (acertos com barra, XP, tempo, streak, conquistas, "Voltam na revisão", Próxima sessão/Voltar à trilha) com testes; `ExercicioPage` com sessão de até 10 via `GET /api/modulos/{c}/proximo` em laço até 204, barra `min(10, totalRegulares)`, dica (`D`) em faixa warning que some em boss e ao acabar, Verificar só com resposta, atalhos `1–4`/`V`/`F`/`Enter`/`D`/`X` (confirmação de saída com Escape), opções embaralhadas no cliente, erros inline com `role="alert"` e tela de resumo; rota `/modulos/:codigo` real e `Layout` escondendo barra/navegação em `/modulos/*`. `npm run build` ok; `npm test`: **55 testes, 0 falhas** (14 arquivos); `npm run lint` (oxlint) **sem achados**; `git grep dangerouslySetInnerHTML` sem ocorrências. Aceite de navegador com `python ferramentas/verificar_sessao.py` (Playwright, backend 8081 + Vite 5173): **`RESULTADO: APROVADO (0 falhas)`** — módulo N1-M01, 2 exercícios respondidos **só no teclado** (dica com `D`, atalhos numéricos, `Enter` verifica e continua), explicação conferida no painel, XP `0 -> 24` no `GET /api/perfil`, tela sem navegação do Layout e 0 erros de console. Capturas `docs/evidencias/f5-{exercicio,feedback,resumo}-*.png`. Correção no caminho: a rota usa `:codigo` e a página passou a ler `codigo` (antes `useParams().codigoModulo` era `''` e gerava `/api/modulos//`).
+- 2026-12-19 — F6 — CONCLUÍDA — Backend: `ConquistaServiceTest` com 14 testes (todas as condições do doc 03 §7), `RespostaServiceTest` com reprovação de boss 3/5, `ExercicioService.proximoBoss` + regra §6.2.4 (`cincoRevisoesApos`: a 5ª revisão de item do caderno após a 1ª tentativa libera nova tentativa no mesmo dia) e `/api/perfil` devolvendo **todas** as conquistas (obtidas primeiro com `obtidaEm`, bloqueadas com `obtidaEm` null) — `mvnw test`: **109 testes, 0 falhas** (18 classes). Frontend: `rotulos.ts` extraído (`ROTULOS_DE_TIPO`/`TIPO_SEM_CODIGO_PROPRIO`); `RevisaoPage` com hub ("Revisão de hoje" + Caderno de erros com filtros módulo/conceito/caixa) e sessão de revisão (cabeçalho "Revisão · N itens", atalhos, `X` sai invalidando `['revisao']`+`['perfil']`); `PerfilPage` (nível + barra de XP, sequência atual/recorde, meta diária com anel SVG `role="progressbar"`, estatísticas derivadas da trilha, grade de conquistas com Trophy/Lock); boss na `ExercicioPage` (`?fase=BOSS`, cartão de entrada com cor do nível e microcopy do doc 04 §4.5, vidas 5/10 só visuais, limite 4/5–7/10, sem dicas, vitória "Chefe vencido!" com confete / derrota com as regras de nova tentativa / bloqueio 80%); `Celebracao` (overlay + `Confete` ≤1,14 s, `prefers-reduced-motion`, pulável por Escape/fundo) e `ToastDeConquista` (`aria-live="polite"` no topo, 4 s) integrados nas sessões de exercício e revisão. `npm test`: **71 testes, 0 falhas** (18 arquivos); `npm run lint` (oxlint) **sem achados**. Aceite: resposta errada gravou caixa 1 com `proxima_revisao` = hoje+1 (doc 03 §6.8), `UPDATE ... CURRENT_DATE - 1` simula o passar do tempo, SQL `WHERE proxima_revisao <= CURRENT_DATE` listou o item e `GET /api/revisao/hoje` devolveu `total: 1` (+ `/api/revisao/caderno` com caixa 1 e data); teste `desliga o confete com prefers-reduced-motion` verde; backend reiniciado após o reset do schema com `APP_CONTEUDO_INCLUIR_EXEMPLOS=true` (9 exercícios, 19 conquistas restaurados).

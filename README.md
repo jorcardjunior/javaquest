@@ -126,6 +126,53 @@ subindo no `GET /api/perfil`, a tela de exercício sem navegação e erros de co
 banco com exercícios ainda sem resposta (ou com módulos desbloqueados). As capturas ficam em
 `docs/evidencias/`.
 
+### Conferir a gamificação (Fase 6)
+
+Testes (banco limpo para o backend — ver "Rodar o backend" acima para a rotina de reset):
+
+```powershell
+cd backend; .\mvnw.cmd test
+```
+
+Saída esperada: `Tests run: 109, Failures: 0` e `BUILD SUCCESS`.
+
+```powershell
+cd frontend; npm run lint; if ($?) { npm test }
+```
+
+Saída esperada: lint sem achados; `Test Files 18 passed (18)` e `Tests 71 passed (71)`.
+
+Conferir a revisão do dia (precisa de um item vencido no banco; o erro mais simples é errar um
+exercício pela API e envelhecer o item):
+
+```powershell
+# 1) erra N1-M01-001 (alternativa A; a correta é B) — cria revisao_item caixa 1
+$corpo = '{"resposta":{"id":"A"},"dicasUsadas":0,"tempoMs":4200}'
+Invoke-RestMethod -Uri "http://localhost:8081/api/exercicios/N1-M01-001/respostas" -Method Post -ContentType "application/json" -Body $corpo | Select-Object correto, entrouNaRevisao
+# 2) envelhece o item (simula o passar do tempo; caixa 1 vence em 1 dia, doc 03 §6.8)
+docker exec javaquest-pg psql -U postgres -d postgres -c "update javaquest.revisao_item set proxima_revisao = current_date - 1;"
+# 3) itens vencidos no banco e na API
+docker exec javaquest-pg psql -U postgres -d postgres -c "select exercicio_codigo, caixa, proxima_revisao from javaquest.revisao_item where proxima_revisao <= current_date;"
+Invoke-RestMethod -Uri "http://localhost:8081/api/revisao/hoje" | ConvertTo-Json -Depth 5
+Invoke-RestMethod -Uri "http://localhost:8081/api/revisao/caderno" | ConvertTo-Json -Depth 5
+```
+
+Resultado esperado: `correto: False`, `entrouNaRevisao: True`; a seleção devolve 1 linha com a data
+de ontem; `/api/revisao/hoje` com `total: 1` e o exercício; `/api/revisao/caderno` com `caixa: 1`.
+
+Conferir as telas no navegador (backend e frontend rodando): `/revisao` (Revisão de hoje + Caderno
+de erros com filtros), `/perfil` (XP, sequência, meta diária, conquistas) e
+`/modulos/N1-M01?fase=BOSS` (cartão de entrada do chefe; com conteúdo de exemplo os chefes não
+existem — a tela de bloqueio/entrada é o esperado).
+
+Animações com `prefers-reduced-motion` (o confete é desligado):
+
+```powershell
+cd frontend; npx vitest run src/componentes/Celebracao.test.tsx --reporter=verbose
+```
+
+Saída esperada: 3 testes verdes, incluindo `desliga o confete com prefers-reduced-motion`.
+
 ## Conteúdo (exercícios)
 
 Validar os JSONs (compila e executa o Java dos exercícios):

@@ -196,6 +196,45 @@
   `docs/evidencias/f5-*.png`; escolhe módulos N1-M01..N1-M03 porque são os de resposta por
   dígito/V-F, enquanto N1-M04 tem `ORDENAR_LINHAS` (coberto pelo teste de componente com
   subir/descer). Alternativa descartada: mockar a API (não seria fluxo real) e usar mouse no
-  navegador (o aceite pede teclado).
+   navegador (o aceite pede teclado).
+- 2026-12-19 — F6 — Item do Caderno navega para `/modulos/{codigo}` (a página inteira), não para um
+  exercício específico: o contrato (doc 05) não tem `GET /exercicios/{codigo}` e o Hub do Caderno é
+  só um índice. Alternativa descartada: criar endpoint novo (mudança de contrato, seria BLOQUEIOS).
+- 2026-12-19 — F6 — A sessão de revisão mantém o chrome do Layout (barra com XP/streak/nível e
+  navegação): diferente do exercício (que esconde tudo, F5), a revisão é navegação de estudo
+  diário e o doc 04 §4.6 não manda esconder. Alternativa descartada: esconder como em `/modulos/*`.
+- 2026-12-19 — F6 — Estatísticas do `/perfil` derivadas de `GET /api/trilha` (soma de `respondidos`
+  e de `round(percentualAcerto/100 × respondidos)` por módulo), sem seção "por tipo": a API não tem
+  endpoint por tipo de exercício e criar um seria mudança de contrato. Alternativa descartada:
+  pedir estatísticas novas na API (doc 05 não define).
+- 2026-12-19 — F6 — Regra §6.2.4 implementada como `cincoRevisoesApos`: após a 1ª tentativa do boss
+  reprovado, a 5ª **mais recente** tentativa do usuário em item do Caderno com o mesmo
+  `exercicio_codigo` libera nova tentativa no mesmo dia. Alternativa descartada: contador global de
+  revisões (o doc fala "rever 5 itens do Caderno", sem definir se é do mesmo item — o item é a
+  leitura mais restritiva e verificável).
+- 2026-12-19 — F6 — `GET /api/perfil` devolve **todas** as conquistas: obtidas primeiro com
+  `obtidaEm`, bloqueadas depois com `obtidaEm: null` — a grade do doc 04 §4.7 precisa mostrar as
+  bloqueadas. Alternativa descartada: endpoint separado de conquistas (mais um rota para o mesmo).
+- 2026-12-19 — F6 — Boss: as vidas são **só visuais** e a sessão sempre entrega os 5/10 exercícios
+  (vitória/derrota decididas ao final, conforme doc 04 §4.5 "só visual"): derrota antecipada mataria
+  o usuário no 1º erro e contraria o doc 03 §6.2.4, que fala em "4 de 5 acertos". Alternativa
+  descartada: encerrar a sessão ao errar uma vida (regra nova, não está em nenhum doc).
+- 2026-12-19 — F6 — Celebração de boss: vitória usa a tela "Chefe vencido!" com `Confete`; o overlay
+  de conclusão (`moduloConcluido`) fica só para sessões normais — em boss a recompensa é a própria
+  tela + os 50/200 XP do doc 03 §6.2. Derrota mostra as regras de nova tentativa (§6.2.4) sem
+  overlay. Alternativa descartada: overlay duplo (tela de vitória + modal de conclusão).
+- 2026-12-19 — F6 — `ToastDeConquista` usa `aria-live="polite"` **sem** `role="status"`: a página já
+  tem o `PainelDeFeedback` com `role="status"` e dois status no mesmo contexto confundem leitores
+  de tela. Alternativa descartada: `role="status"` (colisão semântica com o painel).
+- 2026-12-19 — F6 — Sons de celebração (doc 04 §4.8) **não implementados** nesta fase: o doc define
+  "somente se o som estiver ligado" e o default é desligado — sem toggle de som no escopo do
+  roadmap, não há estado que os acione. Registrado para o F13 (polimento).
+- 2026-12-19 — F6 — Reinício do backend local após o reset do schema: a primeira tentativa falhou
+  com `The connection attempt failed` (banco no ar, mesma URL); reexecutado com
+  `DB_URL`/`DB_USER`/`DB_PASSWORD` carregadas do `.env` no ambiente do processo, subiu e o
+  `APP_CONTEUDO_INCLUIR_EXEMPLOS=true` do launcher restaurou os 9 exercícios e as 19 conquistas.
+  O `application.properties` já importa `../.env` (`spring.config.import`), então o valor explícito
+  era redundante — mantido por segurança na rotina do launcher. Registrado para não repetir o
+  diagnóstico (o erro foi transitório, não de configuração).
 
 
