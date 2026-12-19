@@ -20,6 +20,7 @@ import Chip from '../componentes/Chip'
 import EstadoDeErro from '../componentes/EstadoDeErro'
 import Esqueleto from '../componentes/Esqueleto'
 import Celebracao from '../componentes/Celebracao'
+import ToastDeConquista from '../componentes/ToastDeConquista'
 import ConteudoDoExercicio from '../componentes/exercicio/ConteudoDoExercicio'
 import PainelDeFeedback from '../componentes/exercicio/PainelDeFeedback'
 import ResumoDaSessao from '../componentes/exercicio/ResumoDaSessao'
@@ -279,6 +280,9 @@ function SessaoDeRevisao({
   const [concluida, setConcluida] = useState(false)
   const [tempoDaSessao, setTempoDaSessao] = useState(0)
   const [celebracao, setCelebracao] = useState<{ titulo: string } | null>(null)
+  const [conquistasNoToast, setConquistasNoToast] = useState<string[]>([])
+
+  const esvaziarToast = useCallback(() => setConquistasNoToast([]), [])
 
   const inicioDaSessao = useRef(0)
   const inicioDoExercicio = useRef(0)
@@ -314,6 +318,9 @@ function SessaoDeRevisao({
       setConquistas((valor) =>
         Array.from(new Set([...valor, ...r.conquistasNovas.map((conquista) => conquista.titulo)])),
       )
+      if (r.conquistasNovas.length > 0) {
+        setConquistasNoToast(r.conquistasNovas.map((conquista) => conquista.titulo))
+      }
     } catch (erro) {
       setAvisoDeAcao(erro instanceof Error ? erro.message : 'Não consegui enviar a resposta.')
     } finally {
@@ -585,6 +592,8 @@ function SessaoDeRevisao({
           }}
         />
       )}
+
+      <ToastDeConquista titulos={conquistasNoToast} aoEsvaziar={esvaziarToast} />
     </div>
   )
 }

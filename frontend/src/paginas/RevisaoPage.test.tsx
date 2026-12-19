@@ -52,7 +52,9 @@ const RESULTADO: Resultado = {
   nivelJogador: 1,
   subiuDeNivel: false,
   streakAtual: 4,
-  conquistasNovas: [],
+  conquistasNovas: [
+    { codigo: 'PERSISTENTE', titulo: 'Persistente', descricao: 'Errou e continuou', icone: 'trophy' },
+  ],
   moduloConcluido: false,
   bossLiberado: false,
   entrouNaRevisao: false,
@@ -171,6 +173,7 @@ describe('RevisaoPage', () => {
     expect(screen.getByRole('button', { name: 'Verificar' })).toBeEnabled()
     await usuario.keyboard('{Enter}')
     expect(await screen.findByRole('status')).toBeInTheDocument()
+    expect(screen.getByText('Conquista: Persistente')).toBeInTheDocument()
 
     const chamadaDeResposta = buscarMock.mock.calls.find(([caminho]) =>
       String(caminho).includes('/respostas'),

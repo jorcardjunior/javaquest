@@ -20,6 +20,7 @@ import Celebracao, { Confete } from '../componentes/Celebracao'
 import Chip from '../componentes/Chip'
 import EstadoDeErro from '../componentes/EstadoDeErro'
 import Esqueleto from '../componentes/Esqueleto'
+import ToastDeConquista from '../componentes/ToastDeConquista'
 import ConteudoDoExercicio from '../componentes/exercicio/ConteudoDoExercicio'
 import PainelDeFeedback from '../componentes/exercicio/PainelDeFeedback'
 import ResumoDaSessao from '../componentes/exercicio/ResumoDaSessao'
@@ -107,6 +108,7 @@ export function ExercicioPage() {
   const [bossIniciado, setBossIniciado] = useState(false)
   const [semProximo, setSemProximo] = useState(false)
   const [celebracao, setCelebracao] = useState<{ titulo: string } | null>(null)
+  const [conquistasNoToast, setConquistasNoToast] = useState<string[]>([])
 
   const [respondidos, setRespondidos] = useState(0)
   const [acertos, setAcertos] = useState(0)
@@ -186,6 +188,9 @@ export function ExercicioPage() {
       setConquistas((valor) =>
         Array.from(new Set([...valor, ...r.conquistasNovas.map((conquista) => conquista.titulo)])),
       )
+      if (r.conquistasNovas.length > 0) {
+        setConquistasNoToast(r.conquistasNovas.map((conquista) => conquista.titulo))
+      }
     } catch (erro) {
       setAvisoDeAcao(erro instanceof Error ? erro.message : 'Não consegui enviar a resposta.')
     } finally {
@@ -215,6 +220,8 @@ export function ExercicioPage() {
     setCarregando(true)
     setRodada((valor) => valor + 1)
   }, [])
+
+  const esvaziarToast = useCallback(() => setConquistasNoToast([]), [])
 
   const continuar = useCallback(() => {
     if (resultado?.subiuDeNivel) {
@@ -634,6 +641,8 @@ export function ExercicioPage() {
           }}
         />
       )}
+
+      <ToastDeConquista titulos={conquistasNoToast} aoEsvaziar={esvaziarToast} />
     </div>
   )
 }

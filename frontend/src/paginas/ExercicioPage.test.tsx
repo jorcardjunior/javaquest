@@ -225,6 +225,7 @@ describe('ExercicioPage', () => {
     await usuario.click(opcaoComTexto('10'))
     await usuario.click(screen.getByRole('button', { name: 'Verificar' }))
     expect(await screen.findByRole('status')).toHaveTextContent('Resposta correta:')
+    expect(screen.getByText('Conquista: Persistente')).toBeInTheDocument()
 
     await usuario.click(screen.getByRole('button', { name: 'Continuar' }))
 
