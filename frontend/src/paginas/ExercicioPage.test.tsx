@@ -5,15 +5,17 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { ExercicioDto, ModuloDetalhe, Resultado } from '../api/tipos'
 import ExercicioPage from './ExercicioPage'
 
-const { navigateMock, buscarMock, buscarOpcionalMock } = vi.hoisted(() => ({
+const { navigateMock, buscarMock, buscarOpcionalMock, parametros } = vi.hoisted(() => ({
   navigateMock: vi.fn(),
   buscarMock: vi.fn(),
   buscarOpcionalMock: vi.fn(),
+  parametros: { valor: new URLSearchParams() },
 }))
 
 vi.mock('react-router-dom', () => ({
   useNavigate: () => navigateMock,
   useParams: () => ({ codigo: 'N1-M04' }),
+  useSearchParams: () => [parametros.valor, vi.fn()] as const,
 }))
 
 vi.mock('../api/cliente', () => ({
@@ -106,6 +108,30 @@ const RESULTADO_ERRADO: Resultado = {
   entrouNaRevisao: true,
 }
 
+const MODULO_CHEFE: ModuloDetalhe = {
+  codigo: 'N1-M04',
+  titulo: 'Laços de repetição',
+  descricao: 'for e while',
+  status: 'DISPONIVEL',
+  respondidos: 10,
+  totalRegulares: 10,
+  percentualAcerto: 90,
+  bossLiberado: true,
+  bossAprovado: false,
+}
+
+const MODULO_CHEFE_BLOQUEADO: ModuloDetalhe = {
+  ...MODULO_CHEFE,
+  percentualAcerto: 50,
+  bossLiberado: false,
+}
+
+const EXERCICIO_CHEFE: ExercicioDto = {
+  ...EXERCICIO_1,
+  codigo: 'N1-M04-B01',
+  boss: true,
+}
+
 function montar() {
   const cliente = new QueryClient({
     defaultOptions: { queries: { retry: false } },
@@ -128,6 +154,7 @@ function opcaoComTexto(texto: string): HTMLElement {
 beforeEach(() => {
   // embaralhamento determinístico: Fisher–Yates com random ~1 mantém a ordem original
   vi.spyOn(Math, 'random').mockReturnValue(0.999999)
+  parametros.valor = new URLSearchParams()
   buscarMock.mockReset()
   buscarOpcionalMock.mockReset()
   let respostasFeitas = 0
@@ -257,5 +284,108 @@ describe('ExercicioPage', () => {
     await usuario.keyboard('x')
     await usuario.click(screen.getByRole('button', { name: 'Sair' }))
     expect(navigateMock).toHaveBeenCalledWith('/')
+  })
+
+  function prepararChefe(modulo: ModuloDetalhe, acertos: number[], exercicios = 5) {
+    parametros.valor = new URLSearchParams('fase=BOSS')
+    buscarOpcionalMock.mockReset()
+    for (let rodada = 0; rodada < exercicios; rodada++) {
+      buscarOpcionalMock.mockResolvedValueOnce(EXERCICIO_CHEFE)
+    }
+    buscarOpcionalMock.mockResolvedValueOnce(null)
+    buscarOpcionalMock.mockResolvedValueOnce(null)
+    let respostasFeitas = 0
+    buscarMock.mockImplementation((caminho: string) => {
+      if (caminho.includes('/respostas')) {
+        respostasFeitas += 1
+        return Promise.resolve(acertos.includes(respostasFeitas) ? RESULTADO_CERTO : RESULTADO_ERRADO)
+      }
+      if (caminho.includes('/dicas/')) {
+        return Promise.resolve({ numero: 1, texto: 'Dica não deveria ser pedida no chefe.' })
+      }
+      return Promise.resolve(modulo)
+    })
+  }
+
+  async function jogarRodadasDeChefe(
+    usuario: ReturnType<typeof userEvent.setup>,
+    vidasEsperadas?: string,
+  ) {
+    for (let rodada = 0; rodada < 5; rodada++) {
+      expect(
+        await screen.findByRole('heading', { level: 1, name: EXERCICIO_CHEFE.enunciado }),
+      ).toBeInTheDocument()
+      if (rodada === 0) {
+        expect(screen.queryByRole('button', { name: /Dica/ })).not.toBeInTheDocument()
+      }
+      await usuario.keyboard('1')
+      await usuario.keyboard('{Enter}')
+      expect(await screen.findByRole('status')).toBeInTheDocument()
+      if (rodada === 2 && vidasEsperadas) {
+        expect(screen.getByLabelText(vidasEsperadas)).toBeInTheDocument()
+      }
+      await usuario.keyboard('{Enter}')
+    }
+  }
+
+  it('enfrenta o chefe do módulo e vence com 5 de 5', async () => {
+    const usuario = userEvent.setup()
+    prepararChefe(MODULO_CHEFE, [1, 2, 3, 4, 5])
+    montar()
+
+    expect(await screen.findByRole('heading', { name: 'Chefe do módulo' })).toBeInTheDocument()
+    expect(
+      screen.getByText('5 questões seguidas. Sem dicas. 4 acertos para vencer.'),
+    ).toBeInTheDocument()
+    expect(screen.getByLabelText('Vidas: 5 de 5')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /Dica/ })).not.toBeInTheDocument()
+
+    await usuario.click(screen.getByRole('button', { name: 'Enfrentar o chefe' }))
+    await jogarRodadasDeChefe(usuario)
+
+    expect(await screen.findByRole('heading', { level: 1, name: 'Chefe vencido!' })).toBeInTheDocument()
+    expect(screen.getByText('+125 XP')).toBeInTheDocument()
+    expect(screen.getByText(/5\/5 acertos/)).toBeInTheDocument()
+
+    await usuario.click(screen.getByRole('button', { name: 'Voltar à trilha' }))
+    expect(navigateMock).toHaveBeenCalledWith('/')
+  })
+
+  it('reprova no chefe com 3 de 5 e mostra a mensagem de nova tentativa', async () => {
+    const usuario = userEvent.setup()
+    prepararChefe(MODULO_CHEFE, [1, 2, 4])
+    montar()
+
+    await usuario.click(await screen.findByRole('button', { name: 'Enfrentar o chefe' }))
+    await jogarRodadasDeChefe(usuario, 'Vidas: 4 de 5')
+
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'O chefe resistiu desta vez' }),
+    ).toBeInTheDocument()
+    expect(screen.getByText('3/5 acertos — faltou pouco.')).toBeInTheDocument()
+    expect(
+      screen.getByText(
+        'Você pode tentar de novo no dia seguinte ou depois de rever 5 itens do Caderno de erros.',
+      ),
+    ).toBeInTheDocument()
+
+    await usuario.click(screen.getByRole('button', { name: 'Tentar de novo' }))
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'O chefe resistiu desta vez' }),
+    ).toBeInTheDocument()
+    expect(screen.getByText('0/5 acertos — faltou pouco.')).toBeInTheDocument()
+  })
+
+  it('bloqueia o chefe quando o desempenho ainda não libera', async () => {
+    const usuario = userEvent.setup()
+    prepararChefe(MODULO_CHEFE_BLOQUEADO, [], 0)
+    montar()
+
+    await usuario.click(await screen.findByRole('button', { name: 'Enfrentar o chefe' }))
+
+    expect(
+      await screen.findByText('Acerte 80% dos exercícios deste módulo para liberar o chefe.'),
+    ).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Voltar à trilha' })).toBeInTheDocument()
   })
 })

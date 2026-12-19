@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
-import { Lightbulb, X, Zap } from 'lucide-react'
+import { Lightbulb, Swords, X, Zap } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { useNavigate, useParams } from 'react-router-dom'
+import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { buscar, buscarOpcional } from '../api/cliente'
 import type { ErroDeApi } from '../api/cliente'
 import type {
@@ -26,6 +26,14 @@ import { ROTULOS_DE_TIPO, TIPO_SEM_CODIGO_PROPRIO } from '../componentes/exercic
 import { embaralhar } from '../componentes/exercicio/comum'
 
 const LIMITE_DE_SESSAO = 10
+
+const CORES_NIVEL: Record<string, string> = {
+  N1: 'bg-n1',
+  N2: 'bg-n2',
+  N3: 'bg-n3',
+  N4: 'bg-n4',
+  N5: 'bg-n5',
+}
 
 function DialogoSaida({
   aoConfirmar,
@@ -69,13 +77,20 @@ function DialogoSaida({
 
 export function ExercicioPage() {
   const { codigo: codigoModulo = '' } = useParams<{ codigo: string }>()
+  const [parametrosDeBusca] = useSearchParams()
+  const emBoss = parametrosDeBusca.get('fase') === 'BOSS'
   const navigate = useNavigate()
 
   const modulo = useQuery({
     queryKey: ['modulo', codigoModulo],
     queryFn: () => buscar<ModuloDetalhe>(`/api/modulos/${codigoModulo}`),
   })
-  const limite = Math.min(LIMITE_DE_SESSAO, modulo.data?.totalRegulares ?? LIMITE_DE_SESSAO)
+  const bossDeNivel = codigoModulo.endsWith('-BOSS')
+  const totalBoss = bossDeNivel ? 10 : 5
+  const acertosNecessarios = bossDeNivel ? 7 : 4
+  const limite = emBoss
+    ? totalBoss
+    : Math.min(LIMITE_DE_SESSAO, modulo.data?.totalRegulares ?? LIMITE_DE_SESSAO)
 
   const [exercicio, setExercicio] = useState<ExercicioDto | null>(null)
   const [opcoes, setOpcoes] = useState<Opcao[]>([])
@@ -88,6 +103,8 @@ export function ExercicioPage() {
   const [erroDeCarga, setErroDeCarga] = useState<ErroDeApi | null>(null)
   const [avisoDeAcao, setAvisoDeAcao] = useState<string | null>(null)
   const [confirmarSaida, setConfirmarSaida] = useState(false)
+  const [bossIniciado, setBossIniciado] = useState(false)
+  const [semProximo, setSemProximo] = useState(false)
 
   const [respondidos, setRespondidos] = useState(0)
   const [acertos, setAcertos] = useState(0)
@@ -105,16 +122,20 @@ export function ExercicioPage() {
   const travado = resultado !== null
 
   useEffect(() => {
+    if (emBoss && !bossIniciado) return
     let ativo = true
     if (inicioDaSessao.current === 0) inicioDaSessao.current = Date.now()
-    buscarOpcional<ExercicioDto>(`/api/modulos/${codigoModulo}/proximo`)
+    buscarOpcional<ExercicioDto>(
+      `/api/modulos/${codigoModulo}/proximo${emBoss ? '?fase=BOSS' : ''}`,
+    )
       .then((proximo) => {
         if (!ativo) return
         if (!proximo) {
           setTempoDaSessao(Date.now() - inicioDaSessao.current)
           setExercicio(null)
-          setConcluida(true)
           setCarregando(false)
+          setSemProximo(true)
+          if (!emBoss) setConcluida(true)
           return
         }
         inicioDoExercicio.current = Date.now()
@@ -137,7 +158,7 @@ export function ExercicioPage() {
     return () => {
       ativo = false
     }
-  }, [codigoModulo, rodada])
+  }, [codigoModulo, rodada, emBoss, bossIniciado])
 
   const verificar = useCallback(async () => {
     if (!exercicio || !resposta || resultado || verificando) return
@@ -273,8 +294,89 @@ export function ExercicioPage() {
     setConcluida(false)
     setTempoDaSessao(0)
     setErroDeCarga(null)
+    setSemProximo(false)
     setCarregando(true)
     setRodada((valor) => valor + 1)
+  }
+
+  const restantes = Math.max(0, totalBoss - (respondidos - acertos))
+  let desfecho: 'vitoria' | 'derrota' | 'bloqueado' | null = null
+  if (emBoss && semProximo && !modulo.isPending) {
+    if (respondidos === 0) {
+      if (!modulo.data?.bossLiberado) desfecho = 'bloqueado'
+      else if (modulo.data.bossAprovado) desfecho = 'vitoria'
+      else desfecho = 'derrota'
+    } else if (acertos >= acertosNecessarios) {
+      desfecho = 'vitoria'
+    } else {
+      desfecho = 'derrota'
+    }
+  }
+
+  if (desfecho === 'vitoria') {
+    return (
+      <div className="mx-auto w-full max-w-3xl px-4 py-6">
+        <section className="flex flex-col items-center gap-4 rounded-md border border-warning/40 bg-surface p-6 text-center">
+          <span className="inline-flex size-14 items-center justify-center rounded-md bg-primary">
+            <Swords className="size-7 text-bg" aria-hidden="true" focusable="false" />
+          </span>
+          <h1 className="text-2xl font-bold text-text">Chefe vencido!</h1>
+          <p className="text-base text-text">
+            <span className="font-semibold text-primary">+{xpDaSessao} XP</span>
+            {' · '}
+            {acertos}/{totalBoss} acertos
+          </p>
+          <Botao onClick={() => navigate('/')}>Voltar à trilha</Botao>
+        </section>
+      </div>
+    )
+  }
+
+  if (desfecho === 'derrota') {
+    return (
+      <div className="mx-auto w-full max-w-3xl px-4 py-6">
+        <section className="flex flex-col items-center gap-4 rounded-md border border-border bg-surface p-6 text-center">
+          <span className="inline-flex size-14 items-center justify-center rounded-md bg-surface-2">
+            <Swords className="size-7 text-muted" aria-hidden="true" focusable="false" />
+          </span>
+          <h1 className="text-2xl font-bold text-text">O chefe resistiu desta vez</h1>
+          <p className="text-base text-text">
+            {acertos}/{totalBoss} acertos — faltou pouco.
+          </p>
+          <p className="text-base text-muted">
+            Você pode tentar de novo no dia seguinte ou depois de rever 5 itens do Caderno de
+            erros.
+          </p>
+          <div className="flex flex-wrap justify-center gap-3">
+            <Botao onClick={reiniciarSessao}>Tentar de novo</Botao>
+            <Botao variante="secundario" onClick={() => navigate('/')}>
+              Voltar à trilha
+            </Botao>
+          </div>
+        </section>
+      </div>
+    )
+  }
+
+  if (desfecho === 'bloqueado') {
+    return (
+      <div className="mx-auto w-full max-w-3xl px-4 py-6">
+        <section className="flex flex-col items-center gap-4 rounded-md border border-border bg-surface p-6 text-center">
+          <span className="inline-flex size-14 items-center justify-center rounded-md bg-surface-2">
+            <Swords className="size-7 text-muted" aria-hidden="true" focusable="false" />
+          </span>
+          <h1 className="text-2xl font-bold text-text">Chefe bloqueado</h1>
+          <p className="text-base text-muted">
+            {bossDeNivel
+              ? 'Conclua todos os módulos deste nível para liberar o chefe.'
+              : 'Acerte 80% dos exercícios deste módulo para liberar o chefe.'}
+          </p>
+          <Botao variante="secundario" onClick={() => navigate('/')}>
+            Voltar à trilha
+          </Botao>
+        </section>
+      </div>
+    )
   }
 
   if (concluida) {
@@ -310,6 +412,52 @@ export function ExercicioPage() {
     )
   }
 
+  if (emBoss && !bossIniciado) {
+    const nivel = codigoModulo.slice(0, 2)
+    return (
+      <section
+        aria-labelledby="titulo-entrada-boss"
+        className="mx-auto w-full max-w-3xl rounded-md border border-border bg-surface p-6"
+      >
+        <div className="flex items-center gap-3">
+          <span
+            className={`inline-flex size-12 items-center justify-center rounded-md ${
+              CORES_NIVEL[nivel] ?? 'bg-surface-2'
+            }`}
+          >
+            <Swords className="size-6 text-bg" aria-hidden="true" focusable="false" />
+          </span>
+          <div className="min-w-0">
+            <p className="text-sm text-muted">{codigoModulo}</p>
+            <h1 id="titulo-entrada-boss" className="text-xl font-bold text-text">
+              {bossDeNivel ? 'Chefe do nível' : 'Chefe do módulo'}
+            </h1>
+          </div>
+        </div>
+        <p className="mt-4 text-base text-text">
+          {totalBoss} questões seguidas. Sem dicas. {acertosNecessarios} acertos para vencer.
+        </p>
+        <ul
+          aria-label={`Vidas: ${totalBoss} de ${totalBoss}`}
+          className="m-0 mt-4 flex list-none gap-2 p-0"
+        >
+          {Array.from({ length: totalBoss }, (_, indice) => (
+            <li key={indice} aria-hidden="true" className="size-3 rounded-full bg-danger" />
+          ))}
+        </ul>
+        <Botao
+          className="mt-6 w-full"
+          onClick={() => {
+            setBossIniciado(true)
+            setCarregando(true)
+          }}
+        >
+          Enfrentar o chefe
+        </Botao>
+      </section>
+    )
+  }
+
   const mostrarCodigoDaPagina =
     exercicio !== null &&
     TIPO_SEM_CODIGO_PROPRIO.includes(exercicio.tipo) &&
@@ -342,6 +490,23 @@ export function ExercicioPage() {
           <span className="sr-only">XP da sessão:</span>+{xpDaSessao} XP
         </span>
       </header>
+
+      {emBoss && bossIniciado && (
+        <ul
+          aria-label={`Vidas: ${restantes} de ${totalBoss}`}
+          className="m-0 flex list-none items-center gap-2 p-0"
+        >
+          {Array.from({ length: totalBoss }, (_, indice) => (
+            <li
+              key={indice}
+              aria-hidden="true"
+              className={`size-3 rounded-full ${
+                indice < restantes ? 'bg-danger' : 'bg-surface-2'
+              }`}
+            />
+          ))}
+        </ul>
+      )}
 
       {carregando || !exercicio ? (
         <div className="flex flex-col gap-4" aria-busy="true" aria-label="Carregando exercício">
