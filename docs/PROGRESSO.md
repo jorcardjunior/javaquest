@@ -26,7 +26,7 @@
 
 | Nível | Meta mínima | Feitos | Validador |
 |---|---|---|---|
-| N1 | 135 + boss 10 | 75 | APROVADO |
+| N1 | 135 + boss 10 | 90 | APROVADO |
 | N2 | 154 + boss 10 | 0 | — |
 | N3 | 120 + boss 10 | 0 | — |
 | N4 | 120 + boss 10 | 0 | — |

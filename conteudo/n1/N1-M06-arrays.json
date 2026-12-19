@@ -1,0 +1,558 @@
+{
+  "modulo": "N1-M06",
+  "nivel": 1,
+  "titulo": "Arrays",
+  "descricao": "Declaração, inicialização, índice, tamanho, iteração, erros comuns de array",
+  "exercicios": [
+    {
+      "codigo": "N1-M06-001",
+      "tipo": "SAIDA_DO_CODIGO",
+      "dificuldade": 1,
+      "enunciado": "O que o programa imprime?",
+      "codigoFonte": "public class Main {\n    public static void main(String[] args) {\n        int[] v = {10, 20, 30};\n        System.out.println(v[1]);\n    }\n}",
+      "saidaEsperada": "20",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "20"
+        },
+        {
+          "id": "B",
+          "texto": "10"
+        },
+        {
+          "id": "C",
+          "texto": "30"
+        },
+        {
+          "id": "D",
+          "texto": "1"
+        }
+      ],
+      "respostaCorreta": "A",
+      "dicas": [
+        "Os índices do array começam em 0.",
+        "v[0] é o primeiro elemento.",
+        "O que vem depois do primeiro?"
+      ],
+      "explicacao": "O array é indexado de 0: v[0] = 10, v[1] = 20 e v[2] = 30. A expressão v[1] acessa a segunda posição e imprime 20.",
+      "erroComum": "Achar que v[1] é o primeiro elemento (base 1).",
+      "conceitos": [
+        "array",
+        "índice",
+        "base 0"
+      ]
+    },
+    {
+      "codigo": "N1-M06-002",
+      "tipo": "SAIDA_DO_CODIGO",
+      "dificuldade": 2,
+      "enunciado": "O que o programa imprime?",
+      "codigoFonte": "public class Main {\n    public static void main(String[] args) {\n        int[] v = {1, 2, 3, 4};\n        int soma = 0;\n        for (int i = 0; i < v.length; i++) {\n            soma += v[i];\n        }\n        System.out.println(soma);\n    }\n}",
+      "saidaEsperada": "10",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "4"
+        },
+        {
+          "id": "B",
+          "texto": "12"
+        },
+        {
+          "id": "C",
+          "texto": "10"
+        },
+        {
+          "id": "D",
+          "texto": "6"
+        }
+      ],
+      "respostaCorreta": "C",
+      "dicas": [
+        "O laço percorre i de 0 até v.length - 1.",
+        "Em cada volta, soma recebe o elemento v[i].",
+        "Some 1 + 2 + 3 + 4."
+      ],
+      "explicacao": "v.length vale 4, então i percorre 0, 1, 2 e 3 — todos os elementos. soma acumula 1 + 2 + 3 + 4 = 10.",
+      "erroComum": "Somar v.length (4) em vez dos elementos, ou errar o limite do laço.",
+      "conceitos": [
+        "array",
+        "v.length",
+        "acumulador"
+      ]
+    },
+    {
+      "codigo": "N1-M06-003",
+      "tipo": "SAIDA_DO_CODIGO",
+      "dificuldade": 2,
+      "enunciado": "O que o programa imprime?",
+      "codigoFonte": "public class Main {\n    public static void main(String[] args) {\n        int[] v = {5, 6, 7};\n        System.out.println(v[v.length - 1]);\n    }\n}",
+      "saidaEsperada": "7",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "6"
+        },
+        {
+          "id": "B",
+          "texto": "7"
+        },
+        {
+          "id": "C",
+          "texto": "5"
+        },
+        {
+          "id": "D",
+          "texto": "0"
+        }
+      ],
+      "respostaCorreta": "B",
+      "dicas": [
+        "v.length vale 3.",
+        "O último índice é um a menos que o tamanho.",
+        "3 - 1 = 2, e v[2] é o último elemento."
+      ],
+      "explicacao": "O último elemento de um array de tamanho n fica no índice n - 1. Aqui v.length - 1 = 2, e v[2] = 7 é impresso.",
+      "erroComum": "Acessar v[v.length], que não existe, ou achar que o último é v[1].",
+      "conceitos": [
+        "array",
+        "v.length",
+        "último índice"
+      ]
+    },
+    {
+      "codigo": "N1-M06-004",
+      "tipo": "LACUNA",
+      "dificuldade": 2,
+      "enunciado": "Complete o índice para que o programa imprima 300.",
+      "codigoFonte": "public class Main {\n    public static void main(String[] args) {\n        int[] v = {100, 200, 300};\n        System.out.println(v[___]);\n    }\n}",
+      "saidaEsperada": "300",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "0"
+        },
+        {
+          "id": "B",
+          "texto": "3"
+        },
+        {
+          "id": "C",
+          "texto": "1"
+        },
+        {
+          "id": "D",
+          "texto": "2"
+        }
+      ],
+      "respostaCorreta": "D",
+      "dicas": [
+        "Os elementos valem 100, 200 e 300 nessa ordem.",
+        "Os índices válidos vão de 0 a 2.",
+        "O 300 é o terceiro elemento."
+      ],
+      "explicacao": "Os índices válidos são 0, 1 e 2: v[0] = 100, v[1] = 200 e v[2] = 300. O índice 2 imprime 300; o índice 3 não existe e causaria erro em tempo de execução.",
+      "erroComum": "Usar o número da posição contando de 1 (índice 3 para o terceiro elemento).",
+      "conceitos": [
+        "array",
+        "índice",
+        "limites do array"
+      ]
+    },
+    {
+      "codigo": "N1-M06-005",
+      "tipo": "ORDENAR_LINHAS",
+      "dificuldade": 3,
+      "enunciado": "Coloque as linhas na ordem certa para o programa imprimir 10.",
+      "codigoFonte": "public class Main {\n    public static void main(String[] args) {\n        int[] v = {2, 5, 3};\n        //__LINHAS__\n    }\n}",
+      "linhas": [
+        "        }",
+        "        System.out.println(soma);",
+        "        int soma = 0;",
+        "            soma += v[i];",
+        "        for (int i = 0; i < v.length; i++) {"
+      ],
+      "ordemCorreta": [
+        2,
+        4,
+        3,
+        0,
+        1
+      ],
+      "saidaEsperada": "10",
+      "dicas": [
+        "Declare o acumulador antes de usá-lo no laço.",
+        "O corpo do for fica entre as chaves — e o laço precisa abrir antes dele.",
+        "Some tudo e só depois imprima."
+      ],
+      "explicacao": "A ordem é: declarar soma, abrir o for, somar cada elemento no corpo, fechar o laço e imprimir. soma = 2 + 5 + 3 = 10. Qualquer reordenação quebra a sintaxe (chave ou i fora de lugar) ou imprime um valor incompleto.",
+      "conceitos": [
+        "array",
+        "laço com índice",
+        "acumulador"
+      ]
+    },
+    {
+      "codigo": "N1-M06-006",
+      "tipo": "SAIDA_DO_CODIGO",
+      "dificuldade": 1,
+      "enunciado": "O que o programa imprime?",
+      "codigoFonte": "public class Main {\n    public static void main(String[] args) {\n        int[] v = {4, 8, 12};\n        System.out.println(v[0] + v[2]);\n    }\n}",
+      "saidaEsperada": "16",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "16"
+        },
+        {
+          "id": "B",
+          "texto": "12"
+        },
+        {
+          "id": "C",
+          "texto": "4"
+        },
+        {
+          "id": "D",
+          "texto": "20"
+        }
+      ],
+      "respostaCorreta": "A",
+      "dicas": [
+        "v[0] é o primeiro elemento e v[2] o último.",
+        "Os dois valores são somados antes de imprimir.",
+        "4 + 12 = ?"
+      ],
+      "explicacao": "v[0] = 4 e v[2] = 12; a soma dos elementos é 16, que é o que o println imprime.",
+      "erroComum": "Imprimir só um dos elementos ou confundir a ordem.",
+      "conceitos": [
+        "array",
+        "índice",
+        "expressão"
+      ]
+    },
+    {
+      "codigo": "N1-M06-007",
+      "tipo": "ACHE_O_BUG",
+      "dificuldade": 2,
+      "enunciado": "O programa termina com erro em vez de imprimir 60. Em qual linha está o erro?",
+      "codigoFonte": "public class Main {\n    public static void main(String[] args) {\n        int[] v = {10, 20, 30};\n        int soma = 0;\n        for (int i = 0; i <= v.length; i++) {\n            soma += v[i];\n        }\n        System.out.println(soma);\n    }\n}",
+      "codigoCorrigido": "public class Main {\n    public static void main(String[] args) {\n        int[] v = {10, 20, 30};\n        int soma = 0;\n        for (int i = 0; i < v.length; i++) {\n            soma += v[i];\n        }\n        System.out.println(soma);\n    }\n}",
+      "linhaDoBug": 5,
+      "saidaEsperada": "60",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "Linha 3"
+        },
+        {
+          "id": "B",
+          "texto": "Linha 4"
+        },
+        {
+          "id": "C",
+          "texto": "Linha 5"
+        },
+        {
+          "id": "D",
+          "texto": "Linha 6"
+        }
+      ],
+      "respostaCorreta": "C",
+      "dicas": [
+        "Os índices válidos do array vão de 0 a v.length - 1.",
+        "Com <=, a última volta usa que índice?",
+        "v[v.length] não existe."
+      ],
+      "explicacao": "A condição i <= v.length permite uma volta com i = 3, e v[3] não existe: o laço lança ArrayIndexOutOfBounds antes de imprimir. O correto é i < v.length, que percorre apenas 0, 1 e 2 e soma 60.",
+      "erroComum": "Achar que o erro está no corpo do laço ou na inicialização de soma.",
+      "conceitos": [
+        "array",
+        "limite do laço",
+        "fora do índice"
+      ]
+    },
+    {
+      "codigo": "N1-M06-008",
+      "tipo": "ACHE_O_BUG",
+      "dificuldade": 3,
+      "enunciado": "O programa termina com erro em vez de imprimir 60. Em qual linha está o erro?",
+      "codigoFonte": "public class Main {\n    public static void main(String[] args) {\n        int[] v = {10, 20, 30};\n        int soma = 0;\n        for (int i = 0; i < v.length; i++) {\n            soma += v[i + 1];\n        }\n        System.out.println(soma);\n    }\n}",
+      "codigoCorrigido": "public class Main {\n    public static void main(String[] args) {\n        int[] v = {10, 20, 30};\n        int soma = 0;\n        for (int i = 0; i < v.length; i++) {\n            soma += v[i];\n        }\n        System.out.println(soma);\n    }\n}",
+      "linhaDoBug": 6,
+      "saidaEsperada": "60",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "Linha 4"
+        },
+        {
+          "id": "B",
+          "texto": "Linha 5"
+        },
+        {
+          "id": "C",
+          "texto": "Linha 6"
+        },
+        {
+          "id": "D",
+          "texto": "Linha 7"
+        }
+      ],
+      "respostaCorreta": "C",
+      "dicas": [
+        "O laço está correto; o problema é como a posição é calculada.",
+        "Na última volta i vale 2: que índice v[i + 1] tenta ler?",
+        "v[3] não existe."
+      ],
+      "explicacao": "O laço percorre i de 0 a 2, mas a linha 6 lê v[i + 1]: na última volta tenta acessar v[3], que não existe, e o programa falha. A posição certa é v[i], sem o + 1.",
+      "erroComum": "Consertar a condição do for em vez do índice dentro do corpo.",
+      "conceitos": [
+        "array",
+        "índice",
+        "off-by-one"
+      ]
+    },
+    {
+      "codigo": "N1-M06-009",
+      "tipo": "MULTIPLA_ESCOLHA",
+      "dificuldade": 4,
+      "enunciado": "Em Java, o que a expressão new int[10] cria?",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "um array de 10 elementos com valores de memória não inicializados"
+        },
+        {
+          "id": "B",
+          "texto": "um array de 10 elementos preenchidos com null"
+        },
+        {
+          "id": "C",
+          "texto": "um array de 10 elementos preenchidos com 1"
+        },
+        {
+          "id": "D",
+          "texto": "um array de 10 posições de int preenchido com 0"
+        }
+      ],
+      "respostaCorreta": "D",
+      "dicas": [
+        "Em Java, variáveis locais precisam ser inicializadas — mas campos e arrays não guardam \"lixo\".",
+        "O tipo int tem valor padrão.",
+        "Qual é o valor padrão de um inteiro em Java?"
+      ],
+      "explicacao": "Arrays em Java são objetos e sempre são inicializados: new int[10] cria 10 posições com o valor padrão do tipo int, que é 0. Não existe lixo de memória nem null em array de primitivos.",
+      "erroComum": "Vem de C/C++ e acha que o array guarda valores indeterminados.",
+      "conceitos": [
+        "array",
+        "new",
+        "valor padrão"
+      ]
+    },
+    {
+      "codigo": "N1-M06-010",
+      "tipo": "VERDADEIRO_FALSO",
+      "dificuldade": 4,
+      "enunciado": "Arrays em Java são objetos: passar um array para um método passa a referência, então alterações feitas dentro do método ficam visíveis para quem chamou.",
+      "opcoes": [
+        {
+          "id": "V",
+          "texto": "Verdadeiro"
+        },
+        {
+          "id": "F",
+          "texto": "Falso"
+        }
+      ],
+      "respostaCorreta": "V",
+      "dicas": [
+        "Primitivos int, double etc. são passados por valor.",
+        "O que é passado quando o parâmetro é int[]?",
+        "Referência significa apontar para o mesmo objeto."
+      ],
+      "explicacao": "Ao chamar o método com um array, a referência (o ponteiro para o objeto) é copiada, mas aponta para o mesmo array. Dentro do método, v[0] = 99 altera o mesmo elemento que o chamador enxerga — diferente de int, que seria copiado.",
+      "erroComum": "Achar que tudo em Java é passado por valor e que o método nunca enxerga as mudanças.",
+      "conceitos": [
+        "array",
+        "referência",
+        "passagem de parâmetros"
+      ]
+    },
+    {
+      "codigo": "N1-M06-011",
+      "tipo": "SAIDA_DO_CODIGO",
+      "dificuldade": 3,
+      "enunciado": "O que o programa imprime?",
+      "codigoFonte": "public class Main {\n    public static void main(String[] args) {\n        int[] v = {1, 2, 3};\n        int t = v[0];\n        v[0] = v[2];\n        v[2] = t;\n        System.out.println(v[0] + \"\" + v[2]);\n    }\n}",
+      "saidaEsperada": "31",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "31"
+        },
+        {
+          "id": "B",
+          "texto": "13"
+        },
+        {
+          "id": "C",
+          "texto": "12"
+        },
+        {
+          "id": "D",
+          "texto": "23"
+        }
+      ],
+      "respostaCorreta": "A",
+      "boss": true,
+      "dicas": [],
+      "explicacao": "t guarda o valor antigo de v[0] (1); depois v[0] recebe v[2] (3) e v[2] recebe t (1). O array fica {3, 2, 1} e a concatenação imprime 31. É o mesmo princípio da variável temporária, agora em posições do array.",
+      "erroComum": "Esperar 13 (troca incompleta) ou imprimir o array inteiro.",
+      "conceitos": [
+        "array",
+        "variável temporária",
+        "troca"
+      ]
+    },
+    {
+      "codigo": "N1-M06-012",
+      "tipo": "LACUNA",
+      "dificuldade": 3,
+      "enunciado": "Complete a condição do for para que o programa imprima 60.",
+      "codigoFonte": "public class Main {\n    public static void main(String[] args) {\n        int[] v = {10, 20, 30};\n        int soma = 0;\n        for (int i = 0; ___; i++) {\n            soma += v[i];\n        }\n        System.out.println(soma);\n    }\n}",
+      "saidaEsperada": "60",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "i <= v.length"
+        },
+        {
+          "id": "B",
+          "texto": "i < v.length"
+        },
+        {
+          "id": "C",
+          "texto": "i > 0"
+        },
+        {
+          "id": "D",
+          "texto": "i < v.length - 1"
+        }
+      ],
+      "respostaCorreta": "B",
+      "boss": true,
+      "dicas": [],
+      "explicacao": "Os índices válidos são 0, 1 e 2 (v.length = 3), então o laço precisa ir de 0 até v.length - 1: i < v.length. Com i <= v.length o programa falha em v[3]; com i < v.length - 1 sobra só 30; com i > 0 o laço nem começa.",
+      "erroComum": "Escolher i <= v.length achando que o limite precisa ser incluído.",
+      "conceitos": [
+        "array",
+        "v.length",
+        "limite do laço"
+      ]
+    },
+    {
+      "codigo": "N1-M06-013",
+      "tipo": "ACHE_O_BUG",
+      "dificuldade": 4,
+      "enunciado": "O programa imprime 10 em vez de 30. Em qual linha está o erro?",
+      "codigoFonte": "public class Main {\n    public static void main(String[] args) {\n        int[] v = {10, 20, 30};\n        int maior = v[0];\n        for (int i = 1; i < v.length; i++) {\n            if (v[i] < maior) {\n                maior = v[i];\n            }\n        }\n        System.out.println(maior);\n    }\n}",
+      "codigoCorrigido": "public class Main {\n    public static void main(String[] args) {\n        int[] v = {10, 20, 30};\n        int maior = v[0];\n        for (int i = 1; i < v.length; i++) {\n            if (v[i] > maior) {\n                maior = v[i];\n            }\n        }\n        System.out.println(maior);\n    }\n}",
+      "linhaDoBug": 6,
+      "saidaEsperada": "30",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "Linha 4"
+        },
+        {
+          "id": "B",
+          "texto": "Linha 5"
+        },
+        {
+          "id": "C",
+          "texto": "Linha 6"
+        },
+        {
+          "id": "D",
+          "texto": "Linha 7"
+        }
+      ],
+      "respostaCorreta": "C",
+      "boss": true,
+      "dicas": [],
+      "explicacao": "A linha 6 compara ao contrário: maior só é atualizado quando v[i] é MENOR, então ele só desce e termina valendo 10. Para encontrar o maior, a condição precisa ser v[i] > maior — aí 20 e 30 passam e o resultado é 30.",
+      "erroComum": "Achar que o erro está na inicialização de maior ou no laço.",
+      "conceitos": [
+        "array",
+        "acumulador condicional",
+        "comparação"
+      ]
+    },
+    {
+      "codigo": "N1-M06-014",
+      "tipo": "ORDENAR_LINHAS",
+      "dificuldade": 4,
+      "enunciado": "Coloque as linhas na ordem certa para o programa imprimir 11.",
+      "codigoFonte": "public class Main {\n    public static void main(String[] args) {\n        int[] v = {2, 5};\n        //__LINHAS__\n    }\n}",
+      "linhas": [
+        "        r = r + 1;",
+        "        int r = v[0];",
+        "        System.out.println(r);",
+        "        r = r * v[1];"
+      ],
+      "ordemCorreta": [
+        1,
+        3,
+        0,
+        2
+      ],
+      "saidaEsperada": "11",
+      "boss": true,
+      "dicas": [],
+      "explicacao": "A sequência é: r = v[0] (2), r = r * v[1] (10), r = r + 1 (11) e só então imprimir. Trocar a ordem das operações muda o resultado — multiplicar depois de somar daria 15 — e imprimir antes do fim mostra um valor parcial.",
+      "conceitos": [
+        "array",
+        "ordem de avaliação",
+        "expressões"
+      ]
+    },
+    {
+      "codigo": "N1-M06-015",
+      "tipo": "SAIDA_DO_CODIGO",
+      "dificuldade": 5,
+      "enunciado": "O que o programa imprime?",
+      "codigoFonte": "public class Main {\n    public static void main(String[] args) {\n        int[] v = {3, 1, 4, 1, 5};\n        int soma = 0;\n        for (int i = 0; i < v.length; i++) {\n            if (v[i] % 2 == 1) {\n                soma += v[i];\n            }\n        }\n        System.out.println(soma);\n    }\n}",
+      "saidaEsperada": "10",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "7"
+        },
+        {
+          "id": "B",
+          "texto": "14"
+        },
+        {
+          "id": "C",
+          "texto": "4"
+        },
+        {
+          "id": "D",
+          "texto": "10"
+        }
+      ],
+      "respostaCorreta": "D",
+      "boss": true,
+      "dicas": [],
+      "explicacao": "O if só deixa somar os ímpares: 3, 1, 1 e 5 entram; o 4 é pulado. soma = 3 + 1 + 1 + 5 = 10.",
+      "erroComum": "Somar todos os elementos (14) ou errar a checagem de paridade com % 2.",
+      "conceitos": [
+        "array",
+        "condição",
+        "acumulador"
+      ]
+    }
+  ]
+}
