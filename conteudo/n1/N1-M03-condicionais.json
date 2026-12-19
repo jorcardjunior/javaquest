@@ -1,0 +1,561 @@
+{
+  "modulo": "N1-M03",
+  "nivel": 1,
+  "titulo": "Condicionais",
+  "descricao": "if/else if/else, switch (clássico e expressão), ternário, condições compostas, valores de fronteira",
+  "exercicios": [
+    {
+      "codigo": "N1-M03-001",
+      "tipo": "SAIDA_DO_CODIGO",
+      "dificuldade": 1,
+      "enunciado": "O que o programa imprime?",
+      "codigoFonte": "public class Main {\n    public static void main(String[] args) {\n        int x = 7;\n        String r = x > 5 ? \"grande\" : \"pequeno\";\n        System.out.println(r);\n    }\n}",
+      "saidaEsperada": "grande",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "grande"
+        },
+        {
+          "id": "B",
+          "texto": "pequeno"
+        },
+        {
+          "id": "C",
+          "texto": "true"
+        },
+        {
+          "id": "D",
+          "texto": "7"
+        }
+      ],
+      "respostaCorreta": "A",
+      "dicas": [
+        "O ternário é um if encurtado: condição ? valor se verdadeiro : valor se falso.",
+        "x vale 7: a condição x > 5 é verdadeira?",
+        "Quando a condição é verdadeira, vale o valor antes dos dois-pontos."
+      ],
+      "explicacao": "O operador ternário avalia a condição: como 7 > 5 é verdadeiro, r recebe o valor do ramo verdadeiro, \"grande\", que é o que o programa imprime.",
+      "erroComum": "Escolher o ramo errado ou esperar que imprima a condição (true).",
+      "conceitos": [
+        "ternário",
+        "condição",
+        "atribuição"
+      ]
+    },
+    {
+      "codigo": "N1-M03-002",
+      "tipo": "SAIDA_DO_CODIGO",
+      "dificuldade": 2,
+      "enunciado": "O que o programa imprime?",
+      "codigoFonte": "public class Main {\n    public static void main(String[] args) {\n        int nota = 75;\n        if (nota >= 90) {\n            System.out.println(\"A\");\n        } else if (nota >= 70) {\n            System.out.println(\"B\");\n        } else {\n            System.out.println(\"F\");\n        }\n    }\n}",
+      "saidaEsperada": "B",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "A"
+        },
+        {
+          "id": "B",
+          "texto": "C"
+        },
+        {
+          "id": "C",
+          "texto": "B"
+        },
+        {
+          "id": "D",
+          "texto": "F"
+        }
+      ],
+      "respostaCorreta": "C",
+      "dicas": [
+        "Os ramos são avaliados de cima para baixo, e só o primeiro verdadeiro executa.",
+        "75 não é maior ou igual a 90, então o primeiro ramo é pulado.",
+        "75 é maior ou igual a 70: qual ramo fica?"
+      ],
+      "explicacao": "A cadeia avalia os ramos em ordem: nota >= 90 é falso para 75, então o programa cai no else if, onde 75 >= 70 é verdadeiro e imprime B. O else final não é alcançado.",
+      "erroComum": "Esperar C ou F por olhar só o primeiro ou só o último ramo.",
+      "conceitos": [
+        "if/else if",
+        "ordem dos ramos",
+        "limiares"
+      ]
+    },
+    {
+      "codigo": "N1-M03-003",
+      "tipo": "SAIDA_DO_CODIGO",
+      "dificuldade": 2,
+      "enunciado": "O que o programa imprime?",
+      "codigoFonte": "public class Main {\n    public static void main(String[] args) {\n        int dia = 1;\n        String nome = \"\";\n        switch (dia) {\n            case 1:\n                nome = \"um\";\n            case 2:\n                nome = \"dois\";\n                break;\n            default:\n                nome = \"outro\";\n        }\n        System.out.println(nome);\n    }\n}",
+      "saidaEsperada": "dois",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "um"
+        },
+        {
+          "id": "B",
+          "texto": "dois"
+        },
+        {
+          "id": "C",
+          "texto": "outro"
+        },
+        {
+          "id": "D",
+          "texto": "vazio"
+        }
+      ],
+      "respostaCorreta": "B",
+      "dicas": [
+        "No switch clássico, o que falta depois de uma atribuição faz o que?",
+        "O case 1 não tem break no fim.",
+        "A execução começa no case 1 e continua descendo até achar um break."
+      ],
+      "explicacao": "dia = 1 casa com o case 1, que atribui \"um\", mas não tem break: a execução cai dentro do case 2 (fall-through), atribui \"dois\" e para no break. Por isso imprime dois.",
+      "erroComum": "Parar no primeiro case e esperar \"um\".",
+      "conceitos": [
+        "switch",
+        "fall-through",
+        "break"
+      ]
+    },
+    {
+      "codigo": "N1-M03-004",
+      "tipo": "LACUNA",
+      "dificuldade": 2,
+      "enunciado": "Complete a condição para que o programa imprima true: só quem tem 18 anos ou mais E ingresso pode entrar.",
+      "codigoFonte": "public class Main {\n    public static void main(String[] args) {\n        int idade = 20;\n        boolean temIngresso = true;\n        boolean podeEntrar = ___;\n        System.out.println(podeEntrar);\n    }\n}",
+      "saidaEsperada": "true",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "idade < 18 && temIngresso"
+        },
+        {
+          "id": "B",
+          "texto": "idade > 25 && temIngresso"
+        },
+        {
+          "id": "C",
+          "texto": "idade <= 18 && temIngresso"
+        },
+        {
+          "id": "D",
+          "texto": "idade >= 18 && temIngresso"
+        }
+      ],
+      "respostaCorreta": "D",
+      "dicas": [
+        "A regra usa a palavra E: as duas partes precisam ser verdadeiras.",
+        "20 tem 18 anos ou mais? E tem ingresso?",
+        "O operador que exige as duas verdades é o &&."
+      ],
+      "explicacao": "A regra é uma conjunção: idade >= 18 (20 >= 18, verdadeiro) E temIngresso (verdadeiro) — com && o resultado é true. As outras comparações com idade falham para o valor 20 e deixam a conjunção falsa.",
+      "erroComum": "Usar || em vez de &&, ou inverter a comparação de idade.",
+      "conceitos": [
+        "condição composta",
+        "operadores lógicos",
+        "&&"
+      ]
+    },
+    {
+      "codigo": "N1-M03-005",
+      "tipo": "ORDENAR_LINHAS",
+      "dificuldade": 3,
+      "enunciado": "Coloque as linhas na ordem certa para o programa imprimir B.",
+      "codigoFonte": "public class Main {\n    public static void main(String[] args) {\n        int nota = 75;\n        //__LINHAS__\n    }\n}",
+      "linhas": [
+        "            System.out.println(\"B\");",
+        "        } else {",
+        "            System.out.println(\"F\");",
+        "        if (nota >= 90) {",
+        "            System.out.println(\"A\");",
+        "        } else if (nota >= 70) {",
+        "        }"
+      ],
+      "ordemCorreta": [
+        3,
+        4,
+        5,
+        0,
+        1,
+        2,
+        6
+      ],
+      "saidaEsperada": "B",
+      "dicas": [
+        "A cadeia começa sempre pelo if, não pelo else.",
+        "Cada bloco abre com { e fecha com }, e o else if vem logo após o fechamento do bloco anterior.",
+        "A ordem é: if, impressão A, else if, impressão B, else, impressão F, fechamento."
+      ],
+      "explicacao": "A cadeia é montada de cima para baixo: if (nota >= 90) com A, else if (nota >= 70) com B e else com F. Para nota 75, só o segundo ramo executa e imprime B. Qualquer troca de vizinhos quebra a sintaxe ou muda o ramo executado.",
+      "conceitos": [
+        "if/else if/else",
+        "ordem de execução",
+        "sintaxe"
+      ]
+    },
+    {
+      "codigo": "N1-M03-006",
+      "tipo": "SAIDA_DO_CODIGO",
+      "dificuldade": 1,
+      "enunciado": "O que o programa imprime?",
+      "codigoFonte": "public class Main {\n    public static void main(String[] args) {\n        int x = 3;\n        String r = x < 5 ? \"pouco\" : \"muito\";\n        System.out.println(r);\n    }\n}",
+      "saidaEsperada": "pouco",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "pouco"
+        },
+        {
+          "id": "B",
+          "texto": "muito"
+        },
+        {
+          "id": "C",
+          "texto": "true"
+        },
+        {
+          "id": "D",
+          "texto": "3"
+        }
+      ],
+      "respostaCorreta": "A",
+      "dicas": [
+        "A condição do ternário é avaliada primeiro.",
+        "3 é menor que 5?",
+        "Se a condição for verdadeira, vale o primeiro valor textual."
+      ],
+      "explicacao": "Como 3 < 5 é verdadeiro, o ternário escolhe o ramo verdadeiro e r recebe \"pouco\", que é o que aparece na saída.",
+      "erroComum": "Inverter os ramos do ternário.",
+      "conceitos": [
+        "ternário",
+        "relacionais"
+      ]
+    },
+    {
+      "codigo": "N1-M03-007",
+      "tipo": "ACHE_O_BUG",
+      "dificuldade": 2,
+      "enunciado": "Com x = -5, o programa imprime positivo em vez de negativo. Em qual linha está o erro?",
+      "codigoFonte": "public class Main {\n    public static void main(String[] args) {\n        int x = -5;\n        if (x < 0) {\n            System.out.println(\"positivo\");\n        } else {\n            System.out.println(\"negativo\");\n        }\n    }\n}",
+      "codigoCorrigido": "public class Main {\n    public static void main(String[] args) {\n        int x = -5;\n        if (x > 0) {\n            System.out.println(\"positivo\");\n        } else {\n            System.out.println(\"negativo\");\n        }\n    }\n}",
+      "linhaDoBug": 4,
+      "saidaEsperada": "negativo",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "Linha 3"
+        },
+        {
+          "id": "B",
+          "texto": "Linha 4"
+        },
+        {
+          "id": "C",
+          "texto": "Linha 5"
+        },
+        {
+          "id": "D",
+          "texto": "Linha 7"
+        }
+      ],
+      "respostaCorreta": "B",
+      "dicas": [
+        "Rode o programa de cabeça com x = -5.",
+        "O problema está na condição, não nos textos impressos.",
+        "O ramo de cima imprime positivo: quando ele deveria executar?"
+      ],
+      "explicacao": "A condição x < 0 é verdadeira para -5, então o programa entra no ramo que imprime positivo — exatamente o oposto do esperado. O correto é x > 0, que é falso para -5 e leva ao else, imprimindo negativo.",
+      "erroComum": "Procurar o erro nas mensagens em vez de testar a condição com o valor dado.",
+      "conceitos": [
+        "if/else",
+        "operadores relacionais",
+        "números negativos"
+      ]
+    },
+    {
+      "codigo": "N1-M03-008",
+      "tipo": "ACHE_O_BUG",
+      "dificuldade": 3,
+      "enunciado": "Com saldo -20, o programa imprime positivo em vez de negativo. Em qual linha está o erro?",
+      "codigoFonte": "public class Main {\n    public static void main(String[] args) {\n        int saldo = -20;\n        String estado = saldo >= 0 ? \"negativo\" : \"positivo\";\n        System.out.println(estado);\n    }\n}",
+      "codigoCorrigido": "public class Main {\n    public static void main(String[] args) {\n        int saldo = -20;\n        String estado = saldo >= 0 ? \"positivo\" : \"negativo\";\n        System.out.println(estado);\n    }\n}",
+      "linhaDoBug": 4,
+      "saidaEsperada": "negativo",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "Linha 1"
+        },
+        {
+          "id": "B",
+          "texto": "Linha 2"
+        },
+        {
+          "id": "C",
+          "texto": "Linha 3"
+        },
+        {
+          "id": "D",
+          "texto": "Linha 4"
+        }
+      ],
+      "respostaCorreta": "D",
+      "dicas": [
+        "No ternário, o valor antes dos dois-pontos é o da condição verdadeira.",
+        "saldo >= 0 é falso para -20: qual ramo é escolhido?",
+        "Os ramos do ternário estão trocados."
+      ],
+      "explicacao": "A condição saldo >= 0 é falsa, então o ternário escolhe o ramo depois dos dois-pontos. Como os ramos estão trocados, esse ramo contém \"positivo\". O correto é colocar \"positivo\" no ramo verdadeiro e \"negativo\" no falso.",
+      "erroComum": "Ler o ternário de trás para frente ou não testar com o valor dado.",
+      "conceitos": [
+        "ternário",
+        "ramos",
+        "valores negativos"
+      ]
+    },
+    {
+      "codigo": "N1-M03-009",
+      "tipo": "MULTIPLA_ESCOLHA",
+      "dificuldade": 4,
+      "enunciado": "Um sistema classifica notas assim: primeira condição nota >= 70 imprime B, depois nota >= 90 imprime A, senão imprime F. Se a nota é 95, o que acontece?",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "é classificado como F"
+        },
+        {
+          "id": "B",
+          "texto": "erro de compilação"
+        },
+        {
+          "id": "C",
+          "texto": "é classificado como A"
+        },
+        {
+          "id": "D",
+          "texto": "é classificado como B, porque a primeira condição que casa vence"
+        }
+      ],
+      "respostaCorreta": "D",
+      "dicas": [
+        "Os ramos de um if/else if são testados de cima para baixo.",
+        "95 é maior ou igual a 70: a primeira condição já é verdadeira.",
+        "O que vem depois do primeiro ramo executado é ignorado."
+      ],
+      "explicacao": "O if/else if para no primeiro ramo verdadeiro: como 95 >= 70 já casa, o programa imprime B e nunca chega a testar nota >= 90. Por isso os limiares precisam ser colocados do maior para o menor — a ordem errada produz classificação errada sem nenhum erro de compilação.",
+      "erroComum": "Esperar A por achar que a condição mais específica tem prioridade.",
+      "conceitos": [
+        "if/else if",
+        "ordem dos ramos",
+        "limiares"
+      ]
+    },
+    {
+      "codigo": "N1-M03-010",
+      "tipo": "VERDADEIRO_FALSO",
+      "dificuldade": 4,
+      "enunciado": "Se nenhuma condição de uma cadeia if/else if for verdadeira e não houver ramo else, nenhuma instrução é executada e o programa continua normalmente a partir da linha seguinte ao bloco.",
+      "opcoes": [
+        {
+          "id": "V",
+          "texto": "Verdadeiro"
+        },
+        {
+          "id": "F",
+          "texto": "Falso"
+        }
+      ],
+      "respostaCorreta": "V",
+      "dicas": [
+        "O else é opcional em uma cadeia if.",
+        "Nenhum ramo verdadeiro e nenhum else: o que sobra para executar?",
+        "O bloco condicional inteiro é simplesmente pulado."
+      ],
+      "explicacao": "Quando todas as condições são falsas e não existe else, o programa não executa nenhum ramo e segue direto para a instrução seguinte — sem erro e sem efeito colateral. É o caso de borda que costuma passar despercebido em testes.",
+      "erroComum": "Achar que a ausência de ramo verdadeiro causa erro ou executa o último else if mesmo assim.",
+      "conceitos": [
+        "if/else if",
+        "caso de borda",
+        "fluxo de execução"
+      ]
+    },
+    {
+      "codigo": "N1-M03-011",
+      "tipo": "SAIDA_DO_CODIGO",
+      "dificuldade": 3,
+      "enunciado": "O que o programa imprime?",
+      "codigoFonte": "public class Main {\n    public static void main(String[] args) {\n        int codigo = 10;\n        String msg = \"padrao\";\n        switch (codigo) {\n            case 10:\n                msg = \"dez\";\n            case 20:\n                msg = \"vinte\";\n                break;\n            default:\n                msg = \"outro\";\n        }\n        System.out.println(msg);\n    }\n}",
+      "saidaEsperada": "vinte",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "vinte"
+        },
+        {
+          "id": "B",
+          "texto": "dez"
+        },
+        {
+          "id": "C",
+          "texto": "padrao"
+        },
+        {
+          "id": "D",
+          "texto": "outro"
+        }
+      ],
+      "respostaCorreta": "A",
+      "boss": true,
+      "dicas": [],
+      "explicacao": "O case 10 casa com o valor e atribui \"dez\", mas não tem break: a execução cai dentro do case 20 (fall-through), sobrescreve msg com \"vinte\" e só então para no break. O default não é alcançado.",
+      "erroComum": "Parar no primeiro case que casa e escolher \"dez\".",
+      "conceitos": [
+        "switch",
+        "fall-through",
+        "break"
+      ]
+    },
+    {
+      "codigo": "N1-M03-012",
+      "tipo": "LACUNA",
+      "dificuldade": 3,
+      "enunciado": "Complete a segunda parte do ternário para que o programa imprima medio quando x vale 7.",
+      "codigoFonte": "public class Main {\n    public static void main(String[] args) {\n        int x = 7;\n        String classe = x > 10 ? \"alto\" : ___;\n        System.out.println(classe);\n    }\n}",
+      "saidaEsperada": "medio",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "\"alto\""
+        },
+        {
+          "id": "B",
+          "texto": "x > 5 ? \"medio\" : \"baixo\""
+        },
+        {
+          "id": "C",
+          "texto": "\"baixo\""
+        },
+        {
+          "id": "D",
+          "texto": "x < 5 ? \"medio\" : \"baixo\""
+        }
+      ],
+      "respostaCorreta": "B",
+      "boss": true,
+      "dicas": [],
+      "explicacao": "Como 7 > 10 é falso, o ternário principal cai na segunda parte, que é outro ternário: 7 > 5 é verdadeiro, então vale \"medio\". Um ternário dentro do ramo falso de outro ternário é associativo à direita e pode ser encadeado.",
+      "erroComum": "Escolher só \"alto\" ou \"baixo\" e esquecer de reavaliar a condição com x = 7.",
+      "conceitos": [
+        "ternário aninhado",
+        "encadeamento",
+        "relacionais"
+      ]
+    },
+    {
+      "codigo": "N1-M03-013",
+      "tipo": "ACHE_O_BUG",
+      "dificuldade": 4,
+      "enunciado": "Com idade 15, o programa imprime crianca em vez de adolescente. Em qual linha está o erro?",
+      "codigoFonte": "public class Main {\n    public static void main(String[] args) {\n        int idade = 15;\n        if (idade >= 18) {\n            System.out.println(\"adulto\");\n        } else if (idade >= 16) {\n            System.out.println(\"adolescente\");\n        } else {\n            System.out.println(\"crianca\");\n        }\n    }\n}",
+      "codigoCorrigido": "public class Main {\n    public static void main(String[] args) {\n        int idade = 15;\n        if (idade >= 18) {\n            System.out.println(\"adulto\");\n        } else if (idade >= 13) {\n            System.out.println(\"adolescente\");\n        } else {\n            System.out.println(\"crianca\");\n        }\n    }\n}",
+      "linhaDoBug": 6,
+      "saidaEsperada": "adolescente",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "Linha 3"
+        },
+        {
+          "id": "B",
+          "texto": "Linha 4"
+        },
+        {
+          "id": "C",
+          "texto": "Linha 5"
+        },
+        {
+          "id": "D",
+          "texto": "Linha 6"
+        }
+      ],
+      "respostaCorreta": "D",
+      "boss": true,
+      "dicas": [],
+      "explicacao": "Para idade 15, o primeiro ramo (>= 18) é falso e o segundo ramo testa >= 16: como 15 não chega lá, o programa cai no else e imprime crianca. O limiar correto do ramo adolescente é 13. O erro está na condição da linha 6, não nas mensagens.",
+      "erroComum": "Achar que o problema está na linha do println ou no valor da idade.",
+      "conceitos": [
+        "else if",
+        "limiares",
+        "caso de borda"
+      ]
+    },
+    {
+      "codigo": "N1-M03-014",
+      "tipo": "ORDENAR_LINHAS",
+      "dificuldade": 4,
+      "enunciado": "Coloque as linhas na ordem certa para o programa imprimir medio.",
+      "codigoFonte": "public class Main {\n    public static void main(String[] args) {\n        int x = 7;\n        //__LINHAS__\n    }\n}",
+      "linhas": [
+        "                : \"baixo\";",
+        "        String classe = x > 10 ? \"alto\"",
+        "        System.out.println(classe);",
+        "                : x > 5 ? \"medio\""
+      ],
+      "ordemCorreta": [
+        1,
+        3,
+        0,
+        2
+      ],
+      "saidaEsperada": "medio",
+      "boss": true,
+      "dicas": [],
+      "explicacao": "O ternário quebrado em três linhas é uma única expressão: a condição x > 10 é falsa para 7, então vale a segunda parte, outro ternário em que 7 > 5 é verdadeiro e escolhe \"medio\". Os dois-pontos das continuações precisam vir depois da expressão anterior e o ponto e vírgula só fecha na última linha.",
+      "conceitos": [
+        "ternário",
+        "expressão multilinha",
+        "ordem de avaliação"
+      ]
+    },
+    {
+      "codigo": "N1-M03-015",
+      "tipo": "SAIDA_DO_CODIGO",
+      "dificuldade": 5,
+      "enunciado": "O que o programa imprime?",
+      "codigoFonte": "public class Main {\n    public static void main(String[] args) {\n        int n = 15;\n        String r = \"\";\n        if (n % 3 == 0 && n % 5 == 0) {\n            r = \"fizzbuzz\";\n        } else if (n % 3 == 0) {\n            r = \"fizz\";\n        } else if (n % 5 == 0) {\n            r = \"buzz\";\n        } else {\n            r = String.valueOf(n);\n        }\n        System.out.println(r);\n    }\n}",
+      "saidaEsperada": "fizzbuzz",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "fizz"
+        },
+        {
+          "id": "B",
+          "texto": "buzz"
+        },
+        {
+          "id": "C",
+          "texto": "fizzbuzz"
+        },
+        {
+          "id": "D",
+          "texto": "15"
+        }
+      ],
+      "respostaCorreta": "C",
+      "boss": true,
+      "dicas": [],
+      "explicacao": "15 é divisível por 3 e por 5: a primeira condição usa && e é verdadeira, então o primeiro ramo executa e r recebe fizzbuzz. A ordem dos ramos importa — se fizz fosse testado antes, o resultado seria apenas fizz.",
+      "erroComum": "Escolher fizz ou buzz lembrando só de uma das divisões, ou inverter a ordem dos ramos.",
+      "conceitos": [
+        "if/else if",
+        "operadores lógicos",
+        "módulo"
+      ]
+    }
+  ]
+}

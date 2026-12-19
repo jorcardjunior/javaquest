@@ -26,7 +26,7 @@
 
 | Nível | Meta mínima | Feitos | Validador |
 |---|---|---|---|
-| N1 | 135 + boss 10 | 0 | — |
+| N1 | 135 + boss 10 | 45 | APROVADO |
 | N2 | 154 + boss 10 | 0 | — |
 | N3 | 120 + boss 10 | 0 | — |
 | N4 | 120 + boss 10 | 0 | — |
@@ -35,7 +35,27 @@
 ## Plano da sessão atual
 
 1. ~~F0~~–~~F6~~ concluídas.
-2. Próxima: **F7** — Conteúdo Nível 1 (F8–F11 podem correr em paralelo, ver aviso acima).
+2. Em andamento: **F7** — Conteúdo Nível 1 (145 exercícios: 9 módulos × 15 + boss de nível).
+
+## Plano da sessão (F7 — conteúdo Nível 1)
+
+Protocolo do doc 07, um módulo por vez na ordem do catálogo:
+
+1. Por módulo: plano em `docs/plano-modulos/N1-MYY.md` (15 linhas: código, tipo,
+   dificuldade, conceito — fechando meta, mistura N1 SAIDA 35/LACUNA 15/ACHE 15/ORDENAR 15/
+   MULT 10/VF 10 ±10 e escada d1 25/d2 35/d3 25/d4 10/d5 5 ±10) + arquivo
+   `conteudo/n1/N1-MYY-slug.json`.
+2. Lotes de 5 exercícios; após cada lote `python ferramentas/validar_conteudo.py <arquivo>`
+   até `APROVADO` (corrigir o exercício apontado, nunca o validador).
+3. Regras por lote: letra correta ≤2 por lote e ≤45% por arquivo; boss com `dicas: []`
+   e `boss: true` (2×d3, 2×d4, 1×d5); códigos `N1-MYY-001..015` (o importador faz upsert
+   e o conteúdo real substitui os exemplos de mesmo código).
+4. Ao fim de cada módulo: validador na pasta `conteudo/n1/` e atualizar a tabela de
+   contagem do `PROGRESSO.md`.
+5. Ao fim do nível: `N1-BOSS` (10, d3–d5, sem dicas) + auditoria do doc 06 §4 com
+   subagente sem contexto (relatório em `docs/auditorias/N1.md`) + aceite + docs + relatório.
+
+Fora do escopo: F12 (opcional, Judge0).
 
 ## Plano da sessão (F6 — gamificação e retenção)
 
