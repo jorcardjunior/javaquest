@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { render, screen } from '@testing-library/react'
+import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { ExercicioDto, ModuloDetalhe, Resultado } from '../api/tipos'
@@ -130,6 +130,11 @@ const EXERCICIO_CHEFE: ExercicioDto = {
   ...EXERCICIO_1,
   codigo: 'N1-M04-B01',
   boss: true,
+}
+
+const RESULTADO_SUBIU: Resultado = {
+  ...RESULTADO_CERTO,
+  subiuDeNivel: true,
 }
 
 function montar() {
@@ -387,5 +392,32 @@ describe('ExercicioPage', () => {
       await screen.findByText('Acerte 80% dos exercícios deste módulo para liberar o chefe.'),
     ).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Voltar à trilha' })).toBeInTheDocument()
+  })
+
+  it('celebra a subida de nível e continua a sessão', async () => {
+    const usuario = userEvent.setup()
+    buscarMock.mockImplementation((caminho: string) => {
+      if (caminho.includes('/respostas')) return Promise.resolve(RESULTADO_SUBIU)
+      if (caminho.includes('/dicas/')) {
+        return Promise.resolve({ numero: 1, texto: 'Use println para imprimir.' })
+      }
+      return Promise.resolve(MODULO)
+    })
+    montar()
+
+    await screen.findByRole('heading', { level: 1, name: 'O que o programa imprime?' })
+    await usuario.keyboard('1')
+    await usuario.keyboard('{Enter}')
+    expect(await screen.findByRole('status')).toBeInTheDocument()
+
+    await usuario.keyboard('{Enter}')
+    const dialogo = await screen.findByRole('dialog', { name: 'Subiu de nível!' })
+    expect(dialogo).toBeInTheDocument()
+    expect(within(dialogo).getByText('+25 XP')).toBeInTheDocument()
+
+    await usuario.click(within(dialogo).getByRole('button', { name: 'Continuar' }))
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Complete a lacuna do código.' }),
+    ).toBeInTheDocument()
   })
 })

@@ -58,6 +58,11 @@ const RESULTADO: Resultado = {
   entrouNaRevisao: false,
 }
 
+const RESULTADO_SUBIU: Resultado = {
+  ...RESULTADO,
+  subiuDeNivel: true,
+}
+
 const CADERNO: CadernoItem[] = [
   {
     exercicioCodigo: 'N1-M01-001',
@@ -206,5 +211,37 @@ describe('RevisaoPage', () => {
 
     await usuario.click(screen.getByRole('button', { name: 'Sair da revisão' }))
     expect(await screen.findByRole('heading', { level: 1, name: 'Revisão de hoje' })).toBeInTheDocument()
+  })
+
+  it('celebra a subida de nível e encerra a revisão no resumo', async () => {
+    const usuario = userEvent.setup()
+    configurarBuscas({ total: 1, itens: [EXERCICIO_1] }, CADERNO)
+    buscarMock.mockImplementation((caminho: string) => {
+      if (caminho === '/api/revisao/hoje')
+        return Promise.resolve({ total: 1, itens: [EXERCICIO_1] })
+      if (caminho === '/api/revisao/caderno') return Promise.resolve(CADERNO)
+      if (caminho.includes('/respostas')) return Promise.resolve(RESULTADO_SUBIU)
+      if (caminho.includes('/dicas/'))
+        return Promise.resolve({ numero: 1, texto: 'Leia o enunciado com calma.' })
+      return Promise.reject(new Error(`rota desconhecida: ${caminho}`))
+    })
+    montar()
+
+    await usuario.click(await screen.findByRole('button', { name: 'Revisar agora' }))
+    await screen.findByRole('heading', { level: 1, name: 'O que é uma variável?' })
+    await usuario.keyboard('1')
+    await usuario.keyboard('{Enter}')
+    expect(await screen.findByRole('status')).toBeInTheDocument()
+
+    await usuario.keyboard('{Enter}')
+    const dialogo = await screen.findByRole('dialog', { name: 'Subiu de nível!' })
+    expect(dialogo).toBeInTheDocument()
+    expect(within(dialogo).getByText('+25 XP')).toBeInTheDocument()
+
+    await usuario.click(within(dialogo).getByRole('button', { name: 'Continuar' }))
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Sessão concluída' }),
+    ).toBeInTheDocument()
+    expect(screen.getByText('1/1')).toBeInTheDocument()
   })
 })

@@ -16,6 +16,7 @@ import type {
 import BarraDeProgresso from '../componentes/BarraDeProgresso'
 import BlocoDeCodigo from '../componentes/BlocoDeCodigo'
 import Botao from '../componentes/Botao'
+import Celebracao, { Confete } from '../componentes/Celebracao'
 import Chip from '../componentes/Chip'
 import EstadoDeErro from '../componentes/EstadoDeErro'
 import Esqueleto from '../componentes/Esqueleto'
@@ -105,6 +106,7 @@ export function ExercicioPage() {
   const [confirmarSaida, setConfirmarSaida] = useState(false)
   const [bossIniciado, setBossIniciado] = useState(false)
   const [semProximo, setSemProximo] = useState(false)
+  const [celebracao, setCelebracao] = useState<{ titulo: string } | null>(null)
 
   const [respondidos, setRespondidos] = useState(0)
   const [acertos, setAcertos] = useState(0)
@@ -209,10 +211,18 @@ export function ExercicioPage() {
     }
   }, [exercicio, resultado, dicas, dicaEmAndamento])
 
-  const continuar = useCallback(() => {
+  const avancar = useCallback(() => {
     setCarregando(true)
     setRodada((valor) => valor + 1)
   }, [])
+
+  const continuar = useCallback(() => {
+    if (resultado?.subiuDeNivel) {
+      setCelebracao({ titulo: 'Subiu de nível!' })
+      return
+    }
+    avancar()
+  }, [resultado, avancar])
 
   function escolher(novaResposta: RespostaEnviada) {
     setResposta(novaResposta)
@@ -237,6 +247,7 @@ export function ExercicioPage() {
         return
       }
       if (confirmarSaida) return
+      if (celebracao) return
 
       const letra = evento.key.toLowerCase()
       if (letra === 'x') {
@@ -275,6 +286,7 @@ export function ExercicioPage() {
     exercicio,
     concluida,
     confirmarSaida,
+    celebracao,
     resultado,
     resposta,
     opcoes,
@@ -316,7 +328,8 @@ export function ExercicioPage() {
   if (desfecho === 'vitoria') {
     return (
       <div className="mx-auto w-full max-w-3xl px-4 py-6">
-        <section className="flex flex-col items-center gap-4 rounded-md border border-warning/40 bg-surface p-6 text-center">
+        <Confete />
+        <section className="relative z-50 flex flex-col items-center gap-4 rounded-md border border-warning/40 bg-surface p-6 text-center">
           <span className="inline-flex size-14 items-center justify-center rounded-md bg-primary">
             <Swords className="size-7 text-bg" aria-hidden="true" focusable="false" />
           </span>
@@ -608,6 +621,17 @@ export function ExercicioPage() {
         <DialogoSaida
           aoConfirmar={() => navigate('/')}
           aoCancelar={() => setConfirmarSaida(false)}
+        />
+      )}
+
+      {celebracao && (
+        <Celebracao
+          titulo={celebracao.titulo}
+          xp={resultado?.xpGanho ?? 0}
+          aoContinuar={() => {
+            setCelebracao(null)
+            avancar()
+          }}
         />
       )}
     </div>

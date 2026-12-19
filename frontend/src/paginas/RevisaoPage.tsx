@@ -19,6 +19,7 @@ import Botao from '../componentes/Botao'
 import Chip from '../componentes/Chip'
 import EstadoDeErro from '../componentes/EstadoDeErro'
 import Esqueleto from '../componentes/Esqueleto'
+import Celebracao from '../componentes/Celebracao'
 import ConteudoDoExercicio from '../componentes/exercicio/ConteudoDoExercicio'
 import PainelDeFeedback from '../componentes/exercicio/PainelDeFeedback'
 import ResumoDaSessao from '../componentes/exercicio/ResumoDaSessao'
@@ -277,6 +278,7 @@ function SessaoDeRevisao({
   const [conquistas, setConquistas] = useState<string[]>([])
   const [concluida, setConcluida] = useState(false)
   const [tempoDaSessao, setTempoDaSessao] = useState(0)
+  const [celebracao, setCelebracao] = useState<{ titulo: string } | null>(null)
 
   const inicioDaSessao = useRef(0)
   const inicioDoExercicio = useRef(0)
@@ -337,7 +339,7 @@ function SessaoDeRevisao({
     }
   }, [exercicio, resultado, dicas, dicaEmAndamento])
 
-  const continuar = useCallback(() => {
+  const avancar = useCallback(() => {
     if (indice + 1 >= itens.length) {
       setTempoDaSessao(Date.now() - inicioDaSessao.current)
       setConcluida(true)
@@ -352,6 +354,14 @@ function SessaoDeRevisao({
     inicioDoExercicio.current = Date.now()
     setIndice(indice + 1)
   }, [indice, itens])
+
+  const continuar = useCallback(() => {
+    if (resultado?.subiuDeNivel) {
+      setCelebracao({ titulo: 'Subiu de nível!' })
+      return
+    }
+    avancar()
+  }, [resultado, avancar])
 
   function escolher(novaResposta: RespostaEnviada) {
     setResposta(novaResposta)
@@ -372,6 +382,7 @@ function SessaoDeRevisao({
       const emBotao = alvo?.tagName === 'BUTTON'
 
       if (evento.key === 'Escape') return
+      if (celebracao) return
 
       const letra = evento.key.toLowerCase()
       if (letra === 'x') {
@@ -409,6 +420,7 @@ function SessaoDeRevisao({
   }, [
     exercicio,
     concluida,
+    celebracao,
     resultado,
     resposta,
     opcoes,
@@ -561,6 +573,17 @@ function SessaoDeRevisao({
             Verificar
           </Botao>
         </div>
+      )}
+
+      {celebracao && (
+        <Celebracao
+          titulo={celebracao.titulo}
+          xp={resultado?.xpGanho ?? 0}
+          aoContinuar={() => {
+            setCelebracao(null)
+            avancar()
+          }}
+        />
       )}
     </div>
   )

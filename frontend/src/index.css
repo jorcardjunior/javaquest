@@ -87,3 +87,15 @@
 .pulso-uma-vez {
   animation: pulso-uma-vez 600ms ease-out 1;
 }
+
+/* Confete leve da celebração, ≤ 1,2 s (doc 04, seção 4.8). */
+@keyframes cair {
+  0% {
+    transform: translateY(-10vh) rotate(0deg);
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(110vh) rotate(540deg);
+    opacity: 0.85;
+  }
+}
