@@ -1,0 +1,554 @@
+{
+  "modulo": "N1-M02",
+  "nivel": 1,
+  "titulo": "Operadores e expressões",
+  "descricao": "aritméticos, divisão inteira, %, ++/--, relacionais, lógicos, curto-circuito, precedência",
+  "exercicios": [
+    {
+      "codigo": "N1-M02-001",
+      "tipo": "SAIDA_DO_CODIGO",
+      "dificuldade": 1,
+      "enunciado": "O que o programa imprime?",
+      "codigoFonte": "public class Main {\n    public static void main(String[] args) {\n        System.out.println(10 % 3);\n    }\n}",
+      "saidaEsperada": "1",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "1"
+        },
+        {
+          "id": "B",
+          "texto": "3"
+        },
+        {
+          "id": "C",
+          "texto": "3.33"
+        },
+        {
+          "id": "D",
+          "texto": "0"
+        }
+      ],
+      "respostaCorreta": "A",
+      "dicas": [
+        "O operador % não divide: ele guarda o que sobra.",
+        "3 vezes 3 dá 9, e 10 menos 9 sobra quanto?",
+        "10 = 3 * 3 + 1."
+      ],
+      "explicacao": "O operador % devolve o resto da divisão inteira. 10 dividido por 3 dá 3 com resto 1, então 10 % 3 vale 1.",
+      "erroComum": "Esperar o resultado da divisão com decimal (3.33) ou o próprio divisor.",
+      "conceitos": [
+        "resto",
+        "divisão inteira",
+        "operador %"
+      ]
+    },
+    {
+      "codigo": "N1-M02-002",
+      "tipo": "SAIDA_DO_CODIGO",
+      "dificuldade": 2,
+      "enunciado": "O que o programa imprime?",
+      "codigoFonte": "public class Main {\n    public static void main(String[] args) {\n        int x = 5;\n        int y = ++x;\n        System.out.println(x + y);\n    }\n}",
+      "saidaEsperada": "12",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "10"
+        },
+        {
+          "id": "B",
+          "texto": "12"
+        },
+        {
+          "id": "C",
+          "texto": "11"
+        },
+        {
+          "id": "D",
+          "texto": "6"
+        }
+      ],
+      "respostaCorreta": "B",
+      "dicas": [
+        "O ++ está antes do x: o que acontece com x primeiro?",
+        "Com o incremento na frente, a variável já sobe antes de o valor ser usado.",
+        "Depois da linha int y = ++x;, quanto valem x e y?"
+      ],
+      "explicacao": "Com o prefixo ++x, x é incrementado antes de o valor ser usado: x vira 6 e y recebe 6. A soma x + y dá 12. Se fosse x++, y receberia 5 e o resultado seria 11.",
+      "erroComum": "Confundir x++ com ++x e somar 5 + 5 ou 6 + 5.",
+      "conceitos": [
+        "incremento",
+        "prefixo",
+        "ordem de avaliação"
+      ]
+    },
+    {
+      "codigo": "N1-M02-003",
+      "tipo": "LACUNA",
+      "dificuldade": 2,
+      "enunciado": "Complete a condição para que o programa imprima true (a idade de 15 é menor que o limite de 18).",
+      "codigoFonte": "public class Main {\n    public static void main(String[] args) {\n        int idade = 15;\n        int limite = 18;\n        boolean menor = ___;\n        System.out.println(menor);\n    }\n}",
+      "saidaEsperada": "true",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "idade > limite"
+        },
+        {
+          "id": "B",
+          "texto": "idade == limite"
+        },
+        {
+          "id": "C",
+          "texto": "idade < limite"
+        },
+        {
+          "id": "D",
+          "texto": "idade >= limite"
+        }
+      ],
+      "respostaCorreta": "C",
+      "dicas": [
+        "A frase do enunciado já diz o que precisa ser verdadeiro.",
+        "15 vem antes de 18 na linha do tempo dos números.",
+        "Qual operador lê como 'menor que'?"
+      ],
+      "explicacao": "Para expressar que 15 é menor que 18, o operador relacional certo é o menor que: idade < limite. Os demais comparam de forma que a igualdade não vale, então todos resultam em false.",
+      "erroComum": "Inverter os lados ou usar == achando que compara ordem.",
+      "conceitos": [
+        "operadores relacionais",
+        "boolean"
+      ]
+    },
+    {
+      "codigo": "N1-M02-004",
+      "tipo": "ACHE_O_BUG",
+      "dificuldade": 3,
+      "enunciado": "O programa termina com erro em tempo de execução em vez de imprimir vazio. Em qual linha está o erro?",
+      "codigoFonte": "public class Main {\n    public static void main(String[] args) {\n        String s = null;\n        if (s != null & s.length() > 0) {\n            System.out.println(\"tem texto\");\n        } else {\n            System.out.println(\"vazio\");\n        }\n    }\n}",
+      "codigoCorrigido": "public class Main {\n    public static void main(String[] args) {\n        String s = null;\n        if (s != null && s.length() > 0) {\n            System.out.println(\"tem texto\");\n        } else {\n            System.out.println(\"vazio\");\n        }\n    }\n}",
+      "linhaDoBug": 4,
+      "saidaEsperada": "vazio",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "Linha 2"
+        },
+        {
+          "id": "B",
+          "texto": "Linha 3"
+        },
+        {
+          "id": "C",
+          "texto": "Linha 4"
+        },
+        {
+          "id": "D",
+          "texto": "Linha 5"
+        }
+      ],
+      "respostaCorreta": "C",
+      "dicas": [
+        "s vale null: o que acontece quando se chama um método de null?",
+        "A primeira metade da condição (s != null) é justamente uma proteção.",
+        "Um dos operadores lógicos não avalia a segunda parte quando a primeira é falsa; o outro avalia sempre."
+      ],
+      "explicacao": "O operador & avalia os dois lados sempre: mesmo com s != null sendo falso, ele chama s.length() e lança NullPointerException. O && tem curto-circuito e pula a segunda parte, caindo no else e imprimindo vazio.",
+      "erroComum": "Achar que & e && fazem a mesma coisa em boolean.",
+      "conceitos": [
+        "curto-circuito",
+        "operadores lógicos",
+        "null"
+      ]
+    },
+    {
+      "codigo": "N1-M02-005",
+      "tipo": "ORDENAR_LINHAS",
+      "dificuldade": 3,
+      "enunciado": "Coloque as linhas na ordem certa para o programa imprimir 15.",
+      "codigoFonte": "public class Main {\n    public static void main(String[] args) {\n        int total = 0;\n        //__LINHAS__\n    }\n}",
+      "linhas": [
+        "        total += valor;",
+        "        int valor = total + 5;",
+        "        System.out.println(total);",
+        "        total *= 3;"
+      ],
+      "ordemCorreta": [
+        1,
+        0,
+        3,
+        2
+      ],
+      "saidaEsperada": "15",
+      "dicas": [
+        "total já existe na moldura: valor depende dele, então a declaração de valor vem primeiro.",
+        "Os acumuladores só fazem sentido depois que valor existe.",
+        "A ordem é: declarar valor, somar em total, multiplicar total, imprimir."
+      ],
+      "explicacao": "valor depende de total (valor = total + 5, ou seja, 5), então é declarado em seguida. total recebe 5 com += e depois 15 com *=. Só no fim total é impresso. Qualquer troca de vizinhos quebra a compilação ou muda o número.",
+      "conceitos": [
+        "atribuição composta",
+        "ordem de execução",
+        "acumulador"
+      ]
+    },
+    {
+      "codigo": "N1-M02-006",
+      "tipo": "SAIDA_DO_CODIGO",
+      "dificuldade": 1,
+      "enunciado": "O que o programa imprime?",
+      "codigoFonte": "public class Main {\n    public static void main(String[] args) {\n        int x = 4;\n        System.out.println(x > 2 && x < 10);\n    }\n}",
+      "saidaEsperada": "true",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "true"
+        },
+        {
+          "id": "B",
+          "texto": "false"
+        },
+        {
+          "id": "C",
+          "texto": "4"
+        },
+        {
+          "id": "D",
+          "texto": "erro de compilação"
+        }
+      ],
+      "respostaCorreta": "A",
+      "dicas": [
+        "A expressão toda vira um booleano antes de ser impressa.",
+        "x vale 4: ele é maior que 2?",
+        "E 4 também é menor que 10? O && exige as duas verdades."
+      ],
+      "explicacao": "x > 2 é verdadeiro para x = 4 e x < 10 também. O operador && só resulta em true quando as duas partes são verdadeiras, então o programa imprime true.",
+      "erroComum": "Imprimir o próprio valor de x em vez do booleano da condição.",
+      "conceitos": [
+        "operadores lógicos",
+        "relacionais",
+        "boolean"
+      ]
+    },
+    {
+      "codigo": "N1-M02-007",
+      "tipo": "LACUNA",
+      "dificuldade": 1,
+      "enunciado": "Complete a expressão para que o programa imprima true (os dois valores são iguais).",
+      "codigoFonte": "public class Main {\n    public static void main(String[] args) {\n        int a = 5;\n        int b = 5;\n        boolean igual = ___;\n        System.out.println(igual);\n    }\n}",
+      "saidaEsperada": "true",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "a > b"
+        },
+        {
+          "id": "B",
+          "texto": "a == b"
+        },
+        {
+          "id": "C",
+          "texto": "a != b"
+        },
+        {
+          "id": "D",
+          "texto": "a < b"
+        }
+      ],
+      "respostaCorreta": "B",
+      "dicas": [
+        "Os dois valores são idênticos: 5 e 5.",
+        "Este operador compara se dois números têm o mesmo valor.",
+        "Cuidado: um só sinal de igualdade é atribuição."
+      ],
+      "explicacao": "Para comparar se dois valores são iguais, usa-se o operador == (dois sinais de igual). Como a e b valem 5, a == b resulta em true. Um único sinal seria atribuição e nem compilaria neste contexto de boolean.",
+      "erroComum": "Escrever a = b (atribuição) ou inverter o operador.",
+      "conceitos": [
+        "== x =",
+        "comparação",
+        "boolean"
+      ]
+    },
+    {
+      "codigo": "N1-M02-008",
+      "tipo": "ACHE_O_BUG",
+      "dificuldade": 4,
+      "enunciado": "O programa não compila. Em qual linha está o erro?",
+      "codigoFonte": "public class Main {\n    public static void main(String[] args) {\n        int x = 5;\n        if (x = 10) {\n            System.out.println(\"igual\");\n        } else {\n            System.out.println(\"diferente\");\n        }\n    }\n}",
+      "codigoCorrigido": "public class Main {\n    public static void main(String[] args) {\n        int x = 5;\n        if (x == 10) {\n            System.out.println(\"igual\");\n        } else {\n            System.out.println(\"diferente\");\n        }\n    }\n}",
+      "linhaDoBug": 4,
+      "saidaEsperada": "diferente",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "Linha 2"
+        },
+        {
+          "id": "B",
+          "texto": "Linha 3"
+        },
+        {
+          "id": "C",
+          "texto": "Linha 4"
+        },
+        {
+          "id": "D",
+          "texto": "Linha 5"
+        }
+      ],
+      "respostaCorreta": "C",
+      "dicas": [
+        "A condição do if precisa resultar em boolean.",
+        "O que o sinal = faz com o valor 10 e a variável x?",
+        "Atribuição devolve um int, e int não é aceito como condição."
+      ],
+      "explicacao": "Dentro do if está uma atribuição (x = 10), não uma comparação: ela devolve o número 10, e o compilador exige boolean na condição — por isso o erro. Com o operador == a condição vira x == 10, que é false para x = 5, e o programa imprime diferente.",
+      "erroComum": "Usar = na condição achando que é comparação (erro clássico de quem vem de C).",
+      "conceitos": [
+        "= x ==",
+        "condição",
+        "erro de compilação"
+      ]
+    },
+    {
+      "codigo": "N1-M02-009",
+      "tipo": "VERDADEIRO_FALSO",
+      "dificuldade": 3,
+      "enunciado": "Em Java, o operador && avalia o segundo operando mesmo quando o primeiro é falso.",
+      "opcoes": [
+        {
+          "id": "V",
+          "texto": "Verdadeiro"
+        },
+        {
+          "id": "F",
+          "texto": "Falso"
+        }
+      ],
+      "respostaCorreta": "F",
+      "dicas": [
+        "Pense no nome: curto-circuito.",
+        "Se a primeira parte já decide o resultado, para que continuar?",
+        "Quando o primeiro lado do && é falso, o resultado já é falso — a segunda parte é pulada."
+      ],
+      "explicacao": "O && tem curto-circuito: se o primeiro operando é falso, o resultado já é garantido e o segundo nem é avaliado. É justamente isso que evita erros como dividir por zero na segunda parte da condição.",
+      "erroComum": "Confundir com o operador &, que avalia os dois lados sempre.",
+      "conceitos": [
+        "curto-circuito",
+        "operadores lógicos"
+      ]
+    },
+    {
+      "codigo": "N1-M02-010",
+      "tipo": "MULTIPLA_ESCOLHA",
+      "dificuldade": 5,
+      "enunciado": "O que o programa imprime?",
+      "codigoFonte": "public class Main {\n    public static void main(String[] args) {\n        System.out.println(2 + 3 * 4 > 10 && false || true);\n    }\n}",
+      "saidaEsperada": "true",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "true"
+        },
+        {
+          "id": "B",
+          "texto": "false"
+        },
+        {
+          "id": "C",
+          "texto": "14"
+        },
+        {
+          "id": "D",
+          "texto": "erro de compilação"
+        }
+      ],
+      "respostaCorreta": "A",
+      "dicas": [
+        "A expressão mistura aritmética, comparação e lógica: cada nível tem sua ordem.",
+        "Antes de qualquer comparação, resolva a conta: 3 * 4 vem antes do +.",
+        "Depois: compare com 10, avalie && e || nessa ordem."
+      ],
+      "explicacao": "A precedência resolve assim: primeiro 3 * 4 = 12, depois 2 + 12 = 14, então 14 > 10 é true. true && false resulta em false, e false || true resulta em true — que é o que o programa imprime.",
+      "erroComum": "Resolver a expressão da esquerda para a direita sem respeitar a precedência (daria false ou 14).",
+      "conceitos": [
+        "precedência",
+        "operadores lógicos",
+        "expressões booleanas"
+      ]
+    },
+    {
+      "codigo": "N1-M02-011",
+      "tipo": "SAIDA_DO_CODIGO",
+      "dificuldade": 3,
+      "boss": true,
+      "enunciado": "O que o programa imprime?",
+      "codigoFonte": "public class Main {\n    public static void main(String[] args) {\n        int x = 3;\n        int y = x++ + ++x;\n        System.out.println(y);\n    }\n}",
+      "saidaEsperada": "8",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "8"
+        },
+        {
+          "id": "B",
+          "texto": "7"
+        },
+        {
+          "id": "C",
+          "texto": "6"
+        },
+        {
+          "id": "D",
+          "texto": "9"
+        }
+      ],
+      "respostaCorreta": "A",
+      "dicas": [],
+      "explicacao": "Os operandos são avaliados da esquerda para a direita: x++ devolve 3 e deixa x em 4; depois ++x incrementa x para 5 e devolve 5. A soma 3 + 5 dá 8, que é o valor de y.",
+      "conceitos": [
+        "incremento",
+        "ordem de avaliação",
+        "expressões"
+      ]
+    },
+    {
+      "codigo": "N1-M02-012",
+      "tipo": "LACUNA",
+      "dificuldade": 3,
+      "boss": true,
+      "enunciado": "Complete a expressão para que o programa imprime -1 (o resto de menos 7 dividido por 3).",
+      "codigoFonte": "public class Main {\n    public static void main(String[] args) {\n        int r = ___;\n        System.out.println(r);\n    }\n}",
+      "saidaEsperada": "-1",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "7 % 3"
+        },
+        {
+          "id": "B",
+          "texto": "-7 % 3"
+        },
+        {
+          "id": "C",
+          "texto": "7 % -3"
+        },
+        {
+          "id": "D",
+          "texto": "9 % 4"
+        }
+      ],
+      "respostaCorreta": "B",
+      "dicas": [],
+      "explicacao": "O resto em Java tem o sinal do dividendo: -7 % 3 vale -1, porque -7 = 3 * (-2) + (-1). Com o dividendo positivo o resto é positivo (7 % 3 = 1, 9 % 4 = 1), e 7 % -3 também dá 1.",
+      "erroComum": "Esperar que o sinal do divisor domine o resto.",
+      "conceitos": [
+        "operador %",
+        "números negativos",
+        "resto"
+      ]
+    },
+    {
+      "codigo": "N1-M02-013",
+      "tipo": "ACHE_O_BUG",
+      "dificuldade": 4,
+      "boss": true,
+      "enunciado": "Com nota igual a 10, o programa imprime reprovado em vez de aprovado. Em qual linha está o erro?",
+      "codigoFonte": "public class Main {\n    public static void main(String[] args) {\n        int nota = 10;\n        int limite = 10;\n        if (nota > limite) {\n            System.out.println(\"aprovado\");\n        } else {\n            System.out.println(\"reprovado\");\n        }\n    }\n}",
+      "codigoCorrigido": "public class Main {\n    public static void main(String[] args) {\n        int nota = 10;\n        int limite = 10;\n        if (nota >= limite) {\n            System.out.println(\"aprovado\");\n        } else {\n            System.out.println(\"reprovado\");\n        }\n    }\n}",
+      "linhaDoBug": 5,
+      "saidaEsperada": "aprovado",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "Linha 3"
+        },
+        {
+          "id": "B",
+          "texto": "Linha 4"
+        },
+        {
+          "id": "C",
+          "texto": "Linha 5"
+        },
+        {
+          "id": "D",
+          "texto": "Linha 6"
+        }
+      ],
+      "respostaCorreta": "C",
+      "dicas": [],
+      "explicacao": "nota e limite valem 10, e a condição nota > limite compara se 10 é estritamente maior que 10 — o que é falso, levando ao else. Para incluir o valor igual ao limite, a condição precisa ser nota >= limite.",
+      "erroComum": "Esquecer que o valor de fronteira (igual ao limite) fica de fora do operador >.",
+      "conceitos": [
+        "valores de fronteira",
+        ">= x >",
+        "condição"
+      ]
+    },
+    {
+      "codigo": "N1-M02-014",
+      "tipo": "ORDENAR_LINHAS",
+      "dificuldade": 4,
+      "boss": true,
+      "enunciado": "Coloque as linhas na ordem certa para o programa imprimir 3.",
+      "codigoFonte": "public class Main {\n    public static void main(String[] args) {\n        int n = 5;\n        //__LINHAS__\n    }\n}",
+      "linhas": [
+        "        System.out.println(resto);",
+        "        int dobro = n * 2;",
+        "        resto += 1;",
+        "        int resto = dobro % 4;"
+      ],
+      "ordemCorreta": [
+        1,
+        3,
+        2,
+        0
+      ],
+      "saidaEsperada": "3",
+      "dicas": [],
+      "explicacao": "dobro depende de n (que já existe), resto depende de dobro, a soma em resto depende de resto e a impressão vem por último. Cada linha consome o resultado da anterior, então qualquer troca de vizinhos quebra a compilação ou imprime outro número.",
+      "conceitos": [
+        "ordem de execução",
+        "operador %",
+        "atribuição composta"
+      ]
+    },
+    {
+      "codigo": "N1-M02-015",
+      "tipo": "SAIDA_DO_CODIGO",
+      "dificuldade": 5,
+      "boss": true,
+      "enunciado": "O que o programa imprime?",
+      "codigoFonte": "public class Main {\n    public static void main(String[] args) {\n        int x = 0;\n        boolean b = x != 0 && 10 / x > 1;\n        System.out.println(b);\n    }\n}",
+      "saidaEsperada": "false",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "true"
+        },
+        {
+          "id": "B",
+          "texto": "erro em tempo de execução"
+        },
+        {
+          "id": "C",
+          "texto": "10"
+        },
+        {
+          "id": "D",
+          "texto": "false"
+        }
+      ],
+      "respostaCorreta": "D",
+      "dicas": [],
+      "explicacao": "x != 0 é falso porque x vale 0, e o && tem curto-circuito: a segunda parte, com a divisão 10 / x, nunca é avaliada — por isso não há erro de divisão por zero. O resultado garantido é false.",
+      "conceitos": [
+        "curto-circuito",
+        "divisão por zero",
+        "operadores lógicos"
+      ]
+    }
+  ]
+}
