@@ -20,9 +20,11 @@ import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.time.ZoneId;
 import java.util.ArrayList;
-import java.util.HashMap;
+import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 /**
  * Perfil do usuário (doc 05, seção 4): XP, nível, sequência e conquistas.
@@ -64,18 +66,28 @@ public class PerfilService {
                 usuario.getId(), inicioDoDia);
 
         List<ConquistaDto> conquistas = new ArrayList<>();
-        Map<String, Conquista> catalogo = new HashMap<>();
+        Map<String, Conquista> catalogo = new LinkedHashMap<>();
         for (Conquista conquista : conquistaRepository.findAll()) {
             catalogo.put(conquista.getCodigo(), conquista);
         }
+        // Obtidas primeiro (mais recentes), depois as bloqueadas na ordem do
+        // catálogo: a grade do doc 04 §4.7 mostra todas com a condição.
+        Set<String> jaTem = new HashSet<>();
         for (UsuarioConquista obtida : usuarioConquistaRepository
                 .findByUsuarioIdOrderByObtidaEmDesc(usuario.getId())) {
             Conquista conquista = catalogo.get(obtida.getConquistaCodigo());
             if (conquista == null) {
                 continue;
             }
+            jaTem.add(conquista.getCodigo());
             conquistas.add(new ConquistaDto(conquista.getCodigo(), conquista.getTitulo(),
                     conquista.getDescricao(), conquista.getIcone(), obtida.getObtidaEm()));
+        }
+        for (Conquista conquista : catalogo.values()) {
+            if (!jaTem.contains(conquista.getCodigo())) {
+                conquistas.add(new ConquistaDto(conquista.getCodigo(), conquista.getTitulo(),
+                        conquista.getDescricao(), conquista.getIcone(), null));
+            }
         }
 
         int xp = usuario.getXpTotal();

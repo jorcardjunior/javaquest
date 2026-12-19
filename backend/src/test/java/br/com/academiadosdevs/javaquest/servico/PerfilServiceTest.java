@@ -19,6 +19,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.OffsetDateTime;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -62,7 +63,9 @@ class PerfilServiceTest {
         assertEquals(0, perfil.maiorStreak());
         assertTrue(perfil.metaDiaria() > 0, "meta diaria vem da migracao");
         assertEquals(0, perfil.respondidasHoje());
-        assertTrue(perfil.conquistas().isEmpty());
+        assertFalse(perfil.conquistas().isEmpty(), "a grade mostra todas as conquistas");
+        assertTrue(perfil.conquistas().stream().allMatch((c) -> c.obtidaEm() == null),
+                "comeco sem nenhuma conquista obtida");
     }
 
     @Test
@@ -77,7 +80,7 @@ class PerfilServiceTest {
     }
 
     @Test
-    void devolveConquistasJaObtidasComTituloEData() {
+    void devolveConquistasJaObtidasComTituloEDataEBloqueadasSemData() {
         UsuarioConquista registro = new UsuarioConquista();
         registro.setUsuarioId(1L);
         registro.setConquistaCodigo("PRIMEIRO_PASSO");
@@ -85,10 +88,15 @@ class PerfilServiceTest {
         usuarioConquistaRepository.save(registro);
 
         PerfilDto perfil = perfilService.perfil();
-        assertEquals(1, perfil.conquistas().size());
+        assertTrue(perfil.conquistas().size() > 1, "volta o catalogo inteiro para a grade");
         assertEquals("PRIMEIRO_PASSO", perfil.conquistas().get(0).codigo());
         assertEquals("Primeiro passo", perfil.conquistas().get(0).titulo());
         assertNotNull(perfil.conquistas().get(0).obtidaEm());
+        assertTrue(perfil.conquistas().stream()
+                .filter((c) -> !c.codigo().equals("PRIMEIRO_PASSO"))
+                .allMatch((c) -> c.obtidaEm() == null), "bloqueadas sem data de obtencao");
+        assertTrue(perfil.conquistas().stream().anyMatch((c) -> c.codigo().equals("NIVEL_5")),
+                "a condicao das bloqueadas tambem sai (titulo + descricao)");
     }
 
     @Test
