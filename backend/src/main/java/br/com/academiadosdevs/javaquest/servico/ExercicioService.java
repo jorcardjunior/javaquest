@@ -1,11 +1,13 @@
 package br.com.academiadosdevs.javaquest.servico;
 
 import br.com.academiadosdevs.javaquest.dominio.Exercicio;
+import br.com.academiadosdevs.javaquest.dominio.RevisaoItem;
 import br.com.academiadosdevs.javaquest.dominio.Tentativa;
 import br.com.academiadosdevs.javaquest.regras.SeletorDeProximoExercicio;
 import br.com.academiadosdevs.javaquest.regras.SeletorDeProximoExercicio.Alvo;
 import br.com.academiadosdevs.javaquest.regras.SeletorDeProximoExercicio.Candidato;
 import br.com.academiadosdevs.javaquest.repositorio.ExercicioRepository;
+import br.com.academiadosdevs.javaquest.repositorio.RevisaoItemRepository;
 import br.com.academiadosdevs.javaquest.repositorio.TentativaRepository;
 import br.com.academiadosdevs.javaquest.servico.TrilhaService.EstadoModulo;
 import br.com.academiadosdevs.javaquest.web.DicaDto;
@@ -20,6 +22,7 @@ import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 
 import java.time.LocalDate;
+import java.time.OffsetDateTime;
 import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -45,18 +48,21 @@ public class ExercicioService {
 
     private final ExercicioRepository exercicioRepository;
     private final TentativaRepository tentativaRepository;
+    private final RevisaoItemRepository revisaoItemRepository;
     private final TrilhaService trilhaService;
     private final UsuarioAtual usuarioAtual;
     private final ObjectMapper mapper = new ObjectMapper();
     private final ZoneId zona;
 
     public ExercicioService(ExercicioRepository exercicioRepository,
-                            TentativaRepository tentativaRepository,
-                            TrilhaService trilhaService,
-                            UsuarioAtual usuarioAtual,
-                            @Value("${app.fuso:America/Sao_Paulo}") String fuso) {
+                           TentativaRepository tentativaRepository,
+                           RevisaoItemRepository revisaoItemRepository,
+                           TrilhaService trilhaService,
+                           UsuarioAtual usuarioAtual,
+                           @Value("${app.fuso:America/Sao_Paulo}") String fuso) {
         this.exercicioRepository = exercicioRepository;
         this.tentativaRepository = tentativaRepository;
+        this.revisaoItemRepository = revisaoItemRepository;
         this.trilhaService = trilhaService;
         this.usuarioAtual = usuarioAtual;
         this.zona = ZoneId.of(fuso);
@@ -85,18 +91,65 @@ public class ExercicioService {
         if (!estado.bossLiberado()) {
             return Optional.empty();
         }
-        // Boss respondido hoje não é servido de novo: quem reprovou tenta no dia seguinte.
+        // Boss respondido hoje não é servido de novo: quem reprovou tenta no
+        // dia seguinte ou depois de rever 5 itens do Caderno (doc 03, 6.2.4).
         LocalDate hoje = LocalDate.now(zona);
+        List<Exercicio> boss =
+                exercicioRepository.findByModuloCodigoAndBossTrueAndAtivoTrueOrderByOrdem(codigoModulo);
         Map<String, Tentativa> ultimas = ultimasPorExercicio(codigoModulo);
-        for (Exercicio exercicio
-                : exercicioRepository.findByModuloCodigoAndBossTrueAndAtivoTrueOrderByOrdem(codigoModulo)) {
+        Tentativa primeiraDeBoss = null;
+        for (Exercicio exercicio : boss) {
             Tentativa ultima = ultimas.get(exercicio.getCodigo());
             if (ultima == null
                     || ultima.getCriadoEm().atZoneSameInstant(zona).toLocalDate().isBefore(hoje)) {
                 return Optional.of(montarDto(exercicio));
             }
+            if (primeiraDeBoss == null || ultima.getCriadoEm().isBefore(primeiraDeBoss.getCriadoEm())) {
+                primeiraDeBoss = ultima;
+            }
+        }
+
+        if (estado.concluido() || primeiraDeBoss == null) {
+            return Optional.empty();
+        }
+        Optional<OffsetDateTime> novaTentativa = cincoRevisoesApos(primeiraDeBoss.getCriadoEm());
+        if (novaTentativa.isEmpty()) {
+            return Optional.empty();
+        }
+        for (Exercicio exercicio : boss) {
+            Tentativa ultima = ultimas.get(exercicio.getCodigo());
+            if (ultima == null || ultima.getCriadoEm().isBefore(novaTentativa.get())) {
+                return Optional.of(montarDto(exercicio));
+            }
         }
         return Optional.empty();
+    }
+
+    /**
+     * Quando o usuário completou 5 revisões (tentativas em itens do Caderno)
+     * depois de {@code depoisDe}: o começo da nova tentativa de boss. Só a
+     * quinta revisão mais recente conta, para cada leva de 5 liberar uma
+     * tentativa.
+     */
+    private Optional<OffsetDateTime> cincoRevisoesApos(OffsetDateTime depoisDe) {
+        Set<String> noCaderno = new HashSet<>();
+        for (RevisaoItem item : revisaoItemRepository.findByUsuarioIdOrderByProximaRevisao(usuarioAtual.id())) {
+            noCaderno.add(item.getExercicioCodigo());
+        }
+        if (noCaderno.isEmpty()) {
+            return Optional.empty();
+        }
+        List<OffsetDateTime> revisoes = new ArrayList<>();
+        for (Tentativa tentativa : tentativaRepository.findByUsuarioIdOrderByCriadoEmAscIdAsc(usuarioAtual.id())) {
+            if (tentativa.getCriadoEm().isAfter(depoisDe)
+                    && noCaderno.contains(tentativa.getExercicio().getCodigo())) {
+                revisoes.add(tentativa.getCriadoEm());
+            }
+        }
+        if (revisoes.size() < 5) {
+            return Optional.empty();
+        }
+        return Optional.of(revisoes.get(revisoes.size() - 5));
     }
 
     private Optional<ExercicioDto> proximoRegular(String codigoModulo) {

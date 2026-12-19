@@ -1,9 +1,14 @@
 package br.com.academiadosdevs.javaquest.servico;
 
 import br.com.academiadosdevs.javaquest.dominio.Exercicio;
+import br.com.academiadosdevs.javaquest.dominio.Modulo;
+import br.com.academiadosdevs.javaquest.dominio.RevisaoItem;
 import br.com.academiadosdevs.javaquest.dominio.Tentativa;
+import br.com.academiadosdevs.javaquest.dominio.TipoExercicio;
 import br.com.academiadosdevs.javaquest.dominio.Usuario;
 import br.com.academiadosdevs.javaquest.repositorio.ExercicioRepository;
+import br.com.academiadosdevs.javaquest.repositorio.ModuloRepository;
+import br.com.academiadosdevs.javaquest.repositorio.RevisaoItemRepository;
 import br.com.academiadosdevs.javaquest.repositorio.TentativaRepository;
 import br.com.academiadosdevs.javaquest.repositorio.UsuarioRepository;
 import br.com.academiadosdevs.javaquest.servico.ExercicioService.Fase;
@@ -17,7 +22,9 @@ import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.transaction.annotation.Transactional;
 import tools.jackson.databind.ObjectMapper;
 
+import java.time.LocalDate;
 import java.time.OffsetDateTime;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
@@ -49,6 +56,12 @@ class ExercicioServiceTest {
 
     @Autowired
     private TentativaRepository tentativaRepository;
+
+    @Autowired
+    private ModuloRepository moduloRepository;
+
+    @Autowired
+    private RevisaoItemRepository revisaoItemRepository;
 
     @Autowired
     private UsuarioRepository usuarioRepository;
@@ -122,6 +135,76 @@ class ExercicioServiceTest {
 
         assertTrue(exercicioService.proximo("N1-M01", Fase.BOSS).isEmpty(),
                 "exemplos nao tem exercicio boss: continua 204");
+    }
+
+    @Test
+    void bossReprovadoLiberaNovaTentativaAposCincoRevisoesDoCaderno() {
+        criarBossDoModulo(5);
+        for (Exercicio regular
+                : exercicioRepository.findByModuloCodigoAndBossFalseAndAtivoTrueOrderByOrdem("N1-M01")) {
+            responder(regular, true);
+        }
+
+        // 5 itens do Caderno criados ANTES da tentativa de boss: nao contam.
+        List<Exercicio> paraRever = new ArrayList<>();
+        for (String codigo : List.of("N1-M02", "N1-M03", "N1-M04")) {
+            paraRever.addAll(exercicioRepository
+                    .findByModuloCodigoAndBossFalseAndAtivoTrueOrderByOrdem(codigo));
+        }
+        assertEquals(6, paraRever.size(), "os exemplos tem 6 exercicios fora de N1-M01");
+        paraRever = paraRever.subList(0, 5);
+        for (Exercicio exercicio : paraRever) {
+            responder(exercicio, false);
+            RevisaoItem item = new RevisaoItem();
+            item.setUsuarioId(1L);
+            item.setExercicioCodigo(exercicio.getCodigo());
+            item.setCaixa((short) 1);
+            item.setProximaRevisao(LocalDate.now().plusDays(1));
+            revisaoItemRepository.save(item);
+        }
+
+        // Tentativa 1 do boss: 3 de 5, reprovada (insercao direta: sem aprovacao).
+        for (int i = 1; i <= 5; i++) {
+            Exercicio boss = exercicioRepository.findById("N1-M01-B0" + i).orElseThrow();
+            responder(boss, i <= 3);
+        }
+
+        assertTrue(exercicioService.proximo("N1-M01", Fase.BOSS).isEmpty(),
+                "sem 5 revisoes depois da tentativa: so amanhã");
+
+        // 5 revisoes do Caderno depois da tentativa: nova tentativa hoje.
+        for (Exercicio exercicio : paraRever) {
+            responder(exercicio, true);
+        }
+
+        Optional<ExercicioDto> reaberto = exercicioService.proximo("N1-M01", Fase.BOSS);
+        assertTrue(reaberto.isPresent(), "5 revisoes depois da tentativa liberam de novo");
+        assertEquals("N1-M01-B01", reaberto.get().codigo(), "recomeça do primeiro");
+
+        responder(exercicioRepository.findById("N1-M01-B01").orElseThrow(), true);
+        Optional<ExercicioDto> seguinte = exercicioService.proximo("N1-M01", Fase.BOSS);
+        assertTrue(seguinte.isPresent());
+        assertEquals("N1-M01-B02", seguinte.get().codigo(),
+                "a resposta nova de B01 fica apos o desbloqueio; B02 ainda vale");
+    }
+
+    private void criarBossDoModulo(int quantidade) {
+        Modulo modulo = moduloRepository.findById("N1-M01").orElseThrow();
+        for (int i = 1; i <= quantidade; i++) {
+            Exercicio boss = new Exercicio();
+            boss.setCodigo("N1-M01-B0" + i);
+            boss.setModulo(modulo);
+            boss.setOrdem(10 + i);
+            boss.setTipo(TipoExercicio.MULTIPLA_ESCOLHA);
+            boss.setDificuldade((short) 1);
+            boss.setBoss(true);
+            boss.setPublico("{\"enunciado\":\"boss " + i + "\",\"opcoes\":["
+                    + "{\"id\":\"A\",\"texto\":\"a\"},{\"id\":\"B\",\"texto\":\"b\"}],"
+                    + "\"dicasDisponiveis\":0,\"conceitos\":[\"boss\"]}");
+            boss.setGabarito("{\"respostaCorreta\":\"B\",\"explicacao\":\"ok\"}");
+            boss.setAtivo(true);
+            exercicioRepository.save(boss);
+        }
     }
 
     private void responder(Exercicio exercicio, boolean correto) {
