@@ -1,0 +1,534 @@
+{
+  "modulo": "N2-M01",
+  "nivel": 2,
+  "titulo": "Classes e objetos",
+  "descricao": "atributos, construtores, this, static x instância, toString, referências, null",
+  "exercicios": [
+    {
+      "codigo": "N2-M01-001",
+      "tipo": "SAIDA_DO_CODIGO",
+      "dificuldade": 1,
+      "enunciado": "O que o programa imprime?",
+      "codigoFonte": "public class Main {\n    public static void main(String[] args) {\n        Conta c = new Conta();\n        System.out.println(c.saldo);\n    }\n}\nclass Conta {\n    int saldo;\n}",
+      "saidaEsperada": "0",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "0"
+        },
+        {
+          "id": "B",
+          "texto": "null"
+        },
+        {
+          "id": "C",
+          "texto": "1"
+        },
+        {
+          "id": "D",
+          "texto": "erro de compilação"
+        }
+      ],
+      "respostaCorreta": "A",
+      "dicas": [
+        "Todo atributo int sem inicialização recebe um valor padrão.",
+        "O construtor padrão (sem parâmetros) não altera o saldo.",
+        "O valor padrão de int em Java é zero."
+      ],
+      "explicacao": "Atributos int sem valor explícito começam com 0, o valor padrão numérico em Java. Como o construtor padrão não muda nada, c.saldo continua 0 na impressão.",
+      "erroComum": "Esperar null, como acontece com atributos de tipo objeto.",
+      "conceitos": [
+        "atributos",
+        "valor padrão",
+        "construtor"
+      ]
+    },
+    {
+      "codigo": "N2-M01-002",
+      "tipo": "SAIDA_DO_CODIGO",
+      "dificuldade": 2,
+      "enunciado": "O que o programa imprime?",
+      "codigoFonte": "public class Main {\n    public static void main(String[] args) {\n        Conta c = new Conta(50);\n        System.out.println(c.saldo);\n    }\n}\nclass Conta {\n    int saldo;\n    Conta(int valor) {\n        saldo = valor;\n    }\n}",
+      "saidaEsperada": "50",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "0"
+        },
+        {
+          "id": "B",
+          "texto": "50"
+        },
+        {
+          "id": "C",
+          "texto": "valor"
+        },
+        {
+          "id": "D",
+          "texto": "erro de compilação"
+        }
+      ],
+      "respostaCorreta": "B",
+      "dicas": [
+        "O new chama o construtor com o valor entre parênteses.",
+        "O construtor recebe valor = 50 e coloca no atributo.",
+        "Depois do construtor, c.saldo vale 50."
+      ],
+      "explicacao": "new Conta(50) chama o construtor Conta(int valor) com valor = 50; dentro dele, saldo = valor guarda 50 no atributo. A impressão mostra 50.",
+      "erroComum": "Achar que o construtor só serve para declarar, sem guardar o valor.",
+      "conceitos": [
+        "construtor",
+        "new",
+        "atributos"
+      ]
+    },
+    {
+      "codigo": "N2-M01-003",
+      "tipo": "LACUNA",
+      "dificuldade": 1,
+      "enunciado": "Complete a linha para que o programa imprima 30.",
+      "codigoFonte": "public class Main {\n    public static void main(String[] args) {\n        Conta c = new Conta(30);\n        System.out.println(c.saldo);\n    }\n}\nclass Conta {\n    int saldo;\n    Conta(int saldo) {\n        ___ = saldo;\n    }\n}",
+      "saidaEsperada": "30",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "this"
+        },
+        {
+          "id": "B",
+          "texto": "saldo"
+        },
+        {
+          "id": "C",
+          "texto": "this.saldo"
+        },
+        {
+          "id": "D",
+          "texto": "Conta.saldo"
+        }
+      ],
+      "respostaCorreta": "C",
+      "dicas": [
+        "O parâmetro tem o mesmo nome do atributo.",
+        "this aponta para o objeto que está sendo criado.",
+        "Para pegar o atributo do objeto, use this seguido do ponto."
+      ],
+      "explicacao": "O parâmetro saldo esconde o atributo dentro do construtor: this.saldo se refere ao atributo do objeto e saldo ao parâmetro. Sem o this, saldo = saldo não muda nada e o programa imprimiria 0.",
+      "erroComum": "Escrever só saldo, achando que se refere ao atributo.",
+      "conceitos": [
+        "this",
+        "escopo",
+        "construtor"
+      ]
+    },
+    {
+      "codigo": "N2-M01-004",
+      "tipo": "SAIDA_DO_CODIGO",
+      "dificuldade": 2,
+      "enunciado": "O que o programa imprime?",
+      "codigoFonte": "public class Main {\n    public static void main(String[] args) {\n        Conta a = new Conta();\n        Conta b = new Conta();\n        a.saldo = 10;\n        System.out.println(Conta.total);\n    }\n}\nclass Conta {\n    static int total = 0;\n    int saldo;\n    Conta() {\n        total = total + 1;\n    }\n}",
+      "saidaEsperada": "2",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "2"
+        },
+        {
+          "id": "B",
+          "texto": "1"
+        },
+        {
+          "id": "C",
+          "texto": "10"
+        },
+        {
+          "id": "D",
+          "texto": "0"
+        }
+      ],
+      "respostaCorreta": "A",
+      "dicas": [
+        "total é static: pertence à classe, não ao objeto.",
+        "Cada new executa o construtor uma vez.",
+        "Dois objetos criados somam 2 no contador."
+      ],
+      "explicacao": "total é um atributo static, ou seja, um só para a classe Conta. Cada new Conta() roda o construtor e soma 1: com dois objetos, total vale 2. O valor 10 de a.saldo não entra na conta.",
+      "erroComum": "Imprimir 10, misturando o atributo de instância com o contador da classe.",
+      "conceitos": [
+        "static",
+        "instância",
+        "construtor"
+      ]
+    },
+    {
+      "codigo": "N2-M01-005",
+      "tipo": "ACHE_O_BUG",
+      "dificuldade": 2,
+      "enunciado": "O programa imprime 0 em vez de 70. Em qual linha está o erro?",
+      "codigoFonte": "public class Main {\n    public static void main(String[] args) {\n        Conta c = new Conta(70);\n        System.out.println(c.saldo);\n    }\n}\nclass Conta {\n    int saldo;\n    Conta(int saldo) {\n        saldo = saldo;\n    }\n}",
+      "codigoCorrigido": "public class Main {\n    public static void main(String[] args) {\n        Conta c = new Conta(70);\n        System.out.println(c.saldo);\n    }\n}\nclass Conta {\n    int saldo;\n    Conta(int saldo) {\n        this.saldo = saldo;\n    }\n}",
+      "linhaDoBug": 10,
+      "saidaEsperada": "70",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "Linha 4"
+        },
+        {
+          "id": "B",
+          "texto": "Linha 9"
+        },
+        {
+          "id": "C",
+          "texto": "Linha 10"
+        },
+        {
+          "id": "D",
+          "texto": "Linha 8"
+        }
+      ],
+      "respostaCorreta": "C",
+      "dicas": [
+        "O parâmetro do construtor tem o mesmo nome do atributo.",
+        "Repare o que a linha 10 está atribuindo a quê.",
+        "Sem o this, o valor fica preso no parâmetro."
+      ],
+      "explicacao": "Na linha 10, saldo = saldo usa o parâmetro dos dois lados e o atributo continua 0. O certo é this.saldo = saldo: guardar o parâmetro no atributo do objeto.",
+      "erroComum": "Achar que o parâmetro preenche o atributo automaticamente.",
+      "conceitos": [
+        "construtor",
+        "this",
+        "atribuição"
+      ]
+    },
+    {
+      "codigo": "N2-M01-006",
+      "tipo": "ORDENAR_LINHAS",
+      "dificuldade": 3,
+      "enunciado": "Coloque as linhas na ordem certa para o programa imprimir 40 e depois 20.",
+      "codigoFonte": "public class Main {\n    public static void main(String[] args) {\n        //__LINHAS__\n    }\n}\nclass Conta {\n    int saldo;\n    Conta(int valor) { saldo = valor; }\n}",
+      "linhas": [
+        "        System.out.println(c.saldo);",
+        "        Conta c = new Conta(20);",
+        "        System.out.println(dobro);",
+        "        int dobro = c.saldo * 2;"
+      ],
+      "ordemCorreta": [
+        1,
+        3,
+        2,
+        0
+      ],
+      "saidaEsperada": "40\n20",
+      "dicas": [
+        "O objeto precisa existir antes de ser usado.",
+        "dobro precisa ser calculado antes de ser impresso.",
+        "Ordem: criar a Conta, calcular o dobro, imprimir o dobro e depois o saldo."
+      ],
+      "explicacao": "A ordem é: criar c (linha 2), calcular dobro = c.saldo * 2 (linha 4), imprimir dobro (40) e por último imprimir c.saldo (20). Qualquer par vizinho trocado quebra a compilação ou inverte a saída.",
+      "conceitos": [
+        "ordem de execução",
+        "objeto",
+        "dependência"
+      ]
+    },
+    {
+      "codigo": "N2-M01-007",
+      "tipo": "MULTIPLA_ESCOLHA",
+      "dificuldade": 1,
+      "enunciado": "Ao executar new Conta(), o que acontece em tempo de execução?",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "a classe Conta é compilada outra vez"
+        },
+        {
+          "id": "B",
+          "texto": "o método main reinicia do começo"
+        },
+        {
+          "id": "C",
+          "texto": "os atributos da classe ganham valor fixo"
+        },
+        {
+          "id": "D",
+          "texto": "é criado um objeto novo e o construtor é chamado"
+        }
+      ],
+      "respostaCorreta": "D",
+      "dicas": [
+        "new é a palavra que pede um objeto.",
+        "Todo objeto novo passa por um construtor.",
+        "A compilação já aconteceu antes, quando você rodou o programa."
+      ],
+      "explicacao": "A palavra new reserva memória para um objeto novo da classe e chama o construtor para inicializá-lo. A classe é compilada uma vez, antes da execução, e main não reinicia sozinho.",
+      "erroComum": "Achar que new compila a classe de novo a cada execução.",
+      "conceitos": [
+        "new",
+        "construtor",
+        "objeto"
+      ]
+    },
+    {
+      "codigo": "N2-M01-008",
+      "tipo": "VERDADEIRO_FALSO",
+      "dificuldade": 2,
+      "enunciado": "Dois objetos criados a partir da mesma classe compartilham o valor dos atributos de instância: alterar o atributo de um altera automaticamente o do outro.",
+      "opcoes": [
+        {
+          "id": "V",
+          "texto": "Verdadeiro"
+        },
+        {
+          "id": "F",
+          "texto": "Falso"
+        }
+      ],
+      "respostaCorreta": "F",
+      "dicas": [
+        "Cada objeto tem a sua própria cópia dos atributos de instância.",
+        "O que os objetos podem compartilhar é a referência quando uma variável aponta para o outro.",
+        "static é que é um só para a classe inteira."
+      ],
+      "explicacao": "Cada objeto criado com new tem seu próprio conjunto de atributos de instância: mudar c1.saldo não mexe em c2.saldo. O que é compartilhado é o próprio objeto quando duas referências apontam para ele, e os membros static, que pertencem à classe.",
+      "erroComum": "Confundir atributos de instância com membros static.",
+      "conceitos": [
+        "instância",
+        "objetos",
+        "static"
+      ]
+    },
+    {
+      "codigo": "N2-M01-009",
+      "tipo": "ACHE_O_BUG",
+      "dificuldade": 3,
+      "enunciado": "O programa imprime 80 em vez de Conta:80. Em qual linha está o erro?",
+      "codigoFonte": "public class Main {\n    public static void main(String[] args) {\n        Conta c = new Conta(80);\n        System.out.println(c);\n    }\n}\nclass Conta {\n    int saldo;\n    Conta(int valor) {\n        saldo = valor;\n    }\n    public String toString() {\n        return String.valueOf(saldo);\n    }\n}",
+      "codigoCorrigido": "public class Main {\n    public static void main(String[] args) {\n        Conta c = new Conta(80);\n        System.out.println(c);\n    }\n}\nclass Conta {\n    int saldo;\n    Conta(int valor) {\n        saldo = valor;\n    }\n    public String toString() {\n        return \"Conta:\" + saldo;\n    }\n}",
+      "linhaDoBug": 13,
+      "saidaEsperada": "Conta:80",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "Linha 4"
+        },
+        {
+          "id": "B",
+          "texto": "Linha 13"
+        },
+        {
+          "id": "C",
+          "texto": "Linha 9"
+        },
+        {
+          "id": "D",
+          "texto": "Linha 3"
+        }
+      ],
+      "respostaCorreta": "B",
+      "dicas": [
+        "println(c) chama o método toString() do objeto.",
+        "O que o toString devolve é a string que aparece na tela.",
+        "Compare o retorno com o formato Conta:80 pedido."
+      ],
+      "explicacao": "println de um objeto chama toString() e imprime o que ele devolve. A linha 13 devolve só o número (80) em vez do formato Conta:80; corrigindo o retorno, a saída fica como pedido.",
+      "erroComum": "Consertar a impressão em vez do retorno do toString.",
+      "conceitos": [
+        "toString",
+        "println",
+        "retorno"
+      ]
+    },
+    {
+      "codigo": "N2-M01-010",
+      "tipo": "SAIDA_DO_CODIGO",
+      "dificuldade": 3,
+      "enunciado": "O que o programa imprime?",
+      "codigoFonte": "public class Main {\n    public static void main(String[] args) {\n        Ponto p = new Ponto(3, 4);\n        System.out.println(p);\n    }\n}\nclass Ponto {\n    int x, y;\n    Ponto(int x, int y) {\n        this.x = x;\n        this.y = y;\n    }\n    public String toString() {\n        return \"(\" + x + \",\" + y + \")\";\n    }\n}",
+      "saidaEsperada": "(3,4)",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "3,4"
+        },
+        {
+          "id": "B",
+          "texto": "(3,4)"
+        },
+        {
+          "id": "C",
+          "texto": "Ponto@6d06d69c"
+        },
+        {
+          "id": "D",
+          "texto": "x=3, y=4"
+        }
+      ],
+      "respostaCorreta": "B",
+      "dicas": [
+        "println de um objeto usa o toString da classe.",
+        "O toString desta classe monta a string com parênteses e vírgula.",
+        "Os valores 3 e 4 entram no formato definido no retorno."
+      ],
+      "explicacao": "System.out.println(p) chama p.toString(), que devolve \"(\" + x + \",\" + y + \")\" com x = 3 e y = 4, ou seja, (3,4). Sem o toString, apareceria a referência padrão tipo Ponto@...",
+      "erroComum": "Esperar a referência padrão (Ponto@...) achando que o toString não é usado.",
+      "conceitos": [
+        "toString",
+        "println",
+        "referência"
+      ]
+    },
+    {
+      "codigo": "N2-M01-011",
+      "tipo": "LACUNA",
+      "dificuldade": 3,
+      "enunciado": "Complete a condição para que o programa imprima vazio.",
+      "codigoFonte": "public class Main {\n    public static void main(String[] args) {\n        Conta c = null;\n        if (___) {\n            System.out.println(\"vazio\");\n        } else {\n            System.out.println(c.saldo);\n        }\n    }\n}\nclass Conta {\n    int saldo = 5;\n}",
+      "saidaEsperada": "vazio",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "c == null"
+        },
+        {
+          "id": "B",
+          "texto": "c != null"
+        },
+        {
+          "id": "C",
+          "texto": "c = null"
+        },
+        {
+          "id": "D",
+          "texto": "saldo == null"
+        }
+      ],
+      "respostaCorreta": "A",
+      "dicas": [
+        "c foi inicializada sem apontar para objeto nenhum.",
+        "O if pergunta se a condição é verdadeira para imprimir vazio.",
+        "Compare a referência com null usando igualdade."
+      ],
+      "explicacao": "c vale null, então a condição c == null é verdadeira e o programa imprime vazio. Usar c != null entraria no else e tentaria ler c.saldo de uma referência nula, terminando em NullPointerException.",
+      "erroComum": "Escrever c = null (atribuição) na condição, que não compila.",
+      "conceitos": [
+        "null",
+        "referência",
+        "igualdade"
+      ]
+    },
+    {
+      "codigo": "N2-M01-012",
+      "tipo": "ACHE_O_BUG",
+      "dificuldade": 4,
+      "enunciado": "O programa não compila. Em qual linha está o erro?",
+      "codigoFonte": "public class Main {\n    public static void main(String[] args) {\n        Conta c = new Conta(10);\n        System.out.println(Conta.mostrar(c));\n    }\n}\nclass Conta {\n    int saldo;\n    Conta(int valor) {\n        saldo = valor;\n    }\n    static String mostrar(Conta c) {\n        return \"saldo:\" + saldo;\n    }\n}",
+      "codigoCorrigido": "public class Main {\n    public static void main(String[] args) {\n        Conta c = new Conta(10);\n        System.out.println(Conta.mostrar(c));\n    }\n}\nclass Conta {\n    int saldo;\n    Conta(int valor) {\n        saldo = valor;\n    }\n    static String mostrar(Conta c) {\n        return \"saldo:\" + c.saldo;\n    }\n}",
+      "linhaDoBug": 13,
+      "saidaEsperada": "saldo:10",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "Linha 4"
+        },
+        {
+          "id": "B",
+          "texto": "Linha 12"
+        },
+        {
+          "id": "C",
+          "texto": "Linha 13"
+        },
+        {
+          "id": "D",
+          "texto": "Linha 9"
+        }
+      ],
+      "respostaCorreta": "C",
+      "dicas": [
+        "O método mostrar é static, mas saldo não.",
+        "Métodos static não enxergam atributos de instância direto.",
+        "O objeto chegou como parâmetro c: use o c para pegar o saldo."
+      ],
+      "explicacao": "O método static mostrar não tem objeto associado, então não pode ler o atributo de instância saldo direto: por isso a linha 13 não compila. Como o objeto chega no parâmetro c, o retorno certo é c.saldo.",
+      "erroComum": "Achar que o parâmetro c dá acesso automático ao atributo dentro do método.",
+      "conceitos": [
+        "static",
+        "atributo de instância",
+        "escopo"
+      ]
+    },
+    {
+      "codigo": "N2-M01-013",
+      "tipo": "ORDENAR_LINHAS",
+      "dificuldade": 4,
+      "enunciado": "Coloque as linhas na ordem certa para o programa imprimir 300 e depois 150.",
+      "codigoFonte": "public class Main {\n    public static void main(String[] args) {\n        //__LINHAS__\n    }\n}\nclass Conta {\n    int saldo;\n    Conta(int valor) { saldo = valor; }\n    void depositar(int valor) { saldo = saldo + valor; }\n}",
+      "linhas": [
+        "        System.out.println(dobro);",
+        "        Conta c = new Conta(100);",
+        "        System.out.println(c.saldo);",
+        "        c.depositar(50);",
+        "        int dobro = c.saldo * 2;"
+      ],
+      "ordemCorreta": [
+        1,
+        3,
+        4,
+        0,
+        2
+      ],
+      "saidaEsperada": "300\n150",
+      "dicas": [
+        "O objeto precisa existir antes de receber depósitos.",
+        "dobro depende do saldo já atualizado pelo depósito.",
+        "Ordem: criar, depositar, dobrar, imprimir o dobro e por último o saldo."
+      ],
+      "explicacao": "Criar c (100), depositar 50 (saldo 150), calcular dobro = 300, imprimir dobro e por último imprimir c.saldo (150). Trocar qualquer par vizinho quebra a compilação ou troca a saída.",
+      "conceitos": [
+        "ordem de execução",
+        "método",
+        "dependência"
+      ]
+    },
+    {
+      "codigo": "N2-M01-014",
+      "tipo": "SAIDA_DO_CODIGO",
+      "dificuldade": 5,
+      "enunciado": "O que o programa imprime?",
+      "codigoFonte": "public class Main {\n    public static void main(String[] args) {\n        Conta a = new Conta(10);\n        Conta b = a;\n        a.saldo = a.saldo + Conta.ACRESCIMO;\n        b.saldo = b.saldo * 2;\n        System.out.println(a + \"/\" + b.saldo);\n    }\n}\nclass Conta {\n    static final int ACRESCIMO = 5;\n    int saldo;\n    Conta(int valor) { saldo = valor; }\n    public String toString() { return \"C\" + saldo; }\n}",
+      "saidaEsperada": "C30/30",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "C15/15"
+        },
+        {
+          "id": "B",
+          "texto": "C25/25"
+        },
+        {
+          "id": "C",
+          "texto": "C30/15"
+        },
+        {
+          "id": "D",
+          "texto": "C30/30"
+        }
+      ],
+      "respostaCorreta": "D",
+      "dicas": [
+        "Conta b = a não cria objeto novo: b aponta para o mesmo.",
+        "As duas atualizações acontecem em ordem, uma depois da outra.",
+        "No fim, a e b são o mesmo objeto com saldo 30."
+      ],
+      "explicacao": "b = a faz as duas variáveis apontarem para o mesmo objeto: a.saldo = 10 + 5 deixa 15 e b.saldo = 15 * 2 deixa 30 no objeto único. println(a) usa o toString (C30) e b.saldo vale 30: a saída é C30/30.",
+      "erroComum": "Tratar a e b como objetos separados e imprimir C15/15.",
+      "conceitos": [
+        "referência",
+        "aliasing",
+        "static final"
+      ]
+    }
+  ]
+}
