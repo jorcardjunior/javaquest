@@ -1,0 +1,330 @@
+{
+  "modulo": "N2-M08",
+  "nivel": 2,
+  "titulo": "Lambdas, Streams e Optional",
+  "descricao": "interfaces funcionais, map/filter/reduce/collect, groupingBy, Optional, method reference",
+  "exercicios": [
+    {
+      "codigo": "N2-M08-001",
+      "tipo": "MULTIPLA_ESCOLHA",
+      "dificuldade": 1,
+      "enunciado": "O que é uma lambda em Java?",
+      "opcoes": [
+        { "id": "A", "texto": "Uma expressão curta que define um comportamento" },
+        { "id": "B", "texto": "Um novo tipo primitivo da linguagem" },
+        { "id": "C", "texto": "Uma classe com nome próprio" },
+        { "id": "D", "texto": "Um método estático obrigatório" }
+      ],
+      "respostaCorreta": "A",
+      "dicas": [
+        "Ela usa a seta -> entre parâmetro e corpo.",
+        "Substitui uma classe anônima com um só método.",
+        "Não cria tipo novo nem exige nome de classe."
+      ],
+      "explicacao": "Lambda é uma forma curta de passar comportamento: x -> x * 2 define o que fazer sem declarar uma classe. Ela só cabe onde há uma interface funcional (um método abstrato).",
+      "erroComum": "Achar que lambda é uma classe ou um tipo primitivo.",
+      "conceitos": ["lambda", "comportamento", "interface funcional"]
+    },
+    {
+      "codigo": "N2-M08-002",
+      "tipo": "SAIDA_DO_CODIGO",
+      "dificuldade": 1,
+      "enunciado": "O que o programa imprime?",
+      "codigoFonte": "import java.util.function.*;\npublic class Main {\n    public static void main(String[] args) {\n        Function<Integer, Integer> dobro = x -> x * 2;\n        System.out.println(dobro.apply(5));\n    }\n}",
+      "saidaEsperada": "10",
+      "opcoes": [
+        { "id": "A", "texto": "5" },
+        { "id": "B", "texto": "10" },
+        { "id": "C", "texto": "erro de compilação" },
+        { "id": "D", "texto": "20" }
+      ],
+      "respostaCorreta": "B",
+      "dicas": [
+        "A lambda recebe x e devolve x * 2.",
+        "apply(5) executa a lambda com x = 5.",
+        "5 * 2 = 10."
+      ],
+      "explicacao": "dobro é uma Function que dobra o número recebido. dobro.apply(5) executa x -> x * 2 com x = 5 e imprime 10.",
+      "erroComum": "Responder 20, dobrando duas vezes a entrada.",
+      "conceitos": ["lambda", "Function", "apply"]
+    },
+    {
+      "codigo": "N2-M08-003",
+      "tipo": "LACUNA",
+      "dificuldade": 1,
+      "enunciado": "Complete a lambda para que o programa imprima 5.",
+      "codigoFonte": "import java.util.function.*;\npublic class Main {\n    public static void main(String[] args) {\n        Function<Integer, Integer> f = ___;\n        System.out.println(f.apply(4));\n    }\n}",
+      "saidaEsperada": "5",
+      "opcoes": [
+        { "id": "A", "texto": "x -> x + 1" },
+        { "id": "B", "texto": "-> x + 1" },
+        { "id": "C", "texto": "x => x + 1" },
+        { "id": "D", "texto": "x = x + 1" }
+      ],
+      "respostaCorreta": "A",
+      "dicas": [
+        "A sintaxe é: parâmetro, seta -> e corpo.",
+        "Sem o parâmetro antes da seta, o tipo não fecha.",
+        "=> e = não são a seta de lambda de Java."
+      ],
+      "explicacao": "x -> x + 1 é a forma válida: com o parâmetro x e a seta ->. -> x + 1 não tem parâmetro, => é sintaxe de outra linguagem e x = x + 1 é atribuição. Com apply(4), o resultado é 5.",
+      "erroComum": "Copiar a seta => de JavaScript/TypeScript.",
+      "conceitos": ["lambda", "sintaxe", "Function"]
+    },
+    {
+      "codigo": "N2-M08-004",
+      "tipo": "SAIDA_DO_CODIGO",
+      "dificuldade": 2,
+      "enunciado": "O que o programa imprime?",
+      "codigoFonte": "import java.util.*;\nimport java.util.stream.*;\npublic class Main {\n    public static void main(String[] args) {\n        List<Integer> nums = Arrays.asList(1, 2, 3, 4, 5);\n        long pares = nums.stream().filter(n -> n % 2 == 0).count();\n        System.out.println(pares);\n    }\n}",
+      "saidaEsperada": "2",
+      "opcoes": [
+        { "id": "A", "texto": "2" },
+        { "id": "B", "texto": "3" },
+        { "id": "C", "texto": "5" },
+        { "id": "D", "texto": "15" }
+      ],
+      "respostaCorreta": "A",
+      "dicas": [
+        "filter deixa só os que satisfazem a condição.",
+        "n % 2 == 0 é verdadeiro para 2 e 4.",
+        "count devolve a quantidade de elementos que passaram."
+      ],
+      "explicacao": "O filter mantém apenas os pares (2 e 4) e o count devolve 2. Os demais números são descartados antes da contagem.",
+      "erroComum": "Somar os elementos (15) ou contar os ímpares (3).",
+      "conceitos": ["stream", "filter", "count"]
+    },
+    {
+      "codigo": "N2-M08-005",
+      "tipo": "ACHE_O_BUG",
+      "dificuldade": 2,
+      "enunciado": "O programa deveria imprimir 2 (quantidade de pares), mas imprime 5. Em qual linha está o erro?",
+      "codigoFonte": "import java.util.*;\nimport java.util.stream.*;\npublic class Main {\n    public static void main(String[] args) {\n        List<Integer> nums = Arrays.asList(1, 2, 3, 4, 5);\n        long pares = nums.stream().map(n -> n % 2 == 0).count();\n        System.out.println(pares);\n    }\n}",
+      "codigoCorrigido": "import java.util.*;\nimport java.util.stream.*;\npublic class Main {\n    public static void main(String[] args) {\n        List<Integer> nums = Arrays.asList(1, 2, 3, 4, 5);\n        long pares = nums.stream().filter(n -> n % 2 == 0).count();\n        System.out.println(pares);\n    }\n}",
+      "linhaDoBug": 6,
+      "saidaEsperada": "2",
+      "opcoes": [
+        { "id": "A", "texto": "Linha 7" },
+        { "id": "B", "texto": "Linha 6" },
+        { "id": "C", "texto": "Linha 5" },
+        { "id": "D", "texto": "Linha 3" }
+      ],
+      "respostaCorreta": "B",
+      "dicas": [
+        "map transforma cada elemento em outro; filter descarta.",
+        "O map não remove ninguém: todos os 5 elementos seguem.",
+        "A condição n % 2 == 0 está certa; o problema é o método."
+      ],
+      "explicacao": "map troca cada número por true/false sem remover nada, então count vê 5 elementos. filter é o método que descarta os que não satisfazem a condição e aí o count devolve 2.",
+      "erroComum": "Culpar a condição da lambda, que está correta.",
+      "conceitos": ["map", "filter", "stream"]
+    },
+    {
+      "codigo": "N2-M08-006",
+      "tipo": "ORDENAR_LINHAS",
+      "dificuldade": 3,
+      "enunciado": "Coloque as linhas na ordem certa para o programa imprimir 2.",
+      "codigoFonte": "import java.util.List;\nimport java.util.Arrays;\nimport java.util.stream.Stream;\npublic class Main {\n    public static void main(String[] args) {\n        //__LINHAS__\n    }\n}",
+      "linhas": [
+        "        long total = dobrados.count();",
+        "        Stream<Integer> dobrados = filtrados.map(n -> n * 2);",
+        "        System.out.println(total);",
+        "        Stream<Integer> filtrados = nums.stream().filter(n -> n > 2);",
+        "        List<Integer> nums = Arrays.asList(1, 2, 3, 4);"
+      ],
+      "ordemCorreta": [4, 3, 1, 0, 2],
+      "saidaEsperada": "2",
+      "dicas": [
+        "nums precisa existir antes do stream.",
+        "filtrados depende de nums; dobrados depende de filtrados.",
+        "Ordem: criar, filtrar, dobrar, contar e imprimir."
+      ],
+      "explicacao": "nums = [1, 2, 3, 4], o filter deixa [3, 4], o map dobra para [6, 8] e o count devolve 2. Qualquer par vizinho trocado quebra a compilação (uso de variável antes de declarar).",
+      "conceitos": ["stream", "pipeline", "ordem de execução"]
+    },
+    {
+      "codigo": "N2-M08-007",
+      "tipo": "SAIDA_DO_CODIGO",
+      "dificuldade": 2,
+      "enunciado": "O que o programa imprime?",
+      "codigoFonte": "import java.util.*;\npublic class Main {\n    public static void main(String[] args) {\n        Map<String, Integer> mapa = new HashMap<>();\n        Optional<Integer> valor = Optional.ofNullable(mapa.get(\"x\"));\n        System.out.println(valor.orElse(0) + \"/\" + valor.isPresent());\n    }\n}",
+      "saidaEsperada": "0/false",
+      "opcoes": [
+        { "id": "A", "texto": "1/false" },
+        { "id": "B", "texto": "0/true" },
+        { "id": "C", "texto": "0/false" },
+        { "id": "D", "texto": "null/false" }
+      ],
+      "respostaCorreta": "C",
+      "dicas": [
+        "A chave x não existe: get devolve null.",
+        "ofNullable(null) cria um Optional vazio.",
+        "orElse devolve o padrão quando está vazio."
+      ],
+      "explicacao": "mapa.get(\"x\") devolve null, ofNullable monta Optional vazio, orElse(0) entrega 0 e isPresent devolve false. A concatenação forma 0/false.",
+      "erroComum": "Responder null/false, imprimindo o valor cru em vez do padrão.",
+      "conceitos": ["Optional", "orElse", "isPresent"]
+    },
+    {
+      "codigo": "N2-M08-008",
+      "tipo": "ACHE_O_BUG",
+      "dificuldade": 3,
+      "enunciado": "O programa deveria imprimir 10 (nenhum número maior que 5), mas termina com exceção em tempo de execução. Em qual linha está o erro?",
+      "codigoFonte": "import java.util.*;\nimport java.util.stream.*;\npublic class Main {\n    public static void main(String[] args) {\n        List<Integer> nums = Arrays.asList(1, 2, 3);\n        Optional<Integer> maior = nums.stream().filter(n -> n > 5).findFirst();\n        System.out.println(maior.get() + 10);\n    }\n}",
+      "codigoCorrigido": "import java.util.*;\nimport java.util.stream.*;\npublic class Main {\n    public static void main(String[] args) {\n        List<Integer> nums = Arrays.asList(1, 2, 3);\n        Optional<Integer> maior = nums.stream().filter(n -> n > 5).findFirst();\n        System.out.println(maior.orElse(0) + 10);\n    }\n}",
+      "linhaDoBug": 7,
+      "saidaEsperada": "10",
+      "opcoes": [
+        { "id": "A", "texto": "Linha 6" },
+        { "id": "B", "texto": "Linha 3" },
+        { "id": "C", "texto": "Linha 7" },
+        { "id": "D", "texto": "Linha 1" }
+      ],
+      "respostaCorreta": "C",
+      "dicas": [
+        "Nenhum número da lista é maior que 5.",
+        "O filtro não deixa passar ninguém: o optional fica vazio.",
+        "get() em optional vazio lança exceção; existe um método com padrão."
+      ],
+      "explicacao": "O filter não encontra nada e findFirst devolve Optional vazio: maior.get() lança NoSuchElementException. maior.orElse(0) devolve 0 e o programa imprime 10.",
+      "erroComum": "Culpar a linha 6, que monta o optional corretamente.",
+      "conceitos": ["Optional", "get x orElse", "stream"]
+    },
+    {
+      "codigo": "N2-M08-009",
+      "tipo": "VERDADEIRO_FALSO",
+      "dificuldade": 2,
+      "enunciado": "Operações de Stream alteram (modificam) a lista original de onde o fluxo veio.",
+      "opcoes": [
+        { "id": "V", "texto": "Verdadeiro" },
+        { "id": "F", "texto": "Falso" }
+      ],
+      "respostaCorreta": "F",
+      "dicas": [
+        "Stream processa os elementos sem mexer na fonte.",
+        "filter/map criam um novo fluxo, não reescrevem a lista.",
+        "Para modificar, seria preciso uma operação diferente (como sort in-place)."
+      ],
+      "explicacao": "Stream é uma visão sobre os dados: filter, map e afins montam um novo fluxo e a lista original continua igual. Nenhuma operação intermediária altera a coleção de origem.",
+      "erroComum": "Achar que filter apaga os elementos da lista.",
+      "conceitos": ["stream", "imutabilidade", "pipeline"]
+    },
+    {
+      "codigo": "N2-M08-010",
+      "tipo": "SAIDA_DO_CODIGO",
+      "dificuldade": 3,
+      "enunciado": "O que o programa imprime?",
+      "codigoFonte": "import java.util.*;\nimport java.util.stream.*;\npublic class Main {\n    public static void main(String[] args) {\n        List<String> palavras = Arrays.asList(\"java\", \"js\", \"python\");\n        Map<Integer, List<String>> porTamanho = palavras.stream()\n            .collect(Collectors.groupingBy(String::length));\n        System.out.println(porTamanho.get(2) + \"/\" + porTamanho.get(4));\n    }\n}",
+      "saidaEsperada": "[js]/[java]",
+      "opcoes": [
+        { "id": "A", "texto": "[java]/[js]" },
+        { "id": "B", "texto": "[js]/[java]" },
+        { "id": "C", "texto": "[js]/[python]" },
+        { "id": "D", "texto": "2/4" }
+      ],
+      "respostaCorreta": "B",
+      "dicas": [
+        "groupingBy agrupa por o que a method reference devolve.",
+        "String::length devolve o tamanho de cada palavra.",
+        "get(2) traz o grupo das palavras com 2 letras."
+      ],
+      "explicacao": "O agrupamento usa o tamanho como chave: o grupo 2 é [js] e o grupo 4 é [java] (python tem 6). A impressão monta [js]/[java].",
+      "erroComum": "Inverter os grupos (A) ou responder os tamanhos em vez das listas (D).",
+      "conceitos": ["groupingBy", "method reference", "collect"]
+    },
+    {
+      "codigo": "N2-M08-011",
+      "tipo": "LACUNA",
+      "dificuldade": 3,
+      "enunciado": "Complete o reduce para que o programa imprima 10: some todos os elementos.",
+      "codigoFonte": "import java.util.*;\nimport java.util.stream.*;\npublic class Main {\n    public static void main(String[] args) {\n        List<Integer> nums = Arrays.asList(1, 2, 3, 4);\n        int total = nums.stream().reduce(0, ___);\n        System.out.println(total);\n    }\n}",
+      "saidaEsperada": "10",
+      "opcoes": [
+        { "id": "A", "texto": "n -> n * 2" },
+        { "id": "B", "texto": "-> 0" },
+        { "id": "C", "texto": "Integer::sum" },
+        { "id": "D", "texto": "String::valueOf" }
+      ],
+      "respostaCorreta": "C",
+      "dicas": [
+        "O reduce combina pares de valores: precisa de dois parâmetros.",
+        "A method reference de soma de Integer é conhecida.",
+        "Lambdas com um só parâmetro não servem para combinar."
+      ],
+      "explicacao": "reduce(0, Integer::sum) parte de 0 e soma cada elemento: 1 + 2 + 3 + 4 = 10. n -> n * 2 e -> 0 não têm a forma BinaryOperator pedida e String::valueOf não devolve número.",
+      "erroComum": "Escrever uma lambda de um parâmetro, esquecendo que reduce combina dois valores.",
+      "conceitos": ["reduce", "method reference", "stream"]
+    },
+    {
+      "codigo": "N2-M08-012",
+      "tipo": "ACHE_O_BUG",
+      "dificuldade": 4,
+      "enunciado": "O programa deveria imprimir 12 (soma dos pares), mas imprime 42. Em qual linha está o erro?",
+      "codigoFonte": "import java.util.*;\nimport java.util.stream.*;\npublic class Main {\n    public static void main(String[] args) {\n        List<Integer> nums = Arrays.asList(1, 2, 3, 4, 5, 6);\n        int somaPares = nums.stream().map(n -> n * 2).reduce(0, Integer::sum);\n        System.out.println(somaPares);\n    }\n}",
+      "codigoCorrigido": "import java.util.*;\nimport java.util.stream.*;\npublic class Main {\n    public static void main(String[] args) {\n        List<Integer> nums = Arrays.asList(1, 2, 3, 4, 5, 6);\n        int somaPares = nums.stream().filter(n -> n % 2 == 0).reduce(0, Integer::sum);\n        System.out.println(somaPares);\n    }\n}",
+      "linhaDoBug": 6,
+      "saidaEsperada": "12",
+      "opcoes": [
+        { "id": "A", "texto": "Linha 7" },
+        { "id": "B", "texto": "Linha 1" },
+        { "id": "C", "texto": "Linha 5" },
+        { "id": "D", "texto": "Linha 6" }
+      ],
+      "respostaCorreta": "D",
+      "dicas": [
+        "map transforma todos; filter descarta os ímpares.",
+        "A soma dos pares 2 + 4 + 6 vale 12.",
+        "42 é 2 * (1 + 2 + 3 + 4 + 5 + 6): o que o map faz."
+      ],
+      "explicacao": "A linha 6 usa map(n -> n * 2), que dobra todos os números e soma tudo (42). O certo é filter(n -> n % 2 == 0) para manter só os pares e depois somar: 12.",
+      "erroComum": "Culpar o reduce, que está correto.",
+      "conceitos": ["map x filter", "reduce", "stream"]
+    },
+    {
+      "codigo": "N2-M08-013",
+      "tipo": "ORDENAR_LINHAS",
+      "dificuldade": 4,
+      "enunciado": "Coloque as linhas na ordem certa para o programa imprimir 16.",
+      "codigoFonte": "import java.util.List;\nimport java.util.Arrays;\nimport java.util.Optional;\npublic class Main {\n    public static void main(String[] args) {\n        //__LINHAS__\n    }\n}",
+      "linhas": [
+        "        int dobro = valor * 2;",
+        "        Optional<Integer> maximo = nums.stream().max(Integer::compareTo);",
+        "        System.out.println(dobro);",
+        "        int valor = maximo.orElse(0);",
+        "        List<Integer> nums = Arrays.asList(3, 8, 1);"
+      ],
+      "ordemCorreta": [4, 1, 3, 0, 2],
+      "saidaEsperada": "16",
+      "dicas": [
+        "nums precisa existir antes do stream.",
+        "valor só é lido depois que maximo existe.",
+        "Ordem: criar, achar o máximo, extrair o valor, dobrar e imprimir."
+      ],
+      "explicacao": "Criar a lista, max devolve Optional com 8, orElse extrai 8, dobro = 16 e a impressão mostra 16. Qualquer par vizinho trocado quebra a compilação.",
+      "conceitos": ["stream", "Optional", "ordem de execução"]
+    },
+    {
+      "codigo": "N2-M08-014",
+      "tipo": "SAIDA_DO_CODIGO",
+      "dificuldade": 5,
+      "enunciado": "O que o programa imprime?",
+      "codigoFonte": "import java.util.*;\nimport java.util.stream.*;\npublic class Main {\n    public static void main(String[] args) {\n        List<String> palavras = Arrays.asList(\"java\", \"kotlin\", \"go\");\n        String longa = palavras.stream()\n            .filter(p -> p.length() > 2)\n            .max(String::compareTo)\n            .orElse(\"ninguém\");\n        int soma = palavras.stream()\n            .mapToInt(String::length)\n            .sum();\n        System.out.println(longa + \"/\" + soma);\n    }\n}",
+      "saidaEsperada": "kotlin/12",
+      "opcoes": [
+        { "id": "A", "texto": "java/12" },
+        { "id": "B", "texto": "kotlin/6" },
+        { "id": "C", "texto": "go/12" },
+        { "id": "D", "texto": "kotlin/12" }
+      ],
+      "respostaCorreta": "D",
+      "dicas": [
+        "O filter deixa só java e kotlin (go tem 2 letras).",
+        "max por ordem alfabética: kotlin vem depois de java.",
+        "A soma é de todos os tamanhos: 4 + 6 + 2."
+      ],
+      "explicacao": "Entre java e kotlin, o máximo alfabético é kotlin. A soma dos tamanhos é 4 + 6 + 2 = 12. O resultado é kotlin/12.",
+      "erroComum": "Escolher java por ser a primeira do filtro (A) ou somar só as filtradas (B).",
+      "conceitos": ["filter", "max", "mapToInt"]
+    }
+  ]
+}
