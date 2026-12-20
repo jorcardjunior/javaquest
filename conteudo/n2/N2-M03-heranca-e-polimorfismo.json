@@ -1,0 +1,329 @@
+{
+  "modulo": "N2-M03",
+  "nivel": 2,
+  "titulo": "Herança e polimorfismo",
+  "descricao": "extends, super, @Override, upcast/downcast, ligação dinâmica",
+  "exercicios": [
+    {
+      "codigo": "N2-M03-001",
+      "tipo": "MULTIPLA_ESCOLHA",
+      "dificuldade": 1,
+      "enunciado": "Qual palavra-chave faz uma classe herdar de outra?",
+      "opcoes": [
+        { "id": "A", "texto": "implements" },
+        { "id": "B", "texto": "extends" },
+        { "id": "C", "texto": "herda" },
+        { "id": "D", "texto": "super" }
+      ],
+      "respostaCorreta": "B",
+      "dicas": [
+        "A palavra vem do inglês 'estende'.",
+        "implements é para interfaces, não para classes.",
+        "super é usado dentro da classe, para falar com a superclasse."
+      ],
+      "explicacao": "extends declara que uma classe herda de outra: class Gato extends Animal. implements liga uma classe a uma interface; super chama membros da superclasse de dentro da subclasse.",
+      "erroComum": "Escolher implements, que serve para interfaces.",
+      "conceitos": ["extends", "herança", "subclasse"]
+    },
+    {
+      "codigo": "N2-M03-002",
+      "tipo": "SAIDA_DO_CODIGO",
+      "dificuldade": 1,
+      "enunciado": "O que o programa imprime?",
+      "codigoFonte": "public class Main {\n    public static void main(String[] args) {\n        Gato g = new Gato();\n        System.out.println(g.nome);\n    }\n}\nclass Animal {\n    String nome = \"bicho\";\n}\nclass Gato extends Animal {\n    String tipo = \"gato\";\n}",
+      "saidaEsperada": "bicho",
+      "opcoes": [
+        { "id": "A", "texto": "bicho" },
+        { "id": "B", "texto": "gato" },
+        { "id": "C", "texto": "null" },
+        { "id": "D", "texto": "erro de compilação" }
+      ],
+      "respostaCorreta": "A",
+      "dicas": [
+        "Gato não declara o campo nome.",
+        "Campos da superclasse estão disponíveis na subclasse.",
+        "O valor de nome já vem preenchido."
+      ],
+      "explicacao": "Gato herda o campo nome de Animal, que já vale bicho. A expressão g.nome lê o campo herdado e imprime bicho. O campo tipo não é impresso.",
+      "erroComum": "Imprimir gato, lendo o campo da subclasse errado, ou null, achando que campo herdado vem vazio.",
+      "conceitos": ["herança", "campo", "superclasse"]
+    },
+    {
+      "codigo": "N2-M03-003",
+      "tipo": "LACUNA",
+      "dificuldade": 1,
+      "enunciado": "Complete o construtor da subclasse para que o programa imprima 5.",
+      "codigoFonte": "public class Main {\n    public static void main(String[] args) {\n        Cachorro c = new Cachorro(5);\n        System.out.println(c.getIdade());\n    }\n}\nclass Animal {\n    private int idade;\n    Animal(int valor) { idade = valor; }\n    int getIdade() { return idade; }\n}\nclass Cachorro extends Animal {\n    Cachorro(int valor) { ___; }\n}",
+      "saidaEsperada": "5",
+      "opcoes": [
+        { "id": "A", "texto": "super(valor)" },
+        { "id": "B", "texto": "idade = valor" },
+        { "id": "C", "texto": "super.idade = valor" },
+        { "id": "D", "texto": "new Animal(valor)" }
+      ],
+      "respostaCorreta": "A",
+      "dicas": [
+        "O campo idade é private: a subclasse não o enxerga.",
+        "A superclasse tem um construtor que recebe o valor.",
+        "A palavra-chave que chama o construtor da superclasse começa com s."
+      ],
+      "explicacao": "super(valor) chama o construtor Animal(int) e ele guarda o valor em idade. Sem o super, a subclasse nem compila (não há construtor padrão). As outras opções não acessam o campo private ou criam um objeto descartável.",
+      "erroComum": "Escrever idade = valor, esquecendo que o campo é private na superclasse.",
+      "conceitos": ["super", "construtor", "herança"]
+    },
+    {
+      "codigo": "N2-M03-004",
+      "tipo": "SAIDA_DO_CODIGO",
+      "dificuldade": 2,
+      "enunciado": "O que o programa imprime?",
+      "codigoFonte": "public class Main {\n    public static void main(String[] args) {\n        Cachorro c = new Cachorro();\n        System.out.println(c.falar());\n    }\n}\nclass Animal {\n    String falar() { return \"silencio\"; }\n}\nclass Cachorro extends Animal {\n    @Override\n    String falar() { return \"au\"; }\n}",
+      "saidaEsperada": "au",
+      "opcoes": [
+        { "id": "A", "texto": "silencio" },
+        { "id": "B", "texto": "au" },
+        { "id": "C", "texto": "erro de compilação" },
+        { "id": "D", "texto": "null" }
+      ],
+      "respostaCorreta": "B",
+      "dicas": [
+        "O objeto criado é um Cachorro.",
+        "@Override marca que o método da subclasse substitui o da superclasse.",
+        "Java escolhe o método conforme o objeto real."
+      ],
+      "explicacao": "Cachorro sobrescreve falar() com @Override e devolve au. Como o objeto é um Cachorro, a versão da subclasse é executada e o programa imprime au.",
+      "erroComum": "Imprimir silencio, achando que a superclasse sempre vence.",
+      "conceitos": ["override", "polimorfismo", "@Override"]
+    },
+    {
+      "codigo": "N2-M03-005",
+      "tipo": "ACHE_O_BUG",
+      "dificuldade": 2,
+      "enunciado": "O programa imprime 7 em vez de 12. Em qual linha está o erro?",
+      "codigoFonte": "public class Main {\n    public static void main(String[] args) {\n        Retangulo r = new Retangulo(3, 4);\n        System.out.println(r.area());\n    }\n}\nclass Forma {\n    int area() { return 0; }\n}\nclass Retangulo extends Forma {\n    int largura;\n    int altura;\n    Retangulo(int l, int a) { largura = l; altura = a; }\n    @Override\n    int area() { return largura + altura; }\n}",
+      "codigoCorrigido": "public class Main {\n    public static void main(String[] args) {\n        Retangulo r = new Retangulo(3, 4);\n        System.out.println(r.area());\n    }\n}\nclass Forma {\n    int area() { return 0; }\n}\nclass Retangulo extends Forma {\n    int largura;\n    int altura;\n    Retangulo(int l, int a) { largura = l; altura = a; }\n    @Override\n    int area() { return largura * altura; }\n}",
+      "linhaDoBug": 15,
+      "saidaEsperada": "12",
+      "opcoes": [
+        { "id": "A", "texto": "Linha 8" },
+        { "id": "B", "texto": "Linha 13" },
+        { "id": "C", "texto": "Linha 15" },
+        { "id": "D", "texto": "Linha 4" }
+      ],
+      "respostaCorreta": "C",
+      "dicas": [
+        "A área de um retangulo não é a soma dos lados.",
+        "Repare no cálculo feito dentro do método sobrescrito.",
+        "As linhas 3 e 4 estão corretas."
+      ],
+      "explicacao": "A linha 15 soma largura + altura (3 + 4 = 7). O correto é multiplicar: largura * altura = 12. O restante do programa está certo.",
+      "erroComum": "Culpar a linha 13 (o construtor) ou a chamada da linha 4.",
+      "conceitos": ["override", "cálculo", "subclasse"]
+    },
+    {
+      "codigo": "N2-M03-006",
+      "tipo": "ORDENAR_LINHAS",
+      "dificuldade": 3,
+      "enunciado": "Coloque as linhas na ordem certa para o programa imprimir Cachorro:rex.",
+      "codigoFonte": "public class Main {\n    public static void main(String[] args) {\n        //__LINHAS__\n    }\n}\nclass Animal {\n    String nome;\n    Animal(String valor) { nome = valor; }\n    String descrever() { return \"Animal:\" + nome; }\n}\nclass Cachorro extends Animal {\n    Cachorro(String valor) { super(valor); }\n    @Override\n    String descrever() { return \"Cachorro:\" + nome; }\n}",
+      "linhas": [
+        "        String texto = a.descrever();",
+        "        Cachorro c = new Cachorro(\"rex\");",
+        "        System.out.println(texto);",
+        "        Animal a = c;"
+      ],
+      "ordemCorreta": [1, 3, 0, 2],
+      "saidaEsperada": "Cachorro:rex",
+      "dicas": [
+        "O objeto precisa existir antes de virar referência de Animal.",
+        "texto só pode ser calculado depois que a referência existe.",
+        "Ordem: criar, guardar na superclasse, descrever e imprimir."
+      ],
+      "explicacao": "Criar c, guardar em a (upcast), chamar a.descrever() — que usa a versão do Cachorro pela ligação dinâmica — e imprimir. Trocar qualquer par vizinho quebra a compilação.",
+      "conceitos": ["upcast", "ligação dinâmica", "ordem de execução"]
+    },
+    {
+      "codigo": "N2-M03-007",
+      "tipo": "SAIDA_DO_CODIGO",
+      "dificuldade": 2,
+      "enunciado": "O que o programa imprime?",
+      "codigoFonte": "public class Main {\n    public static void main(String[] args) {\n        Gato g = new Gato();\n        Animal a = g;\n        a.falar();\n    }\n}\nclass Animal {\n    void falar() { System.out.println(\"...\"); }\n}\nclass Gato extends Animal {\n    @Override\n    void falar() { System.out.println(\"miau\"); }\n}",
+      "saidaEsperada": "miau",
+      "opcoes": [
+        { "id": "A", "texto": "..." },
+        { "id": "B", "texto": "miau" },
+        { "id": "C", "texto": "Gato" },
+        { "id": "D", "texto": "erro de compilação" }
+      ],
+      "respostaCorreta": "B",
+      "dicas": [
+        "A variável a é do tipo Animal, mas o objeto é um Gato.",
+        "Java decide o método pelo objeto, não pela variável.",
+        "Gato sobrescreve falar()."
+      ],
+      "explicacao": "Mesmo com a referência do tipo Animal, o objeto real é Gato: a ligação dinâmica escolhe a sobrescrita e imprime miau. O tipo da variável não decide o método.",
+      "erroComum": "Imprimir ..., achando que a variável Animal força o método da superclasse.",
+      "conceitos": ["upcast", "ligação dinâmica", "override"]
+    },
+    {
+      "codigo": "N2-M03-008",
+      "tipo": "ACHE_O_BUG",
+      "dificuldade": 3,
+      "enunciado": "O programa não compila. Em qual linha está o erro?",
+      "codigoFonte": "public class Main {\n    public static void main(String[] args) {\n        Base b = new Filho();\n        System.out.println(b.quem());\n    }\n}\nclass Base {\n    String quem() { return \"Base\"; }\n}\nclass Filho extends Base {\n    static String quem() { return \"Filho\"; }\n}",
+      "codigoCorrigido": "public class Main {\n    public static void main(String[] args) {\n        Base b = new Filho();\n        System.out.println(b.quem());\n    }\n}\nclass Base {\n    String quem() { return \"Base\"; }\n}\nclass Filho extends Base {\n    String quem() { return \"Filho\"; }\n}",
+      "linhaDoBug": 11,
+      "saidaEsperada": "Filho",
+      "opcoes": [
+        { "id": "A", "texto": "Linha 4" },
+        { "id": "B", "texto": "Linha 8" },
+        { "id": "C", "texto": "Linha 3" },
+        { "id": "D", "texto": "Linha 11" }
+      ],
+      "respostaCorreta": "D",
+      "dicas": [
+        "O erro é na declaração de um método, não na chamada.",
+        "Um método static não pode substituir um método de instância.",
+        "A superclasse define quem() sem static."
+      ],
+      "explicacao": "A linha 11 declara quem() como static, mas o método da superclasse (linha 8) é de instância: static não participa de override, e o compilador recusa. Sem o static, Filho sobrescreve quem() e o programa imprime Filho.",
+      "erroComum": "Apontar a linha 4 (a chamada), que está correta.",
+      "conceitos": ["static", "override", "visibilidade"]
+    },
+    {
+      "codigo": "N2-M03-009",
+      "tipo": "VERDADEIRO_FALSO",
+      "dificuldade": 2,
+      "enunciado": "Polimorfismo em Java é resolvido em tempo de compilação.",
+      "opcoes": [
+        { "id": "V", "texto": "Verdadeiro" },
+        { "id": "F", "texto": "Falso" }
+      ],
+      "respostaCorreta": "F",
+      "dicas": [
+        "A ligação dinâmica decide na hora da execução.",
+        "Em compilação só se conhece o tipo da variável.",
+        "O objeto real é quem manda na escolha do método."
+      ],
+      "explicacao": "A escolha do método acontece em tempo de execução, pela classe real do objeto (ligação dinâmica). Na compilação só se sabe o tipo da variável, que pode apontar para uma superclasse.",
+      "erroComum": "Achar que a variável do tipo Animal fixa o método já na compilação.",
+      "conceitos": ["polimorfismo", "ligação dinâmica", "tempo de execução"]
+    },
+    {
+      "codigo": "N2-M03-010",
+      "tipo": "SAIDA_DO_CODIGO",
+      "dificuldade": 3,
+      "enunciado": "O que o programa imprime?",
+      "codigoFonte": "public class Main {\n    public static void main(String[] args) {\n        Vaga v = new Vaga(100);\n        System.out.println(v.preco());\n    }\n}\nclass Item {\n    int base;\n    Item(int valor) { base = valor; }\n    int preco() { return base; }\n}\nclass Vaga extends Item {\n    Vaga(int valor) { super(valor); }\n    @Override\n    int preco() { return base + 20; }\n}",
+      "saidaEsperada": "120",
+      "opcoes": [
+        { "id": "A", "texto": "100" },
+        { "id": "B", "texto": "20" },
+        { "id": "C", "texto": "120" },
+        { "id": "D", "texto": "0" }
+      ],
+      "respostaCorreta": "C",
+      "dicas": [
+        "super(valor) guardou 100 no campo base.",
+        "Vaga sobrescreve preco() somando 20.",
+        "100 + 20 = 120."
+      ],
+      "explicacao": "O construtor de Vaga chama super(valor), deixando base = 100. O preco() sobrescrito devolve base + 20 = 120, e é essa versão que o programa imprime.",
+      "erroComum": "Imprimir 100, ignorando o + 20 da subclasse.",
+      "conceitos": ["super", "override", "campo herdado"]
+    },
+    {
+      "codigo": "N2-M03-011",
+      "tipo": "LACUNA",
+      "dificuldade": 3,
+      "enunciado": "Complete o retorno da subclasse para que o programa imprima doc completo: ela deve reaproveitar o texto da superclasse.",
+      "codigoFonte": "public class Main {\n    public static void main(String[] args) {\n        Relatorio r = new Relatorio();\n        System.out.println(r.resumo());\n    }\n}\nclass Documento {\n    String resumo() { return \"doc\"; }\n}\nclass Relatorio extends Documento {\n    @Override\n    String resumo() { return ___ + \" completo\"; }\n}",
+      "saidaEsperada": "doc completo",
+      "opcoes": [
+        { "id": "A", "texto": "super.resumo()" },
+        { "id": "B", "texto": "resumo()" },
+        { "id": "C", "texto": "super.toString()" },
+        { "id": "D", "texto": "Documento.resumo()" }
+      ],
+      "respostaCorreta": "A",
+      "dicas": [
+        "A superclasse tem um texto pronto em resumo().",
+        "Chamar resumo() dentro dele mesmo entraria em laço infinito.",
+        "A palavra que fala com a superclasse começa com s."
+      ],
+      "explicacao": "super.resumo() chama a versão da superclasse, devolvendo doc, e a concatenação forma doc completo. resumo() e this.resumo() repetiriam a chamada sem parar; Documento.resumo() não compila (método de instância).",
+      "erroComum": "Escrever resumo() direto, causando chamada recursiva infinita.",
+      "conceitos": ["super", "override", "concatenação"]
+    },
+    {
+      "codigo": "N2-M03-012",
+      "tipo": "ACHE_O_BUG",
+      "dificuldade": 4,
+      "enunciado": "O programa imprime 0 em vez de 27. Em qual linha está o erro?",
+      "codigoFonte": "public class Main {\n    public static void main(String[] args) {\n        Forma f = new Circulo(3);\n        System.out.println(f.area());\n    }\n}\nclass Forma {\n    int area() { return 0; }\n}\nclass Circulo extends Forma {\n    private int raio;\n    Circulo(int valor) { raio = valor; }\n    int area(int r) { return 3 * r * r; }\n}",
+      "codigoCorrigido": "public class Main {\n    public static void main(String[] args) {\n        Forma f = new Circulo(3);\n        System.out.println(f.area());\n    }\n}\nclass Forma {\n    int area() { return 0; }\n}\nclass Circulo extends Forma {\n    private int raio;\n    Circulo(int valor) { raio = valor; }\n    int area() { return 3 * raio * raio; }\n}",
+      "linhaDoBug": 13,
+      "saidaEsperada": "27",
+      "opcoes": [
+        { "id": "A", "texto": "Linha 8" },
+        { "id": "B", "texto": "Linha 13" },
+        { "id": "C", "texto": "Linha 4" },
+        { "id": "D", "texto": "Linha 12" }
+      ],
+      "respostaCorreta": "B",
+      "dicas": [
+        "O main chama f.area() sem argumentos.",
+        "Um método só substitui outro quando a assinatura é igual.",
+        "Repare nos parâmetros do método da linha 13."
+      ],
+      "explicacao": "O método da linha 13 recebe um parâmetro (area(int r)), então é uma sobrecarga, não um override: f.area() sem argumentos continua chamando o 0 da superclasse. Sem o parâmetro, ele sobrescreve e devolve 3 * 3 * 3 = 27.",
+      "erroComum": "Culpar a linha 12 (o construtor) ou a chamada da linha 4.",
+      "conceitos": ["override", "sobrecarga", "assinatura"]
+    },
+    {
+      "codigo": "N2-M03-013",
+      "tipo": "ORDENAR_LINHAS",
+      "dificuldade": 4,
+      "enunciado": "Coloque as linhas na ordem certa para o programa imprimir 4000.0 e depois bia.",
+      "codigoFonte": "public class Main {\n    public static void main(String[] args) {\n        //__LINHAS__\n    }\n}\nclass Empregado {\n    String nome;\n    Empregado(String valor) { nome = valor; }\n    double salario() { return 1000; }\n}\nclass Gerente extends Empregado {\n    Gerente(String valor) { super(valor); }\n    @Override\n    double salario() { return 2000; }\n}",
+      "linhas": [
+        "        System.out.println(total);",
+        "        Empregado e = g;",
+        "        Gerente g = new Gerente(\"bia\");",
+        "        System.out.println(g.nome);",
+        "        double total = e.salario() + g.salario();"
+      ],
+      "ordemCorreta": [2, 1, 4, 0, 3],
+      "saidaEsperada": "4000.0\nbia",
+      "dicas": [
+        "g precisa existir antes de virar referência de Empregado.",
+        "total depende das duas referências já prontas.",
+        "Ordem: criar, upcast, somar, imprimir total e por último o nome."
+      ],
+      "explicacao": "Criar g (Gerente), guardar em e (upcast), total = e.salario() + g.salario() = 2000 + 2000 = 4000.0 pela ligação dinâmica, imprimir total e depois g.nome (bia). Qualquer par vizinho trocado quebra a compilação ou inverte a saída.",
+      "conceitos": ["upcast", "ligação dinâmica", "ordem de execução"]
+    },
+    {
+      "codigo": "N2-M03-014",
+      "tipo": "SAIDA_DO_CODIGO",
+      "dificuldade": 5,
+      "enunciado": "O que o programa imprime?",
+      "codigoFonte": "public class Main {\n    public static void main(String[] args) {\n        Forma f = new Quadrado(3);\n        Forma g = new Circulo(2);\n        System.out.println(f.area() + g.area() + \"/\" + ((Quadrado) f).area());\n    }\n}\nclass Forma {\n    int area() { return 0; }\n}\nclass Quadrado extends Forma {\n    int lado;\n    Quadrado(int valor) { lado = valor; }\n    @Override\n    int area() { return lado * lado; }\n}\nclass Circulo extends Forma {\n    int raio;\n    Circulo(int valor) { raio = valor; }\n    @Override\n    int area() { return 3 * raio * raio; }\n}",
+      "saidaEsperada": "21/9",
+      "opcoes": [
+        { "id": "A", "texto": "9/9" },
+        { "id": "B", "texto": "21/12" },
+        { "id": "C", "texto": "21/9" },
+        { "id": "D", "texto": "0/0" }
+      ],
+      "respostaCorreta": "C",
+      "dicas": [
+        "f.area() e g.area() usam as versões dos objetos reais.",
+        "Quadrado(3) devolve 9 e Circulo(2) devolve 12.",
+        "O downcast ((Quadrado) f) recupera a subclasse para o último termo."
+      ],
+      "explicacao": "f.area() = 9 e g.area() = 12 pela ligação dinâmica, dando 21. O downcast ((Quadrado) f) permite chamar a área do quadrado de novo: 9. O resultado é 21/9.",
+      "erroComum": "Imprimir 9/9, achando que g.area() chama o 0 da superclasse.",
+      "conceitos": ["downcast", "ligação dinâmica", "hierarquia"]
+    }
+  ]
+}
