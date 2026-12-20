@@ -1,0 +1,552 @@
+{
+  "modulo": "N1-M07",
+  "nivel": 1,
+  "titulo": "Strings",
+  "descricao": "Concatenação, métodos básicos (length, charAt, equals, substring, indexOf), imutabilidade, == x equals",
+  "exercicios": [
+    {
+      "codigo": "N1-M07-001",
+      "tipo": "SAIDA_DO_CODIGO",
+      "dificuldade": 1,
+      "enunciado": "O que o programa imprime?",
+      "codigoFonte": "public class Main {\n    public static void main(String[] args) {\n        String s = \"java\";\n        System.out.println(s.length());\n    }\n}",
+      "saidaEsperada": "4",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "4"
+        },
+        {
+          "id": "B",
+          "texto": "5"
+        },
+        {
+          "id": "C",
+          "texto": "3"
+        },
+        {
+          "id": "D",
+          "texto": "2"
+        }
+      ],
+      "respostaCorreta": "A",
+      "dicas": [
+        "length() devolve a quantidade de caracteres.",
+        "Conte: j, a, v, a.",
+        "Não confunda com o índice do último caractere."
+      ],
+      "explicacao": "A String \"java\" tem 4 caracteres, então length() devolve 4. O último índice é 3 — tamanho e índice final não são a mesma coisa.",
+      "erroComum": "Esperar 5 (como se contasse a aspas) ou 3 (confundindo com o último índice).",
+      "conceitos": [
+        "String",
+        "length",
+        "caracteres"
+      ]
+    },
+    {
+      "codigo": "N1-M07-002",
+      "tipo": "SAIDA_DO_CODIGO",
+      "dificuldade": 2,
+      "enunciado": "O que o programa imprime?",
+      "codigoFonte": "public class Main {\n    public static void main(String[] args) {\n        System.out.println(\"res: \" + 5 + 10);\n    }\n}",
+      "saidaEsperada": "res: 510",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "res: 15"
+        },
+        {
+          "id": "B",
+          "texto": "15"
+        },
+        {
+          "id": "C",
+          "texto": "res: 510"
+        },
+        {
+          "id": "D",
+          "texto": "res: 5 10"
+        }
+      ],
+      "respostaCorreta": "C",
+      "dicas": [
+        "O + é avaliado da esquerda para a direita.",
+        "\"res: \" + 5 vira a String \"res: 5\".",
+        "Depois \"res: 5\" + 10 concatena o 10 como texto."
+      ],
+      "explicacao": "Como o primeiro operando é String, todos os + viram concatenação da esquerda para a direita: (\"res: \" + 5) = \"res: 5\" e depois \"res: 5\" + 10 = \"res: 510\". A soma5 + 10 nunca acontece.",
+      "erroComum": "Somar 5 + 10 = 15 e depois concatenar, esperando \"res: 15\".",
+      "conceitos": [
+        "concatenação",
+        "associatividade",
+        "tipos misturados"
+      ]
+    },
+    {
+      "codigo": "N1-M07-003",
+      "tipo": "SAIDA_DO_CODIGO",
+      "dificuldade": 2,
+      "enunciado": "O que o programa imprime?",
+      "codigoFonte": "public class Main {\n    public static void main(String[] args) {\n        String s = \"abc\";\n        System.out.println(s.charAt(1));\n    }\n}",
+      "saidaEsperada": "b",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "a"
+        },
+        {
+          "id": "B",
+          "texto": "b"
+        },
+        {
+          "id": "C",
+          "texto": "c"
+        },
+        {
+          "id": "D",
+          "texto": "1"
+        }
+      ],
+      "respostaCorreta": "B",
+      "dicas": [
+        "charAt usa o mesmo esquema de índice dos arrays: começa em 0.",
+        "charAt(0) seria o primeiro caractere.",
+        "O que vem depois de a?"
+      ],
+      "explicacao": "Os índices de \"abc\" são: 0 → a, 1 → b, 2 → c. charAt(1) devolve o caractere na posição 1, que é b.",
+      "erroComum": "Esperar a (base 1) ou o número 1 em vez do caractere.",
+      "conceitos": [
+        "String",
+        "charAt",
+        "índice"
+      ]
+    },
+    {
+      "codigo": "N1-M07-004",
+      "tipo": "LACUNA",
+      "dificuldade": 2,
+      "enunciado": "Complete a expressão para que o programa imprima pro (s = \"programa\").",
+      "codigoFonte": "public class Main {\n    public static void main(String[] args) {\n        String s = \"programa\";\n        System.out.println(___);\n    }\n}",
+      "saidaEsperada": "pro",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "s.substring(1, 4)"
+        },
+        {
+          "id": "B",
+          "texto": "s.substring(0, 4)"
+        },
+        {
+          "id": "C",
+          "texto": "s.substring(3)"
+        },
+        {
+          "id": "D",
+          "texto": "s.substring(0, 3)"
+        }
+      ],
+      "respostaCorreta": "D",
+      "dicas": [
+        "substring(a, b) pega do índice a até b, sem incluir b.",
+        "\"pro\" são os caracteres de índice 0 a 2.",
+        "O fim (3) fica fora do trecho."
+      ],
+      "explicacao": "substring(0, 3) pega os índices 0, 1 e 2 e devolve \"pro\". substring(1, 4) daria \"rog\", (0, 4) daria \"prog\" e (3) daria \"grama\".",
+      "erroComum": "Esquecer que o limite final não é incluído e pedir substring(0, 2).",
+      "conceitos": [
+        "String",
+        "substring",
+        "limites"
+      ]
+    },
+    {
+      "codigo": "N1-M07-005",
+      "tipo": "ORDENAR_LINHAS",
+      "dificuldade": 3,
+      "enunciado": "Coloque as linhas na ordem certa para o programa imprimir JAVA QUEST!",
+      "codigoFonte": "public class Main {\n    public static void main(String[] args) {\n        String s = \"java\";\n        //__LINHAS__\n    }\n}",
+      "linhas": [
+        "        System.out.println(s.toUpperCase());",
+        "        s = s + \" quest\";",
+        "        s = s + \"!\";"
+      ],
+      "ordemCorreta": [
+        1,
+        2,
+        0
+      ],
+      "saidaEsperada": "JAVA QUEST!",
+      "dicas": [
+        "A String cresce passo a passo: monte-a antes de imprimir.",
+        "O toUpperCase() só faz sentido no valor final.",
+        "Ordem: acrescente \" quest\", depois \"!\", só então imprima em maiúsculas."
+      ],
+      "explicacao": "s vira \"java quest\" e depois \"java quest!\"; por fim toUpperCase() converte e imprime JAVA QUEST!. Imprimir antes de completar mostraria a String parcial, e a ordem das concatenações troca o texto final.",
+      "conceitos": [
+        "concatenação",
+        "ordem de execução",
+        "métodos de String"
+      ]
+    },
+    {
+      "codigo": "N1-M07-006",
+      "tipo": "SAIDA_DO_CODIGO",
+      "dificuldade": 1,
+      "enunciado": "O que o programa imprime?",
+      "codigoFonte": "public class Main {\n    public static void main(String[] args) {\n        String s = \"oi\";\n        System.out.println(s.toUpperCase());\n    }\n}",
+      "saidaEsperada": "OI",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "OI"
+        },
+        {
+          "id": "B",
+          "texto": "oi"
+        },
+        {
+          "id": "C",
+          "texto": "o I"
+        },
+        {
+          "id": "D",
+          "texto": "Oi"
+        }
+      ],
+      "respostaCorreta": "A",
+      "dicas": [
+        "toUpperCase() devolve uma String nova, toda em maiúsculas.",
+        "A original não é alterada — mas o println mostra o retorno.",
+        "As duas letras ficam maiúsculas."
+      ],
+      "explicacao": "O método devolve \"OI\" e é esse valor que o println imprime. A String original \"oi\" continua igual, mas ninguém a imprime aqui.",
+      "erroComum": "Esperar a String original ou só a primeira letra maiúscula.",
+      "conceitos": [
+        "String",
+        "toUpperCase",
+        "retorno de método"
+      ]
+    },
+    {
+      "codigo": "N1-M07-007",
+      "tipo": "ACHE_O_BUG",
+      "dificuldade": 2,
+      "enunciado": "O programa imprime diferentes em vez de iguais. Em qual linha está o erro?",
+      "codigoFonte": "public class Main {\n    public static void main(String[] args) {\n        String a = \"abc\";\n        String b = new String(\"abc\");\n        if (a == b) {\n            System.out.println(\"iguais\");\n        } else {\n            System.out.println(\"diferentes\");\n        }\n    }\n}",
+      "codigoCorrigido": "public class Main {\n    public static void main(String[] args) {\n        String a = \"abc\";\n        String b = new String(\"abc\");\n        if (a.equals(b)) {\n            System.out.println(\"iguais\");\n        } else {\n            System.out.println(\"diferentes\");\n        }\n    }\n}",
+      "linhaDoBug": 5,
+      "saidaEsperada": "iguais",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "Linha 3"
+        },
+        {
+          "id": "B",
+          "texto": "Linha 4"
+        },
+        {
+          "id": "C",
+          "texto": "Linha 5"
+        },
+        {
+          "id": "D",
+          "texto": "Linha 6"
+        }
+      ],
+      "respostaCorreta": "C",
+      "dicas": [
+        "b foi criado com new: é um objeto diferente na memória.",
+        "O == em objetos compara referências, não conteúdo.",
+        "Como se pergunta se duas Strings têm o mesmo texto?"
+      ],
+      "explicacao": "A linha 5 usa ==, que em objetos compara se são a MESMA referência — a e apontam para objetos distintos, então o resultado é falso. equals(b) compara o conteúdo e devolveria true, imprimindo iguais.",
+      "erroComum": "Achar que == compara o texto das Strings como faz com int.",
+      "conceitos": [
+        "String",
+        "== x equals",
+        "referência"
+      ]
+    },
+    {
+      "codigo": "N1-M07-008",
+      "tipo": "ACHE_O_BUG",
+      "dificuldade": 3,
+      "enunciado": "O programa imprime bc em vez de bcd. Em qual linha está o erro?",
+      "codigoFonte": "public class Main {\n    public static void main(String[] args) {\n        String s = \"abcdef\";\n        System.out.println(s.substring(1, 3));\n    }\n}",
+      "codigoCorrigido": "public class Main {\n    public static void main(String[] args) {\n        String s = \"abcdef\";\n        System.out.println(s.substring(1, 4));\n    }\n}",
+      "linhaDoBug": 4,
+      "saidaEsperada": "bcd",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "Linha 2"
+        },
+        {
+          "id": "B",
+          "texto": "Linha 3"
+        },
+        {
+          "id": "C",
+          "texto": "Linha 4"
+        },
+        {
+          "id": "D",
+          "texto": "Linha 5"
+        }
+      ],
+      "respostaCorreta": "C",
+      "dicas": [
+        "substring(a, b) inclui a e exclui b.",
+        "Para pegar b, c e d (índices 1, 2 e 3), qual é o limite final?",
+        "O limite precisa ser 4, não 3."
+      ],
+      "explicacao": "O limite final do substring não é incluído: substring(1, 3) pega só os índices 1 e 2 (\"bc\"). Para incluir o índice 3 (d) é preciso ir até 4: substring(1, 4) devolve \"bcd\". O erro está na linha 4.",
+      "erroComum": "Contar o tamanho do trecho em vez do índice de parada.",
+      "conceitos": [
+        "String",
+        "substring",
+        "limites"
+      ]
+    },
+    {
+      "codigo": "N1-M07-009",
+      "tipo": "MULTIPLA_ESCOLHA",
+      "dificuldade": 4,
+      "enunciado": "Depois de String s = \"a\"; s = s + \"b\"; o que aconteceu?",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "o objeto \"a\" foi alterado no lugar para \"ab\""
+        },
+        {
+          "id": "B",
+          "texto": "s e o valor original passam a valer \"ab\" ao mesmo tempo"
+        },
+        {
+          "id": "C",
+          "texto": "erro de compilação: String não aceita +"
+        },
+        {
+          "id": "D",
+          "texto": "s agora aponta para um novo objeto \"ab\"; o original \"a\" permanece intacto"
+        }
+      ],
+      "respostaCorreta": "D",
+      "dicas": [
+        "Strings em Java são imutáveis.",
+        "O + criou uma nova String; s foi apontada para ela.",
+        "O que acontece com o objeto antigo depois que ninguém o referencia?"
+      ],
+      "explicacao": "Como String é imutável, a concatenação cria um novo objeto \"ab\" e a variável s passa a apontar para ele. O objeto \"a\" original não muda — eventualmente o lixo o coleta.",
+      "erroComum": "Pensar em String como um array de caracteres que pode ser editado no lugar.",
+      "conceitos": [
+        "String",
+        "imutabilidade",
+        "referência"
+      ]
+    },
+    {
+      "codigo": "N1-M07-010",
+      "tipo": "VERDADEIRO_FALSO",
+      "dificuldade": 4,
+      "enunciado": "Como String é imutável, todo método que \"muda\" uma String (toUpperCase, trim, concat) retorna uma nova String e deixa a original intacta.",
+      "opcoes": [
+        {
+          "id": "V",
+          "texto": "Verdadeiro"
+        },
+        {
+          "id": "F",
+          "texto": "Falso"
+        }
+      ],
+      "respostaCorreta": "V",
+      "dicas": [
+        "Se o objeto não pode mudar, como um método devolveria outro valor?",
+        "O resultado do método precisa ser guardado ou impresso.",
+        "s.trim() sem atribuir a nada muda o s?"
+      ],
+      "explicacao": "Nenhum método altera a String original: todos devolvem uma nova. Por isso s.trim() descartado não muda s — é preciso s = s.trim() para a variável apontar para o novo valor.",
+      "erroComum": "Achar que trim() corta a String no lugar e esquecer de usar o retorno.",
+      "conceitos": [
+        "String",
+        "imutabilidade",
+        "retorno de método"
+      ]
+    },
+    {
+      "codigo": "N1-M07-011",
+      "tipo": "SAIDA_DO_CODIGO",
+      "dificuldade": 3,
+      "enunciado": "O que o programa imprime?",
+      "codigoFonte": "public class Main {\n    public static void main(String[] args) {\n        String s = \" Java \";\n        System.out.println(s.trim().length());\n    }\n}",
+      "saidaEsperada": "4",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "4"
+        },
+        {
+          "id": "B",
+          "texto": "6"
+        },
+        {
+          "id": "C",
+          "texto": "5"
+        },
+        {
+          "id": "D",
+          "texto": "3"
+        }
+      ],
+      "respostaCorreta": "A",
+      "boss": true,
+      "dicas": [],
+      "explicacao": "trim() remove os espaços das pontas e devolve \"Java\" (4 caracteres) — length() então vale 4. Sem o trim, a String original com espaços teria 6 caracteres.",
+      "erroComum": "Medir a String original antes do trim ou contar o espaço do meio (que trim não remove).",
+      "conceitos": [
+        "String",
+        "trim",
+        "encadeamento de métodos"
+      ]
+    },
+    {
+      "codigo": "N1-M07-012",
+      "tipo": "LACUNA",
+      "dificuldade": 3,
+      "enunciado": "Complete a chamada para que o programa imprima 2 (s = \"abcabc\").",
+      "codigoFonte": "public class Main {\n    public static void main(String[] args) {\n        String s = \"abcabc\";\n        System.out.println(___);\n    }\n}",
+      "saidaEsperada": "2",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "s.lastIndexOf(\"bc\")"
+        },
+        {
+          "id": "B",
+          "texto": "s.indexOf(\"ca\")"
+        },
+        {
+          "id": "C",
+          "texto": "s.indexOf(\"ac\")"
+        },
+        {
+          "id": "D",
+          "texto": "s.indexOf(\"b\")"
+        }
+      ],
+      "respostaCorreta": "B",
+      "boss": true,
+      "dicas": [],
+      "explicacao": "\"abcabc\" contém \"ca\" começando no índice 2 (c em 2, a em 3), então indexOf(\"ca\") = 2. \"ac\" não existe (devolveria -1), indexOf(\"b\") = 1 e lastIndexOf(\"bc\") = 4.",
+      "erroComum": "Contar ocorrências em vez de achar a posição inicial da primeira ocorrência.",
+      "conceitos": [
+        "String",
+        "indexOf",
+        "posição"
+      ]
+    },
+    {
+      "codigo": "N1-M07-013",
+      "tipo": "ACHE_O_BUG",
+      "dificuldade": 4,
+      "enunciado": "O programa imprime 1 em vez de 2. Em qual linha está o erro?",
+      "codigoFonte": "public class Main {\n    public static void main(String[] args) {\n        String s = \"abca\";\n        int cont = 0;\n        for (int i = 0; i < s.length(); i++) {\n            if (s.charAt(i) == 'b') {\n                cont = cont + 1;\n            }\n        }\n        System.out.println(cont);\n    }\n}",
+      "codigoCorrigido": "public class Main {\n    public static void main(String[] args) {\n        String s = \"abca\";\n        int cont = 0;\n        for (int i = 0; i < s.length(); i++) {\n            if (s.charAt(i) == 'a') {\n                cont = cont + 1;\n            }\n        }\n        System.out.println(cont);\n    }\n}",
+      "linhaDoBug": 6,
+      "saidaEsperada": "2",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "Linha 4"
+        },
+        {
+          "id": "B",
+          "texto": "Linha 5"
+        },
+        {
+          "id": "C",
+          "texto": "Linha 6"
+        },
+        {
+          "id": "D",
+          "texto": "Linha 7"
+        }
+      ],
+      "respostaCorreta": "C",
+      "boss": true,
+      "dicas": [],
+      "explicacao": "O laço e o contador estão corretos; o problema é o caractere comparado na linha 6: 'b' aparece uma vez em \"abca\", mas o enunciado pede as ocorrências de 'a', que são duas (índices 0 e 3). Trocando para == 'a' o resultado é 2.",
+      "erroComum": "Consertar o laço ou o contador em vez do caractere comparado.",
+      "conceitos": [
+        "String",
+        "charAt",
+        "comparação de char"
+      ]
+    },
+    {
+      "codigo": "N1-M07-014",
+      "tipo": "ORDENAR_LINHAS",
+      "dificuldade": 4,
+      "enunciado": "Coloque as linhas na ordem certa para o programa imprimir 5.",
+      "codigoFonte": "public class Main {\n    public static void main(String[] args) {\n        String s = \"ab\";\n        //__LINHAS__\n    }\n}",
+      "linhas": [
+        "        s = s + \"c\";",
+        "        System.out.println(s.length());",
+        "        s = s + s;"
+      ],
+      "ordemCorreta": [
+        2,
+        0,
+        1
+      ],
+      "saidaEsperada": "5",
+      "boss": true,
+      "dicas": [],
+      "explicacao": "A ordem certa é dobrar a String (s = s + s vira \"abab\"), depois acrescentar \"c\" (\"ababc\") e imprimir o tamanho — 5. Concatenar \"c\" antes dá \"abc\" que duplicado vira \"abcabc\" (6), e imprimir antes do fim mostra um tamanho parcial.",
+      "conceitos": [
+        "String",
+        "ordem de execução",
+        "concatenação"
+      ]
+    },
+    {
+      "codigo": "N1-M07-015",
+      "tipo": "SAIDA_DO_CODIGO",
+      "dificuldade": 5,
+      "enunciado": "O que o programa imprime?",
+      "codigoFonte": "public class Main {\n    public static void main(String[] args) {\n        String s = \"\";\n        for (int i = 1; i <= 3; i++) {\n            s = s + i;\n        }\n        System.out.println(s.length() + \":\" + s);\n    }\n}",
+      "saidaEsperada": "3:123",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "123:3"
+        },
+        {
+          "id": "B",
+          "texto": "6:123"
+        },
+        {
+          "id": "C",
+          "texto": "3:6"
+        },
+        {
+          "id": "D",
+          "texto": "3:123"
+        }
+      ],
+      "respostaCorreta": "D",
+      "boss": true,
+      "dicas": [],
+      "explicacao": "A cada volta um inteiro é concatenado: s passa por \"\", \"1\", \"12\", \"123\". No fim length() = 3 e a expressão concatena 3 + \":\" + \"123\" = \"3:123\". O comprimento é da String montada, não a soma dos números.",
+      "erroComum": "Somar1 + 2 + 3 = 6 em vez de contar os caracteres da String.",
+      "conceitos": [
+        "String",
+        "concatenação com int",
+        "laço"
+      ]
+    }
+  ]
+}
