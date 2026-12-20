@@ -1,0 +1,329 @@
+{
+  "modulo": "N2-M09",
+  "nivel": 2,
+  "titulo": "Java moderno (17 a 21)",
+  "descricao": "records, enums, switch expressions, pattern matching, sealed, text blocks, var, virtual threads",
+  "exercicios": [
+    {
+      "codigo": "N2-M09-001",
+      "tipo": "MULTIPLA_ESCOLHA",
+      "dificuldade": 1,
+      "enunciado": "O que um record em Java declara?",
+      "opcoes": [
+        { "id": "A", "texto": "Uma classe de dados imutável com equals, hashCode e toString prontos" },
+        { "id": "B", "texto": "Um novo tipo primitivo da linguagem" },
+        { "id": "C", "texto": "Uma interface com métodos abstratos" },
+        { "id": "D", "texto": "Um ponto de entrada main" }
+      ],
+      "respostaCorreta": "A",
+      "dicas": [
+        "Record descreve os dados (componentes) e o resto vem pronto.",
+        "Os campos são privados e finais: ninguém altera depois de criar.",
+        "equals, hashCode e toString são gerados automaticamente."
+      ],
+      "explicacao": "Record é uma classe de dados imutável: o construtor recebe os componentes, os campos ficam private final e equals/hashCode/toString são gerados. Não é primitivo nem interface.",
+      "erroComum": "Achar que record é um tipo primitivo como int.",
+      "conceitos": ["record", "imutabilidade", "classes de dados"]
+    },
+    {
+      "codigo": "N2-M09-002",
+      "tipo": "SAIDA_DO_CODIGO",
+      "dificuldade": 1,
+      "enunciado": "O que o programa imprime?",
+      "codigoFonte": "public class Main {\n    public static void main(String[] args) {\n        Ponto p = new Ponto(3, 4);\n        System.out.println(p.x() + \",\" + p.y());\n    }\n}\nrecord Ponto(int x, int y) {}",
+      "saidaEsperada": "3,4",
+      "opcoes": [
+        { "id": "A", "texto": "3,4" },
+        { "id": "B", "texto": "0,0" },
+        { "id": "C", "texto": "erro de compilação" },
+        { "id": "D", "texto": "Ponto@1a2b3c" }
+      ],
+      "respostaCorreta": "A",
+      "dicas": [
+        "O construtor do record recebe os componentes na ordem.",
+        "O acesso ao componente x não usa get na frente.",
+        "toString do record não é o padrão de Object."
+      ],
+      "explicacao": "new Ponto(3, 4) cria o record e os acessores x() e y() devolvem 3 e 4. A saída é 3,4.",
+      "erroComum": "Escrever getX() como em JavaBeans; em record o acessor é x().",
+      "conceitos": ["record", "acessores", "construtor"]
+    },
+    {
+      "codigo": "N2-M09-003",
+      "tipo": "LACUNA",
+      "dificuldade": 1,
+      "enunciado": "Complete o código para que o programa imprima 2.",
+      "codigoFonte": "import java.util.List;\npublic class Main {\n    public static void main(String[] args) {\n        ___ nums = List.of(1, 2);\n        System.out.println(nums.size());\n    }\n}",
+      "saidaEsperada": "2",
+      "opcoes": [
+        { "id": "A", "texto": "var" },
+        { "id": "B", "texto": "int" },
+        { "id": "C", "texto": "String" },
+        { "id": "D", "texto": "double" }
+      ],
+      "respostaCorreta": "A",
+      "dicas": [
+        "List.of devolve uma lista, não um número nem texto.",
+        "var deixa o compilador inferir o tipo da direita.",
+        "int, String e double não aceitam uma lista."
+      ],
+      "explicacao": "var nums = List.of(1, 2) infere List<Integer> e size() devolve 2. int, String e double não são compatíveis com List e não compilam.",
+      "erroComum": "Achar que var é o mesmo que Object.",
+      "conceitos": ["var", "inferência de tipo", "List.of"]
+    },
+    {
+      "codigo": "N2-M09-004",
+      "tipo": "SAIDA_DO_CODIGO",
+      "dificuldade": 2,
+      "enunciado": "O que o programa imprime?",
+      "codigoFonte": "public class Main {\n    public static void main(String[] args) {\n        String dia = \"seg\";\n        String nome = switch (dia) {\n            case \"seg\" -> \"segunda\";\n            case \"ter\" -> \"terca\";\n            default -> \"outro\";\n        };\n        System.out.println(nome);\n    }\n}",
+      "saidaEsperada": "segunda",
+      "opcoes": [
+        { "id": "A", "texto": "terca" },
+        { "id": "B", "texto": "segunda" },
+        { "id": "C", "texto": "outro" },
+        { "id": "D", "texto": "erro de compilação" }
+      ],
+      "respostaCorreta": "B",
+      "dicas": [
+        "A variável dia vale seg.",
+        "A seta -> executa o ramo correspondente.",
+        "O switch expression devolve o valor do ramo escolhido."
+      ],
+      "explicacao": "dia = \"seg\" casa com o primeiro rótulo e o switch expression devolve \"segunda\", que é impresso.",
+      "erroComum": "Responder outro por achar que o default sempre executa.",
+      "conceitos": ["switch expression", "seta", "default"]
+    },
+    {
+      "codigo": "N2-M09-005",
+      "tipo": "ACHE_O_BUG",
+      "dificuldade": 2,
+      "enunciado": "O programa não compila. Em qual linha está o erro?",
+      "codigoFonte": "public class Main {\n    public static void main(String[] args) {\n        Object valor = \"java\";\n        if (valor instanceof String) {\n            System.out.println(s.length());\n        } else {\n            System.out.println(\"outro\");\n        }\n    }\n}",
+      "codigoCorrigido": "public class Main {\n    public static void main(String[] args) {\n        Object valor = \"java\";\n        if (valor instanceof String s) {\n            System.out.println(s.length());\n        } else {\n            System.out.println(\"outro\");\n        }\n    }\n}",
+      "linhaDoBug": 4,
+      "saidaEsperada": "4",
+      "opcoes": [
+        { "id": "A", "texto": "Linha 5" },
+        { "id": "B", "texto": "Linha 6" },
+        { "id": "C", "texto": "Linha 3" },
+        { "id": "D", "texto": "Linha 4" }
+      ],
+      "respostaCorreta": "D",
+      "dicas": [
+        "instanceof pode declarar a variável do padrão junto.",
+        "Sem a variável s, a linha seguinte não sabe o que é s.",
+        "O padrão String s é o que libera usar s dentro do if."
+      ],
+      "explicacao": "A linha 4 testa instanceof sem declarar a variável do padrão, então o s da linha 5 não existe e o código não compila. Trocar para instanceof String s resolve: s vira String e s.length() imprime 4.",
+      "erroComum": "Culpar a linha 5, que está correta assim que o padrão existe.",
+      "conceitos": ["pattern matching", "instanceof", "variável de padrão"]
+    },
+    {
+      "codigo": "N2-M09-006",
+      "tipo": "ORDENAR_LINHAS",
+      "dificuldade": 3,
+      "enunciado": "Coloque as linhas na ordem certa para o programa imprimir forte.",
+      "codigoFonte": "public class Main {\n    public static void main(String[] args) {\n        //__LINHAS__\n    }\n}\nrecord Peca(String nome) {}",
+      "linhas": [
+        "        String texto = switch (nome) { case \"rei\" -> \"forte\"; default -> \"fraco\"; };",
+        "        Peca p = new Peca(\"rei\");",
+        "        System.out.println(texto);",
+        "        var nome = p.nome();"
+      ],
+      "ordemCorreta": [1, 3, 0, 2],
+      "saidaEsperada": "forte",
+      "dicas": [
+        "p precisa existir antes de ler nome dele.",
+        "nome vem do record; texto vem do switch sobre nome.",
+        "Ordem: criar a peça, ler o nome, montar o texto e imprimir."
+      ],
+      "explicacao": "Criar a peça (\"rei\"), ler o nome com var, o switch devolve \"forte\" e a impressão mostra forte. Qualquer par vizinho trocado quebra a compilação (uso antes de declarar).",
+      "conceitos": ["record", "var", "switch expression"]
+    },
+    {
+      "codigo": "N2-M09-007",
+      "tipo": "SAIDA_DO_CODIGO",
+      "dificuldade": 2,
+      "enunciado": "O que o programa imprime?",
+      "codigoFonte": "public class Main {\n    public static void main(String[] args) {\n        Cor c = Cor.VERMELHO;\n        System.out.println(c.name() + \"/\" + Cor.values().length);\n    }\n}\nenum Cor { VERMELHO, VERDE, AZUL }",
+      "saidaEsperada": "VERMELHO/3",
+      "opcoes": [
+        { "id": "A", "texto": "VERDE/3" },
+        { "id": "B", "texto": "VERMELHO/4" },
+        { "id": "C", "texto": "VERMELHO/3" },
+        { "id": "D", "texto": "V/3" }
+      ],
+      "respostaCorreta": "C",
+      "dicas": [
+        "name() devolve o nome da constante escolhida.",
+        "values() devolve o array com todas as constantes.",
+        "O enum tem três constantes."
+      ],
+      "explicacao": "c.name() é VERMELHO e Cor.values().length conta as três constantes do enum. A saída é VERMELHO/3.",
+      "erroComum": "Contar mais uma constante (B) ou usar só a inicial (D).",
+      "conceitos": ["enum", "name", "values"]
+    },
+    {
+      "codigo": "N2-M09-008",
+      "tipo": "ACHE_O_BUG",
+      "dificuldade": 3,
+      "enunciado": "O programa não compila: record não permite alterar componente. Em qual linha está o erro?",
+      "codigoFonte": "public class Main {\n    public static void main(String[] args) {\n        Ponto p = new Ponto(1, 2);\n        p.x = 9;\n        System.out.println(p.x());\n    }\n}\nrecord Ponto(int x, int y) {}",
+      "codigoCorrigido": "public class Main {\n    public static void main(String[] args) {\n        Ponto p = new Ponto(1, 2);\n        int copia = p.x();\n        System.out.println(p.x());\n    }\n}\nrecord Ponto(int x, int y) {}",
+      "linhaDoBug": 4,
+      "saidaEsperada": "1",
+      "opcoes": [
+        { "id": "A", "texto": "Linha 5" },
+        { "id": "B", "texto": "Linha 1" },
+        { "id": "C", "texto": "Linha 4" },
+        { "id": "D", "texto": "Linha 3" }
+      ],
+      "respostaCorreta": "C",
+      "dicas": [
+        "Os componentes do record são private e final.",
+        "Não existe campo público x para receber valor.",
+        "Para ler, use o acessor x()."
+      ],
+      "explicacao": "A linha 4 tenta atribuir a p.x, mas o componente do record é private final e não tem setter: o código não compila. Ler com p.x() é válido e imprime 1.",
+      "erroComum": "Achar que record tem campos públicos como em C.",
+      "conceitos": ["record", "imutabilidade", "acessadores"]
+    },
+    {
+      "codigo": "N2-M09-009",
+      "tipo": "VERDADEIRO_FALSO",
+      "dificuldade": 2,
+      "enunciado": "Um record gera automaticamente um construtor, getters com o nome getX() e toString().",
+      "opcoes": [
+        { "id": "V", "texto": "Verdadeiro" },
+        { "id": "F", "texto": "Falso" }
+      ],
+      "respostaCorreta": "F",
+      "dicas": [
+        "O construtor e o toString são gerados mesmo.",
+        "O acesso ao componente x não recebe prefixo get.",
+        "O que falta aí é o nome dos acessores."
+      ],
+      "explicacao": "Record gera construtor, equals, hashCode e toString, mas os acessores se chamam x(), não getX(). Por causa do getX(), a frase está falsa.",
+      "erroComum": "Marcar verdadeiro só porque construtor e toString existem.",
+      "conceitos": ["record", "acessores", "métodos gerados"]
+    },
+    {
+      "codigo": "N2-M09-010",
+      "tipo": "SAIDA_DO_CODIGO",
+      "dificuldade": 3,
+      "enunciado": "O que o programa imprime?",
+      "codigoFonte": "public class Main {\n    public static void main(String[] args) {\n        int codigo = 2;\n        String faixa = switch (codigo) {\n            case 1 -> \"um\";\n            case 2, 3 -> \"poucos\";\n            case 4, 5, 6 -> \"seis\";\n            default -> \"muitos\";\n        };\n        System.out.println(faixa + \"/\" + (codigo * 10));\n    }\n}",
+      "saidaEsperada": "poucos/20",
+      "opcoes": [
+        { "id": "A", "texto": "um/20" },
+        { "id": "B", "texto": "poucos/20" },
+        { "id": "C", "texto": "poucos/2" },
+        { "id": "D", "texto": "muitos/20" }
+      ],
+      "respostaCorreta": "B",
+      "dicas": [
+        "Vários valores podem dividir o mesmo rótulo.",
+        "codigo = 2 cai em case 2, 3.",
+        "O segundo trecho multiplica codigo por 10."
+      ],
+      "explicacao": "O valor 2 casa com case 2, 3 e devolve poucos. codigo * 10 é 20, então a saída é poucos/20.",
+      "erroComum": "Imprimir o valor cru (2) em vez do resultado da multiplicação.",
+      "conceitos": ["switch expression", "rótulos múltiplos", "default"]
+    },
+    {
+      "codigo": "N2-M09-011",
+      "tipo": "LACUNA",
+      "dificuldade": 3,
+      "enunciado": "Complete o case para que o programa imprima fim.",
+      "codigoFonte": "public class Main {\n    public static void main(String[] args) {\n        Dia d = Dia.SABADO;\n        System.out.println(switch (d) {\n            case SEGUNDA -> \"inicio\";\n            ___ -> \"fim\";\n        });\n    }\n}\nenum Dia { SEGUNDA, SABADO }",
+      "saidaEsperada": "fim",
+      "opcoes": [
+        { "id": "A", "texto": "case SABADO" },
+        { "id": "B", "texto": "case SEGUNDA" },
+        { "id": "C", "texto": "case TERCA" },
+        { "id": "D", "texto": "fim" }
+      ],
+      "respostaCorreta": "A",
+      "dicas": [
+        "No switch de enum os rótulos são os nomes das constantes.",
+        "O valor escolhido é SABADO.",
+        "SEGUNDA já foi usado e não existe constante chamada fim."
+      ],
+      "explicacao": "d vale SABADO e o rótulo case SABADO devolve fim. SEGUNDA repetiria o rótulo, TERCA não é constante e fim não traz a palavra case: só case SABADO compila e imprime fim.",
+      "erroComum": "Escrever a string do caso (fim) em vez da constante do enum.",
+      "conceitos": ["enum", "switch expression", "rótulos"]
+    },
+    {
+      "codigo": "N2-M09-012",
+      "tipo": "ACHE_O_BUG",
+      "dificuldade": 4,
+      "enunciado": "O programa deveria imprimir grande:42, mas imprime pequeno:42. Em qual linha está o erro?",
+      "codigoFonte": "public class Main {\n    public static void main(String[] args) {\n        Object valor = 42;\n        if (valor instanceof Integer n && n < 10) {\n            System.out.println(\"grande:\" + n);\n        } else if (valor instanceof Integer n) {\n            System.out.println(\"pequeno:\" + n);\n        } else {\n            System.out.println(\"outro\");\n        }\n    }\n}",
+      "codigoCorrigido": "public class Main {\n    public static void main(String[] args) {\n        Object valor = 42;\n        if (valor instanceof Integer n && n > 10) {\n            System.out.println(\"grande:\" + n);\n        } else if (valor instanceof Integer n) {\n            System.out.println(\"pequeno:\" + n);\n        } else {\n            System.out.println(\"outro\");\n        }\n    }\n}",
+      "linhaDoBug": 4,
+      "saidaEsperada": "grande:42",
+      "opcoes": [
+        { "id": "A", "texto": "Linha 6" },
+        { "id": "B", "texto": "Linha 4" },
+        { "id": "C", "texto": "Linha 1" },
+        { "id": "D", "texto": "Linha 10" }
+      ],
+      "respostaCorreta": "B",
+      "dicas": [
+        "A guarda do padrão decide se o ramo entra.",
+        "42 é maior que 10, não menor.",
+        "A comparação invertida manda 42 para o else if."
+      ],
+      "explicacao": "A condição n < 10 é falsa para 42, então o primeiro ramo não executa e o programa cai no else if, imprimindo pequeno:42. Com n > 10 o primeiro ramo roda e a saída é grande:42.",
+      "erroComum": "Culpar o else if, que só recebe quem escapou do primeiro ramo.",
+      "conceitos": ["pattern matching", "guarda", "operador relacional"]
+    },
+    {
+      "codigo": "N2-M09-013",
+      "tipo": "ORDENAR_LINHAS",
+      "dificuldade": 4,
+      "enunciado": "Coloque as linhas na ordem certa para o programa imprimir venceu:3/3.",
+      "codigoFonte": "public class Main {\n    public static void main(String[] args) {\n        //__LINHAS__\n    }\n}\nenum Time { VITORIA, DERROTA, EMPATE }\nrecord Resultado(Time time, int gols) {}",
+      "linhas": [
+        "        int pontos = texto.startsWith(\"venceu\") ? 3 : 1;",
+        "        String texto = switch (r.time()) { case VITORIA -> \"venceu:\" + gols; case DERROTA -> \"perdeu\"; default -> \"empatou\"; };",
+        "        var gols = r.gols();",
+        "        System.out.println(texto + \"/\" + pontos);",
+        "        Resultado r = new Resultado(Time.VITORIA, 3);"
+      ],
+      "ordemCorreta": [4, 2, 1, 0, 3],
+      "saidaEsperada": "venceu:3/3",
+      "dicas": [
+        "r precisa existir antes de qualquer chamada dele.",
+        "gols vem do record; texto usa gols; pontos usa texto.",
+        "Ordem: criar, ler gols, montar texto, calcular pontos e imprimir."
+      ],
+      "explicacao": "Criar o resultado (VITORIA, 3), gols = 3, o switch monta venceu:3, o texto começa com venceu e dá 3 pontos. Qualquer par vizinho trocado quebra a compilação (uso antes de declarar).",
+      "conceitos": ["enum", "record", "switch expression", "encadeamento"]
+    },
+    {
+      "codigo": "N2-M09-014",
+      "tipo": "SAIDA_DO_CODIGO",
+      "dificuldade": 5,
+      "enunciado": "O que o programa imprime?",
+      "codigoFonte": "public class Main {\n    public static void main(String[] args) {\n        Object[] valores = { 42, \"java\", 3.5 };\n        StringBuilder sb = new StringBuilder();\n        for (Object v : valores) {\n            sb.append(switch (v) {\n                case Integer i when i > 10 -> \"G\" + i;\n                case Integer i -> \"P\" + i;\n                case String s -> \"T\" + s;\n                default -> \"?\";\n            }).append(\" \");\n        }\n        System.out.println(sb.toString().trim());\n    }\n}",
+      "saidaEsperada": "G42 Tjava ?",
+      "opcoes": [
+        { "id": "A", "texto": "P42 Tjava ?" },
+        { "id": "B", "texto": "G42 java ?" },
+        { "id": "C", "texto": "42 java 3.5" },
+        { "id": "D", "texto": "G42 Tjava ?" }
+      ],
+      "respostaCorreta": "D",
+      "dicas": [
+        "42 é Integer e maior que 10: vale a primeira guarda.",
+        "\"java\" casa com case String e ganha o prefixo T.",
+        "3.5 é Double: cai no default."
+      ],
+      "explicacao": "O switch com pattern matching: 42 é Integer com i > 10 (G42), \"java\" é String (Tjava) e 3.5 cai no default (?). Com os espaços e o trim, a saída é G42 Tjava ?.",
+      "erroComum": "Responder A, esquecendo a guarda when que classifica 42 como grande.",
+      "conceitos": ["pattern matching", "switch", "guarda when"]
+    }
+  ]
+}
