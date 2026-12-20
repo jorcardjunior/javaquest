@@ -1,0 +1,333 @@
+{
+  "modulo": "N2-M11",
+  "nivel": 2,
+  "titulo": "Problemas de entrevista júnior",
+  "descricao": "two sum, palíndromo, fizzbuzz, fibonacci, kadane, busca binária, product except self",
+  "exercicios": [
+    {
+      "codigo": "N2-M11-001",
+      "tipo": "MULTIPLA_ESCOLHA",
+      "dificuldade": 1,
+      "enunciado": "No problema Two Sum, o que o algoritmo deve encontrar?",
+      "opcoes": [
+        { "id": "A", "texto": "Dois números cuja soma é igual ao alvo, e devolver os índices" },
+        { "id": "B", "texto": "O maior número do array" },
+        { "id": "C", "texto": "A média de todos os números" },
+        { "id": "D", "texto": "O número mais próximo do alvo" }
+      ],
+      "respostaCorreta": "A",
+      "dicas": [
+        "O problema fala em soma igual a um alvo.",
+        "São dois elementos diferentes (índices distintos).",
+        "A resposta esperada é a posição dos dois valores."
+      ],
+      "explicacao": "Two Sum procura dois elementos distintos cuja soma vale o alvo e devolve os índices desse par, por exemplo 0 e 1 para 2 + 7 = 9.",
+      "erroComum": "Confundir com a busca do maior valor.",
+      "conceitos": ["two sum", "índices", "laços aninhados"]
+    },
+    {
+      "codigo": "N2-M11-002",
+      "tipo": "SAIDA_DO_CODIGO",
+      "dificuldade": 1,
+      "enunciado": "O que o programa imprime?",
+      "codigoFonte": "public class Main {\n    public static void main(String[] args) {\n        String s = \"java\";\n        String r = \"\";\n        for (int i = s.length() - 1; i >= 0; i--) {\n            r = r + s.charAt(i);\n        }\n        System.out.println(r);\n    }\n}",
+      "saidaEsperada": "avaj",
+      "opcoes": [
+        { "id": "A", "texto": "java" },
+        { "id": "B", "texto": "avaj" },
+        { "id": "C", "texto": "j" },
+        { "id": "D", "texto": "ajva" }
+      ],
+      "respostaCorreta": "B",
+      "dicas": [
+        "O laço começa no último índice (3) e vai até 0.",
+        "Cada letra é acrescentada no fim de r.",
+        "A ordem das letras sai trocada."
+      ],
+      "explicacao": "O laço percorre a string de trás para frente (a, v, a, j) e monta avaj.",
+      "erroComum": "Imprimir a palavra original ou só a primeira letra do fim.",
+      "conceitos": ["string", "laço reverso", "charAt"]
+    },
+    {
+      "codigo": "N2-M11-003",
+      "tipo": "LACUNA",
+      "dificuldade": 1,
+      "enunciado": "Complete a comparação para que o programa imprima false (confirmando que \"java\" não é palíndromo).",
+      "codigoFonte": "public class Main {\n    public static void main(String[] args) {\n        String s = \"java\";\n        boolean ok = true;\n        for (int i = 0; i < s.length() / 2; i++) {\n            if (s.charAt(i) != s.charAt(___)) {\n                ok = false;\n            }\n        }\n        System.out.println(ok);\n    }\n}",
+      "saidaEsperada": "false",
+      "opcoes": [
+        { "id": "A", "texto": "s.length() - 1 - i" },
+        { "id": "B", "texto": "i" },
+        { "id": "C", "texto": "s.length()" },
+        { "id": "D", "texto": "i - 1" }
+      ],
+      "respostaCorreta": "A",
+      "dicas": [
+        "No palíndromo a letra da esquerda casa com a da direita.",
+        "O espelho do índice i em uma string é length - 1 - i.",
+        "Comparar a letra consigo mesma nunca falha."
+      ],
+      "explicacao": "O espelho de i é s.length() - 1 - i: para \"java\", j != a e o ok vira false. Comparar com i nunca falha, s.length() e i - 1 estouram o índice.",
+      "erroComum": "Usar i de novo, comparando a letra consigo mesma.",
+      "conceitos": ["palíndromo", "espelho do índice", "charAt"]
+    },
+    {
+      "codigo": "N2-M11-004",
+      "tipo": "SAIDA_DO_CODIGO",
+      "dificuldade": 2,
+      "enunciado": "O que o programa imprime?",
+      "codigoFonte": "public class Main {\n    public static void main(String[] args) {\n        int[] nums = { 2, 7, 11, 15 };\n        int alvo = 9;\n        String res = \"nada\";\n        for (int i = 0; i < nums.length; i++) {\n            for (int j = i + 1; j < nums.length; j++) {\n                if (nums[i] + nums[j] == alvo) {\n                    res = i + \"/\" + j;\n                    break;\n                }\n            }\n        }\n        System.out.println(res);\n    }\n}",
+      "saidaEsperada": "0/1",
+      "opcoes": [
+        { "id": "A", "texto": "1/0" },
+        { "id": "B", "texto": "0/1" },
+        { "id": "C", "texto": "9" },
+        { "id": "D", "texto": "nada" }
+      ],
+      "respostaCorreta": "B",
+      "dicas": [
+        "O par 2 + 7 vale 9.",
+        "2 está no índice 0 e 7 no índice 1.",
+        "res monta i + \"/\" + j."
+      ],
+      "explicacao": "nums[0] + nums[1] = 9: o laço monta 0/1 e o break para a busca.",
+      "erroComum": "Imprimir a soma (9) ou os índices invertidos.",
+      "conceitos": ["two sum", "índices", "laços aninhados"]
+    },
+    {
+      "codigo": "N2-M11-005",
+      "tipo": "ACHE_O_BUG",
+      "dificuldade": 2,
+      "enunciado": "O programa deveria imprimir FizzBuzz, mas imprime só Fizz seguido de linha vazia. Em qual linha está o erro?",
+      "codigoFonte": "public class Main {\n    public static void main(String[] args) {\n        int n = 15;\n        if (n % 3 == 0) {\n            System.out.print(\"Fizz\");\n        }\n        if (n % 6 == 0) {\n            System.out.println(\"Buzz\");\n        } else {\n            System.out.println();\n        }\n    }\n}",
+      "codigoCorrigido": "public class Main {\n    public static void main(String[] args) {\n        int n = 15;\n        if (n % 3 == 0) {\n            System.out.print(\"Fizz\");\n        }\n        if (n % 5 == 0) {\n            System.out.println(\"Buzz\");\n        } else {\n            System.out.println();\n        }\n    }\n}",
+      "linhaDoBug": 7,
+      "saidaEsperada": "FizzBuzz",
+      "opcoes": [
+        { "id": "A", "texto": "Linha 6" },
+        { "id": "B", "texto": "Linha 11" },
+        { "id": "C", "texto": "Linha 4" },
+        { "id": "D", "texto": "Linha 7" }
+      ],
+      "respostaCorreta": "D",
+      "dicas": [
+        "FizzBuzz aparece quando o número é múltiplo de 3 e de 5.",
+        "15 é múltiplo de 5, mas não de 6.",
+        "A condição da linha 7 decide se o Buzz entra."
+      ],
+      "explicacao": "A linha 7 testa n % 6 == 0: 15 não é múltiplo de 6, então o Buzz não é impresso e o else só pula a linha. Com n % 5 == 0 o 15 casa e a saída é FizzBuzz.",
+      "erroComum": "Culpar o if do Fizz, que está certo.",
+      "conceitos": ["fizzbuzz", "módulo", "condição"]
+    },
+    {
+      "codigo": "N2-M11-006",
+      "tipo": "ORDENAR_LINHAS",
+      "dificuldade": 3,
+      "enunciado": "Coloque as linhas na ordem certa para o programa imprimir 9.",
+      "codigoFonte": "public class Main {\n    public static void main(String[] args) {\n        //__LINHAS__\n    }\n    static final int LIMITE = 100;\n}",
+      "linhas": [
+        "            if (nums[i] > maior) { maior = nums[i]; }",
+        "        System.out.println(maior);",
+        "        int[] nums = { 4, 9, 2 };",
+        "        }",
+        "        int maior = nums[0];",
+        "        for (int i = 1; i < nums.length; i++) {"
+      ],
+      "ordemCorreta": [2, 4, 5, 0, 3, 1],
+      "saidaEsperada": "9",
+      "dicas": [
+        "nums precisa existir antes de qualquer leitura.",
+        "maior vem de nums; o for usa nums; o if usa maior.",
+        "Ordem: criar, guardar o primeiro, percorrer, comparar, fechar e imprimir."
+      ],
+      "explicacao": "Criar {4, 9, 2}, maior = 4, o laço percorre o resto e o if deixa maior = 9. Qualquer par vizinho trocado quebra a compilação (uso antes de declarar ou chave desalinhada).",
+      "conceitos": ["busca do maior", "laço", "ordem de execução"]
+    },
+    {
+      "codigo": "N2-M11-007",
+      "tipo": "SAIDA_DO_CODIGO",
+      "dificuldade": 2,
+      "enunciado": "O que o programa imprime?",
+      "codigoFonte": "public class Main {\n    public static void main(String[] args) {\n        int a = 0, b = 1;\n        for (int i = 0; i < 6; i++) {\n            int t = a + b;\n            a = b;\n            b = t;\n        }\n        System.out.println(a);\n    }\n}",
+      "saidaEsperada": "8",
+      "opcoes": [
+        { "id": "A", "texto": "5" },
+        { "id": "B", "texto": "8" },
+        { "id": "C", "texto": "13" },
+        { "id": "D", "texto": "21" }
+      ],
+      "respostaCorreta": "B",
+      "dicas": [
+        "a e b andam juntos: 0, 1, 1, 2, 3, 5, 8.",
+        "O laço roda 6 vezes.",
+        "No fim a guarda o valor antigo de b."
+      ],
+      "explicacao": "A cada volta a e b avançam uma posição na sequência de Fibonacci. Depois de 6 voltas a vale 8 (e b vale 13).",
+      "erroComum": "Imprimir b (13) em vez de a.",
+      "conceitos": ["fibonacci", "laço", "troca de variáveis"]
+    },
+    {
+      "codigo": "N2-M11-008",
+      "tipo": "ACHE_O_BUG",
+      "dificuldade": 3,
+      "enunciado": "O programa deveria imprimir 3 (quantidade de letras \"a\" em banana), mas termina com StringIndexOutOfBoundsException. Em qual linha está o erro?",
+      "codigoFonte": "public class Main {\n    public static void main(String[] args) {\n        String s = \"banana\";\n        int cont = 0;\n        for (int i = 0; i < s.length(); i++) {\n            if (s.charAt(i + 1) == 'a') {\n                cont++;\n            }\n        }\n        System.out.println(cont);\n    }\n}",
+      "codigoCorrigido": "public class Main {\n    public static void main(String[] args) {\n        String s = \"banana\";\n        int cont = 0;\n        for (int i = 0; i < s.length(); i++) {\n            if (s.charAt(i) == 'a') {\n                cont++;\n            }\n        }\n        System.out.println(cont);\n    }\n}",
+      "linhaDoBug": 6,
+      "saidaEsperada": "3",
+      "opcoes": [
+        { "id": "A", "texto": "Linha 4" },
+        { "id": "B", "texto": "Linha 8" },
+        { "id": "C", "texto": "Linha 1" },
+        { "id": "D", "texto": "Linha 6" }
+      ],
+      "respostaCorreta": "D",
+      "dicas": [
+        "A string tem 6 letras: índices 0 a 5.",
+        "i + 1 chega a 6, que não existe.",
+        "O acesso à string está na linha 6."
+      ],
+      "explicacao": "Quando i = 5, charAt(i + 1) acessa a posição 6 de uma string de tamanho 6: exceção na linha 6. Com charAt(i) as três letras 'a' são contadas.",
+      "erroComum": "Culpar o laço da linha 5, que está dentro dos limites.",
+      "conceitos": ["charAt", "índice da string", "off-by-one"]
+    },
+    {
+      "codigo": "N2-M11-009",
+      "tipo": "VERDADEIRO_FALSO",
+      "dificuldade": 2,
+      "enunciado": "Duas palavras são anagramas quando têm exatamente as mesmas letras com as mesmas frequências.",
+      "opcoes": [
+        { "id": "V", "texto": "Verdadeiro" },
+        { "id": "F", "texto": "Falso" }
+      ],
+      "respostaCorreta": "V",
+      "dicas": [
+        "listen e silent usam as mesmas letras.",
+        "A quantidade de cada letra importa.",
+        "Só a ordem das letras pode mudar."
+      ],
+      "explicacao": "Anagrama é reorganizar as letras: mesma quantidade de cada caractere, só a ordem muda. listen e silent são anagramas.",
+      "erroComum": "Achar que só precisa ter os mesmos caracteres, sem contar as repetições.",
+      "conceitos": ["anagrama", "frequência", "strings"]
+    },
+    {
+      "codigo": "N2-M11-010",
+      "tipo": "SAIDA_DO_CODIGO",
+      "dificuldade": 3,
+      "enunciado": "O que o programa imprime? (maior soma de subarray consecutivo)",
+      "codigoFonte": "public class Main {\n    public static void main(String[] args) {\n        int[] nums = { -2, 1, -3, 4, -1, 2, 1, -5, 4 };\n        int melhor = nums[0];\n        int atual = nums[0];\n        for (int i = 1; i < nums.length; i++) {\n            atual = Math.max(nums[i], atual + nums[i]);\n            melhor = Math.max(melhor, atual);\n        }\n        System.out.println(melhor);\n    }\n}",
+      "saidaEsperada": "6",
+      "opcoes": [
+        { "id": "A", "texto": "5" },
+        { "id": "B", "texto": "7" },
+        { "id": "C", "texto": "6" },
+        { "id": "D", "texto": "9" }
+      ],
+      "respostaCorreta": "C",
+      "dicas": [
+        "O algoritmo é o de Kadane: mantém a melhor soma atual.",
+        "O melhor trecho é 4, -1, 2, 1.",
+        "4 - 1 + 2 + 1 = 6."
+      ],
+      "explicacao": "A melhor soma consecutiva é o trecho {4, -1, 2, 1} = 6. Kadane decide a cada passo começar de novo ou estender a soma anterior.",
+      "erroComum": "Somar tudo (4) ou pegar o maior elemento isolado (4).",
+      "conceitos": ["kadane", "subarray", "soma máxima"]
+    },
+    {
+      "codigo": "N2-M11-011",
+      "tipo": "LACUNA",
+      "dificuldade": 3,
+      "enunciado": "Complete o limite do laço para que o programa imprima a sequência FizzBuzz de 1 a 10.",
+      "codigoFonte": "public class Main {\n    public static void main(String[] args) {\n        StringBuilder sb = new StringBuilder();\n        for (int i = 1; i <= ___; i++) {\n            if (i % 3 == 0 && i % 5 == 0) {\n                sb.append(\"FizzBuzz \");\n            } else if (i % 3 == 0) {\n                sb.append(\"Fizz \");\n            } else if (i % 5 == 0) {\n                sb.append(\"Buzz \");\n            } else {\n                sb.append(i + \" \");\n            }\n        }\n        System.out.println(sb.toString().trim());\n    }\n}",
+      "saidaEsperada": "1 2 Fizz 4 Buzz Fizz 7 8 Fizz Buzz",
+      "opcoes": [
+        { "id": "A", "texto": "5" },
+        { "id": "B", "texto": "3" },
+        { "id": "C", "texto": "1" },
+        { "id": "D", "texto": "10" }
+      ],
+      "respostaCorreta": "D",
+      "dicas": [
+        "A sequência pedida vai até o 10.",
+        "FizzBuzz completo (15) só aparece no 15.",
+        "Os outros limites cortam a sequência antes da hora."
+      ],
+      "explicacao": "Com i até 10 a sequência é 1 2 Fizz 4 Buzz Fizz 7 8 Fizz Buzz. Com 5, 3 ou 1 o texto termina cedo demais.",
+      "erroComum": "Usar 15, que incluiria o FizzBuzz do fim.",
+      "conceitos": ["fizzbuzz", "laço", "limite"]
+    },
+    {
+      "codigo": "N2-M11-012",
+      "tipo": "ACHE_O_BUG",
+      "dificuldade": 4,
+      "enunciado": "O programa deveria imprimir 0/1 (o primeiro par), mas imprime 1/0. Em qual linha está o erro?",
+      "codigoFonte": "public class Main {\n    public static void main(String[] args) {\n        int[] nums = { 2, 7, 11, 15 };\n        int alvo = 9;\n        String res = \"nada\";\n        for (int i = 0; i < nums.length; i++) {\n            for (int j = 0; j < nums.length; j++) {\n                if (i != j && nums[i] + nums[j] == alvo) {\n                    res = i + \"/\" + j;\n                }\n            }\n        }\n        System.out.println(res);\n    }\n}",
+      "codigoCorrigido": "public class Main {\n    public static void main(String[] args) {\n        int[] nums = { 2, 7, 11, 15 };\n        int alvo = 9;\n        String res = \"nada\";\n        for (int i = 0; i < nums.length; i++) {\n            for (int j = i + 1; j < nums.length; j++) {\n                if (i != j && nums[i] + nums[j] == alvo) {\n                    res = i + \"/\" + j;\n                }\n            }\n        }\n        System.out.println(res);\n    }\n}",
+      "linhaDoBug": 7,
+      "saidaEsperada": "0/1",
+      "opcoes": [
+        { "id": "A", "texto": "Linha 6" },
+        { "id": "B", "texto": "Linha 8" },
+        { "id": "C", "texto": "Linha 3" },
+        { "id": "D", "texto": "Linha 7" }
+      ],
+      "respostaCorreta": "D",
+      "dicas": [
+        "O par (0, 1) é achado primeiro.",
+        "O laço de j também encontra o par trocado (1, 0).",
+        "res é sobrescrito: o último par encontrado vence."
+      ],
+      "explicacao": "A linha 7 inicia j em 0, então o par (1, 0) é achado depois e sobrescreve res: o resultado final é 1/0. Com j = i + 1 cada par é visto uma vez só e res fica 0/1.",
+      "erroComum": "Culpar a linha 8, que só grava o resultado.",
+      "conceitos": ["two sum", "laço interno", "duplicação de pares"]
+    },
+    {
+      "codigo": "N2-M11-013",
+      "tipo": "ORDENAR_LINHAS",
+      "dificuldade": 4,
+      "enunciado": "Coloque as linhas na ordem certa para o programa imprimir 4321.",
+      "codigoFonte": "public class Main {\n    public static void main(String[] args) {\n        //__LINHAS__\n    }\n    static String iniciais() { return \"M11\"; }\n}",
+      "linhas": [
+        "            int t = nums[i]; nums[i] = nums[j]; nums[j] = t;",
+        "        System.out.println(nums[0] + \"\" + nums[1] + nums[2] + nums[3]);",
+        "        int[] nums = { 1, 2, 3, 4 };",
+        "            i++; j--;",
+        "        int i = 0, j = nums.length - 1;",
+        "        while (i < j) {",
+        "        }"
+      ],
+      "ordemCorreta": [2, 4, 5, 0, 3, 6, 1],
+      "saidaEsperada": "4321",
+      "dicas": [
+        "nums precisa existir antes de i e j.",
+        "i e j vêm antes do while que os usa.",
+        "Ordem: criar, marcar as pontas, entrar no laço, trocar, avançar, fechar e imprimir."
+      ],
+      "explicacao": "Com dois ponteiros (0 e 3) o laço troca os extremos até cruzar: {1, 2, 3, 4} vira {4, 3, 2, 1}. Qualquer par vizinho trocado quebra a compilação ou imprime antes da hora.",
+      "conceitos": ["dois ponteiros", "inversão de array", "ordem de execução"]
+    },
+    {
+      "codigo": "N2-M11-014",
+      "tipo": "SAIDA_DO_CODIGO",
+      "dificuldade": 5,
+      "enunciado": "O que o programa imprime? (produto de todos os elementos menos o próprio)",
+      "codigoFonte": "public class Main {\n    public static void main(String[] args) {\n        int[] nums = { 1, 2, 3, 4 };\n        int n = nums.length;\n        int[] res = new int[n];\n        for (int i = 0; i < n; i++) {\n            res[i] = 1;\n        }\n        for (int i = 0; i < n; i++) {\n            for (int j = 0; j < n; j++) {\n                if (i != j) {\n                    res[i] = res[i] * nums[j];\n                }\n            }\n        }\n        System.out.println(res[0] + \",\" + res[1] + \",\" + res[2] + \",\" + res[3]);\n    }\n}",
+      "saidaEsperada": "24,12,8,6",
+      "opcoes": [
+        { "id": "A", "texto": "1,2,3,4" },
+        { "id": "B", "texto": "24,24,24,24" },
+        { "id": "C", "texto": "24,12,8,6" },
+        { "id": "D", "texto": "10,10,10,10" }
+      ],
+      "respostaCorreta": "C",
+      "dicas": [
+        "Cada posição multiplica todos os elementos, menos o próprio.",
+        "res[0] = 2 * 3 * 4 = 24.",
+        "res[3] = 1 * 2 * 3 = 6."
+      ],
+      "explicacao": "Para cada i multiplica-se todos os nums[j] com j != i: 24, 12, 8 e 6. O if (i != j) exclui o próprio elemento.",
+      "erroComum": "Multiplicar tudo sem excluir o próprio índice (B) ou imprimir o array original (A).",
+      "conceitos": ["laços aninhados", "produto", "product except self"]
+    }
+  ]
+}
