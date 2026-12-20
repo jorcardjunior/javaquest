@@ -237,4 +237,30 @@
   era redundante — mantido por segurança na rotina do launcher. Registrado para não repetir o
   diagnóstico (o erro foi transitório, não de configuração).
 
-
+- 2026-12-20 — F7 — Auditoria do doc 06 §4 executada com subagente sem contexto
+  (`docs/auditorias/N1.md`, nota ~5.9/10): 3 CRÍTICO, 18 IMPORTENTE e 33 MENOR.
+  Corrigidos **todos** os CRÍTICO e IMPORTANTE (regra do doc 06): enunciados de
+  ACHE_O_BUG com a intenção declarada (M04-008 "contar de 1 a 10", M05-007 "somar 1
+  e depois triplicar", M01-013, M07-013, M08-008), ORDENAR M08-005 redesenhado com
+  esqueleto fixo (método + main pré-escritos, marker só no main), M01-009 trocado por
+  MC de identificadores válidos, M03-012 → switch expression, M03-015 →
+  curto-circuito com efeito colateral, M06-012 → reatribuição de referência
+  (`v = new int[]{___}`), M07-007 com `new String` nas duas strings, enunciados de
+  M06-007/008 diferenciados, distratores/explicações corrigidos em M04-009, M05-009,
+  M08-009, M09-012, BOSS-001/002/003 e BOSS-007 trocado por bug de índice inicial.
+- 2026-12-20 — F7 — Tópicos obrigatórios do doc 03 que faltavam cobertos com 8 novos
+  exercícios regulares: M02-016 divisão inteira, M04-016 `continue`, M04-017 for-each,
+  M06-016 mínimo, M07-016 StringBuilder, M08-016 sobrecarga, M09-016 primos,
+  M09-017 inverter array. Total do nível: **153** (meta mínima 145). Alternativa
+  descartada: remover itens para voltar a 145 — o doc 03 diz que as metas são mínimos
+  e "mais exercícios é melhor".
+- 2026-12-20 — F7 — Faixas de dificuldade do doc 03 (±10 p.p.) exigiram rebaixar 8
+  exercícios **regulares** de d4: M03-010, M05-010, M06-009 → d1; M07-009 → d2;
+  M01-010, M02-008, M03-009, M09-009 → d3. Nenhum boss foi tocado (escadas 2×d3, 2×d4,
+  1×d5 preservadas). Resultado N1: d1 15,0% · d2 25,5% · d3 31,4% · d4 19,6% ·
+  d5 8,5% — todas dentro de ±10 p.p. Alternativa descartada: rebaixar boss (mataria a
+  dificuldade do chefe do nível).
+- 2026-12-20 — F7 — MENORs estruturais da auditoria (pares off-by-one duplicados,
+  distratores "óbvios", M02-011 com dois side-effects) ficam como pendência opcional
+  registrada em `docs/auditorias/N1.md`: o doc 06 §4 só exige a correção de CRÍTICO e
+  IMPORTANTE e nenhum MENOR pendente afeta gabarito, validador ou cobertura de tópicos.
