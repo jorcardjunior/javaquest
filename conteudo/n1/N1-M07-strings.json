@@ -233,8 +233,8 @@
       "tipo": "ACHE_O_BUG",
       "dificuldade": 2,
       "enunciado": "O programa imprime diferentes em vez de iguais. Em qual linha está o erro?",
-      "codigoFonte": "public class Main {\n    public static void main(String[] args) {\n        String a = \"abc\";\n        String b = new String(\"abc\");\n        if (a == b) {\n            System.out.println(\"iguais\");\n        } else {\n            System.out.println(\"diferentes\");\n        }\n    }\n}",
-      "codigoCorrigido": "public class Main {\n    public static void main(String[] args) {\n        String a = \"abc\";\n        String b = new String(\"abc\");\n        if (a.equals(b)) {\n            System.out.println(\"iguais\");\n        } else {\n            System.out.println(\"diferentes\");\n        }\n    }\n}",
+      "codigoFonte": "public class Main {\n    public static void main(String[] args) {\n        String a = new String(\"abc\");\n        String b = new String(\"abc\");\n        if (a == b) {\n            System.out.println(\"iguais\");\n        } else {\n            System.out.println(\"diferentes\");\n        }\n    }\n}",
+      "codigoCorrigido": "public class Main {\n    public static void main(String[] args) {\n        String a = new String(\"abc\");\n        String b = new String(\"abc\");\n        if (a.equals(b)) {\n            System.out.println(\"iguais\");\n        } else {\n            System.out.println(\"diferentes\");\n        }\n    }\n}",
       "linhaDoBug": 5,
       "saidaEsperada": "iguais",
       "opcoes": [
@@ -257,7 +257,7 @@
       ],
       "respostaCorreta": "C",
       "dicas": [
-        "b foi criado com new: é um objeto diferente na memória.",
+        "As duas Strings foram criadas com new: são objetos diferentes na memória.",
         "O == em objetos compara referências, não conteúdo.",
         "Como se pergunta se duas Strings têm o mesmo texto?"
       ],
@@ -313,7 +313,7 @@
     {
       "codigo": "N1-M07-009",
       "tipo": "MULTIPLA_ESCOLHA",
-      "dificuldade": 4,
+      "dificuldade": 2,
       "enunciado": "Depois de String s = \"a\"; s = s + \"b\"; o que aconteceu?",
       "opcoes": [
         {
@@ -452,7 +452,7 @@
       "codigo": "N1-M07-013",
       "tipo": "ACHE_O_BUG",
       "dificuldade": 4,
-      "enunciado": "O programa imprime 1 em vez de 2. Em qual linha está o erro?",
+      "enunciado": "O programa deve contar quantas vezes o caractere 'a' aparece em \"abca\" (2 ocorrências), mas imprime 1. Em qual linha está o erro?",
       "codigoFonte": "public class Main {\n    public static void main(String[] args) {\n        String s = \"abca\";\n        int cont = 0;\n        for (int i = 0; i < s.length(); i++) {\n            if (s.charAt(i) == 'b') {\n                cont = cont + 1;\n            }\n        }\n        System.out.println(cont);\n    }\n}",
       "codigoCorrigido": "public class Main {\n    public static void main(String[] args) {\n        String s = \"abca\";\n        int cont = 0;\n        for (int i = 0; i < s.length(); i++) {\n            if (s.charAt(i) == 'a') {\n                cont = cont + 1;\n            }\n        }\n        System.out.println(cont);\n    }\n}",
       "linhaDoBug": 6,
@@ -541,11 +541,50 @@
       "boss": true,
       "dicas": [],
       "explicacao": "A cada volta um inteiro é concatenado: s passa por \"\", \"1\", \"12\", \"123\". No fim length() = 3 e a expressão concatena 3 + \":\" + \"123\" = \"3:123\". O comprimento é da String montada, não a soma dos números.",
-      "erroComum": "Somar1 + 2 + 3 = 6 em vez de contar os caracteres da String.",
+      "erroComum": "Somar 1 + 2 + 3 = 6 em vez de contar os caracteres da String.",
       "conceitos": [
         "String",
         "concatenação com int",
         "laço"
+      ]
+    },
+    {
+      "codigo": "N1-M07-016",
+      "tipo": "SAIDA_DO_CODIGO",
+      "dificuldade": 3,
+      "enunciado": "O que o programa imprime?",
+      "codigoFonte": "public class Main {\n    public static void main(String[] args) {\n        StringBuilder sb = new StringBuilder();\n        sb.append(\"jo\");\n        sb.append(\"go\");\n        System.out.println(sb.toString());\n    }\n}",
+      "saidaEsperada": "jogo",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "jogo"
+        },
+        {
+          "id": "B",
+          "texto": "jo"
+        },
+        {
+          "id": "C",
+          "texto": "jo go"
+        },
+        {
+          "id": "D",
+          "texto": "gojo"
+        }
+      ],
+      "respostaCorreta": "A",
+      "dicas": [
+        "StringBuilder monta a String por partes.",
+        "append cola o texto no fim do que já existe.",
+        "jo + go = ?"
+      ],
+      "explicacao": "sb começa vazio; append(\"jo\") deixa \"jo\" e append(\"go\") completa \"jogo\". toString devolve a String montada.",
+      "erroComum": "Esperar que append substitua em vez de acrescentar, ou imprimir só a última parte.",
+      "conceitos": [
+        "StringBuilder",
+        "append",
+        "concatenação"
       ]
     }
   ]

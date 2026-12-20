@@ -2,7 +2,7 @@
   "modulo": "N1-M05",
   "nivel": 1,
   "titulo": "Rastreio de código",
-  "descricao": "Dry run: prever a saída rastreando o valor das variáveis linha a linha e volta a volta",
+  "descricao": "Rastreio: prever a saída rastreando o valor das variáveis linha a linha e volta a volta",
   "exercicios": [
     {
       "codigo": "N1-M05-001",
@@ -234,7 +234,7 @@
       "codigo": "N1-M05-007",
       "tipo": "ACHE_O_BUG",
       "dificuldade": 2,
-      "enunciado": "O programa imprime 9 em vez de 6. Em qual linha está o erro?",
+      "enunciado": "O programa parte de x = 1, soma 1 e depois triplica o valor — deveria imprimir 6, mas imprime 9. Em qual linha está o erro?",
       "codigoFonte": "public class Main {\n    public static void main(String[] args) {\n        int x = 1;\n        x = x + 2;\n        x = x * 3;\n        System.out.println(x);\n    }\n}",
       "codigoCorrigido": "public class Main {\n    public static void main(String[] args) {\n        int x = 1;\n        x = x + 1;\n        x = x * 3;\n        System.out.println(x);\n    }\n}",
       "linhaDoBug": 4,
@@ -342,7 +342,7 @@
         "5 + 1 = 6, e a atribuição sobrescreve o incremento que houve no meio."
       ],
       "explicacao": "x++ avalia para 5 (o incremento para 6 acontece em seguida); 5 + 1 = 6; por fim x = 6 sobrescreve o 6 do incremento — o resultado é 6. O pós-fixo só devolve o valor antigo quando é usado como expressão.",
-      "erroComum": "Esperar 7 (somando o incremento) ou 6 achando que o ++ \"sobrevive\" à atribuição.",
+      "erroComum": "Esperar 7 (somar o incremento de volta) ou 5 (achar que a atribuição final não acontece).",
       "conceitos": [
         "pós-fixo",
         "ordem de avaliação",
@@ -352,7 +352,7 @@
     {
       "codigo": "N1-M05-010",
       "tipo": "VERDADEIRO_FALSO",
-      "dificuldade": 4,
+      "dificuldade": 1,
       "enunciado": "Em um método sem threads, as instruções de um mesmo bloco executam na ordem escrita, então rastrear o programa linha a linha, de cima para baixo, reflete o que o computador faz.",
       "opcoes": [
         {

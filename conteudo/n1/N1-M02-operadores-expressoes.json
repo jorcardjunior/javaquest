@@ -273,7 +273,7 @@
     {
       "codigo": "N1-M02-008",
       "tipo": "ACHE_O_BUG",
-      "dificuldade": 4,
+      "dificuldade": 3,
       "enunciado": "O programa não compila. Em qual linha está o erro?",
       "codigoFonte": "public class Main {\n    public static void main(String[] args) {\n        int x = 5;\n        if (x = 10) {\n            System.out.println(\"igual\");\n        } else {\n            System.out.println(\"diferente\");\n        }\n    }\n}",
       "codigoCorrigido": "public class Main {\n    public static void main(String[] args) {\n        int x = 5;\n        if (x == 10) {\n            System.out.println(\"igual\");\n        } else {\n            System.out.println(\"diferente\");\n        }\n    }\n}",
@@ -314,7 +314,7 @@
     {
       "codigo": "N1-M02-009",
       "tipo": "VERDADEIRO_FALSO",
-      "dificuldade": 3,
+      "dificuldade": 2,
       "enunciado": "Em Java, o operador && avalia o segundo operando mesmo quando o primeiro é falso.",
       "opcoes": [
         {
@@ -548,6 +548,45 @@
         "curto-circuito",
         "divisão por zero",
         "operadores lógicos"
+      ]
+    },
+    {
+      "codigo": "N1-M02-016",
+      "tipo": "SAIDA_DO_CODIGO",
+      "dificuldade": 1,
+      "enunciado": "O que o programa imprime?",
+      "codigoFonte": "public class Main {\n    public static void main(String[] args) {\n        System.out.println(7 / 2);\n    }\n}",
+      "saidaEsperada": "3",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "3.5"
+        },
+        {
+          "id": "B",
+          "texto": "3"
+        },
+        {
+          "id": "C",
+          "texto": "1"
+        },
+        {
+          "id": "D",
+          "texto": "4"
+        }
+      ],
+      "respostaCorreta": "B",
+      "dicas": [
+        "Divisão entre dois inteiros é divisão inteira em Java.",
+        "O resto é descartado, não arredondado.",
+        "7 = 2 × 3 + 1: quanto sobra?"
+      ],
+      "explicacao": "7 / 2 é divisão entre inteiros: o resultado é 3 (a parte inteira de 3.5) e o resto 1 é descartado. Para 3.5 seria preciso usar double, como 7.0 / 2.",
+      "erroComum": "Esperar 3.5 por causa da conta exata.",
+      "conceitos": [
+        "divisão inteira",
+        "resto",
+        "tipos"
       ]
     }
   ]

@@ -164,35 +164,29 @@
       "codigo": "N1-M08-005",
       "tipo": "ORDENAR_LINHAS",
       "dificuldade": 3,
-      "enunciado": "Coloque as linhas na ordem certa para o programa imprimir 10.",
-      "codigoFonte": "public class Main {\n        //__LINHAS__\n}",
+      "enunciado": "Coloque as linhas na ordem certa para o programa imprimir 9.",
+      "codigoFonte": "public class Main {\n    static int dobro(int x) {\n        return x * 2;\n    }\n    public static void main(String[] args) {\n        //__LINHAS__\n    }\n}",
       "linhas": [
-        "    public static void main(String[] args) {",
-        "        System.out.println(dobro(5));",
-        "    }",
-        "    static int dobro(int x) {",
-        "        return x * 2;",
-        "    }"
+        "        r = r + 1;",
+        "        System.out.println(r);",
+        "        int r = dobro(4);"
       ],
       "ordemCorreta": [
-        3,
-        4,
-        5,
+        2,
         0,
-        1,
-        2
+        1
       ],
-      "saidaEsperada": "10",
+      "saidaEsperada": "9",
       "dicas": [
-        "O método dobro precisa estar declarado antes de ser chamado — e completo (abra e feche).",
-        "O corpo do método fica entre as chaves da declaração.",
-        "Depois dos métodos, vem o main com a chamada e o fechamento da classe."
+        "O compilador exige que r exista antes de ser usada pela primeira vez.",
+        "dobro(4) vale 8 — o método já está pronto no esqueleto.",
+        "Pense em três passos: obter o dobro, ajustar o valor e só então mostrar na tela."
       ],
-      "explicacao": "A ordem é: abrir dobro, devolver x * 2, fechar dobro, abrir main, chamar dobro(5) imprimindo 10 e fechar. Qualquer troca de vizinhos quebra a sintaxe (return fora de método, chamada antes da declaração ou chaves trocadas).",
+      "explicacao": "A ordem é: int r = dobro(4) (r = 8), r = r + 1 (r = 9) e só então System.out.println(r). Reordenar quebra a regra de declaração antes do uso ou imprime 8, antes do incremento.",
       "conceitos": [
         "método",
-        "estrutura da classe",
-        "ordem de declaração"
+        "ordem de execução",
+        "variável local"
       ]
     },
     {
@@ -279,7 +273,7 @@
       "codigo": "N1-M08-008",
       "tipo": "ACHE_O_BUG",
       "dificuldade": 3,
-      "enunciado": "O programa imprime -6 em vez de 6. Em qual linha está o erro?",
+      "enunciado": "O método subtrai(a, b) deve devolver a - b, mas o programa imprime -6 em vez de 6. Em qual linha está o erro?",
       "codigoFonte": "public class Main {\n    static int subtrai(int a, int b) {\n        return a - b;\n    }\n    public static void main(String[] args) {\n        System.out.println(subtrai(4, 10));\n    }\n}",
       "codigoCorrigido": "public class Main {\n    static int subtrai(int a, int b) {\n        return a - b;\n    }\n    public static void main(String[] args) {\n        System.out.println(subtrai(10, 4));\n    }\n}",
       "linhaDoBug": 6,
@@ -332,7 +326,7 @@
         },
         {
           "id": "C",
-          "texto": "o compilador insere um return com o valor padrão do tipo"
+          "texto": "devolve o último valor calculado no corpo"
         },
         {
           "id": "D",
@@ -556,6 +550,43 @@
         "método",
         "laço",
         "acumulador multiplicativo"
+      ]
+    },
+    {
+      "codigo": "N1-M08-016",
+      "tipo": "MULTIPLA_ESCOLHA",
+      "dificuldade": 3,
+      "enunciado": "Em Java, o que permite ter dois métodos chamados soma no mesmo programa?",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "usar o mesmo nome mudando só o tipo de retorno"
+        },
+        {
+          "id": "B",
+          "texto": "renomear um deles terminando em _2"
+        },
+        {
+          "id": "C",
+          "texto": "ter o mesmo nome com parâmetros de quantidade ou tipo diferente"
+        },
+        {
+          "id": "D",
+          "texto": "declarar um como static e outro não"
+        }
+      ],
+      "respostaCorreta": "C",
+      "dicas": [
+        "Sobrecarga é ter métodos com o mesmo nome.",
+        "O compilador precisa distinguir qual deles chamar.",
+        "O que muda entre uma chamada e outra?"
+      ],
+      "explicacao": "A sobrecarga usa o mesmo nome com listas de parâmetros diferentes (quantidade ou tipo): soma(int, int) e soma(double, double) convivem. Mudar só o return não cria sobrecarga e não compila.",
+      "erroComum": "Achar que return diferente é suficiente, ou que sobrecarga precisa de herança.",
+      "conceitos": [
+        "sobrecarga",
+        "assinatura",
+        "métodos"
       ]
     }
   ]

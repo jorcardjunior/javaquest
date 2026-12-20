@@ -299,49 +299,45 @@
     },
     {
       "codigo": "N1-M01-009",
-      "tipo": "ACHE_O_BUG",
-      "dificuldade": 4,
-      "enunciado": "O programa deveria imprimir true (as duas palavras têm o mesmo conteúdo), mas imprime false. Em qual linha está o erro?",
-      "codigoFonte": "public class Main {\n    public static void main(String[] args) {\n        String a = new String(\"java\");\n        String b = new String(\"java\");\n        System.out.println(a == b);\n    }\n}",
-      "codigoCorrigido": "public class Main {\n    public static void main(String[] args) {\n        String a = new String(\"java\");\n        String b = new String(\"java\");\n        System.out.println(a.equals(b));\n    }\n}",
-      "linhaDoBug": 5,
-      "saidaEsperada": "true",
+      "tipo": "MULTIPLA_ESCOLHA",
+      "dificuldade": 2,
+      "enunciado": "Qual dos nomes abaixo é um identificador válido em Java?",
       "opcoes": [
         {
           "id": "A",
-          "texto": "Linha 3"
+          "texto": "2preco"
         },
         {
           "id": "B",
-          "texto": "Linha 4"
+          "texto": "class"
         },
         {
           "id": "C",
-          "texto": "Linha 5"
+          "texto": "valor_total"
         },
         {
           "id": "D",
-          "texto": "Linha 6"
+          "texto": "meu valor"
         }
       ],
       "respostaCorreta": "C",
       "dicas": [
-        "O que o operador == compara quando os dois lados são objetos?",
-        "String é um objeto, não um tipo primitivo.",
-        "Existe um método que compara o texto caractere a caractere."
+        "Identificadores seguem regras de nome do Java, não é gosto pessoal.",
+        "Palavras-chave da linguagem estão reservadas.",
+        "Dígito no começo ou espaço no meio reprovam no compilador."
       ],
-      "explicacao": "O operador == compara referências: se os dois lados apontam para o mesmo objeto. new String cria objetos distintos, mesmo com o mesmo conteúdo, então == imprime false. O método equals compara o conteúdo e imprime true.",
-      "erroComum": "Usar == em String achando que ele compara o texto.",
+      "explicacao": "valor_total começa com letra e usa só letra, dígito e sublinhado. 2preco começa com dígito, class é palavra-chave e meu valor tem espaço — os três são rejeitados pelo compilador.",
+      "erroComum": "Achar que nome com espaço ou número no começo é só questão de estilo.",
       "conceitos": [
-        "String",
-        "== x equals",
-        "referências"
+        "identificadores",
+        "palavras-chave",
+        "regras de nomes"
       ]
     },
     {
       "codigo": "N1-M01-010",
       "tipo": "SAIDA_DO_CODIGO",
-      "dificuldade": 4,
+      "dificuldade": 3,
       "enunciado": "O que o programa imprime?",
       "codigoFonte": "public class Main {\n    public static void main(String[] args) {\n        System.out.println(1 + 2 + \"3\");\n    }\n}",
       "saidaEsperada": "33",
@@ -370,7 +366,7 @@
         "Enquanto os dois lados forem inteiros é soma; quando um vira texto, vira concatenação."
       ],
       "explicacao": "Da esquerda para a direita: 1 + 2 acontece primeiro como soma e vira 3; depois 3 encontra o texto \"3\" e a operação vira concatenação, resultando em \"33\". Se o texto viesse antes, tudo seria concatenado e o resultado seria \"123\".",
-      "erroComum": "Tratar a expressão toda como soma (63) ou toda como texto (\"123\").",
+      "erroComum": "Esperar 123 (concatenar tudo desde o primeiro número) ou 3 (somar tudo).",
       "conceitos": [
         "concatenação",
         "ordem de avaliação",
@@ -453,7 +449,7 @@
       "tipo": "ACHE_O_BUG",
       "dificuldade": 4,
       "boss": true,
-      "enunciado": "O programa deveria imprimir 9.5 (metade de 19), mas imprime 9.0. Em qual linha está o erro?",
+      "enunciado": "O programa deve arredondar o preço para int e dividir por 2 com precisão decimal — deveria imprimir 9.5, mas imprime 9.0. Em qual linha está o erro?",
       "codigoFonte": "public class Main {\n    public static void main(String[] args) {\n        double preco = 19.9;\n        int inteiro = (int) preco;\n        double desconto = inteiro / 2;\n        System.out.println(desconto);\n    }\n}",
       "codigoCorrigido": "public class Main {\n    public static void main(String[] args) {\n        double preco = 19.9;\n        int inteiro = (int) preco;\n        double desconto = inteiro / 2.0;\n        System.out.println(desconto);\n    }\n}",
       "linhaDoBug": 5,

@@ -275,7 +275,7 @@
       "codigo": "N1-M04-008",
       "tipo": "ACHE_O_BUG",
       "dificuldade": 3,
-      "enunciado": "O programa imprime 9 em vez de 10. Em qual linha está o erro?",
+      "enunciado": "O programa deve contar de 1 a 10 (10 voltas), mas imprime 9. Em qual linha está o erro?",
       "codigoFonte": "public class Main {\n    public static void main(String[] args) {\n        int cont = 0;\n        int i = 1;\n        while (i < 10) {\n            cont = cont + 1;\n            i = i + 1;\n        }\n        System.out.println(cont);\n    }\n}",
       "codigoCorrigido": "public class Main {\n    public static void main(String[] args) {\n        int cont = 0;\n        int i = 1;\n        while (i <= 10) {\n            cont = cont + 1;\n            i = i + 1;\n        }\n        System.out.println(cont);\n    }\n}",
       "linhaDoBug": 5,
@@ -315,7 +315,7 @@
     {
       "codigo": "N1-M04-009",
       "tipo": "MULTIPLA_ESCOLHA",
-      "dificuldade": 4,
+      "dificuldade": 3,
       "enunciado": "No for clássico do Java, com inicialização, condição e incremento separados por ponto e vírgula, o que a linguagem permite?",
       "opcoes": [
         {
@@ -332,14 +332,14 @@
         },
         {
           "id": "D",
-          "texto": "omitir qualquer uma das três — for(;;) é válido e vira laço infinito"
+          "texto": "qualquer uma das três partes"
         }
       ],
       "respostaCorreta": "D",
       "dicas": [
         "Pense no que o compilador aceita como cabeçalho do for.",
         "Um laço infinito precisa de uma forma de sair (break).",
-        "As três partes são opcionais em Java; a condição ausente é tratada como sempre verdadeira."
+        "Como você escreveria um for sem condição em Java?"
       ],
       "explicacao": "Em Java todas as partes do for são opcionais: for(;;) compila e representa um laço infinito, que só sai por break ou por retornar da rotina. O compilador não exige condição nem incremento — quem precisa garantir a parada é o programa.",
       "erroComum": "Achar que a condição é obrigatória, como em outras linguagens ou pseudocódigo.",
@@ -550,6 +550,84 @@
         "while",
         "acumulador",
         "atualização não linear"
+      ]
+    },
+    {
+      "codigo": "N1-M04-016",
+      "tipo": "SAIDA_DO_CODIGO",
+      "dificuldade": 2,
+      "enunciado": "O que o programa imprime?",
+      "codigoFonte": "public class Main {\n    public static void main(String[] args) {\n        int soma = 0;\n        for (int i = 1; i <= 7; i++) {\n            if (i % 3 == 0) {\n                continue;\n            }\n            soma += i;\n        }\n        System.out.println(soma);\n    }\n}",
+      "saidaEsperada": "19",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "19"
+        },
+        {
+          "id": "B",
+          "texto": "28"
+        },
+        {
+          "id": "C",
+          "texto": "12"
+        },
+        {
+          "id": "D",
+          "texto": "21"
+        }
+      ],
+      "respostaCorreta": "A",
+      "dicas": [
+        "continue pula o resto da volta atual.",
+        "Quais valores de 1 a 7 são múltiplos de 3?",
+        "Some só o que sobra depois dos saltos."
+      ],
+      "explicacao": "O continue pula soma += i sempre que i % 3 == 0: os valores 3 e 6 ficam de fora. 1 + 2 + 4 + 5 + 7 = 19.",
+      "erroComum": "Somar tudo (28) ou tratar o continue como break.",
+      "conceitos": [
+        "continue",
+        "laço",
+        "módulo"
+      ]
+    },
+    {
+      "codigo": "N1-M04-017",
+      "tipo": "SAIDA_DO_CODIGO",
+      "dificuldade": 3,
+      "enunciado": "O que o programa imprime?",
+      "codigoFonte": "public class Main {\n    public static void main(String[] args) {\n        int[] v = {2, 4, 6};\n        int soma = 0;\n        for (int x : v) {\n            soma += x * 2;\n        }\n        System.out.println(soma);\n    }\n}",
+      "saidaEsperada": "24",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "12"
+        },
+        {
+          "id": "B",
+          "texto": "6"
+        },
+        {
+          "id": "C",
+          "texto": "24"
+        },
+        {
+          "id": "D",
+          "texto": "8"
+        }
+      ],
+      "respostaCorreta": "C",
+      "dicas": [
+        "O for-each percorre cada elemento, não cada índice.",
+        "x recebe 2, depois 4, depois 6.",
+        "Dobre cada elemento e some."
+      ],
+      "explicacao": "for (int x : v) visita cada elemento: x = 2, 4 e 6. Em cada volta soma += x * 2: 4 + 8 + 12 = 24.",
+      "erroComum": "Somar os elementos sem dobrar (12) ou usar o índice no lugar do valor.",
+      "conceitos": [
+        "for-each",
+        "array",
+        "acumulador"
       ]
     }
   ]

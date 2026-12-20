@@ -48,24 +48,24 @@
       "tipo": "SAIDA_DO_CODIGO",
       "dificuldade": 2,
       "enunciado": "O que o programa imprime?",
-      "codigoFonte": "public class Main {\n    public static void main(String[] args) {\n        int nota = 75;\n        if (nota >= 90) {\n            System.out.println(\"A\");\n        } else if (nota >= 70) {\n            System.out.println(\"B\");\n        } else {\n            System.out.println(\"F\");\n        }\n    }\n}",
-      "saidaEsperada": "B",
+      "codigoFonte": "public class Main {\n    public static void main(String[] args) {\n        int nota = 75;\n        if (nota >= 90) {\n            System.out.println(\"otimo\");\n        } else if (nota >= 70) {\n            System.out.println(\"bom\");\n        } else {\n            System.out.println(\"ruim\");\n        }\n    }\n}",
+      "saidaEsperada": "bom",
       "opcoes": [
         {
           "id": "A",
-          "texto": "A"
+          "texto": "otimo"
         },
         {
           "id": "B",
-          "texto": "C"
+          "texto": "regular"
         },
         {
           "id": "C",
-          "texto": "B"
+          "texto": "bom"
         },
         {
           "id": "D",
-          "texto": "F"
+          "texto": "ruim"
         }
       ],
       "respostaCorreta": "C",
@@ -74,8 +74,8 @@
         "75 não é maior ou igual a 90, então o primeiro ramo é pulado.",
         "75 é maior ou igual a 70: qual ramo fica?"
       ],
-      "explicacao": "A cadeia avalia os ramos em ordem: nota >= 90 é falso para 75, então o programa cai no else if, onde 75 >= 70 é verdadeiro e imprime B. O else final não é alcançado.",
-      "erroComum": "Esperar C ou F por olhar só o primeiro ou só o último ramo.",
+      "explicacao": "A cadeia avalia os ramos em ordem: nota >= 90 é falso para 75, então o programa cai no else if, onde 75 >= 70 é verdadeiro e imprime bom. O else final não é alcançado.",
+      "erroComum": "Esperar regular ou ruim por olhar só o primeiro ou só o último ramo.",
       "conceitos": [
         "if/else if",
         "ordem dos ramos",
@@ -320,7 +320,7 @@
     {
       "codigo": "N1-M03-009",
       "tipo": "MULTIPLA_ESCOLHA",
-      "dificuldade": 4,
+      "dificuldade": 3,
       "enunciado": "Um sistema classifica notas assim: primeira condição nota >= 70 imprime B, depois nota >= 90 imprime A, senão imprime F. Se a nota é 95, o que acontece?",
       "opcoes": [
         {
@@ -357,7 +357,7 @@
     {
       "codigo": "N1-M03-010",
       "tipo": "VERDADEIRO_FALSO",
-      "dificuldade": 4,
+      "dificuldade": 1,
       "enunciado": "Se nenhuma condição de uma cadeia if/else if for verdadeira e não houver ramo else, nenhuma instrução é executada e o programa continua normalmente a partir da linha seguinte ao bloco.",
       "opcoes": [
         {
@@ -423,36 +423,36 @@
       "codigo": "N1-M03-012",
       "tipo": "LACUNA",
       "dificuldade": 3,
-      "enunciado": "Complete a segunda parte do ternário para que o programa imprima medio quando x vale 7.",
-      "codigoFonte": "public class Main {\n    public static void main(String[] args) {\n        int x = 7;\n        String classe = x > 10 ? \"alto\" : ___;\n        System.out.println(classe);\n    }\n}",
-      "saidaEsperada": "medio",
+      "enunciado": "Complete o case para que o programa imprima dois quando n vale 2.",
+      "codigoFonte": "public class Main {\n    public static void main(String[] args) {\n        int n = 2;\n        String r = switch (n) {\n            case 1 -> \"um\";\n            case 2 -> ___;\n            default -> \"outros\";\n        };\n        System.out.println(r);\n    }\n}",
+      "saidaEsperada": "dois",
       "opcoes": [
         {
           "id": "A",
-          "texto": "\"alto\""
+          "texto": "\"um\""
         },
         {
           "id": "B",
-          "texto": "x > 5 ? \"medio\" : \"baixo\""
+          "texto": "\"dois\""
         },
         {
           "id": "C",
-          "texto": "\"baixo\""
+          "texto": "2"
         },
         {
           "id": "D",
-          "texto": "x < 5 ? \"medio\" : \"baixo\""
+          "texto": "\"outros\""
         }
       ],
       "respostaCorreta": "B",
       "boss": true,
       "dicas": [],
-      "explicacao": "Como 7 > 10 é falso, o ternário principal cai na segunda parte, que é outro ternário: 7 > 5 é verdadeiro, então vale \"medio\". Um ternário dentro do ramo falso de outro ternário é associativo à direita e pode ser encadeado.",
-      "erroComum": "Escolher só \"alto\" ou \"baixo\" e esquecer de reavaliar a condição com x = 7.",
+      "explicacao": "O switch expression direciona pelo valor de n: como n = 2, o case 2 decide o resultado. Colocar \"dois\" ali faz r receber \"dois\". \"um\" só valeria para n = 1, \"outros\" é o default e 2 não encaixa no tipo String do switch.",
+      "erroComum": "Escolher o default ou copiar o valor do case 1 sem conferir n.",
       "conceitos": [
-        "ternário aninhado",
-        "encadeamento",
-        "relacionais"
+        "switch expression",
+        "case com seta",
+        "default"
       ]
     },
     {
@@ -526,35 +526,35 @@
       "tipo": "SAIDA_DO_CODIGO",
       "dificuldade": 5,
       "enunciado": "O que o programa imprime?",
-      "codigoFonte": "public class Main {\n    public static void main(String[] args) {\n        int n = 15;\n        String r = \"\";\n        if (n % 3 == 0 && n % 5 == 0) {\n            r = \"fizzbuzz\";\n        } else if (n % 3 == 0) {\n            r = \"fizz\";\n        } else if (n % 5 == 0) {\n            r = \"buzz\";\n        } else {\n            r = String.valueOf(n);\n        }\n        System.out.println(r);\n    }\n}",
-      "saidaEsperada": "fizzbuzz",
+      "codigoFonte": "public class Main {\n    public static void main(String[] args) {\n        int a = 0;\n        int b = 5;\n        boolean r = (a++ > 0) && (b++ > 0);\n        System.out.println(r + \":\" + a + \":\" + b);\n    }\n}",
+      "saidaEsperada": "false:1:5",
       "opcoes": [
         {
           "id": "A",
-          "texto": "fizz"
+          "texto": "false:1:5"
         },
         {
           "id": "B",
-          "texto": "buzz"
+          "texto": "false:0:5"
         },
         {
           "id": "C",
-          "texto": "fizzbuzz"
+          "texto": "true:1:6"
         },
         {
           "id": "D",
-          "texto": "15"
+          "texto": "true:1:5"
         }
       ],
-      "respostaCorreta": "C",
+      "respostaCorreta": "A",
       "boss": true,
       "dicas": [],
-      "explicacao": "15 é divisível por 3 e por 5: a primeira condição usa && e é verdadeira, então o primeiro ramo executa e r recebe fizzbuzz. A ordem dos ramos importa — se fizz fosse testado antes, o resultado seria apenas fizz.",
-      "erroComum": "Escolher fizz ou buzz lembrando só de uma das divisões, ou inverter a ordem dos ramos.",
+      "explicacao": "a++ > 0 avalia com o valor antigo (0 > 0 é falso) e deixa a = 1. Como o primeiro operando do && é falso, o curto-circuito nem avalia b++, que permanece 5. r = false e a saída é false:1:5.",
+      "erroComum": "Esperar que b++ também rode (daria true:1:6) ou esquecer que o pós-fixo devolve o valor antigo.",
       "conceitos": [
-        "if/else if",
-        "operadores lógicos",
-        "módulo"
+        "curto-circuito",
+        "pós-incremento",
+        "condição composta"
       ]
     }
   ]

@@ -33,7 +33,7 @@
       "boss": true,
       "dicas": [],
       "explicacao": "O if deixa passar só os ímpares 1, 3 e 5; em cada um soma i × 2: 2 + 6 + 10 = 18. Os pares 2 e 4 são ignorados.",
-      "erroComum": "Somar i sem dobrar (1+3+5 = 9) ou dobrar a soma toda (30).",
+      "erroComum": "Somar todos os elementos sem filtrar os pares (30) ou somar os ímpares sem o dobro (15).",
       "conceitos": [
         "acumulador",
         "filtro",
@@ -44,7 +44,7 @@
       "codigo": "N1-BOSS-002",
       "tipo": "ACHE_O_BUG",
       "dificuldade": 4,
-      "enunciado": "O programa imprime recuperacao em vez de aprovado. Em qual linha está o erro?",
+      "enunciado": "Numa escola, notas de 0 a 100 são aprovadas a partir de 70. Com nota 80 o programa imprime recuperacao em vez de aprovado. Em qual linha está o erro?",
       "codigoFonte": "public class Main {\n    public static void main(String[] args) {\n        int nota = 80;\n        String situacao = nota > 80 ? \"aprovado\" : \"recuperacao\";\n        System.out.println(situacao);\n    }\n}",
       "codigoCorrigido": "public class Main {\n    public static void main(String[] args) {\n        int nota = 80;\n        String situacao = nota >= 70 ? \"aprovado\" : \"recuperacao\";\n        System.out.println(situacao);\n    }\n}",
       "linhaDoBug": 4,
@@ -82,8 +82,8 @@
       "codigo": "N1-BOSS-003",
       "tipo": "LACUNA",
       "dificuldade": 3,
-      "enunciado": "Complete o return para que o programa imprima 12 (o método devolve o triplo do argumento).",
-      "codigoFonte": "public class Main {\n    static int triplo(int x) {\n        return ___;\n    }\n    public static void main(String[] args) {\n        System.out.println(triplo(4));\n    }\n}",
+      "enunciado": "Complete o return para que o programa imprime 12.",
+      "codigoFonte": "public class Main {\n    static int calc(int x) {\n        return ___;\n    }\n    public static void main(String[] args) {\n        System.out.println(calc(4));\n    }\n}",
       "saidaEsperada": "12",
       "opcoes": [
         {
@@ -100,13 +100,13 @@
         },
         {
           "id": "D",
-          "texto": "x + x"
+          "texto": "x * 4"
         }
       ],
       "respostaCorreta": "B",
       "boss": true,
       "dicas": [],
-      "explicacao": "triplo(4) precisa devolver 12, e x * 3 dá 4 × 3 = 12. x * 2 e x + x devolvem 8; 3 * x + 1 devolve 13.",
+      "explicacao": "calc(4) precisa devolver 12, e x * 3 dá 4 × 3 = 12. x * 2 e x * 4 devolvem 8 e 16; 3 * x + 1 devolve 13.",
       "erroComum": "Escolher a opção que soma algo a mais ou dobrar em vez de triplicar.",
       "conceitos": [
         "método",
@@ -219,8 +219,8 @@
       "codigo": "N1-BOSS-007",
       "tipo": "ACHE_O_BUG",
       "dificuldade": 4,
-      "enunciado": "O programa termina com erro em tempo de execução. Em qual linha está o erro?",
-      "codigoFonte": "public class Main {\n    public static void main(String[] args) {\n        int[] v = {2, 4, 6};\n        int soma = 0;\n        for (int i = 0; i <= v.length; i++) {\n            soma += v[i];\n        }\n        System.out.println(soma);\n    }\n}",
+      "enunciado": "O programa deve somar todos os elementos do array, mas imprime 10 em vez de 12. Em qual linha está o erro?",
+      "codigoFonte": "public class Main {\n    public static void main(String[] args) {\n        int[] v = {2, 4, 6};\n        int soma = 0;\n        for (int i = 1; i < v.length; i++) {\n            soma += v[i];\n        }\n        System.out.println(soma);\n    }\n}",
       "codigoCorrigido": "public class Main {\n    public static void main(String[] args) {\n        int[] v = {2, 4, 6};\n        int soma = 0;\n        for (int i = 0; i < v.length; i++) {\n            soma += v[i];\n        }\n        System.out.println(soma);\n    }\n}",
       "linhaDoBug": 5,
       "saidaEsperada": "12",
@@ -245,8 +245,8 @@
       "respostaCorreta": "B",
       "boss": true,
       "dicas": [],
-      "explicacao": "i <= v.length deixa i chegar em 3 e v[3] não existe (os índices válidos são 0, 1 e 2), lançando ArrayIndexOutOfBoundsException. O limite correto é i < v.length, que soma 2 + 4 + 6 = 12. O erro é da linha 5.",
-      "erroComum": "Consertar o corpo do laço em vez da condição de parada.",
+      "explicacao": "O laço começa em i = 1 e pula o primeiro elemento (v[0] = 2): só soma 4 + 6 = 10. Para somar todos os elementos, i precisa começar em 0. O erro é da linha 5.",
+      "erroComum": "Consertar a soma ou a impressão em vez do ponto de partida do laço.",
       "conceitos": [
         "laço",
         "índice de array",

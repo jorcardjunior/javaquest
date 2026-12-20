@@ -236,7 +236,7 @@
       "codigo": "N1-M06-007",
       "tipo": "ACHE_O_BUG",
       "dificuldade": 2,
-      "enunciado": "O programa termina com erro em vez de imprimir 60. Em qual linha está o erro?",
+      "enunciado": "O programa termina com erro de índice em vez de imprimir 60. Em qual linha está o erro?",
       "codigoFonte": "public class Main {\n    public static void main(String[] args) {\n        int[] v = {10, 20, 30};\n        int soma = 0;\n        for (int i = 0; i <= v.length; i++) {\n            soma += v[i];\n        }\n        System.out.println(soma);\n    }\n}",
       "codigoCorrigido": "public class Main {\n    public static void main(String[] args) {\n        int[] v = {10, 20, 30};\n        int soma = 0;\n        for (int i = 0; i < v.length; i++) {\n            soma += v[i];\n        }\n        System.out.println(soma);\n    }\n}",
       "linhaDoBug": 5,
@@ -277,7 +277,7 @@
       "codigo": "N1-M06-008",
       "tipo": "ACHE_O_BUG",
       "dificuldade": 3,
-      "enunciado": "O programa termina com erro em vez de imprimir 60. Em qual linha está o erro?",
+      "enunciado": "O programa falha ao ler uma posição do array em vez de imprimir 60. Em qual linha está o erro?",
       "codigoFonte": "public class Main {\n    public static void main(String[] args) {\n        int[] v = {10, 20, 30};\n        int soma = 0;\n        for (int i = 0; i < v.length; i++) {\n            soma += v[i + 1];\n        }\n        System.out.println(soma);\n    }\n}",
       "codigoCorrigido": "public class Main {\n    public static void main(String[] args) {\n        int[] v = {10, 20, 30};\n        int soma = 0;\n        for (int i = 0; i < v.length; i++) {\n            soma += v[i];\n        }\n        System.out.println(soma);\n    }\n}",
       "linhaDoBug": 6,
@@ -317,7 +317,7 @@
     {
       "codigo": "N1-M06-009",
       "tipo": "MULTIPLA_ESCOLHA",
-      "dificuldade": 4,
+      "dificuldade": 1,
       "enunciado": "Em Java, o que a expressão new int[10] cria?",
       "opcoes": [
         {
@@ -355,7 +355,7 @@
       "codigo": "N1-M06-010",
       "tipo": "VERDADEIRO_FALSO",
       "dificuldade": 4,
-      "enunciado": "Arrays em Java são objetos: passar um array para um método passa a referência, então alterações feitas dentro do método ficam visíveis para quem chamou.",
+      "enunciado": "Arrays em Java são objetos: passar um array para um método copia a referência, então alterações feitas dentro do método ficam visíveis para quem chamou.",
       "opcoes": [
         {
           "id": "V",
@@ -420,36 +420,36 @@
       "codigo": "N1-M06-012",
       "tipo": "LACUNA",
       "dificuldade": 3,
-      "enunciado": "Complete a condição do for para que o programa imprima 60.",
-      "codigoFonte": "public class Main {\n    public static void main(String[] args) {\n        int[] v = {10, 20, 30};\n        int soma = 0;\n        for (int i = 0; ___; i++) {\n            soma += v[i];\n        }\n        System.out.println(soma);\n    }\n}",
-      "saidaEsperada": "60",
+      "enunciado": "Complete a reatribuição para que o programa imprima 4.",
+      "codigoFonte": "public class Main {\n    public static void main(String[] args) {\n        int[] v = {10, 20, 30};\n        v = new int[]{___};\n        System.out.println(v.length);\n    }\n}",
+      "saidaEsperada": "4",
       "opcoes": [
         {
           "id": "A",
-          "texto": "i <= v.length"
+          "texto": "40, 50"
         },
         {
           "id": "B",
-          "texto": "i < v.length"
+          "texto": "40, 50, 60"
         },
         {
           "id": "C",
-          "texto": "i > 0"
+          "texto": "10, 20, 30, 40"
         },
         {
           "id": "D",
-          "texto": "i < v.length - 1"
+          "texto": "10, 20"
         }
       ],
-      "respostaCorreta": "B",
+      "respostaCorreta": "C",
       "boss": true,
       "dicas": [],
-      "explicacao": "Os índices válidos são 0, 1 e 2 (v.length = 3), então o laço precisa ir de 0 até v.length - 1: i < v.length. Com i <= v.length o programa falha em v[3]; com i < v.length - 1 sobra só 30; com i > 0 o laço nem começa.",
-      "erroComum": "Escolher i <= v.length achando que o limite precisa ser incluído.",
+      "explicacao": "new int[]{...} cria um novo array e a atribuição troca a referência de v: {10, 20, 30, 40} tem 4 elementos, então v.length imprime 4. As outras opções criam arrays com 2 ou 3 elementos e imprimiriam 2 ou 3.",
+      "erroComum": "Esquecer que a atribuição substitui o array e tentar ajustar o println.",
       "conceitos": [
         "array",
-        "v.length",
-        "limite do laço"
+        "referência",
+        "reatribuição"
       ]
     },
     {
@@ -552,6 +552,45 @@
         "array",
         "condição",
         "acumulador"
+      ]
+    },
+    {
+      "codigo": "N1-M06-016",
+      "tipo": "SAIDA_DO_CODIGO",
+      "dificuldade": 2,
+      "enunciado": "O que o programa imprime?",
+      "codigoFonte": "public class Main {\n    public static void main(String[] args) {\n        int[] v = {5, 2, 9};\n        int menor = v[0];\n        for (int i = 1; i < v.length; i++) {\n            if (v[i] < menor) {\n                menor = v[i];\n            }\n        }\n        System.out.println(menor);\n    }\n}",
+      "saidaEsperada": "2",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "5"
+        },
+        {
+          "id": "B",
+          "texto": "2"
+        },
+        {
+          "id": "C",
+          "texto": "9"
+        },
+        {
+          "id": "D",
+          "texto": "16"
+        }
+      ],
+      "respostaCorreta": "B",
+      "dicas": [
+        "menor nasce com o primeiro elemento.",
+        "O if só atualiza quando acha algo MENOR.",
+        "Rastreie: 5, depois 2, depois 9."
+      ],
+      "explicacao": "O padrão mínimo percorre o array mantendo o menor: menor = 5; 2 < 5 então menor = 2; 9 < 2 não vale. O programa imprime 2.",
+      "erroComum": "Imprimir o primeiro elemento (5) ou confundir com o padrão maior.",
+      "conceitos": [
+        "padrão menor",
+        "array",
+        "laço"
       ]
     }
   ]

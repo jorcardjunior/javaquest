@@ -36,7 +36,7 @@
         "2, 4 e 6 satisfazem i % 2 == 0."
       ],
       "explicacao": "O laço percorre 1 a 6 e o if deixa cont++ só nos pares: 2, 4 e 6 — três voltas. cont = 3.",
-      "erroComum": "Imprimir6 (todas as voltas) ou 2 (esquecer um par).",
+      "erroComum": "Imprimir 6 (todas as voltas) ou 2 (esquecer um par).",
       "conceitos": [
         "contador",
         "condição",
@@ -261,7 +261,7 @@
       ],
       "respostaCorreta": "C",
       "dicas": [
-        "A faixa é inclusiva nos dois extremos:10 vale como limite?",
+        "A faixa é inclusiva nos dois extremos: 10 vale como limite?",
         "Rastreie a condição com n = 10.",
         "n > 10 é falso para 10 — o limite inferior está errado."
       ],
@@ -306,7 +306,7 @@
         "Nenhum valor do array (5, 12, 3) é maior que 100.",
         "Inicialize com o primeiro elemento ou com um valor mínimo possível."
       ],
-      "explicacao": "maior nasce 100 e nenhum elemento do array supera 100, então o if nunca atualiza e o programa imprime 100. Inicializando com 0 (ou v[0]),12 vence na comparação e o resultado é 12. O erro é da linha 3.",
+      "explicacao": "maior nasce 100 e nenhum elemento do array supera 100, então o if nunca atualiza e o programa imprime 100. Inicializando com 0 (ou v[0]), 12 vence na comparação e o resultado é 12. O erro é da linha 3.",
       "erroComum": "Consertar o laço ou a comparação em vez da inicialização.",
       "conceitos": [
         "padrão maior",
@@ -317,7 +317,7 @@
     {
       "codigo": "N1-M09-009",
       "tipo": "MULTIPLA_ESCOLHA",
-      "dificuldade": 4,
+      "dificuldade": 3,
       "enunciado": "Para encontrar o MENOR elemento de um array int[] não vazio, qual inicialização é sempre correta?",
       "opcoes": [
         {
@@ -343,7 +343,7 @@
         "Os outros valores fixos falham dependendo do conteúdo do array.",
         "O primeiro elemento é sempre um candidato real."
       ],
-      "explicacao": "menor = v[0] começa com um valor que existe no array e qualquer outro elemento menor pode vencer. Fixos como 0 falham se todos os elementos forem negativos; 100 falha se houver101; v.length não tem relação com os valores.",
+      "explicacao": "menor = v[0] começa com um valor que existe no array e qualquer outro elemento menor pode vencer. Fixos como 0 falham se todos os elementos forem negativos; 100 falha se houver 101; v.length não tem relação com os valores.",
       "erroComum": "Copiar o padrão com um número \"grande\" achando que serve para o menor.",
       "conceitos": [
         "padrão menor",
@@ -444,7 +444,7 @@
       "respostaCorreta": "B",
       "boss": true,
       "dicas": [],
-      "explicacao": "Rastreio: soma = 1, 3, 6, 10... Com a condição soma < 10 o laço para quando soma = 10 (pois 10 < 10 é falso) e imprime 10. Com 6 pararia em 6; com 4 ou 3 pararia antes, em 6.",
+      "explicacao": "Rastreio: soma = 1, 3, 6, 10... Com a condição soma < 10 o laço para quando soma = 10 (pois 10 < 10 é falso) e imprime 10. Com limite 6 ou 4 o laço para em 6; com limite 3 imprime 3 — antes de alcançar 10.",
       "erroComum": "Escolher o limite em que a soma ultrapassa em vez de iguala.",
       "conceitos": [
         "acumulador",
@@ -552,6 +552,84 @@
         "faixa com &&",
         "contador e acumulador juntos",
         "concatenação"
+      ]
+    },
+    {
+      "codigo": "N1-M09-016",
+      "tipo": "SAIDA_DO_CODIGO",
+      "dificuldade": 4,
+      "enunciado": "O que o programa imprime?",
+      "codigoFonte": "public class Main {\n    public static void main(String[] args) {\n        int n = 7;\n        boolean primo = true;\n        for (int i = 2; i < n; i++) {\n            if (n % i == 0) {\n                primo = false;\n            }\n        }\n        System.out.println(primo);\n    }\n}",
+      "saidaEsperada": "true",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "false"
+        },
+        {
+          "id": "B",
+          "texto": "true"
+        },
+        {
+          "id": "C",
+          "texto": "7"
+        },
+        {
+          "id": "D",
+          "texto": "1"
+        }
+      ],
+      "respostaCorreta": "B",
+      "dicas": [
+        "Primo não tem divisor além de 1 e de si mesmo.",
+        "O laço testa divisores de 2 até n - 1.",
+        "Algum i divide 7?"
+      ],
+      "explicacao": "O laço procura divisor de 2 a 6: 7 % i nunca dá 0, então primo permanece true. 7 é primo e o programa imprime true.",
+      "erroComum": "Esperar false por achar que o laço precisa encontrar um divisor.",
+      "conceitos": [
+        "primalidade",
+        "módulo",
+        "flag"
+      ]
+    },
+    {
+      "codigo": "N1-M09-017",
+      "tipo": "SAIDA_DO_CODIGO",
+      "dificuldade": 3,
+      "enunciado": "O que o programa imprime?",
+      "codigoFonte": "public class Main {\n    public static void main(String[] args) {\n        int[] v = {1, 2, 3};\n        int[] inv = new int[v.length];\n        for (int i = 0; i < v.length; i++) {\n            inv[i] = v[v.length - 1 - i];\n        }\n        System.out.println(inv[0] + \",\" + inv[1] + \",\" + inv[2]);\n    }\n}",
+      "saidaEsperada": "3,2,1",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "1,2,3"
+        },
+        {
+          "id": "B",
+          "texto": "3,1,2"
+        },
+        {
+          "id": "C",
+          "texto": "3,2,1"
+        },
+        {
+          "id": "D",
+          "texto": "2,1,3"
+        }
+      ],
+      "respostaCorreta": "C",
+      "dicas": [
+        "inv[i] recebe o elemento do outro extremo.",
+        "Para i = 0, v.length - 1 - i vale 2 (o último).",
+        "A ordem dos elementos vira invertida."
+      ],
+      "explicacao": "A fórmula v[v.length - 1 - i] espelha o array: inv[0] = v[2] = 3, inv[1] = v[1] = 2, inv[2] = v[0] = 1. A saída é 3,2,1.",
+      "erroComum": "Imprimir a ordem original (1,2,3) ou inverter só os extremos.",
+      "conceitos": [
+        "array",
+        "índice",
+        "inversão"
       ]
     }
   ]
