@@ -1,0 +1,330 @@
+{
+  "modulo": "N2-M04",
+  "nivel": 2,
+  "titulo": "Interfaces e classes abstratas",
+  "descricao": "contratos, default methods, abstract, composição x herança",
+  "exercicios": [
+    {
+      "codigo": "N2-M04-001",
+      "tipo": "MULTIPLA_ESCOLHA",
+      "dificuldade": 1,
+      "enunciado": "O que uma interface em Java declara?",
+      "opcoes": [
+        { "id": "A", "texto": "Um contrato de métodos que as classes implementam" },
+        { "id": "B", "texto": "Um estado que só existe em uma instância" },
+        { "id": "C", "texto": "Um conjunto de linhas de execução" },
+        { "id": "D", "texto": "Um tipo de arquivo .class" }
+      ],
+      "respostaCorreta": "A",
+      "dicas": [
+        "Interface fala de comportamento, não de estado.",
+        "As classes que a implementam precisam cumprir os métodos.",
+        "A palavra-chave usada pelas classes é implements."
+      ],
+      "explicacao": "Uma interface declara um contrato: os métodos que quem a implementa deve oferecer. Os campos dela são constantes; o estado de instância fica por conta da classe.",
+      "erroComum": "Achar que interface guarda atributos como uma classe comum.",
+      "conceitos": ["interface", "contrato", "implements"]
+    },
+    {
+      "codigo": "N2-M04-002",
+      "tipo": "SAIDA_DO_CODIGO",
+      "dificuldade": 1,
+      "enunciado": "O que o programa imprime?",
+      "codigoFonte": "public class Main {\n    public static void main(String[] args) {\n        Cachorro c = new Cachorro();\n        System.out.println(c.som());\n    }\n}\ninterface Animal {\n    String som();\n}\nclass Cachorro implements Animal {\n    public String som() { return \"au\"; }\n}",
+      "saidaEsperada": "au",
+      "opcoes": [
+        { "id": "A", "texto": "erro de compilação" },
+        { "id": "B", "texto": "au" },
+        { "id": "C", "texto": "null" },
+        { "id": "D", "texto": "Animal" }
+      ],
+      "respostaCorreta": "B",
+      "dicas": [
+        "Cachorro implements Animal e define o método som().",
+        "A classe cumpre o contrato devolvendo a string pedida.",
+        "Não há nada de errado na declaração da interface."
+      ],
+      "explicacao": "Cachorro implementa a interface Animal oferecendo som() com public. A chamada c.som() devolve au e o programa imprime au.",
+      "erroComum": "Achar que interface sem corpo não pode ser chamada assim.",
+      "conceitos": ["implements", "interface", "método"]
+    },
+    {
+      "codigo": "N2-M04-003",
+      "tipo": "LACUNA",
+      "dificuldade": 1,
+      "enunciado": "Complete o implements para que o programa imprima 9: a classe precisa cumprir o contrato da interface Forma.",
+      "codigoFonte": "public class Main {\n    public static void main(String[] args) {\n        Circulo c = new Circulo();\n        System.out.println(c.area());\n    }\n}\ninterface Forma {\n    int area();\n}\nclass Circulo implements ___ {\n    public int area() { return 9; }\n}",
+      "saidaEsperada": "9",
+      "opcoes": [
+        { "id": "A", "texto": "Object" },
+        { "id": "B", "texto": "Forma" },
+        { "id": "C", "texto": "Circulo" },
+        { "id": "D", "texto": "new Forma" }
+      ],
+      "respostaCorreta": "B",
+      "dicas": [
+        "implements recebe o nome de uma interface.",
+        "Object e Circulo são classes, não interfaces.",
+        "A interface declarada logo acima tem esse nome."
+      ],
+      "explicacao": "implements Forma faz a classe cumprir o contrato: o método area() com public é aceito e imprime 9. Object e Circulo são classes e new Forma nem é um tipo.",
+      "erroComum": "Escrever o nome de uma classe depois de implements.",
+      "conceitos": ["implements", "interface", "contrato"]
+    },
+    {
+      "codigo": "N2-M04-004",
+      "tipo": "SAIDA_DO_CODIGO",
+      "dificuldade": 2,
+      "enunciado": "O que o programa imprime?",
+      "codigoFonte": "public class Main {\n    public static void main(String[] args) {\n        Gato g = new Gato();\n        Animal a = g;\n        System.out.println(a.descrever());\n    }\n}\nabstract class Animal {\n    abstract String descrever();\n}\nclass Gato extends Animal {\n    @Override\n    String descrever() { return \"gato\"; }\n}",
+      "saidaEsperada": "gato",
+      "opcoes": [
+        { "id": "A", "texto": "gato" },
+        { "id": "B", "texto": "animal" },
+        { "id": "C", "texto": "erro de compilação" },
+        { "id": "D", "texto": "null" }
+      ],
+      "respostaCorreta": "A",
+      "dicas": [
+        "A classe abstrata não é instanciada: o objeto é um Gato.",
+        "A subclasse concreta sobrescreve descrever().",
+        "A ligação dinâmica escolhe a versão do objeto real."
+      ],
+      "explicacao": "Animal é abstrata e não instancia, mas Gato é concreta. a.descrever() usa a sobrescrita de Gato pela ligação dinâmica e imprime gato.",
+      "erroComum": "Achar que a variável do tipo Animal impede a chamada.",
+      "conceitos": ["abstract", "subclasse", "ligação dinâmica"]
+    },
+    {
+      "codigo": "N2-M04-005",
+      "tipo": "ACHE_O_BUG",
+      "dificuldade": 2,
+      "enunciado": "O programa não compila. Em qual linha está o erro?",
+      "codigoFonte": "public class Main {\n    public static void main(String[] args) {\n        System.out.println(new Ping().responder());\n    }\n}\ninterface Alarme {\n    String responder() { return \"ping\"; }\n}\nclass Ping implements Alarme {\n}",
+      "codigoCorrigido": "public class Main {\n    public static void main(String[] args) {\n        System.out.println(new Ping().responder());\n    }\n}\ninterface Alarme {\n    default String responder() { return \"ping\"; }\n}\nclass Ping implements Alarme {\n}",
+      "linhaDoBug": 7,
+      "saidaEsperada": "ping",
+      "opcoes": [
+        { "id": "A", "texto": "Linha 10" },
+        { "id": "B", "texto": "Linha 3" },
+        { "id": "C", "texto": "Linha 7" },
+        { "id": "D", "texto": "Linha 6" }
+      ],
+      "respostaCorreta": "C",
+      "dicas": [
+        "Método com corpo dentro de interface precisa de um modificador especial.",
+        "O corpo { return \"ping\"; } da linha 7 é o problema.",
+        "A classe Ping está correta: não precisa sobrescrever nada."
+      ],
+      "explicacao": "O método da linha 7 tem corpo, mas falta o default: em interface, só métodos default ou static podem ter corpo. Com default, o método vale para todas as classes e o programa imprime ping.",
+      "erroComum": "Culpar a linha 10 (a classe vazia) ou a linha 3 (a chamada).",
+      "conceitos": ["interface", "default", "método"]
+    },
+    {
+      "codigo": "N2-M04-006",
+      "tipo": "ORDENAR_LINHAS",
+      "dificuldade": 3,
+      "enunciado": "Coloque as linhas na ordem certa para o programa imprimir 50.0 e depois 25.0.",
+      "codigoFonte": "public class Main {\n    public static void main(String[] args) {\n        //__LINHAS__\n    }\n}\ninterface Pagavel {\n    double valor();\n}\nclass Produto implements Pagavel {\n    double preco;\n    Produto(double p) { preco = p; }\n    @Override\n    public double valor() { return preco; }\n}",
+      "linhas": [
+        "        double total = pr.preco * 2;",
+        "        System.out.println(pr.preco);",
+        "        Pagavel p = new Produto(25);",
+        "        System.out.println(total);",
+        "        Produto pr = (Produto) p;"
+      ],
+      "ordemCorreta": [2, 4, 0, 3, 1],
+      "saidaEsperada": "50.0\n25.0",
+      "dicas": [
+        "O objeto precisa existir antes de virar referência Pagavel.",
+        "O downcast para Produto só funciona depois que p existe.",
+        "Ordem: criar, downcast, calcular total, imprimir total e por último o preço."
+      ],
+      "explicacao": "Criar p (Produto com preço 25), rebaixar para pr, total = 25 * 2 = 50.0, imprimir total e por último pr.preco (25.0). Qualquer par vizinho trocado quebra a compilação ou inverte a saída.",
+      "conceitos": ["interface", "downcast", "ordem de execução"]
+    },
+    {
+      "codigo": "N2-M04-007",
+      "tipo": "SAIDA_DO_CODIGO",
+      "dificuldade": 2,
+      "enunciado": "O que o programa imprime?",
+      "codigoFonte": "public class Main {\n    public static void main(String[] args) {\n        Cachorro c = new Cachorro();\n        System.out.println(c.descrever());\n    }\n}\ninterface Animal {\n    String tipo();\n    default String descrever() { return \"Animal do tipo \" + tipo(); }\n}\nclass Cachorro implements Animal {\n    @Override\n    public String tipo() { return \"cachorro\"; }\n}",
+      "saidaEsperada": "Animal do tipo cachorro",
+      "opcoes": [
+        { "id": "A", "texto": "cachorro" },
+        { "id": "B", "texto": "Animal do tipo cachorro" },
+        { "id": "C", "texto": "tipo" },
+        { "id": "D", "texto": "erro de compilação" }
+      ],
+      "respostaCorreta": "B",
+      "dicas": [
+        "Cachorro não sobrescreve descrever(): ele usa o default da interface.",
+        "O default chama tipo(), que o Cachorro implementa.",
+        "Monte a string com as duas partes."
+      ],
+      "explicacao": "descrever() é default e executa na interface: monta \"Animal do tipo \" + tipo(). A chamada tipo() usa a versão do Cachorro (cachorro), dando Animal do tipo cachorro.",
+      "erroComum": "Imprimir só cachorro, esquecendo o texto montado pelo default.",
+      "conceitos": ["default", "interface", "ligação dinâmica"]
+    },
+    {
+      "codigo": "N2-M04-008",
+      "tipo": "ACHE_O_BUG",
+      "dificuldade": 3,
+      "enunciado": "O programa não compila. Em qual linha está o erro?",
+      "codigoFonte": "public class Main {\n    public static void main(String[] args) {\n        System.out.println(new Circulo().lado());\n    }\n}\ninterface Forma {\n    int lado();\n}\nclass Circulo implements Forma {\n    public int tamanho() { return 5; }\n}",
+      "codigoCorrigido": "public class Main {\n    public static void main(String[] args) {\n        System.out.println(new Circulo().lado());\n    }\n}\ninterface Forma {\n    int lado();\n}\nclass Circulo implements Forma {\n    public int lado() { return 5; }\n}",
+      "linhaDoBug": 10,
+      "saidaEsperada": "5",
+      "opcoes": [
+        { "id": "A", "texto": "Linha 10" },
+        { "id": "B", "texto": "Linha 9" },
+        { "id": "C", "texto": "Linha 3" },
+        { "id": "D", "texto": "Linha 7" }
+      ],
+      "respostaCorreta": "A",
+      "dicas": [
+        "A classe implements Forma: o contrato precisa ser cumprido.",
+        "O que a interface pede tem nome, retorno e parâmetros exatos.",
+        "Repare no nome do método declarado na linha 10."
+      ],
+      "explicacao": "A interface exige lado(), mas a linha 10 declara tamanho(): o contrato não é cumprido e o compilador recusa a classe. Renomeando para lado(), o programa compila e imprime 5.",
+      "erroComum": "Culpar a linha 9 (a classe) ou a linha 3 (a chamada).",
+      "conceitos": ["interface", "contrato", "assinatura"]
+    },
+    {
+      "codigo": "N2-M04-009",
+      "tipo": "VERDADEIRO_FALSO",
+      "dificuldade": 2,
+      "enunciado": "Uma classe Java pode estender apenas uma classe, mas implementar várias interfaces ao mesmo tempo.",
+      "opcoes": [
+        { "id": "V", "texto": "Verdadeiro" },
+        { "id": "F", "texto": "Falso" }
+      ],
+      "respostaCorreta": "V",
+      "dicas": [
+        "Java não tem herança múltipla de classes.",
+        "Interfaces são contratos e podem ser várias.",
+        "A vírgula separa mais de uma interface no implements."
+      ],
+      "explicacao": "A herança de classes é única: extends aceita uma classe. Já o implements aceita várias interfaces separadas por vírgula, cumprindo todos os contratos ao mesmo tempo.",
+      "erroComum": "Achar que extends aceita mais de uma classe separada por vírgula.",
+      "conceitos": ["interface", "herança", "implements"]
+    },
+    {
+      "codigo": "N2-M04-010",
+      "tipo": "SAIDA_DO_CODIGO",
+      "dificuldade": 3,
+      "enunciado": "O que o programa imprime?",
+      "codigoFonte": "public class Main {\n    public static void main(String[] args) {\n        Descrepivel d1 = new Triangulo();\n        Descrepivel d2 = new Quadrado();\n        System.out.println(d1.resumo() + \" e \" + d2.resumo());\n    }\n}\ninterface Descrepivel {\n    String tipo();\n    default String resumo() { return \"sou \" + tipo(); }\n}\nclass Triangulo implements Descrepivel {\n    public String tipo() { return \"tri\"; }\n}\nclass Quadrado implements Descrepivel {\n    public String tipo() { return \"qua\"; }\n}",
+      "saidaEsperada": "sou tri e sou qua",
+      "opcoes": [
+        { "id": "A", "texto": "sou ? e sou ?" },
+        { "id": "B", "texto": "tri e qua" },
+        { "id": "C", "texto": "erro de compilação" },
+        { "id": "D", "texto": "sou tri e sou qua" }
+      ],
+      "respostaCorreta": "D",
+      "dicas": [
+        "Nenhuma classe sobrescreve resumo(): o default faz o trabalho.",
+        "O default chama tipo(), que cada classe implementa de um jeito.",
+        "Monte a string para cada objeto e junte com \" e \"."
+      ],
+      "explicacao": "resumo() é default e chama tipo(): em d1 o objeto é Triangulo (sou tri) e em d2 é Quadrado (sou qua). A concatenação com \" e \" forma sou tri e sou qua.",
+      "erroComum": "Imprimir tri e qua, deixando de fora o texto do default.",
+      "conceitos": ["default", "interface", "ligação dinâmica"]
+    },
+    {
+      "codigo": "N2-M04-011",
+      "tipo": "LACUNA",
+      "dificuldade": 3,
+      "enunciado": "Complete a declaração do método para que o programa compile e imprima 16.0: o método da superclasse não tem corpo.",
+      "codigoFonte": "public class Main {\n    public static void main(String[] args) {\n        FormaGeometrica f = new Quadrado();\n        System.out.println(f.area());\n    }\n}\nabstract class FormaGeometrica {\n    ___ double area();\n}\nclass Quadrado extends FormaGeometrica {\n    public double area() { return 16; }\n}",
+      "saidaEsperada": "16.0",
+      "opcoes": [
+        { "id": "A", "texto": "static" },
+        { "id": "B", "texto": "final" },
+        { "id": "C", "texto": "abstract" },
+        { "id": "D", "texto": "public" }
+      ],
+      "respostaCorreta": "C",
+      "dicas": [
+        "Um método sem corpo dentro de classe abstrata precisa do modificador certo.",
+        "static e final não combinam com método sem corpo aqui.",
+        "public sozinho não autoriza a ausência de chaves."
+      ],
+      "explicacao": "abstract double area(); declara o método sem corpo dentro da classe abstrata. static e final são proibidos nesse contexto e public sozinho exige corpo. Com abstract, Quadrado sobrescreve e o programa imprime 16.0.",
+      "erroComum": "Escrever public, achando que o método sem corpo já é válido.",
+      "conceitos": ["abstract", "classe abstrata", "método"]
+    },
+    {
+      "codigo": "N2-M04-012",
+      "tipo": "ACHE_O_BUG",
+      "dificuldade": 4,
+      "enunciado": "O programa não compila. Em qual linha está o erro?",
+      "codigoFonte": "public class Main {\n    public static void main(String[] args) {\n        Forma f = new Quadrado(5);\n        System.out.println(f.area());\n    }\n}\ninterface Forma {\n    int area();\n}\nclass Quadrado implements Forma {\n    private int lado;\n    Quadrado(int valor) { lado = valor; }\n    int area() { return lado * lado; }\n}",
+      "codigoCorrigido": "public class Main {\n    public static void main(String[] args) {\n        Forma f = new Quadrado(5);\n        System.out.println(f.area());\n    }\n}\ninterface Forma {\n    int area();\n}\nclass Quadrado implements Forma {\n    private int lado;\n    Quadrado(int valor) { lado = valor; }\n    public int area() { return lado * lado; }\n}",
+      "linhaDoBug": 13,
+      "saidaEsperada": "25",
+      "opcoes": [
+        { "id": "A", "texto": "Linha 11" },
+        { "id": "B", "texto": "Linha 4" },
+        { "id": "C", "texto": "Linha 13" },
+        { "id": "D", "texto": "Linha 8" }
+      ],
+      "respostaCorreta": "C",
+      "dicas": [
+        "Os métodos de interface são públicos por padrão.",
+        "Repare no modificador de acesso do método da linha 13.",
+        "O nome e o retorno do método estão corretos."
+      ],
+      "explicacao": "Os métodos de uma interface são public. A linha 13 declara area() sem modificador (visibilidade do pacote), mais restrita que public, e o compilador recusa. Com public, o programa compila e imprime 25.",
+      "erroComum": "Culpar a linha 11 (o campo) ou a linha 8 (a declaração da interface).",
+      "conceitos": ["interface", "visibilidade", "implementação"]
+    },
+    {
+      "codigo": "N2-M04-013",
+      "tipo": "ORDENAR_LINHAS",
+      "dificuldade": 4,
+      "enunciado": "Coloque as linhas na ordem certa para o programa imprimir ana@x:oi e depois ana@x.",
+      "codigoFonte": "public class Main {\n    public static void main(String[] args) {\n        //__LINHAS__\n    }\n}\ninterface Notificavel {\n    String destino();\n    default String enviar(String texto) { return destino() + \":\" + texto; }\n}\nclass Email implements Notificavel {\n    String endereco;\n    Email(String valor) { endereco = valor; }\n    @Override\n    public String destino() { return endereco; }\n}",
+      "linhas": [
+        "        String msg = n.enviar(\"oi\");",
+        "        System.out.println(e.destino());",
+        "        Email e = new Email(\"ana@x\");",
+        "        System.out.println(msg);",
+        "        Notificavel n = e;"
+      ],
+      "ordemCorreta": [2, 4, 0, 3, 1],
+      "saidaEsperada": "ana@x:oi\nana@x",
+      "dicas": [
+        "O Email precisa existir antes de virar referência Notificavel.",
+        "msg depende da referência n já pronta.",
+        "Ordem: criar, guardar na interface, enviar, imprimir msg e por último ler o destino."
+      ],
+      "explicacao": "Criar e (Email ana@x), guardar em n, msg = n.enviar(\"oi\") usa o default com destino() dinâmico (ana@x:oi), imprimir msg e por último e.destino() (ana@x). Qualquer par vizinho trocado quebra a compilação ou inverte a saída.",
+      "conceitos": ["default", "upcast", "ordem de execução"]
+    },
+    {
+      "codigo": "N2-M04-014",
+      "tipo": "SAIDA_DO_CODIGO",
+      "dificuldade": 5,
+      "enunciado": "O que o programa imprime?",
+      "codigoFonte": "public class Main {\n    public static void main(String[] args) {\n        Pagavel p = new Boleto(50);\n        double total = p.valor() + p.desconto();\n        System.out.println(total + \"/\" + new Pix(30).desconto());\n    }\n}\ninterface Pagavel {\n    double valor();\n    default double desconto() { return valor() / 10; }\n}\nclass Boleto implements Pagavel {\n    double base;\n    Boleto(double v) { base = v; }\n    @Override\n    public double valor() { return base; }\n}\nclass Pix implements Pagavel {\n    double base;\n    Pix(double v) { base = v; }\n    @Override\n    public double valor() { return base; }\n    @Override\n    public double desconto() { return valor() / 5; }\n}",
+      "saidaEsperada": "55.0/6.0",
+      "opcoes": [
+        { "id": "A", "texto": "50.0/6.0" },
+        { "id": "B", "texto": "55.0/3.0" },
+        { "id": "C", "texto": "5.0/6.0" },
+        { "id": "D", "texto": "55.0/6.0" }
+      ],
+      "respostaCorreta": "D",
+      "dicas": [
+        "Boleto usa o desconto default: valor() / 10.",
+        "Pix sobrescreve o desconto com valor() / 5.",
+        "total soma valor e desconto do boleto: 50 + 5."
+      ],
+      "explicacao": "Boleto(50): valor 50 e desconto default 50 / 10 = 5.0, dando total 55.0. Pix(30) sobrescreve com 30 / 5 = 6.0. O resultado é 55.0/6.0.",
+      "erroComum": "Usar o desconto default de 10% para o Pix (55.0/3.0) ou esquecer de somar o valor.",
+      "conceitos": ["default", "override", "interface"]
+    }
+  ]
+}
