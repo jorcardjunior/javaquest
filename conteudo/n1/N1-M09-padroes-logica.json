@@ -1,0 +1,558 @@
+{
+  "modulo": "N1-M09",
+  "nivel": 1,
+  "titulo": "Padrões clássicos de lógica",
+  "descricao": "Contador, acumulador, maior/menor, busca, validação, troca — os padrões que resolvem a maioria dos exercícios",
+  "exercicios": [
+    {
+      "codigo": "N1-M09-001",
+      "tipo": "SAIDA_DO_CODIGO",
+      "dificuldade": 1,
+      "enunciado": "O que o programa imprime?",
+      "codigoFonte": "public class Main {\n    public static void main(String[] args) {\n        int cont = 0;\n        for (int i = 1; i <= 6; i++) {\n            if (i % 2 == 0) {\n                cont++;\n            }\n        }\n        System.out.println(cont);\n    }\n}",
+      "saidaEsperada": "3",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "3"
+        },
+        {
+          "id": "B",
+          "texto": "6"
+        },
+        {
+          "id": "C",
+          "texto": "2"
+        },
+        {
+          "id": "D",
+          "texto": "4"
+        }
+      ],
+      "respostaCorreta": "A",
+      "dicas": [
+        "O contador só incrementa quando a condição é verdadeira.",
+        "Quais valores de 1 a 6 são pares?",
+        "2, 4 e 6 satisfazem i % 2 == 0."
+      ],
+      "explicacao": "O laço percorre 1 a 6 e o if deixa cont++ só nos pares: 2, 4 e 6 — três voltas. cont = 3.",
+      "erroComum": "Imprimir6 (todas as voltas) ou 2 (esquecer um par).",
+      "conceitos": [
+        "contador",
+        "condição",
+        "módulo"
+      ]
+    },
+    {
+      "codigo": "N1-M09-002",
+      "tipo": "SAIDA_DO_CODIGO",
+      "dificuldade": 2,
+      "enunciado": "O que o programa imprime?",
+      "codigoFonte": "public class Main {\n    public static void main(String[] args) {\n        int a = 8, b = 12;\n        int maior = a;\n        if (b > a) {\n            maior = b;\n        }\n        System.out.println(maior);\n    }\n}",
+      "saidaEsperada": "12",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "8"
+        },
+        {
+          "id": "B",
+          "texto": "20"
+        },
+        {
+          "id": "C",
+          "texto": "12"
+        },
+        {
+          "id": "D",
+          "texto": "0"
+        }
+      ],
+      "respostaCorreta": "C",
+      "dicas": [
+        "maior começa assumindo o valor de a.",
+        "O if só sobrescreve se b for realmente maior.",
+        "12 > 8: o que acontece com maior?"
+      ],
+      "explicacao": "O padrão é: inicializar com um candidato e deixar o if corrigir. maior = 8; como 12 > 8, maior vira 12 — valor impresso.",
+      "erroComum": "Imprimir a soma (20) ou esquecer a inicialização.",
+      "conceitos": [
+        "maior",
+        "inicialização",
+        "condição"
+      ]
+    },
+    {
+      "codigo": "N1-M09-003",
+      "tipo": "SAIDA_DO_CODIGO",
+      "dificuldade": 2,
+      "enunciado": "O que o programa imprime?",
+      "codigoFonte": "public class Main {\n    public static void main(String[] args) {\n        int[] v = {3, 7, 9};\n        boolean achou = false;\n        for (int i = 0; i < v.length; i++) {\n            if (v[i] == 7) {\n                achou = true;\n            }\n        }\n        System.out.println(achou);\n    }\n}",
+      "saidaEsperada": "true",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "false"
+        },
+        {
+          "id": "B",
+          "texto": "true"
+        },
+        {
+          "id": "C",
+          "texto": "7"
+        },
+        {
+          "id": "D",
+          "texto": "1"
+        }
+      ],
+      "respostaCorreta": "B",
+      "dicas": [
+        "A flag começa falsa e só muda se o alvo aparecer.",
+        "O laço compara cada elemento com 7.",
+        "O7 está no array?"
+      ],
+      "explicacao": "achou nasce false; ao chegar em v[1] = 7 a condição vira true e a flag é ligada. No fim o programa imprime true.",
+      "erroComum": "Esperar false por achar que a flag precisa ser resetada, ou imprimir o índice.",
+      "conceitos": [
+        "busca",
+        "flag booleana",
+        "laço"
+      ]
+    },
+    {
+      "codigo": "N1-M09-004",
+      "tipo": "LACUNA",
+      "dificuldade": 2,
+      "enunciado": "Complete a validação para que o programa imprima true: a idade deve estar entre 1 e 120, inclusive.",
+      "codigoFonte": "public class Main {\n    public static void main(String[] args) {\n        int idade = 15;\n        boolean valido = ___;\n        System.out.println(valido);\n    }\n}",
+      "saidaEsperada": "true",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "idade > 15"
+        },
+        {
+          "id": "B",
+          "texto": "idade < 1 && idade <= 120"
+        },
+        {
+          "id": "C",
+          "texto": "idade > 15 || idade < 1"
+        },
+        {
+          "id": "D",
+          "texto": "idade >= 1 && idade <= 120"
+        }
+      ],
+      "respostaCorreta": "D",
+      "dicas": [
+        "A faixa tem DOIS limites e ambos precisam valer.",
+        "15 está em [1, 120]?",
+        "Os limites são inclusivos: use >= e <= ligados com &&."
+      ],
+      "explicacao": "idade >= 1 (15 >= 1) E idade <= 120 (15 <= 120) — com && o resultado é true. As outras opções são falsas para 15: cortam cedo demais ou invertem a lógica.",
+      "erroComum": "Usar || (que quase sempre dá true) ou esquecer os limites inclusivos.",
+      "conceitos": [
+        "validação",
+        "faixa",
+        "condição composta"
+      ]
+    },
+    {
+      "codigo": "N1-M09-005",
+      "tipo": "ORDENAR_LINHAS",
+      "dificuldade": 3,
+      "enunciado": "Coloque as linhas na ordem certa para o programa imprimir 10 (some só os elementos positivos).",
+      "codigoFonte": "public class Main {\n    public static void main(String[] args) {\n        int[] v = {4, -2, 6};\n        //__LINHAS__\n    }\n}",
+      "linhas": [
+        "        }",
+        "        System.out.println(soma);",
+        "        int soma = 0;",
+        "            if (v[i] > 0) soma += v[i];",
+        "        for (int i = 0; i < v.length; i++) {"
+      ],
+      "ordemCorreta": [
+        2,
+        4,
+        3,
+        0,
+        1
+      ],
+      "saidaEsperada": "10",
+      "dicas": [
+        "O acumulador precisa existir antes do laço.",
+        "O if fica DENTRO do for — entre as chaves.",
+        "Some os positivos e só depois imprima."
+      ],
+      "explicacao": "A ordem é: declarar soma, abrir o for, testar v[i] > 0 somando só os positivos (4 + 6 = 10), fechar o laço e imprimir. Qualquer reordenação quebra o escopo (i ou soma fora de lugar) ou imprime um valor incompleto.",
+      "conceitos": [
+        "acumulador",
+        "filtro com condição",
+        "ordem de execução"
+      ]
+    },
+    {
+      "codigo": "N1-M09-006",
+      "tipo": "SAIDA_DO_CODIGO",
+      "dificuldade": 1,
+      "enunciado": "O que o programa imprime?",
+      "codigoFonte": "public class Main {\n    public static void main(String[] args) {\n        int[] notas = {7, 5, 9};\n        int cont = 0;\n        for (int i = 0; i < notas.length; i++) {\n            if (notas[i] >= 6) {\n                cont++;\n            }\n        }\n        System.out.println(cont);\n    }\n}",
+      "saidaEsperada": "2",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "2"
+        },
+        {
+          "id": "B",
+          "texto": "3"
+        },
+        {
+          "id": "C",
+          "texto": "6"
+        },
+        {
+          "id": "D",
+          "texto": "1"
+        }
+      ],
+      "respostaCorreta": "A",
+      "dicas": [
+        "Aprovado é nota >= 6.",
+        "Rastreie cada nota: 7 sim, 5 não, 9 sim.",
+        "Conte quantas notas passaram."
+      ],
+      "explicacao": "7 e 9 são maiores ou iguais a 6 e incrementam o contador; 5 não. cont = 2.",
+      "erroComum": "Somar as notas ou contar todas as voltas.",
+      "conceitos": [
+        "contador",
+        "validação",
+        "laço"
+      ]
+    },
+    {
+      "codigo": "N1-M09-007",
+      "tipo": "ACHE_O_BUG",
+      "dificuldade": 2,
+      "enunciado": "O programa imprime false em vez de true. Em qual linha está o erro?",
+      "codigoFonte": "public class Main {\n    public static void main(String[] args) {\n        int n = 10;\n        boolean emFaixa = n > 10 && n <= 100;\n        System.out.println(emFaixa);\n    }\n}",
+      "codigoCorrigido": "public class Main {\n    public static void main(String[] args) {\n        int n = 10;\n        boolean emFaixa = n >= 10 && n <= 100;\n        System.out.println(emFaixa);\n    }\n}",
+      "linhaDoBug": 4,
+      "saidaEsperada": "true",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "Linha 2"
+        },
+        {
+          "id": "B",
+          "texto": "Linha 3"
+        },
+        {
+          "id": "C",
+          "texto": "Linha 4"
+        },
+        {
+          "id": "D",
+          "texto": "Linha 5"
+        }
+      ],
+      "respostaCorreta": "C",
+      "dicas": [
+        "A faixa é inclusiva nos dois extremos:10 vale como limite?",
+        "Rastreie a condição com n = 10.",
+        "n > 10 é falso para 10 — o limite inferior está errado."
+      ],
+      "explicacao": "O limite inferior n > 10 exclui o próprio 10, então a conjunção fica falsa. A faixa pedida é inclusiva: n >= 10 && n <= 100 devolve true. O erro é da linha 4.",
+      "erroComum": "Consertar o limite superior ou achar que o erro está na impressão.",
+      "conceitos": [
+        "validação",
+        "limites de borda",
+        "operadores lógicos"
+      ]
+    },
+    {
+      "codigo": "N1-M09-008",
+      "tipo": "ACHE_O_BUG",
+      "dificuldade": 3,
+      "enunciado": "O programa imprime 100 em vez de 12. Em qual linha está o erro?",
+      "codigoFonte": "public class Main {\n    public static void main(String[] args) {\n        int maior = 100;\n        int[] v = {5, 12, 3};\n        for (int i = 0; i < v.length; i++) {\n            if (v[i] > maior) {\n                maior = v[i];\n            }\n        }\n        System.out.println(maior);\n    }\n}",
+      "codigoCorrigido": "public class Main {\n    public static void main(String[] args) {\n        int maior = 0;\n        int[] v = {5, 12, 3};\n        for (int i = 0; i < v.length; i++) {\n            if (v[i] > maior) {\n                maior = v[i];\n            }\n        }\n        System.out.println(maior);\n    }\n}",
+      "linhaDoBug": 3,
+      "saidaEsperada": "12",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "Linha 3"
+        },
+        {
+          "id": "B",
+          "texto": "Linha 4"
+        },
+        {
+          "id": "C",
+          "texto": "Linha 5"
+        },
+        {
+          "id": "D",
+          "texto": "Linha 6"
+        }
+      ],
+      "respostaCorreta": "A",
+      "dicas": [
+        "O padrão maior precisa de uma inicialização que qualquer elemento possa vencer.",
+        "Nenhum valor do array (5, 12, 3) é maior que 100.",
+        "Inicialize com o primeiro elemento ou com um valor mínimo possível."
+      ],
+      "explicacao": "maior nasce 100 e nenhum elemento do array supera 100, então o if nunca atualiza e o programa imprime 100. Inicializando com 0 (ou v[0]),12 vence na comparação e o resultado é 12. O erro é da linha 3.",
+      "erroComum": "Consertar o laço ou a comparação em vez da inicialização.",
+      "conceitos": [
+        "padrão maior",
+        "inicialização",
+        "borda"
+      ]
+    },
+    {
+      "codigo": "N1-M09-009",
+      "tipo": "MULTIPLA_ESCOLHA",
+      "dificuldade": 4,
+      "enunciado": "Para encontrar o MENOR elemento de um array int[] não vazio, qual inicialização é sempre correta?",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "int menor = 0;"
+        },
+        {
+          "id": "B",
+          "texto": "int menor = 100;"
+        },
+        {
+          "id": "C",
+          "texto": "int menor = v.length;"
+        },
+        {
+          "id": "D",
+          "texto": "int menor = v[0];"
+        }
+      ],
+      "respostaCorreta": "D",
+      "dicas": [
+        "A inicialização não pode vencer (nem perder) para todos os casos.",
+        "Os outros valores fixos falham dependendo do conteúdo do array.",
+        "O primeiro elemento é sempre um candidato real."
+      ],
+      "explicacao": "menor = v[0] começa com um valor que existe no array e qualquer outro elemento menor pode vencer. Fixos como 0 falham se todos os elementos forem negativos; 100 falha se houver101; v.length não tem relação com os valores.",
+      "erroComum": "Copiar o padrão com um número \"grande\" achando que serve para o menor.",
+      "conceitos": [
+        "padrão menor",
+        "inicialização",
+        "casos de borda"
+      ]
+    },
+    {
+      "codigo": "N1-M09-010",
+      "tipo": "VERDADEIRO_FALSO",
+      "dificuldade": 4,
+      "enunciado": "Se um array vazio (length 0) for usado no padrão maior = v[0], o programa falha em tempo de execução em vez de devolver um valor.",
+      "opcoes": [
+        {
+          "id": "V",
+          "texto": "Verdadeiro"
+        },
+        {
+          "id": "F",
+          "texto": "Falso"
+        }
+      ],
+      "respostaCorreta": "V",
+      "dicas": [
+        "v[0] de um array sem elementos existe?",
+        "Qual erro o Java lança para índice inválido?",
+        "O padrão precisa tratar o caso vazio antes de ler a posição 0."
+      ],
+      "explicacao": "Com length 0 não existe índice 0: v[0] lança ArrayIndexOutOfBoundsException em tempo de execução. Por isso o padrão maior/menor deve verificar se o array não está vazio antes de inicializar com v[0].",
+      "erroComum": "Esperar que o Java devolva 0 ou null para array vazio.",
+      "conceitos": [
+        "padrão maior",
+        "caso de borda",
+        "array vazio"
+      ]
+    },
+    {
+      "codigo": "N1-M09-011",
+      "tipo": "SAIDA_DO_CODIGO",
+      "dificuldade": 3,
+      "enunciado": "O que o programa imprime?",
+      "codigoFonte": "public class Main {\n    public static void main(String[] args) {\n        int[] v = {2, 5, 8, 1};\n        int somaPar = 0;\n        for (int i = 0; i < v.length; i++) {\n            if (v[i] % 2 == 0) {\n                somaPar += v[i];\n            }\n        }\n        System.out.println(somaPar);\n    }\n}",
+      "saidaEsperada": "10",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "10"
+        },
+        {
+          "id": "B",
+          "texto": "6"
+        },
+        {
+          "id": "C",
+          "texto": "16"
+        },
+        {
+          "id": "D",
+          "texto": "5"
+        }
+      ],
+      "respostaCorreta": "A",
+      "boss": true,
+      "dicas": [],
+      "explicacao": "Só os pares entram no acumulador: 2 + 8 = 10. Os ímpares 5 e 1 são ignorados pelo if (v[i] % 2 == 0). O laço percorre o array inteiro e somaPar fica 10.",
+      "erroComum": "Somar tudo (16) ou contar em vez de somar.",
+      "conceitos": [
+        "acumulador filtrado",
+        "módulo",
+        "laço"
+      ]
+    },
+    {
+      "codigo": "N1-M09-012",
+      "tipo": "LACUNA",
+      "dificuldade": 3,
+      "enunciado": "Complete a condição do while para que o programa imprima 10 (soma começa em 0 e acumula 1, 2, 3... a cada volta).",
+      "codigoFonte": "public class Main {\n    public static void main(String[] args) {\n        int soma = 0;\n        int i = 1;\n        while (soma < ___) {\n            soma += i;\n            i++;\n        }\n        System.out.println(soma);\n    }\n}",
+      "saidaEsperada": "10",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "6"
+        },
+        {
+          "id": "B",
+          "texto": "10"
+        },
+        {
+          "id": "C",
+          "texto": "4"
+        },
+        {
+          "id": "D",
+          "texto": "3"
+        }
+      ],
+      "respostaCorreta": "B",
+      "boss": true,
+      "dicas": [],
+      "explicacao": "Rastreio: soma = 1, 3, 6, 10... Com a condição soma < 10 o laço para quando soma = 10 (pois 10 < 10 é falso) e imprime 10. Com 6 pararia em 6; com 4 ou 3 pararia antes, em 6.",
+      "erroComum": "Escolher o limite em que a soma ultrapassa em vez de iguala.",
+      "conceitos": [
+        "acumulador",
+        "condição de parada",
+        "rastreio"
+      ]
+    },
+    {
+      "codigo": "N1-M09-013",
+      "tipo": "ACHE_O_BUG",
+      "dificuldade": 4,
+      "enunciado": "O programa imprime 100 em vez de 10. Em qual linha está o erro?",
+      "codigoFonte": "public class Main {\n    public static void main(String[] args) {\n        int menor = 100;\n        int[] v = {30, 10, 20};\n        for (int i = 0; i < v.length; i++) {\n            if (v[i] > menor) {\n                menor = v[i];\n            }\n        }\n        System.out.println(menor);\n    }\n}",
+      "codigoCorrigido": "public class Main {\n    public static void main(String[] args) {\n        int menor = 100;\n        int[] v = {30, 10, 20};\n        for (int i = 0; i < v.length; i++) {\n            if (v[i] < menor) {\n                menor = v[i];\n            }\n        }\n        System.out.println(menor);\n    }\n}",
+      "linhaDoBug": 6,
+      "saidaEsperada": "10",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "Linha 4"
+        },
+        {
+          "id": "B",
+          "texto": "Linha 5"
+        },
+        {
+          "id": "C",
+          "texto": "Linha 6"
+        },
+        {
+          "id": "D",
+          "texto": "Linha 7"
+        }
+      ],
+      "respostaCorreta": "C",
+      "boss": true,
+      "dicas": [],
+      "explicacao": "O padrão menor precisa guardar o valor quando o elemento for MENOR que o atual. Aqui a condição v[i] > menor está invertida: nenhum elemento supera 100, então menor nunca muda e imprime 100. Trocar para v[i] < menor encontra 10. O erro é da linha 6.",
+      "erroComum": "Consertar a inicialização ou o laço em vez da comparação.",
+      "conceitos": [
+        "padrão menor",
+        "comparação",
+        "inicialização"
+      ]
+    },
+    {
+      "codigo": "N1-M09-014",
+      "tipo": "ORDENAR_LINHAS",
+      "dificuldade": 4,
+      "enunciado": "Coloque as linhas na ordem certa para o programa imprimir 55 (acumula i² de 1 a 5).",
+      "codigoFonte": "public class Main {\n    public static void main(String[] args) {\n        int acumulado = 0;\n        //__LINHAS__\n    }\n}",
+      "linhas": [
+        "        }",
+        "        System.out.println(acumulado);",
+        "        for (int i = 1; i <= 5; i++) {",
+        "            acumulado += i * i;"
+      ],
+      "ordemCorreta": [
+        2,
+        3,
+        0,
+        1
+      ],
+      "saidaEsperada": "55",
+      "boss": true,
+      "dicas": [],
+      "explicacao": "A ordem é: abrir o for, acumular i × i dentro dele, fechar o laço e imprimir. 1 + 4 + 9 + 16 + 25 = 55. Reordenar quebra o escopo de i (usado fora do for), fecha a chave cedo demais ou imprime antes de acumular.",
+      "conceitos": [
+        "acumulador",
+        "laço",
+        "ordem de execução"
+      ]
+    },
+    {
+      "codigo": "N1-M09-015",
+      "tipo": "SAIDA_DO_CODIGO",
+      "dificuldade": 5,
+      "enunciado": "O que o programa imprime?",
+      "codigoFonte": "public class Main {\n    public static void main(String[] args) {\n        int[] v = {12, 7, 19, 8, 25};\n        int cont = 0;\n        int soma = 0;\n        for (int i = 0; i < v.length; i++) {\n            if (v[i] >= 10 && v[i] <= 20) {\n                cont++;\n                soma += v[i];\n            }\n        }\n        System.out.println(cont + \":\" + soma);\n    }\n}",
+      "saidaEsperada": "2:31",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "3:46"
+        },
+        {
+          "id": "B",
+          "texto": "2:46"
+        },
+        {
+          "id": "C",
+          "texto": "5:71"
+        },
+        {
+          "id": "D",
+          "texto": "2:31"
+        }
+      ],
+      "respostaCorreta": "D",
+      "boss": true,
+      "dicas": [],
+      "explicacao": "A faixa [10, 20] aceita só 12 e 19: cont = 2 e soma = 12 + 19 = 31. Os demais (7, 8, 25) ficam de fora. A saída concatena cont + \":\" + soma = \"2:31\".",
+      "erroComum": "Somar todos (71) ou incluir os limites errados (25 fora, 8 fora).",
+      "conceitos": [
+        "faixa com &&",
+        "contador e acumulador juntos",
+        "concatenação"
+      ]
+    }
+  ]
+}
