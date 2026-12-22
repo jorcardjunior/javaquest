@@ -10,10 +10,22 @@
       "dificuldade": 1,
       "enunciado": "Qual coleção guarda apenas elementos únicos?",
       "opcoes": [
-        { "id": "A", "texto": "ArrayList" },
-        { "id": "B", "texto": "HashSet" },
-        { "id": "C", "texto": "LinkedList" },
-        { "id": "D", "texto": "PriorityQueue" }
+        {
+          "id": "A",
+          "texto": "ArrayList"
+        },
+        {
+          "id": "B",
+          "texto": "HashSet"
+        },
+        {
+          "id": "C",
+          "texto": "LinkedList"
+        },
+        {
+          "id": "D",
+          "texto": "PriorityQueue"
+        }
       ],
       "respostaCorreta": "B",
       "dicas": [
@@ -23,7 +35,11 @@
       ],
       "explicacao": "HashSet implementa Set: não guarda elementos duplicados, usando o hash para localizar cada valor. ArrayList, LinkedList e PriorityQueue são estruturas que aceitam repetições.",
       "erroComum": "Escolher ArrayList, que é a coleção mais comum mas admite duplicatas.",
-      "conceitos": ["Set", "HashSet", "único"]
+      "conceitos": [
+        "Set",
+        "HashSet",
+        "único"
+      ]
     },
     {
       "codigo": "N2-M06-002",
@@ -33,10 +49,22 @@
       "codigoFonte": "import java.util.*;\npublic class Main {\n    public static void main(String[] args) {\n        List<String> nomes = new ArrayList<>();\n        nomes.add(\"ana\");\n        nomes.add(\"bia\");\n        System.out.println(nomes.get(1) + nomes.size());\n    }\n}",
       "saidaEsperada": "bia2",
       "opcoes": [
-        { "id": "A", "texto": "bia2" },
-        { "id": "B", "texto": "ana1" },
-        { "id": "C", "texto": "ana2" },
-        { "id": "D", "texto": "erro de compilação" }
+        {
+          "id": "A",
+          "texto": "bia2"
+        },
+        {
+          "id": "B",
+          "texto": "ana1"
+        },
+        {
+          "id": "C",
+          "texto": "ana2"
+        },
+        {
+          "id": "D",
+          "texto": "erro de compilação"
+        }
       ],
       "respostaCorreta": "A",
       "dicas": [
@@ -46,7 +74,11 @@
       ],
       "explicacao": "nomes.get(1) pega o segundo elemento (bia) e nomes.size() vale 2: a concatenação forma bia2.",
       "erroComum": "Ler get(1) como 'primeiro elemento' e responder ana1.",
-      "conceitos": ["List", "índice", "size"]
+      "conceitos": [
+        "List",
+        "índice",
+        "size"
+      ]
     },
     {
       "codigo": "N2-M06-003",
@@ -56,10 +88,22 @@
       "codigoFonte": "import java.util.*;\npublic class Main {\n    public static void main(String[] args) {\n        List<String> nomes = new ArrayList<>();\n        nomes.add(\"ana\");\n        nomes.add(\"bia\");\n        System.out.println(nomes.___());\n    }\n}",
       "saidaEsperada": "2",
       "opcoes": [
-        { "id": "A", "texto": "length" },
-        { "id": "B", "texto": "size" },
-        { "id": "C", "texto": "get" },
-        { "id": "D", "texto": "count" }
+        {
+          "id": "A",
+          "texto": "length"
+        },
+        {
+          "id": "B",
+          "texto": "size"
+        },
+        {
+          "id": "C",
+          "texto": "get"
+        },
+        {
+          "id": "D",
+          "texto": "count"
+        }
       ],
       "respostaCorreta": "B",
       "dicas": [
@@ -69,7 +113,11 @@
       ],
       "explicacao": "List usa size() para devolver a quantidade de elementos: 2. length é de arrays, get precisa de índice e count não existe em List.",
       "erroComum": "Escrever length, copiando o hábito de arrays e strings.",
-      "conceitos": ["List", "size", "método"]
+      "conceitos": [
+        "List",
+        "size",
+        "método"
+      ]
     },
     {
       "codigo": "N2-M06-004",
@@ -79,10 +127,22 @@
       "codigoFonte": "import java.util.*;\npublic class Main {\n    public static void main(String[] args) {\n        Set<Integer> nums = new HashSet<>();\n        nums.add(5);\n        nums.add(5);\n        nums.add(7);\n        System.out.println(nums.size());\n    }\n}",
       "saidaEsperada": "2",
       "opcoes": [
-        { "id": "A", "texto": "2" },
-        { "id": "B", "texto": "3" },
-        { "id": "C", "texto": "1" },
-        { "id": "D", "texto": "0" }
+        {
+          "id": "A",
+          "texto": "2"
+        },
+        {
+          "id": "B",
+          "texto": "3"
+        },
+        {
+          "id": "C",
+          "texto": "1"
+        },
+        {
+          "id": "D",
+          "texto": "0"
+        }
       ],
       "respostaCorreta": "A",
       "dicas": [
@@ -92,7 +152,11 @@
       ],
       "explicacao": "O primeiro add(5) entra, o segundo add(5) é ignorado (já existe) e 7 entra: o conjunto fica {5, 7} e size devolve 2.",
       "erroComum": "Somar todos os add e responder 3.",
-      "conceitos": ["Set", "HashSet", "duplicata"]
+      "conceitos": [
+        "Set",
+        "HashSet",
+        "duplicata"
+      ]
     },
     {
       "codigo": "N2-M06-005",
@@ -104,10 +168,22 @@
       "linhaDoBug": 7,
       "saidaEsperada": "20",
       "opcoes": [
-        { "id": "A", "texto": "Linha 6" },
-        { "id": "B", "texto": "Linha 7" },
-        { "id": "C", "texto": "Linha 4" },
-        { "id": "D", "texto": "Linha 1" }
+        {
+          "id": "A",
+          "texto": "Linha 6"
+        },
+        {
+          "id": "B",
+          "texto": "Linha 7"
+        },
+        {
+          "id": "C",
+          "texto": "Linha 4"
+        },
+        {
+          "id": "D",
+          "texto": "Linha 1"
+        }
       ],
       "respostaCorreta": "B",
       "dicas": [
@@ -117,7 +193,11 @@
       ],
       "explicacao": "nums.size() vale 2 e get(2) está fora do intervalo (último índice é 1), lançando IndexOutOfBoundsException. get(nums.size() - 1) pega o último elemento e imprime 20.",
       "erroComum": "Culpar os add ou a própria get, sem notar o cálculo do índice.",
-      "conceitos": ["índice", "size", "fora de alcance"]
+      "conceitos": [
+        "índice",
+        "size",
+        "fora de alcance"
+      ]
     },
     {
       "codigo": "N2-M06-006",
@@ -132,7 +212,13 @@
         "        nums.add(7);",
         "        nums.add(3);"
       ],
-      "ordemCorreta": [1, 4, 3, 0, 2],
+      "ordemCorreta": [
+        1,
+        4,
+        3,
+        0,
+        2
+      ],
       "saidaEsperada": "37",
       "dicas": [
         "A lista precisa existir antes de receber elementos.",
@@ -140,7 +226,11 @@
         "Ordem: criar, add 3, add 7, calcular total e imprimir."
       ],
       "explicacao": "Criar a lista, add(3) e add(7) deixam [3, 7], total = 3 * 10 + 7 = 37 e a impressão mostra 37. Trocar os add inverte o número (73) e os demais pares quebram a compilação.",
-      "conceitos": ["List", "ordem de execução", "índice"]
+      "conceitos": [
+        "List",
+        "ordem de execução",
+        "índice"
+      ]
     },
     {
       "codigo": "N2-M06-007",
@@ -150,10 +240,22 @@
       "codigoFonte": "import java.util.*;\npublic class Main {\n    public static void main(String[] args) {\n        Map<String, Integer> idades = new HashMap<>();\n        idades.put(\"ana\", 30);\n        idades.put(\"bia\", 25);\n        idades.put(\"ana\", 31);\n        System.out.println(idades.get(\"ana\") + \"-\" + idades.size());\n    }\n}",
       "saidaEsperada": "31-2",
       "opcoes": [
-        { "id": "A", "texto": "31-2" },
-        { "id": "B", "texto": "30-2" },
-        { "id": "C", "texto": "31-3" },
-        { "id": "D", "texto": "30-3" }
+        {
+          "id": "A",
+          "texto": "31-2"
+        },
+        {
+          "id": "B",
+          "texto": "30-2"
+        },
+        {
+          "id": "C",
+          "texto": "31-3"
+        },
+        {
+          "id": "D",
+          "texto": "30-3"
+        }
       ],
       "respostaCorreta": "A",
       "dicas": [
@@ -163,7 +265,11 @@
       ],
       "explicacao": "O terceiro put(\"ana\", 31) sobrescreve 30: get(\"ana\") devolve 31 e size vale 2 (chaves ana e bia). A concatenação forma 312.",
       "erroComum": "Responder 313, achando que put repetido cria nova entrada.",
-      "conceitos": ["Map", "put", "sobrescrita"]
+      "conceitos": [
+        "Map",
+        "put",
+        "sobrescrita"
+      ]
     },
     {
       "codigo": "N2-M06-008",
@@ -175,10 +281,22 @@
       "linhaDoBug": 8,
       "saidaEsperada": "[2, 3]",
       "opcoes": [
-        { "id": "A", "texto": "Linha 5" },
-        { "id": "B", "texto": "Linha 9" },
-        { "id": "C", "texto": "Linha 8" },
-        { "id": "D", "texto": "Linha 4" }
+        {
+          "id": "A",
+          "texto": "Linha 5"
+        },
+        {
+          "id": "B",
+          "texto": "Linha 9"
+        },
+        {
+          "id": "C",
+          "texto": "Linha 8"
+        },
+        {
+          "id": "D",
+          "texto": "Linha 4"
+        }
       ],
       "respostaCorreta": "C",
       "dicas": [
@@ -188,7 +306,11 @@
       ],
       "explicacao": "nums.remove(1) usa a versão remove(int index): apaga o índice 1 (o valor 2) e sobra [1, 3]. Com Integer.valueOf(1) o Java escolhe remove(Object) e remove o valor 1, dando [2, 3].",
       "erroComum": "Culpar os add, sem notar a sobrecarga ambígua do remove.",
-      "conceitos": ["List", "sobrecarga", "remove"]
+      "conceitos": [
+        "List",
+        "sobrecarga",
+        "remove"
+      ]
     },
     {
       "codigo": "N2-M06-009",
@@ -196,8 +318,14 @@
       "dificuldade": 2,
       "enunciado": "Map em Java guarda pares chave-valor e a chave pode se repetir dentro do mesmo mapa.",
       "opcoes": [
-        { "id": "V", "texto": "Verdadeiro" },
-        { "id": "F", "texto": "Falso" }
+        {
+          "id": "V",
+          "texto": "Verdadeiro"
+        },
+        {
+          "id": "F",
+          "texto": "Falso"
+        }
       ],
       "respostaCorreta": "F",
       "dicas": [
@@ -207,7 +335,11 @@
       ],
       "explicacao": "As chaves são únicas: put com chave repetida sobrescreve o valor em vez de criar nova entrada. Quem pode repetir é o valor (diferentes chaves podem apontar para o mesmo valor).",
       "erroComum": "Achar que valor e chave se comportam igual.",
-      "conceitos": ["Map", "chave", "put"]
+      "conceitos": [
+        "Map",
+        "chave",
+        "put"
+      ]
     },
     {
       "codigo": "N2-M06-010",
@@ -217,20 +349,33 @@
       "codigoFonte": "import java.util.*;\npublic class Main {\n    public static void main(String[] args) {\n        List<Integer> nums = Arrays.asList(3, 1, 3, 2);\n        Set<Integer> unicos = new HashSet<>(nums);\n        System.out.println(unicos.size() + \"/\" + nums.size());\n    }\n}",
       "saidaEsperada": "3/4",
       "opcoes": [
-        { "id": "A", "texto": "4/4" },
-        { "id": "B", "texto": "3/3" },
-        { "id": "C", "texto": "2/4" },
-        { "id": "D", "texto": "3/4" }
+        {
+          "id": "A",
+          "texto": "4/4"
+        },
+        {
+          "id": "B",
+          "texto": "3/3"
+        },
+        {
+          "id": "C",
+          "texto": "2/4"
+        },
+        {
+          "id": "D",
+          "texto": "3/4"
+        }
       ],
       "respostaCorreta": "D",
-      "dicas": [
-        "A lista tem 4 elementos, com um repetido.",
-        "O HashSet construído a partir da lista descarta a duplicata.",
-        "primeiro é o tamanho do set, depois o da lista."
-      ],
+      "boss": true,
+      "dicas": [],
       "explicacao": "nums tem 4 elementos [3, 1, 3, 2]. O HashSet ignora o 3 repetido e fica com 3 valores: unicos.size() = 3 e nums.size() = 4, resultando em 3/4.",
       "erroComum": "Responder 4/4, esquecendo que Set remove duplicatas.",
-      "conceitos": ["Set", "HashSet", "construtor"]
+      "conceitos": [
+        "Set",
+        "HashSet",
+        "construtor"
+      ]
     },
     {
       "codigo": "N2-M06-011",
@@ -240,20 +385,33 @@
       "codigoFonte": "import java.util.*;\npublic class Main {\n    public static void main(String[] args) {\n        Map<String, Integer> idades = new HashMap<>();\n        idades.put(\"ana\", 30);\n        if (idades.___(\"bia\")) {\n            System.out.println(\"tem\");\n        } else {\n            System.out.println(\"nao tem\");\n        }\n    }\n}",
       "saidaEsperada": "nao tem",
       "opcoes": [
-        { "id": "A", "texto": "get" },
-        { "id": "B", "texto": "contains" },
-        { "id": "C", "texto": "has" },
-        { "id": "D", "texto": "containsKey" }
+        {
+          "id": "A",
+          "texto": "get"
+        },
+        {
+          "id": "B",
+          "texto": "contains"
+        },
+        {
+          "id": "C",
+          "texto": "has"
+        },
+        {
+          "id": "D",
+          "texto": "containsKey"
+        }
       ],
       "respostaCorreta": "D",
-      "dicas": [
-        "O if exige um valor booleano.",
-        "get devolve o valor (ou null), não um booleano.",
-        "O nome do método fala em chave (key)."
-      ],
+      "boss": true,
+      "dicas": [],
       "explicacao": "containsKey(\"bia\") devolve false, então o else imprime nao tem. get não serve como condição (devolve Integer), contains e has não existem em Map.",
       "erroComum": "Escrever contains, como em List e Set.",
-      "conceitos": ["Map", "containsKey", "chave"]
+      "conceitos": [
+        "Map",
+        "containsKey",
+        "chave"
+      ]
     },
     {
       "codigo": "N2-M06-012",
@@ -265,20 +423,33 @@
       "linhaDoBug": 6,
       "saidaEsperada": "50",
       "opcoes": [
-        { "id": "A", "texto": "Linha 7" },
-        { "id": "B", "texto": "Linha 4" },
-        { "id": "C", "texto": "Linha 6" },
-        { "id": "D", "texto": "Linha 1" }
+        {
+          "id": "A",
+          "texto": "Linha 7"
+        },
+        {
+          "id": "B",
+          "texto": "Linha 4"
+        },
+        {
+          "id": "C",
+          "texto": "Linha 6"
+        },
+        {
+          "id": "D",
+          "texto": "Linha 1"
+        }
       ],
       "respostaCorreta": "C",
-      "dicas": [
-        "A chave bia não existe no mapa.",
-        "get de chave ausente devolve null, e null não vira número sozinho.",
-        "Existe um get que aceita valor padrão."
-      ],
+      "boss": true,
+      "dicas": [],
       "explicacao": "saldo.get(\"bia\") devolve null e somar null com 50 lança NullPointerException no unboxing. getOrDefault(\"bia\", 0) devolve 0 para chave ausente e o total fica 50.",
       "erroComum": "Culpar a linha 5 (o put da ana), que está correta.",
-      "conceitos": ["Map", "getOrDefault", "null"]
+      "conceitos": [
+        "Map",
+        "getOrDefault",
+        "null"
+      ]
     },
     {
       "codigo": "N2-M06-013",
@@ -293,15 +464,22 @@
         "        System.out.println(total);",
         "        mapa.put(\"a\", 2);"
       ],
-      "ordemCorreta": [2, 4, 1, 0, 3],
-      "saidaEsperada": "23",
-      "dicas": [
-        "O mapa precisa existir antes dos puts.",
-        "O valor de b depende de a já cadastrado.",
-        "Ordem: criar, put a, put b, calcular total e imprimir."
+      "ordemCorreta": [
+        2,
+        4,
+        1,
+        0,
+        3
       ],
+      "saidaEsperada": "23",
+      "boss": true,
+      "dicas": [],
       "explicacao": "Criar o mapa, put(\"a\", 2), put(\"b\", 2 + 1 = 3), total = 2 * 10 + 3 = 23 e a impressão mostra 23. Trocar os puts faz get(\"a\") devolver null (NPE) e os demais pares quebram a compilação.",
-      "conceitos": ["Map", "ordem de execução", "dependência"]
+      "conceitos": [
+        "Map",
+        "ordem de execução",
+        "dependência"
+      ]
     },
     {
       "codigo": "N2-M06-014",
@@ -311,20 +489,33 @@
       "codigoFonte": "import java.util.*;\npublic class Main {\n    public static void main(String[] args) {\n        List<Integer> nums = new ArrayList<>(Arrays.asList(5, 3, 5, 1));\n        Collections.sort(nums);\n        Map<Integer, Integer> freq = new HashMap<>();\n        for (int n : nums) {\n            freq.put(n, freq.getOrDefault(n, 0) + 1);\n        }\n        System.out.println(nums + \"/\" + freq.get(5));\n    }\n}",
       "saidaEsperada": "[1, 3, 5, 5]/2",
       "opcoes": [
-        { "id": "A", "texto": "[5, 3, 5, 1]/2" },
-        { "id": "B", "texto": "[1, 3, 5, 5]/4" },
-        { "id": "C", "texto": "[1, 3, 5, 5]/1" },
-        { "id": "D", "texto": "[1, 3, 5, 5]/2" }
+        {
+          "id": "A",
+          "texto": "[5, 3, 5, 1]/2"
+        },
+        {
+          "id": "B",
+          "texto": "[1, 3, 5, 5]/4"
+        },
+        {
+          "id": "C",
+          "texto": "[1, 3, 5, 5]/1"
+        },
+        {
+          "id": "D",
+          "texto": "[1, 3, 5, 5]/2"
+        }
       ],
       "respostaCorreta": "D",
-      "dicas": [
-        "Collections.sort deixa a lista em ordem crescente.",
-        "O laço conta quantas vezes cada valor aparece.",
-        "freq.get(5) é a frequência do 5 na lista."
-      ],
+      "boss": true,
+      "dicas": [],
       "explicacao": "A lista ordenada vira [1, 3, 5, 5] e o laço monta a frequência: o 5 aparece 2 vezes. A impressão concatena a lista com /2, formando [1, 3, 5, 5]/2.",
       "erroComum": "Imprimir a lista sem ordenar (A) ou usar o tamanho da lista como frequência (B).",
-      "conceitos": ["sort", "Map", "frequência"]
+      "conceitos": [
+        "sort",
+        "Map",
+        "frequência"
+      ]
     }
   ]
 }

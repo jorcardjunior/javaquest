@@ -10,10 +10,22 @@
       "dificuldade": 1,
       "enunciado": "Qual bloco executa sempre, mesmo quando ocorre exceção?",
       "opcoes": [
-        { "id": "A", "texto": "try" },
-        { "id": "B", "texto": "catch" },
-        { "id": "C", "texto": "finally" },
-        { "id": "D", "texto": "throw" }
+        {
+          "id": "A",
+          "texto": "try"
+        },
+        {
+          "id": "B",
+          "texto": "catch"
+        },
+        {
+          "id": "C",
+          "texto": "finally"
+        },
+        {
+          "id": "D",
+          "texto": "throw"
+        }
       ],
       "respostaCorreta": "C",
       "dicas": [
@@ -23,7 +35,11 @@
       ],
       "explicacao": "finally é o bloco garantido: executa em qualquer caminho, com ou sem exceção, mesmo com return dentro do try. catch só acontece quando uma exceção compatível é lançada.",
       "erroComum": "Escolher catch, achando que ele sempre roda.",
-      "conceitos": ["finally", "try", "catch"]
+      "conceitos": [
+        "finally",
+        "try",
+        "catch"
+      ]
     },
     {
       "codigo": "N2-M05-002",
@@ -33,10 +49,22 @@
       "codigoFonte": "public class Main {\n    public static void main(String[] args) {\n        try {\n            int r = 10 / 0;\n            System.out.println(r);\n        } catch (ArithmeticException e) {\n            System.out.println(\"divisao por zero\");\n        }\n    }\n}",
       "saidaEsperada": "divisao por zero",
       "opcoes": [
-        { "id": "A", "texto": "divisao por zero" },
-        { "id": "B", "texto": "0" },
-        { "id": "C", "texto": "10" },
-        { "id": "D", "texto": "erro de compilação" }
+        {
+          "id": "A",
+          "texto": "divisao por zero"
+        },
+        {
+          "id": "B",
+          "texto": "0"
+        },
+        {
+          "id": "C",
+          "texto": "10"
+        },
+        {
+          "id": "D",
+          "texto": "erro de compilação"
+        }
       ],
       "respostaCorreta": "A",
       "dicas": [
@@ -46,7 +74,11 @@
       ],
       "explicacao": "10 / 0 lança ArithmeticException antes de imprimir r. O catch captura essa exceção e executa System.out.println(\"divisao por zero\"), que é o que aparece.",
       "erroComum": "Esperar imprimir 0 ou achar que o programa nem compila.",
-      "conceitos": ["catch", "ArithmeticException", "tempo de execução"]
+      "conceitos": [
+        "catch",
+        "ArithmeticException",
+        "tempo de execução"
+      ]
     },
     {
       "codigo": "N2-M05-003",
@@ -56,10 +88,22 @@
       "codigoFonte": "public class Main {\n    public static void main(String[] args) {\n        try {\n            System.out.println(\"inicio\");\n        } ___ (Exception e) {\n            System.out.println(\"falhou\");\n        }\n    }\n}",
       "saidaEsperada": "inicio",
       "opcoes": [
-        { "id": "A", "texto": "finally" },
-        { "id": "B", "texto": "catch" },
-        { "id": "C", "texto": "try" },
-        { "id": "D", "texto": "throw" }
+        {
+          "id": "A",
+          "texto": "finally"
+        },
+        {
+          "id": "B",
+          "texto": "catch"
+        },
+        {
+          "id": "C",
+          "texto": "try"
+        },
+        {
+          "id": "D",
+          "texto": "throw"
+        }
       ],
       "respostaCorreta": "B",
       "dicas": [
@@ -69,7 +113,11 @@
       ],
       "explicacao": "catch (Exception e) é a única forma válida de capturar: try abre o bloco e catch fecha com a variável da exceção. finally não tem parâmetro e try/throw não encaixam ali. Como não há exceção, imprime inicio.",
       "erroComum": "Escrever finally com parâmetro, que é sintaxe inválida.",
-      "conceitos": ["catch", "sintaxe", "exceção"]
+      "conceitos": [
+        "catch",
+        "sintaxe",
+        "exceção"
+      ]
     },
     {
       "codigo": "N2-M05-004",
@@ -79,10 +127,22 @@
       "codigoFonte": "public class Main {\n    public static void main(String[] args) {\n        try {\n            System.out.println(validar(5));\n        } catch (IllegalArgumentException e) {\n            System.out.println(\"invalido\");\n        }\n    }\n    static int validar(int v) {\n        if (v > 10) { throw new IllegalArgumentException(\"grande\"); }\n        return v;\n    }\n}",
       "saidaEsperada": "5",
       "opcoes": [
-        { "id": "A", "texto": "5" },
-        { "id": "B", "texto": "invalido" },
-        { "id": "C", "texto": "grande" },
-        { "id": "D", "texto": "erro de compilação" }
+        {
+          "id": "A",
+          "texto": "5"
+        },
+        {
+          "id": "B",
+          "texto": "invalido"
+        },
+        {
+          "id": "C",
+          "texto": "grande"
+        },
+        {
+          "id": "D",
+          "texto": "erro de compilação"
+        }
       ],
       "respostaCorreta": "A",
       "dicas": [
@@ -92,7 +152,11 @@
       ],
       "explicacao": "validar(5) não satisfaz v > 10, então nada é lançado: o método devolve 5 e o main imprime 5. O catch só rodaria com v maior que 10.",
       "erroComum": "Imprimir invalido, achando que todo método com throw lança sempre.",
-      "conceitos": ["throw", "catch", "fluxo"]
+      "conceitos": [
+        "throw",
+        "catch",
+        "fluxo"
+      ]
     },
     {
       "codigo": "N2-M05-005",
@@ -104,10 +168,22 @@
       "linhaDoBug": 6,
       "saidaEsperada": "nao e numero",
       "opcoes": [
-        { "id": "A", "texto": "Linha 3" },
-        { "id": "B", "texto": "Linha 8" },
-        { "id": "C", "texto": "Linha 1" },
-        { "id": "D", "texto": "Linha 6" }
+        {
+          "id": "A",
+          "texto": "Linha 3"
+        },
+        {
+          "id": "B",
+          "texto": "Linha 8"
+        },
+        {
+          "id": "C",
+          "texto": "Linha 1"
+        },
+        {
+          "id": "D",
+          "texto": "Linha 6"
+        }
       ],
       "respostaCorreta": "D",
       "dicas": [
@@ -117,7 +193,11 @@
       ],
       "explicacao": "Integer.parseInt(\"abc\") lança NumberFormatException, mas a linha 6 captura NullPointerException: a exceção real passa reto e o programa morre. Capturando NumberFormatException, a mensagem nao e numero é impressa.",
       "erroComum": "Culpar a linha 4, que faz exatamente o que o enunciado quer.",
-      "conceitos": ["catch", "NumberFormatException", "tipo de exceção"]
+      "conceitos": [
+        "catch",
+        "NumberFormatException",
+        "tipo de exceção"
+      ]
     },
     {
       "codigo": "N2-M05-006",
@@ -132,7 +212,13 @@
         "        int y = x * 10;",
         "        int x = 1;"
       ],
-      "ordemCorreta": [4, 3, 1, 0, 2],
+      "ordemCorreta": [
+        4,
+        3,
+        1,
+        0,
+        2
+      ],
       "saidaEsperada": "9",
       "dicas": [
         "y depende do valor já guardado em x.",
@@ -140,7 +226,11 @@
         "Ordem: x, y, try, z e por último a impressão."
       ],
       "explicacao": "x = 1, y = 10, o try lança e o catch deixa x = -1, z = -1 + 10 = 9 e a impressão mostra 9. Qualquer par vizinho trocado quebra a compilação (uso antes de declarar) ou muda a saída.",
-      "conceitos": ["ordem de execução", "try/catch", "dependência"]
+      "conceitos": [
+        "ordem de execução",
+        "try/catch",
+        "dependência"
+      ]
     },
     {
       "codigo": "N2-M05-007",
@@ -150,10 +240,22 @@
       "codigoFonte": "public class Main {\n    public static void main(String[] args) {\n        int x = 0;\n        try {\n            x = 1;\n        } catch (Exception e) {\n            x = 2;\n        } finally {\n            x = 3;\n        }\n        System.out.println(x);\n    }\n}",
       "saidaEsperada": "3",
       "opcoes": [
-        { "id": "A", "texto": "3" },
-        { "id": "B", "texto": "1" },
-        { "id": "C", "texto": "2" },
-        { "id": "D", "texto": "0" }
+        {
+          "id": "A",
+          "texto": "3"
+        },
+        {
+          "id": "B",
+          "texto": "1"
+        },
+        {
+          "id": "C",
+          "texto": "2"
+        },
+        {
+          "id": "D",
+          "texto": "0"
+        }
       ],
       "respostaCorreta": "A",
       "dicas": [
@@ -163,7 +265,11 @@
       ],
       "explicacao": "O try define x = 1 e não lança nada, então o catch fica de fora. O finally executa do mesmo jeito e sobrescreve x com 3: a impressão mostra 3.",
       "erroComum": "Responder 1, esquecendo que o finally roda mesmo sem exceção.",
-      "conceitos": ["finally", "atribuição", "fluxo"]
+      "conceitos": [
+        "finally",
+        "atribuição",
+        "fluxo"
+      ]
     },
     {
       "codigo": "N2-M05-008",
@@ -175,10 +281,22 @@
       "linhaDoBug": 7,
       "saidaEsperada": "geral",
       "opcoes": [
-        { "id": "A", "texto": "Linha 5" },
-        { "id": "B", "texto": "Linha 7" },
-        { "id": "C", "texto": "Linha 12" },
-        { "id": "D", "texto": "Linha 3" }
+        {
+          "id": "A",
+          "texto": "Linha 5"
+        },
+        {
+          "id": "B",
+          "texto": "Linha 7"
+        },
+        {
+          "id": "C",
+          "texto": "Linha 12"
+        },
+        {
+          "id": "D",
+          "texto": "Linha 3"
+        }
       ],
       "respostaCorreta": "B",
       "dicas": [
@@ -188,7 +306,11 @@
       ],
       "explicacao": "A linha 5 captura RuntimeException, superclasse de ArithmeticException: o catch da linha 7 nunca seria alcançado e o compilador acusa ali. Trocando por Exception (superclasse de tudo), a ordem subclasse→superclasse é válida e o programa imprime geral.",
       "erroComum": "Culpar a linha 5, que é um catch perfeitamente válido.",
-      "conceitos": ["ordem dos catch", "hierarquia", "catch"]
+      "conceitos": [
+        "ordem dos catch",
+        "hierarquia",
+        "catch"
+      ]
     },
     {
       "codigo": "N2-M05-009",
@@ -196,8 +318,14 @@
       "dificuldade": 2,
       "enunciado": "O bloco finally não executa se o método retornar dentro do try.",
       "opcoes": [
-        { "id": "V", "texto": "Verdadeiro" },
-        { "id": "F", "texto": "Falso" }
+        {
+          "id": "V",
+          "texto": "Verdadeiro"
+        },
+        {
+          "id": "F",
+          "texto": "Falso"
+        }
       ],
       "respostaCorreta": "F",
       "dicas": [
@@ -207,7 +335,11 @@
       ],
       "explicacao": "finally executa sempre: com return no try, o valor é guardado, o finally roda e só depois o método devolve. Ele também roda em exceção não tratada e em break/continue.",
       "erroComum": "Achar que return pula o finally.",
-      "conceitos": ["finally", "return", "exceção"]
+      "conceitos": [
+        "finally",
+        "return",
+        "exceção"
+      ]
     },
     {
       "codigo": "N2-M05-010",
@@ -217,20 +349,33 @@
       "codigoFonte": "public class Main {\n    public static void main(String[] args) {\n        int x = 1;\n        try {\n            x = 10 / 0;\n        } catch (ArithmeticException e) {\n            x = -5;\n        } finally {\n            x = x + 1;\n        }\n        System.out.println(x);\n    }\n}",
       "saidaEsperada": "-4",
       "opcoes": [
-        { "id": "A", "texto": "1" },
-        { "id": "B", "texto": "2" },
-        { "id": "C", "texto": "-4" },
-        { "id": "D", "texto": "-5" }
+        {
+          "id": "A",
+          "texto": "1"
+        },
+        {
+          "id": "B",
+          "texto": "2"
+        },
+        {
+          "id": "C",
+          "texto": "-4"
+        },
+        {
+          "id": "D",
+          "texto": "-5"
+        }
       ],
       "respostaCorreta": "C",
-      "dicas": [
-        "O try lança ArithmeticException e o catch deixa x = -5.",
-        "O finally roda mesmo depois do catch.",
-        "No finally, x vale -5 antes da soma."
-      ],
+      "boss": true,
+      "dicas": [],
       "explicacao": "10 / 0 lança, o catch define x = -5 e o finally soma 1, deixando x = -4. A impressão mostra -4. Responder -5 esquece o finally; responder 1 ou 2 ignora o caminho da exceção.",
       "erroComum": "Parar no -5 do catch, sem aplicar o finally.",
-      "conceitos": ["finally", "catch", "fluxo"]
+      "conceitos": [
+        "finally",
+        "catch",
+        "fluxo"
+      ]
     },
     {
       "codigo": "N2-M05-011",
@@ -240,20 +385,33 @@
       "codigoFonte": "public class Main {\n    public static void main(String[] args) {\n        try {\n            System.out.println(validar(-1));\n        } catch (___ e) {\n            System.out.println(\"invalido\");\n        }\n    }\n    static int validar(int v) {\n        if (v < 0) { throw new IllegalArgumentException(\"neg\"); }\n        return v;\n    }\n}",
       "saidaEsperada": "invalido",
       "opcoes": [
-        { "id": "A", "texto": "NullPointerException" },
-        { "id": "B", "texto": "ArithmeticException" },
-        { "id": "C", "texto": "IOException" },
-        { "id": "D", "texto": "IllegalArgumentException" }
+        {
+          "id": "A",
+          "texto": "NullPointerException"
+        },
+        {
+          "id": "B",
+          "texto": "ArithmeticException"
+        },
+        {
+          "id": "C",
+          "texto": "IOException"
+        },
+        {
+          "id": "D",
+          "texto": "IllegalArgumentException"
+        }
       ],
       "respostaCorreta": "D",
-      "dicas": [
-        "A linha 8 diz qual exceção é lançada.",
-        "O catch precisa ser do tipo lançado ou de uma superclasse dele.",
-        "IOException nem é lançada nesse try: o compilador recusa."
-      ],
+      "boss": true,
+      "dicas": [],
       "explicacao": "A validação lança IllegalArgumentException, então só catch desse tipo (ou de superclasse dele) captura. NullPointerException e ArithmeticException não batem e a exceção escapa; IOException checked jamais é lançada no try e nem compila.",
       "erroComum": "Escolher qualquer RuntimeException achando que catch genérico serve.",
-      "conceitos": ["throw", "catch", "tipo de exceção"]
+      "conceitos": [
+        "throw",
+        "catch",
+        "tipo de exceção"
+      ]
     },
     {
       "codigo": "N2-M05-012",
@@ -265,20 +423,33 @@
       "linhaDoBug": 5,
       "saidaEsperada": "fora",
       "opcoes": [
-        { "id": "A", "texto": "Linha 4" },
-        { "id": "B", "texto": "Linha 2" },
-        { "id": "C", "texto": "Linha 5" },
-        { "id": "D", "texto": "Linha 7" }
+        {
+          "id": "A",
+          "texto": "Linha 4"
+        },
+        {
+          "id": "B",
+          "texto": "Linha 2"
+        },
+        {
+          "id": "C",
+          "texto": "Linha 5"
+        },
+        {
+          "id": "D",
+          "texto": "Linha 7"
+        }
       ],
       "respostaCorreta": "C",
-      "dicas": [
-        "A linha 4 é proposital: o acesso fora do tamanho é o que o programa quer tratar.",
-        "charAt lança StringIndexOutOfBoundsException, não ArrayIndexOutOfBoundsException.",
-        "StringIndexOutOfBoundsException herda de IndexOutOfBoundsException."
-      ],
+      "boss": true,
+      "dicas": [],
       "explicacao": "charAt(99) lança StringIndexOutOfBoundsException, que não é filha de ArrayIndexOutOfBoundsException: o catch da linha 5 não captura e a exceção escapa. Capturando IndexOutOfBoundsException (superclasse delas), o programa imprime fora.",
       "erroComum": "Culpar a linha 4, que é o comportamento esperado a ser tratado.",
-      "conceitos": ["hierarquia de exceções", "catch", "StringIndexOutOfBoundsException"]
+      "conceitos": [
+        "hierarquia de exceções",
+        "catch",
+        "StringIndexOutOfBoundsException"
+      ]
     },
     {
       "codigo": "N2-M05-013",
@@ -293,15 +464,22 @@
         "        System.out.println(dobro);",
         "        int ajuste = total + 5;"
       ],
-      "ordemCorreta": [2, 4, 1, 0, 3],
-      "saidaEsperada": "8",
-      "dicas": [
-        "ajuste depende do total já declarado.",
-        "O try/catch/finally usa ajuste dentro do finally.",
-        "Ordem: total, ajuste, try, dobro e por último a impressão."
+      "ordemCorreta": [
+        2,
+        4,
+        1,
+        0,
+        3
       ],
+      "saidaEsperada": "8",
+      "boss": true,
+      "dicas": [],
       "explicacao": "total = 0, ajuste = 5, o try lança e o catch deixa total = -1, o finally soma ajuste (total = 4), dobro = 8 e a impressão mostra 8. Qualquer par vizinho trocado quebra a compilação ou muda a saída.",
-      "conceitos": ["finally", "ordem de execução", "dependência"]
+      "conceitos": [
+        "finally",
+        "ordem de execução",
+        "dependência"
+      ]
     },
     {
       "codigo": "N2-M05-014",
@@ -311,20 +489,33 @@
       "codigoFonte": "public class Main {\n    public static void main(String[] args) {\n        System.out.println(calcular(10));\n        System.out.println(calcular(-1));\n    }\n    static int calcular(int v) {\n        try {\n            if (v < 0) { throw new IllegalArgumentException(\"neg\"); }\n            return 100 / v;\n        } catch (IllegalArgumentException e) {\n            return -1;\n        } finally {\n            System.out.println(\"fim:\" + v);\n        }\n    }\n}",
       "saidaEsperada": "fim:10\n10\nfim:-1\n-1",
       "opcoes": [
-        { "id": "A", "texto": "10\nfim:10\n-1\nfim:-1" },
-        { "id": "B", "texto": "fim:10\n10\nfim:-1\n-1" },
-        { "id": "C", "texto": "10\n-1\nfim:10\nfim:-1" },
-        { "id": "D", "texto": "fim:10\n10\n-1" }
+        {
+          "id": "A",
+          "texto": "10\nfim:10\n-1\nfim:-1"
+        },
+        {
+          "id": "B",
+          "texto": "fim:10\n10\nfim:-1\n-1"
+        },
+        {
+          "id": "C",
+          "texto": "10\n-1\nfim:10\nfim:-1"
+        },
+        {
+          "id": "D",
+          "texto": "fim:10\n10\n-1"
+        }
       ],
       "respostaCorreta": "B",
-      "dicas": [
-        "O finally roda antes de o return entregar o valor ao println.",
-        "No primeiro caso não há exceção: 100 / 10 = 10.",
-        "No segundo, o catch devolve -1 e o finally ainda imprime."
-      ],
+      "boss": true,
+      "dicas": [],
       "explicacao": "calcular(10): o finally imprime fim:10 antes do return 10 chegar ao println. calcular(-1): lança, o catch guarda -1, o finally imprime fim:-1 e só então o println mostra -1. A ordem é fim:10, 10, fim:-1, -1.",
       "erroComum": "Achar que return acontece antes do finally (opção A) ou esquecer o finally do segundo caminho (opção D).",
-      "conceitos": ["finally", "return", "catch"]
+      "conceitos": [
+        "finally",
+        "return",
+        "catch"
+      ]
     }
   ]
 }

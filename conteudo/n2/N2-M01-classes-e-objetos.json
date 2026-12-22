@@ -365,11 +365,8 @@
         }
       ],
       "respostaCorreta": "B",
-      "dicas": [
-        "println de um objeto usa o toString da classe.",
-        "O toString desta classe monta a string com parênteses e vírgula.",
-        "Os valores 3 e 4 entram no formato definido no retorno."
-      ],
+      "boss": true,
+      "dicas": [],
       "explicacao": "System.out.println(p) chama p.toString(), que devolve \"(\" + x + \",\" + y + \")\" com x = 3 e y = 4, ou seja, (3,4). Sem o toString, apareceria a referência padrão tipo Ponto@...",
       "erroComum": "Esperar a referência padrão (Ponto@...) achando que o toString não é usado.",
       "conceitos": [
@@ -404,11 +401,8 @@
         }
       ],
       "respostaCorreta": "A",
-      "dicas": [
-        "c foi inicializada sem apontar para objeto nenhum.",
-        "O if pergunta se a condição é verdadeira para imprimir vazio.",
-        "Compare a referência com null usando igualdade."
-      ],
+      "boss": true,
+      "dicas": [],
       "explicacao": "c vale null, então a condição c == null é verdadeira e o programa imprime vazio. Usar c != null entraria no else e tentaria ler c.saldo de uma referência nula, terminando em NullPointerException.",
       "erroComum": "Escrever c = null (atribuição) na condição, que não compila.",
       "conceitos": [
@@ -445,11 +439,8 @@
         }
       ],
       "respostaCorreta": "C",
-      "dicas": [
-        "O método mostrar é static, mas saldo não.",
-        "Métodos static não enxergam atributos de instância direto.",
-        "O objeto chegou como parâmetro c: use o c para pegar o saldo."
-      ],
+      "boss": true,
+      "dicas": [],
       "explicacao": "O método static mostrar não tem objeto associado, então não pode ler o atributo de instância saldo direto: por isso a linha 13 não compila. Como o objeto chega no parâmetro c, o retorno certo é c.saldo.",
       "erroComum": "Achar que o parâmetro c dá acesso automático ao atributo dentro do método.",
       "conceitos": [
@@ -479,11 +470,8 @@
         2
       ],
       "saidaEsperada": "300\n150",
-      "dicas": [
-        "O objeto precisa existir antes de receber depósitos.",
-        "dobro depende do saldo já atualizado pelo depósito.",
-        "Ordem: criar, depositar, dobrar, imprimir o dobro e por último o saldo."
-      ],
+      "boss": true,
+      "dicas": [],
       "explicacao": "Criar c (100), depositar 50 (saldo 150), calcular dobro = 300, imprimir dobro e por último imprimir c.saldo (150). Trocar qualquer par vizinho quebra a compilação ou troca a saída.",
       "conceitos": [
         "ordem de execução",
@@ -517,11 +505,8 @@
         }
       ],
       "respostaCorreta": "D",
-      "dicas": [
-        "Conta b = a não cria objeto novo: b aponta para o mesmo.",
-        "As duas atualizações acontecem em ordem, uma depois da outra.",
-        "No fim, a e b são o mesmo objeto com saldo 30."
-      ],
+      "boss": true,
+      "dicas": [],
       "explicacao": "b = a faz as duas variáveis apontarem para o mesmo objeto: a.saldo = 10 + 5 deixa 15 e b.saldo = 15 * 2 deixa 30 no objeto único. println(a) usa o toString (C30) e b.saldo vale 30: a saída é C30/30.",
       "erroComum": "Tratar a e b como objetos separados e imprimir C15/15.",
       "conceitos": [

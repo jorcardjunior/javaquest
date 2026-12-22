@@ -369,11 +369,8 @@
         }
       ],
       "respostaCorreta": "D",
-      "dicas": [
-        "O meio inicial é (0 + 4) / 2 = 2.",
-        "nums[2] = 5 é menor que 7: a metade esquerda sai.",
-        "Novo meio = 3 e nums[3] = 7."
-      ],
+      "boss": true,
+      "dicas": [],
       "explicacao": "Primeiro meio = 2 (valor 5 < 7), a busca vai para a direita: ini = 3, meio = 3 e nums[3] = 7. achou vira 3 e a saída é 3.",
       "erroComum": "Registrar o valor (7) ou o índice errado da primeira comparação.",
       "conceitos": [
@@ -408,11 +405,8 @@
         }
       ],
       "respostaCorreta": "D",
-      "dicas": [
-        "A comparação usa nums[j + 1].",
-        "A cada volta do laço de fora, o maior vai para o fim.",
-        "nums.length estoura o array e i/0 quase não comparam."
-      ],
+      "boss": true,
+      "dicas": [],
       "explicacao": "Com j < nums.length - 1 - i o bubble sort ordena {4, 2, 9, 1} em 4 trocas. nums.length estoura o array, i e 0 contam menos trocas (2 e 0).",
       "erroComum": "Esquecer o -1 e estourar o índice na última comparação.",
       "conceitos": [
@@ -449,11 +443,8 @@
         }
       ],
       "respostaCorreta": "B",
-      "dicas": [
-        "O laço vai de i = 1 até i = 5.",
-        "O último índice válido do array é 4.",
-        "nums[5] não existe; o acesso está na linha 6."
-      ],
+      "boss": true,
+      "dicas": [],
       "explicacao": "Quando i = 5, nums[i] acessa nums[5], que não existe: a exceção é na linha 6. Com nums[i - 1] o laço lê os índices 0 a 4 e soma 15.",
       "erroComum": "Culpar a linha 5, que está com o laço dentro dos limites do tamanho.",
       "conceitos": [
@@ -483,11 +474,8 @@
         2
       ],
       "saidaEsperada": "2-5-8",
-      "dicas": [
-        "nums precisa existir antes de chave e do while.",
-        "chave e j vêm antes do while que os usa.",
-        "Ordem: criar, pegar a chave, deslocar, recolocar e imprimir."
-      ],
+      "boss": true,
+      "dicas": [],
       "explicacao": "Pegar chave = 2 e j = 0, o while desloca o 5 para a direita e nums[j + 1] = chave coloca o 2 no lugar: {2, 5, 8}. Qualquer par vizinho trocado quebra a compilação ou imprime antes da hora.",
       "conceitos": [
         "insertion sort",
@@ -521,11 +509,8 @@
         }
       ],
       "respostaCorreta": "C",
-      "dicas": [
-        "O laço compara cada par (i, j) com i < j.",
-        "Conta-se quando o da esquerda é maior que o da direita.",
-        "3 conta com 1, 1 e 2; 4 conta com 1 e 2; 5 conta com 2; 9 conta com 2 e 6."
-      ],
+      "boss": true,
+      "dicas": [],
       "explicacao": "O programa conta inversões: pares em que o elemento da esquerda é maior que o da direita. Somando 3 + 0 + 2 + 0 + 1 + 2 + 0 + 0 = 8.",
       "erroComum": "Contar todos os pares (28) ou errar a soma das contagens parciais.",
       "conceitos": [

@@ -10,10 +10,22 @@
       "dificuldade": 1,
       "enunciado": "Para deixar um atributo acessível somente dentro da própria classe, qual palavra-chave usar?",
       "opcoes": [
-        { "id": "A", "texto": "protected" },
-        { "id": "B", "texto": "static" },
-        { "id": "C", "texto": "private" },
-        { "id": "D", "texto": "final" }
+        {
+          "id": "A",
+          "texto": "protected"
+        },
+        {
+          "id": "B",
+          "texto": "static"
+        },
+        {
+          "id": "C",
+          "texto": "private"
+        },
+        {
+          "id": "D",
+          "texto": "final"
+        }
       ],
       "respostaCorreta": "C",
       "dicas": [
@@ -23,7 +35,10 @@
       ],
       "explicacao": "private restringe o membro à própria classe: nenhuma outra classe o acessa direto, nem do mesmo pacote. protected abre para subclasses e pacote; public abre para todos.",
       "erroComum": "Escolher protected achando que é o modificador mais fechado.",
-      "conceitos": ["private", "encapsulamento"]
+      "conceitos": [
+        "private",
+        "encapsulamento"
+      ]
     },
     {
       "codigo": "N2-M02-002",
@@ -33,10 +48,22 @@
       "codigoFonte": "public class Main {\n    public static void main(String[] args) {\n        Conta c = new Conta(25);\n        System.out.println(c.getSaldo());\n    }\n}\nclass Conta {\n    private int saldo;\n    Conta(int valor) { saldo = valor; }\n    int getSaldo() { return saldo; }\n}",
       "saidaEsperada": "25",
       "opcoes": [
-        { "id": "A", "texto": "25" },
-        { "id": "B", "texto": "0" },
-        { "id": "C", "texto": "null" },
-        { "id": "D", "texto": "erro de compilação" }
+        {
+          "id": "A",
+          "texto": "25"
+        },
+        {
+          "id": "B",
+          "texto": "0"
+        },
+        {
+          "id": "C",
+          "texto": "null"
+        },
+        {
+          "id": "D",
+          "texto": "erro de compilação"
+        }
       ],
       "respostaCorreta": "A",
       "dicas": [
@@ -46,7 +73,11 @@
       ],
       "explicacao": "O construtor guarda 25 no atributo privado saldo. Mesmo com o campo private, o método getSaldo() devolve 25 para o Main, que imprime 25.",
       "erroComum": "Achar que private impede qualquer leitura, até pelo próprio getter.",
-      "conceitos": ["getter", "private", "encapsulamento"]
+      "conceitos": [
+        "getter",
+        "private",
+        "encapsulamento"
+      ]
     },
     {
       "codigo": "N2-M02-003",
@@ -56,10 +87,22 @@
       "codigoFonte": "public class Main {\n    public static void main(String[] args) {\n        Conta c = new Conta(25);\n        System.out.println(c.getSaldo());\n    }\n}\nclass Conta {\n    private int saldo;\n    Conta(int valor) { saldo = valor; }\n    int getSaldo() { return ___; }\n}",
       "saidaEsperada": "25",
       "opcoes": [
-        { "id": "A", "texto": "saldo" },
-        { "id": "B", "texto": "getSaldo()" },
-        { "id": "C", "texto": "this.getSaldo()" },
-        { "id": "D", "texto": "new saldo" }
+        {
+          "id": "A",
+          "texto": "saldo"
+        },
+        {
+          "id": "B",
+          "texto": "getSaldo()"
+        },
+        {
+          "id": "C",
+          "texto": "this.getSaldo()"
+        },
+        {
+          "id": "D",
+          "texto": "new saldo"
+        }
       ],
       "respostaCorreta": "A",
       "dicas": [
@@ -69,7 +112,11 @@
       ],
       "explicacao": "return saldo devolve o valor do atributo. getSaldo() ou this.getSaldo() chamariam o próprio método sem parar (estouro de pilha), e new saldo nem compila.",
       "erroComum": "Escrever getSaldo() no retorno, repetindo a chamada para sempre.",
-      "conceitos": ["getter", "retorno", "atributo"]
+      "conceitos": [
+        "getter",
+        "retorno",
+        "atributo"
+      ]
     },
     {
       "codigo": "N2-M02-004",
@@ -79,10 +126,22 @@
       "codigoFonte": "public class Main {\n    public static void main(String[] args) {\n        Conta c = new Conta(10);\n        c.setSaldo(-5);\n        c.setSaldo(30);\n        System.out.println(c.getSaldo());\n    }\n}\nclass Conta {\n    private int saldo;\n    Conta(int valor) { saldo = valor; }\n    void setSaldo(int valor) {\n        if (valor >= 0) { saldo = valor; }\n    }\n    int getSaldo() { return saldo; }\n}",
       "saidaEsperada": "30",
       "opcoes": [
-        { "id": "A", "texto": "0" },
-        { "id": "B", "texto": "30" },
-        { "id": "C", "texto": "-5" },
-        { "id": "D", "texto": "10" }
+        {
+          "id": "A",
+          "texto": "0"
+        },
+        {
+          "id": "B",
+          "texto": "30"
+        },
+        {
+          "id": "C",
+          "texto": "-5"
+        },
+        {
+          "id": "D",
+          "texto": "10"
+        }
       ],
       "respostaCorreta": "B",
       "dicas": [
@@ -92,7 +151,11 @@
       ],
       "explicacao": "setSaldo(-5) é rejeitado pelo invariante (saldo continua 10) e setSaldo(30) é aceito, deixando o saldo em 30. A impressão mostra 30.",
       "erroComum": "Achar que o último setSaldo(-5) deixa o saldo negativo.",
-      "conceitos": ["setter", "invariante", "validação"]
+      "conceitos": [
+        "setter",
+        "invariante",
+        "validação"
+      ]
     },
     {
       "codigo": "N2-M02-005",
@@ -104,10 +167,22 @@
       "linhaDoBug": 11,
       "saidaEsperada": "0.0",
       "opcoes": [
-        { "id": "A", "texto": "Linha 3" },
-        { "id": "B", "texto": "Linha 9" },
-        { "id": "C", "texto": "Linha 11" },
-        { "id": "D", "texto": "Linha 4" }
+        {
+          "id": "A",
+          "texto": "Linha 3"
+        },
+        {
+          "id": "B",
+          "texto": "Linha 9"
+        },
+        {
+          "id": "C",
+          "texto": "Linha 11"
+        },
+        {
+          "id": "D",
+          "texto": "Linha 4"
+        }
       ],
       "respostaCorreta": "C",
       "dicas": [
@@ -117,7 +192,11 @@
       ],
       "explicacao": "A linha 11 usa valor > 0, que rejeita a nota 0. O certo é valor >= 0: assim setNota(0) grava 0.0 e o programa imprime 0.0 em vez de -1.0.",
       "erroComum": "Culpar a linha 4 (chamada do setter) ou a inicialização -1.",
-      "conceitos": ["invariante", "fronteira", "setter"]
+      "conceitos": [
+        "invariante",
+        "fronteira",
+        "setter"
+      ]
     },
     {
       "codigo": "N2-M02-006",
@@ -131,7 +210,12 @@
         "        c.setSaldo(20);",
         "        int total = c.getSaldo() + 5;"
       ],
-      "ordemCorreta": [1, 2, 3, 0],
+      "ordemCorreta": [
+        1,
+        2,
+        3,
+        0
+      ],
       "saidaEsperada": "25",
       "dicas": [
         "O objeto precisa existir antes de receber o novo saldo.",
@@ -139,7 +223,11 @@
         "Ordem: criar, setar, calcular total e imprimir."
       ],
       "explicacao": "Criar c (saldo 10), setSaldo(20) atualiza para 20, total = 20 + 5 = 25 e a impressão mostra 25. Qualquer par vizinho trocado quebra a compilação ou muda a saída.",
-      "conceitos": ["ordem de execução", "setter", "getter"]
+      "conceitos": [
+        "ordem de execução",
+        "setter",
+        "getter"
+      ]
     },
     {
       "codigo": "N2-M02-007",
@@ -149,10 +237,22 @@
       "codigoFonte": "public class Main {\n    public static void main(String[] args) {\n        Conta c = new Conta(5);\n        System.out.println(c.getSaldo() + c.getSaldo());\n    }\n}\nclass Conta {\n    private int saldo;\n    Conta(int valor) { saldo = valor; }\n    int getSaldo() { return saldo; }\n}",
       "saidaEsperada": "10",
       "opcoes": [
-        { "id": "A", "texto": "10" },
-        { "id": "B", "texto": "5" },
-        { "id": "C", "texto": "15" },
-        { "id": "D", "texto": "0" }
+        {
+          "id": "A",
+          "texto": "10"
+        },
+        {
+          "id": "B",
+          "texto": "5"
+        },
+        {
+          "id": "C",
+          "texto": "15"
+        },
+        {
+          "id": "D",
+          "texto": "0"
+        }
       ],
       "respostaCorreta": "A",
       "dicas": [
@@ -162,7 +262,11 @@
       ],
       "explicacao": "c.getSaldo() devolve 5 e a expressão soma as duas chamadas: 5 + 5 = 10. O getter pode ser chamado quantas vezes quiser.",
       "erroComum": "Somar só uma vez, achando que o segundo getter muda o valor.",
-      "conceitos": ["getter", "expressão", "leitura"]
+      "conceitos": [
+        "getter",
+        "expressão",
+        "leitura"
+      ]
     },
     {
       "codigo": "N2-M02-008",
@@ -174,10 +278,22 @@
       "linhaDoBug": 10,
       "saidaEsperada": "7",
       "opcoes": [
-        { "id": "A", "texto": "Linha 4" },
-        { "id": "B", "texto": "Linha 8" },
-        { "id": "C", "texto": "Linha 9" },
-        { "id": "D", "texto": "Linha 10" }
+        {
+          "id": "A",
+          "texto": "Linha 4"
+        },
+        {
+          "id": "B",
+          "texto": "Linha 8"
+        },
+        {
+          "id": "C",
+          "texto": "Linha 9"
+        },
+        {
+          "id": "D",
+          "texto": "Linha 10"
+        }
       ],
       "respostaCorreta": "D",
       "dicas": [
@@ -187,7 +303,11 @@
       ],
       "explicacao": "O getter da linha 10 está declarado private: só a classe Conta o enxerga. Como o Main chama c.getSaldo(), o compilador acusa falta de visibilidade. Basta torná-lo public.",
       "erroComum": "Apontar a linha 4 (a chamada), que está correta.",
-      "conceitos": ["visibilidade", "método", "encapsulamento"]
+      "conceitos": [
+        "visibilidade",
+        "método",
+        "encapsulamento"
+      ]
     },
     {
       "codigo": "N2-M02-009",
@@ -195,8 +315,14 @@
       "dificuldade": 2,
       "enunciado": "Um atributo declarado com private pode ser lido diretamente por qualquer classe do mesmo pacote.",
       "opcoes": [
-        { "id": "V", "texto": "Verdadeiro" },
-        { "id": "F", "texto": "Falso" }
+        {
+          "id": "V",
+          "texto": "Verdadeiro"
+        },
+        {
+          "id": "F",
+          "texto": "Falso"
+        }
       ],
       "respostaCorreta": "F",
       "dicas": [
@@ -206,7 +332,11 @@
       ],
       "explicacao": "private limita o acesso à própria classe: nem classes do mesmo pacote nem subclasses enxergam o campo direto. Fora dela, a leitura só pelos métodos públicos (getters).",
       "erroComum": "Achar que estar no mesmo pacote já dá acesso a membros private.",
-      "conceitos": ["private", "escopo de acesso", "pacote"]
+      "conceitos": [
+        "private",
+        "escopo de acesso",
+        "pacote"
+      ]
     },
     {
       "codigo": "N2-M02-010",
@@ -216,20 +346,33 @@
       "codigoFonte": "public class Main {\n    public static void main(String[] args) {\n        Conta c = new Conta(100);\n        c.sacar(30);\n        c.sacar(100);\n        System.out.println(c.getSaldo());\n    }\n}\nclass Conta {\n    private int saldo;\n    Conta(int valor) { saldo = valor; }\n    void sacar(int valor) {\n        if (valor <= saldo) { saldo = saldo - valor; }\n    }\n    int getSaldo() { return saldo; }\n}",
       "saidaEsperada": "70",
       "opcoes": [
-        { "id": "A", "texto": "-30" },
-        { "id": "B", "texto": "0" },
-        { "id": "C", "texto": "70" },
-        { "id": "D", "texto": "100" }
+        {
+          "id": "A",
+          "texto": "-30"
+        },
+        {
+          "id": "B",
+          "texto": "0"
+        },
+        {
+          "id": "C",
+          "texto": "70"
+        },
+        {
+          "id": "D",
+          "texto": "100"
+        }
       ],
       "respostaCorreta": "C",
-      "dicas": [
-        "O primeiro saque de 30 passa na condição.",
-        "Depois disso, o saldo é 70.",
-        "O segundo saque pede 100: confira a condição valor <= saldo."
-      ],
+      "boss": true,
+      "dicas": [],
       "explicacao": "sacar(30) passa (30 <= 100) e deixa o saldo em 70. sacar(100) é rejeitado porque 100 <= 70 é falso. O programa imprime 70.",
       "erroComum": "Aceitar o segundo saque e imprimir -30, ignorando o invariante.",
-      "conceitos": ["invariante", "setter", "condição"]
+      "conceitos": [
+        "invariante",
+        "setter",
+        "condição"
+      ]
     },
     {
       "codigo": "N2-M02-011",
@@ -239,20 +382,33 @@
       "codigoFonte": "public class Main {\n    public static void main(String[] args) {\n        Aluno a = new Aluno();\n        a.setNota(7.5);\n        a.setNota(15);\n        System.out.println(a.getNota());\n    }\n}\nclass Aluno {\n    private double nota;\n    void setNota(double valor) {\n        if (___) { nota = valor; }\n    }\n    double getNota() { return nota; }\n}",
       "saidaEsperada": "7.5",
       "opcoes": [
-        { "id": "A", "texto": "valor >= 0 || valor <= 10" },
-        { "id": "B", "texto": "valor >= 0 && valor <= 10" },
-        { "id": "C", "texto": "valor > 10" },
-        { "id": "D", "texto": "valor != 0" }
+        {
+          "id": "A",
+          "texto": "valor >= 0 || valor <= 10"
+        },
+        {
+          "id": "B",
+          "texto": "valor >= 0 && valor <= 10"
+        },
+        {
+          "id": "C",
+          "texto": "valor > 10"
+        },
+        {
+          "id": "D",
+          "texto": "valor != 0"
+        }
       ],
       "respostaCorreta": "B",
-      "dicas": [
-        "A nota precisa estar entre 0 e 10 ao mesmo tempo.",
-        "|| aceita qualquer valor, porque uma das metades sempre é verdadeira.",
-        "7.5 entra na faixa; 15 fica de fora."
-      ],
+      "boss": true,
+      "dicas": [],
       "explicacao": "A condição valor >= 0 && valor <= 10 aceita 7.5 e recusa 15. Com || a condição é sempre verdadeira e 15 seria gravado; valor > 10 recusaria 7.5; valor != 0 aceitaria os dois.",
       "erroComum": "Trocar && por ||, achando que a faixa aceita qualquer um dos lados.",
-      "conceitos": ["invariante", "operador lógico", "setter"]
+      "conceitos": [
+        "invariante",
+        "operador lógico",
+        "setter"
+      ]
     },
     {
       "codigo": "N2-M02-012",
@@ -264,20 +420,33 @@
       "linhaDoBug": 12,
       "saidaEsperada": "4800.0",
       "opcoes": [
-        { "id": "A", "texto": "Linha 3" },
-        { "id": "B", "texto": "Linha 10" },
-        { "id": "C", "texto": "Linha 13" },
-        { "id": "D", "texto": "Linha 12" }
+        {
+          "id": "A",
+          "texto": "Linha 3"
+        },
+        {
+          "id": "B",
+          "texto": "Linha 10"
+        },
+        {
+          "id": "C",
+          "texto": "Linha 13"
+        },
+        {
+          "id": "D",
+          "texto": "Linha 12"
+        }
       ],
       "respostaCorreta": "D",
-      "dicas": [
-        "O teto vale depois do aumento, não antes.",
-        "4800 <= 5000 é verdadeiro, mas o resultado estoura o teto.",
-        "Compare o que a condição checa com o que o enunciado pede."
-      ],
+      "boss": true,
+      "dicas": [],
       "explicacao": "A linha 12 checa salario <= 5000, deixando o aumento passar porque 4800 <= 5000. O certo é salario + valor <= 5000: 4800 + 500 = 5300 estoura o teto e o aumento é recusado, mantendo 4800.0.",
       "erroComum": "Culpar a linha 13, que só soma o valor quando o if permite.",
-      "conceitos": ["invariante", "teto", "condição"]
+      "conceitos": [
+        "invariante",
+        "teto",
+        "condição"
+      ]
     },
     {
       "codigo": "N2-M02-013",
@@ -292,15 +461,22 @@
         "        System.out.println(dobro);",
         "        c.depositar(90);"
       ],
-      "ordemCorreta": [1, 4, 2, 3, 0],
-      "saidaEsperada": "200\n100",
-      "dicas": [
-        "O objeto precisa existir antes do depósito.",
-        "dobro depende do saldo já somado com 90.",
-        "Ordem: criar, depositar, dobrar, imprimir o dobro e por último o saldo."
+      "ordemCorreta": [
+        1,
+        4,
+        2,
+        3,
+        0
       ],
+      "saidaEsperada": "200\n100",
+      "boss": true,
+      "dicas": [],
       "explicacao": "Criar c (10), depositar 90 (saldo 100), dobro = 200, imprimir dobro (200) e por último imprimir c.getSaldo() (100). Trocar qualquer par vizinho quebra a compilação ou inverte a saída.",
-      "conceitos": ["ordem de execução", "getter", "dependência"]
+      "conceitos": [
+        "ordem de execução",
+        "getter",
+        "dependência"
+      ]
     },
     {
       "codigo": "N2-M02-014",
@@ -310,20 +486,33 @@
       "codigoFonte": "public class Main {\n    public static void main(String[] args) {\n        Conta c = new Conta(50);\n        Conta b = c;\n        c.depositar(60);\n        b.sacar(20);\n        c.sacar(100);\n        System.out.println(c.getSaldo() + \"/\" + b.getSaldo());\n    }\n}\nclass Conta {\n    private int saldo;\n    Conta(int valor) { saldo = valor; }\n    void depositar(int valor) { if (valor > 0) { saldo = saldo + valor; } }\n    void sacar(int valor) { if (valor > 0 && valor <= saldo) { saldo = saldo - valor; } }\n    int getSaldo() { return saldo; }\n}",
       "saidaEsperada": "90/90",
       "opcoes": [
-        { "id": "A", "texto": "110/110" },
-        { "id": "B", "texto": "90/30" },
-        { "id": "C", "texto": "10/10" },
-        { "id": "D", "texto": "90/90" }
+        {
+          "id": "A",
+          "texto": "110/110"
+        },
+        {
+          "id": "B",
+          "texto": "90/30"
+        },
+        {
+          "id": "C",
+          "texto": "10/10"
+        },
+        {
+          "id": "D",
+          "texto": "90/90"
+        }
       ],
       "respostaCorreta": "D",
-      "dicas": [
-        "Conta b = c copia a referência: b e c são o mesmo objeto.",
-        "O depósito de 60 deixa o saldo em 110; o saque de 20 deixa 90.",
-        "O saque de 100 passa na condição? Confira valor <= saldo."
-      ],
+      "boss": true,
+      "dicas": [],
       "explicacao": "b e c apontam para o mesmo objeto: depositar(60) deixa 110, sacar(20) deixa 90 e sacar(100) é recusado (100 <= 90 é falso). Ambos os getters devolvem 90, imprimindo 90/90.",
       "erroComum": "Tratar b como objeto separado (90/30) ou ignorar os invariantes dos saques.",
-      "conceitos": ["referência", "invariante", "getter"]
+      "conceitos": [
+        "referência",
+        "invariante",
+        "getter"
+      ]
     }
   ]
 }

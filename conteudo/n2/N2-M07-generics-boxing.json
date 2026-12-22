@@ -367,11 +367,8 @@
         }
       ],
       "respostaCorreta": "D",
-      "dicas": [
-        "O cache de Integer vai até 127.",
-        "128 fica fora da faixa e vira objeto novo a cada autoboxing.",
-        "127 é o último valor do cache."
-      ],
+      "boss": true,
+      "dicas": [],
       "explicacao": "a e b (128) são objetos distintos: a == b é false. c e d (127) vêm do cache e são o mesmo objeto: c == d é true. O resultado é false/true.",
       "erroComum": "Responder false/false, achando que o cache vale para qualquer número.",
       "conceitos": [
@@ -406,11 +403,8 @@
         }
       ],
       "respostaCorreta": "C",
-      "dicas": [
-        "List<?> não sabe o tipo do elemento: gravar é proibido.",
-        "add e set recebem o tipo capturado e não compila.",
-        "get devolve o elemento na posição pedida."
-      ],
+      "boss": true,
+      "dicas": [],
       "explicacao": "copia.get(0) devolve o elemento (Object, impresso como ana). add e set não compilam em List<?> porque o tipo é desconhecido; indexOf devolveria 0, não o nome.",
       "erroComum": "Escrever add, copiando o hábito de List<String>.",
       "conceitos": [
@@ -447,11 +441,8 @@
         }
       ],
       "respostaCorreta": "B",
-      "dicas": [
-        "a não é final: a concatenação da linha 4 roda em tempo de execução.",
-        "c é constante de pool; b é um objeto novo.",
-        "O == compara referências, não o texto."
-      ],
+      "boss": true,
+      "dicas": [],
       "explicacao": "Como a não é final, b = a + \"quest\" cria um objeto novo em tempo de execução, enquanto c vem do pool: == devolve false. b.equals(c) compara o conteúdo e devolve true.",
       "erroComum": "Culpar a linha 4, que monta o texto certo; o problema é a comparação.",
       "conceitos": [
@@ -481,11 +472,8 @@
         2
       ],
       "saidaEsperada": "10/5",
-      "dicas": [
-        "A lista precisa existir antes do add.",
-        "primeiro só é lido depois que o elemento está na lista.",
-        "Ordem: criar, add, guardar, dobrar e imprimir."
-      ],
+      "boss": true,
+      "dicas": [],
       "explicacao": "Criar a lista, add(5), guardar em primeiro, dobro = 5 * 2 = 10 e imprimir 10/5. Qualquer par vizinho trocado quebra a compilação ou lança exceção.",
       "conceitos": [
         "generics",
@@ -519,11 +507,8 @@
         }
       ],
       "respostaCorreta": "D",
-      "dicas": [
-        "O laço soma 1 + 2 + 3.",
-        "box recebe o total embalado, e \"\" + box vira o texto 6.",
-        "Na comparação box == total, o Integer é desembalado."
-      ],
+      "boss": true,
+      "dicas": [],
       "explicacao": "somar devolve 6, box embala 6, s vira \"6\" e box == total desembala o Integer para comparar com o int: 6 == 6 é true. O resultado é 6/true.",
       "erroComum": "Responder 6/false, achando que Integer e int nunca são iguais em ==.",
       "conceitos": [
