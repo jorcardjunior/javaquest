@@ -418,8 +418,8 @@
       "tipo": "ACHE_O_BUG",
       "dificuldade": 4,
       "enunciado": "O programa deveria imprimir true (as duas strings têm o mesmo conteúdo), mas imprime false. Em qual linha está o erro?",
-      "codigoFonte": "public class Main {\n    public static void main(String[] args) {\n        String a = \"java\";\n        String b = a + \"quest\";\n        String c = \"javaquest\";\n        System.out.println(b == c);\n    }\n}",
-      "codigoCorrigido": "public class Main {\n    public static void main(String[] args) {\n        String a = \"java\";\n        String b = a + \"quest\";\n        String c = \"javaquest\";\n        System.out.println(b.equals(c));\n    }\n}",
+      "codigoFonte": "public class Main {\n    public static void main(String[] args) {\n        String a = \"java\";\n        String b = a + \"quest\";\n        String c = new String(\"javaquest\");\n        System.out.println(b == c);\n    }\n}",
+      "codigoCorrigido": "public class Main {\n    public static void main(String[] args) {\n        String a = \"java\";\n        String b = a + \"quest\";\n        String c = new String(\"javaquest\");\n        System.out.println(b.equals(c));\n    }\n}",
       "linhaDoBug": 6,
       "saidaEsperada": "true",
       "opcoes": [
@@ -443,8 +443,8 @@
       "respostaCorreta": "B",
       "boss": true,
       "dicas": [],
-      "explicacao": "Como a não é final, b = a + \"quest\" cria um objeto novo em tempo de execução, enquanto c vem do pool: == devolve false. b.equals(c) compara o conteúdo e devolve true.",
-      "erroComum": "Culpar a linha 4, que monta o texto certo; o problema é a comparação.",
+      "explicacao": "c vem de new String (objeto novo) e b é concatenado em tempo de execução: == compara referências e devolve false. b.equals(c) compara o conteúdo e devolve true.",
+      "erroComum": "Escolher a linha 4, que monta o texto certo; o problema é a comparação, não a montagem.",
       "conceitos": [
         "String pool",
         "== x equals",

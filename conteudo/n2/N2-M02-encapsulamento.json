@@ -299,7 +299,7 @@
       "dicas": [
         "O erro é de visibilidade, não de sintaxe.",
         "Main é uma classe diferente de Conta.",
-        "Repare no modificador do método da linha 10."
+        "Repare no modificador do método que devolve o saldo."
       ],
       "explicacao": "O getter da linha 10 está declarado private: só a classe Conta o enxerga. Como o Main chama c.getSaldo(), o compilador acusa falta de visibilidade. Basta torná-lo public.",
       "erroComum": "Apontar a linha 4 (a chamada), que está correta.",

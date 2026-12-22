@@ -189,7 +189,7 @@
       "dicas": [
         "FizzBuzz aparece quando o número é múltiplo de 3 e de 5.",
         "15 é múltiplo de 5, mas não de 6.",
-        "A condição da linha 7 decide se o Buzz entra."
+        "A condição do segundo if decide se o Buzz entra."
       ],
       "explicacao": "A linha 7 testa n % 6 == 0: 15 não é múltiplo de 6, então o Buzz não é impresso e o else só pula a linha. Com n % 5 == 0 o 15 casa e a saída é FizzBuzz.",
       "erroComum": "Culpar o if do Fizz, que está certo.",
@@ -304,7 +304,7 @@
       "dicas": [
         "A string tem 6 letras: índices 0 a 5.",
         "i + 1 chega a 6, que não existe.",
-        "O acesso à string está na linha 6."
+        "O acesso à string dentro do if deveria usar i, não i + 1."
       ],
       "explicacao": "Quando i = 5, charAt(i + 1) acessa a posição 6 de uma string de tamanho 6: exceção na linha 6. Com charAt(i) as três letras 'a' são contadas.",
       "erroComum": "Culpar o laço da linha 5, que está dentro dos limites.",
@@ -312,7 +312,8 @@
         "charAt",
         "índice da string",
         "off-by-one"
-      ]
+      ],
+      "descricao": "two sum, palíndromo, fizzbuzz, fibonacci, kadane, anagrama, product except self"
     },
     {
       "codigo": "N2-M11-009",

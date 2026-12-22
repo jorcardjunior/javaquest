@@ -302,7 +302,7 @@
       "dicas": [
         "A classe implements Forma: o contrato precisa ser cumprido.",
         "O que a interface pede tem nome, retorno e parâmetros exatos.",
-        "Repare no nome do método declarado na linha 10."
+        "Repare no nome do método declarado na classe que implementa."
       ],
       "explicacao": "A interface exige lado(), mas a linha 10 declara tamanho(): o contrato não é cumprido e o compilador recusa a classe. Renomeando para lado(), o programa compila e imprime 5.",
       "erroComum": "Culpar a linha 9 (a classe) ou a linha 3 (a chamada).",

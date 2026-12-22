@@ -263,8 +263,8 @@
         "No Map, put com chave repetida substitui o valor.",
         "O size conta chaves distintas."
       ],
-      "explicacao": "O terceiro put(\"ana\", 31) sobrescreve 30: get(\"ana\") devolve 31 e size vale 2 (chaves ana e bia). A concatenação forma 312.",
-      "erroComum": "Responder 313, achando que put repetido cria nova entrada.",
+      "explicacao": "O terceiro put(\"ana\", 31) sobrescreve 30: get(\"ana\") devolve 31 e size vale 2 (chaves ana e bia). A concatenação forma 31-2.",
+      "erroComum": "Responder 31-3, achando que put repetido cria nova entrada.",
       "conceitos": [
         "Map",
         "put",

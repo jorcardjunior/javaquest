@@ -162,7 +162,7 @@
       "codigo": "N2-M09-005",
       "tipo": "ACHE_O_BUG",
       "dificuldade": 2,
-      "enunciado": "O programa não compila. Em qual linha está o erro?",
+      "enunciado": "O programa não compila e a correção deve declarar a variável do padrão no instanceof. Em qual linha está o erro?",
       "codigoFonte": "public class Main {\n    public static void main(String[] args) {\n        Object valor = \"java\";\n        if (valor instanceof String) {\n            System.out.println(s.length());\n        } else {\n            System.out.println(\"outro\");\n        }\n    }\n}",
       "codigoCorrigido": "public class Main {\n    public static void main(String[] args) {\n        Object valor = \"java\";\n        if (valor instanceof String s) {\n            System.out.println(s.length());\n        } else {\n            System.out.println(\"outro\");\n        }\n    }\n}",
       "linhaDoBug": 4,
@@ -191,7 +191,7 @@
         "Sem a variável s, a linha seguinte não sabe o que é s.",
         "O padrão String s é o que libera usar s dentro do if."
       ],
-      "explicacao": "A linha 4 testa instanceof sem declarar a variável do padrão, então o s da linha 5 não existe e o código não compila. Trocar para instanceof String s resolve: s vira String e s.length() imprime 4.",
+      "explicacao": "A linha 4 testa instanceof sem declarar a variável do padrão, então o s da linha 5 não existe e o código não compila. Trocar para instanceof String s resolve: s vira String e s.length() imprime 4. Corrigir a linha 5 com cast não atende ao pattern matching pedido no enunciado.",
       "erroComum": "Culpar a linha 5, que está correta assim que o padrão existe.",
       "conceitos": [
         "pattern matching",
