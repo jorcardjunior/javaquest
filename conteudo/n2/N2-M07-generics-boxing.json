@@ -10,10 +10,22 @@
       "dificuldade": 1,
       "enunciado": "O que é Integer em Java?",
       "opcoes": [
-        { "id": "A", "texto": "A classe wrapper que representa int" },
-        { "id": "B", "texto": "Um tipo primitivo, igual a int" },
-        { "id": "C", "texto": "Um array de números inteiros" },
-        { "id": "D", "texto": "Um apelido (alias) de int" }
+        {
+          "id": "A",
+          "texto": "A classe wrapper que representa int"
+        },
+        {
+          "id": "B",
+          "texto": "Um tipo primitivo, igual a int"
+        },
+        {
+          "id": "C",
+          "texto": "Um array de números inteiros"
+        },
+        {
+          "id": "D",
+          "texto": "Um apelido (alias) de int"
+        }
       ],
       "respostaCorreta": "A",
       "dicas": [
@@ -23,7 +35,11 @@
       ],
       "explicacao": "Integer é a classe wrapper (envelopadora) do primitivo int: representa números inteiros como objeto e permite usá-lo em generics e coleções. int continua sendo o primitivo.",
       "erroComum": "Achar que Integer e int são a mesma coisa.",
-      "conceitos": ["wrapper", "Integer", "primitivo"]
+      "conceitos": [
+        "wrapper",
+        "Integer",
+        "primitivo"
+      ]
     },
     {
       "codigo": "N2-M07-002",
@@ -33,10 +49,22 @@
       "codigoFonte": "public class Main {\n    public static void main(String[] args) {\n        Integer a = 10;\n        int b = a;\n        System.out.println(b);\n    }\n}",
       "saidaEsperada": "10",
       "opcoes": [
-        { "id": "A", "texto": "5" },
-        { "id": "B", "texto": "10" },
-        { "id": "C", "texto": "erro de compilação" },
-        { "id": "D", "texto": "null" }
+        {
+          "id": "A",
+          "texto": "5"
+        },
+        {
+          "id": "B",
+          "texto": "10"
+        },
+        {
+          "id": "C",
+          "texto": "erro de compilação"
+        },
+        {
+          "id": "D",
+          "texto": "null"
+        }
       ],
       "respostaCorreta": "B",
       "dicas": [
@@ -46,7 +74,11 @@
       ],
       "explicacao": "O valor 10 é guardado no objeto Integer e, ao atribuir a int b, o Java desembala automaticamente: b vale 10 e é isso que o programa imprime.",
       "erroComum": "Esperar erro de compilação por misturar wrapper e primitivo.",
-      "conceitos": ["autoboxing", "unboxing", "wrapper"]
+      "conceitos": [
+        "autoboxing",
+        "unboxing",
+        "wrapper"
+      ]
     },
     {
       "codigo": "N2-M07-003",
@@ -56,10 +88,22 @@
       "codigoFonte": "import java.util.*;\npublic class Main {\n    public static void main(String[] args) {\n        List<___> nums = new ArrayList<>();\n        nums.add(1);\n        nums.add(2);\n        System.out.println(nums.size());\n    }\n}",
       "saidaEsperada": "2",
       "opcoes": [
-        { "id": "A", "texto": "Integer" },
-        { "id": "B", "texto": "int" },
-        { "id": "C", "texto": "Int" },
-        { "id": "D", "texto": "number" }
+        {
+          "id": "A",
+          "texto": "Integer"
+        },
+        {
+          "id": "B",
+          "texto": "int"
+        },
+        {
+          "id": "C",
+          "texto": "Int"
+        },
+        {
+          "id": "D",
+          "texto": "number"
+        }
       ],
       "respostaCorreta": "A",
       "dicas": [
@@ -69,7 +113,11 @@
       ],
       "explicacao": "Generics não aceitam primitivos: List<int> nem compila. A classe wrapper Integer resolve, os adds são embolados automaticamente e size devolve 2.",
       "erroComum": "Escrever int, como se fosse um tipo de coleção.",
-      "conceitos": ["generics", "wrapper", "List"]
+      "conceitos": [
+        "generics",
+        "wrapper",
+        "List"
+      ]
     },
     {
       "codigo": "N2-M07-004",
@@ -79,10 +127,22 @@
       "codigoFonte": "public class Main {\n    public static void main(String[] args) {\n        Integer a = 127;\n        Integer b = 127;\n        System.out.println(a == b);\n    }\n}",
       "saidaEsperada": "true",
       "opcoes": [
-        { "id": "A", "texto": "true" },
-        { "id": "B", "texto": "false" },
-        { "id": "C", "texto": "erro de compilação" },
-        { "id": "D", "texto": "127" }
+        {
+          "id": "A",
+          "texto": "true"
+        },
+        {
+          "id": "B",
+          "texto": "false"
+        },
+        {
+          "id": "C",
+          "texto": "erro de compilação"
+        },
+        {
+          "id": "D",
+          "texto": "127"
+        }
       ],
       "respostaCorreta": "A",
       "dicas": [
@@ -92,7 +152,11 @@
       ],
       "explicacao": "Valores Integer entre -128 e 127 vêm do cache: a e b apontam para o mesmo objeto, então == devolve true. Fora dessa faixa, cada autoboxing cria um objeto novo.",
       "erroComum": "Responder false, achando que == sempre compara objetos diferentes.",
-      "conceitos": ["cache de Integer", "==", "autoboxing"]
+      "conceitos": [
+        "cache de Integer",
+        "==",
+        "autoboxing"
+      ]
     },
     {
       "codigo": "N2-M07-005",
@@ -104,10 +168,22 @@
       "linhaDoBug": 5,
       "saidaEsperada": "igual",
       "opcoes": [
-        { "id": "A", "texto": "Linha 3" },
-        { "id": "B", "texto": "Linha 6" },
-        { "id": "C", "texto": "Linha 5" },
-        { "id": "D", "texto": "Linha 1" }
+        {
+          "id": "A",
+          "texto": "Linha 3"
+        },
+        {
+          "id": "B",
+          "texto": "Linha 6"
+        },
+        {
+          "id": "C",
+          "texto": "Linha 5"
+        },
+        {
+          "id": "D",
+          "texto": "Linha 1"
+        }
       ],
       "respostaCorreta": "C",
       "dicas": [
@@ -117,14 +193,18 @@
       ],
       "explicacao": "Como 200 está fora do cache, a e b são objetos diferentes e == devolve false, indo para o else. a.equals(b) compara os valores e imprime igual.",
       "erroComum": "Culpar a linha 3 (a criação dos valores), que está correta.",
-      "conceitos": ["== x equals", "cache de Integer", "wrapper"]
+      "conceitos": [
+        "== x equals",
+        "cache de Integer",
+        "wrapper"
+      ]
     },
     {
       "codigo": "N2-M07-006",
       "tipo": "ORDENAR_LINHAS",
       "dificuldade": 3,
       "enunciado": "Coloque as linhas na ordem certa para o programa imprimir 15.",
-      "codigoFonte": "import java.util.List;\nimport java.util.ArrayList;\npublic class Main {\n    public static void main(String[] args) {\n        //__LINHAS__\n    }\n}",
+      "codigoFonte": "import java.util.List;\nimport java.util.ArrayList;\npublic class Main {\n    public static void main(String[] args) {\n        //__LINHAS__\n    }\n    static final int TAMANHO = 8;\n}",
       "linhas": [
         "        int total = guardado + 5;",
         "        List<Integer> nums = new ArrayList<>();",
@@ -132,7 +212,13 @@
         "        Integer guardado = nums.get(0);",
         "        nums.add(10);"
       ],
-      "ordemCorreta": [1, 4, 3, 0, 2],
+      "ordemCorreta": [
+        1,
+        4,
+        3,
+        0,
+        2
+      ],
       "saidaEsperada": "15",
       "dicas": [
         "A lista precisa existir antes do add.",
@@ -140,7 +226,11 @@
         "Ordem: criar, add, guardar, somar e imprimir."
       ],
       "explicacao": "Criar a lista, add(10), guardar o elemento no Integer (unboxing para a conta), total = 10 + 5 = 15 e imprimir. Qualquer par vizinho trocado quebra a compilação ou lança exceção.",
-      "conceitos": ["generics", "unboxing", "ordem de execução"]
+      "conceitos": [
+        "generics",
+        "unboxing",
+        "ordem de execução"
+      ]
     },
     {
       "codigo": "N2-M07-007",
@@ -150,10 +240,22 @@
       "codigoFonte": "public class Main {\n    public static void main(String[] args) {\n        String a = \"java\";\n        String b = \"java\";\n        String c = new String(\"java\");\n        System.out.println((a == b) + \"/\" + (a == c));\n    }\n}",
       "saidaEsperada": "true/false",
       "opcoes": [
-        { "id": "A", "texto": "false/true" },
-        { "id": "B", "texto": "true/false" },
-        { "id": "C", "texto": "true/true" },
-        { "id": "D", "texto": "false/false" }
+        {
+          "id": "A",
+          "texto": "false/true"
+        },
+        {
+          "id": "B",
+          "texto": "true/false"
+        },
+        {
+          "id": "C",
+          "texto": "true/true"
+        },
+        {
+          "id": "D",
+          "texto": "false/false"
+        }
       ],
       "respostaCorreta": "B",
       "dicas": [
@@ -163,7 +265,11 @@
       ],
       "explicacao": "a e b apontam para a mesma constante do pool (true), enquanto c foi criado com new e é outro objeto (false). O resultado é true/false.",
       "erroComum": "Responder true/true, achando que == compara o conteúdo das strings.",
-      "conceitos": ["String pool", "==", "new"]
+      "conceitos": [
+        "String pool",
+        "==",
+        "new"
+      ]
     },
     {
       "codigo": "N2-M07-008",
@@ -175,10 +281,22 @@
       "linhaDoBug": 4,
       "saidaEsperada": "0",
       "opcoes": [
-        { "id": "A", "texto": "Linha 6" },
-        { "id": "B", "texto": "Linha 1" },
-        { "id": "C", "texto": "Linha 4" },
-        { "id": "D", "texto": "Linha 3" }
+        {
+          "id": "A",
+          "texto": "Linha 6"
+        },
+        {
+          "id": "B",
+          "texto": "Linha 1"
+        },
+        {
+          "id": "C",
+          "texto": "Linha 4"
+        },
+        {
+          "id": "D",
+          "texto": "Linha 3"
+        }
       ],
       "respostaCorreta": "C",
       "dicas": [
@@ -188,7 +306,11 @@
       ],
       "explicacao": "A linha 4 tenta desembalar null para int e lança NullPointerException. Verificando antes (a == null ? 0 : a), o valor padrão 0 é usado e o programa imprime 0.",
       "erroComum": "Culpar a linha 3, esquecendo que Integer aceita null.",
-      "conceitos": ["unboxing", "null", "NPE"]
+      "conceitos": [
+        "unboxing",
+        "null",
+        "NPE"
+      ]
     },
     {
       "codigo": "N2-M07-009",
@@ -196,8 +318,14 @@
       "dificuldade": 2,
       "enunciado": "Em Java é possível escrever List<int> para listar números inteiros.",
       "opcoes": [
-        { "id": "V", "texto": "Verdadeiro" },
-        { "id": "F", "texto": "Falso" }
+        {
+          "id": "V",
+          "texto": "Verdadeiro"
+        },
+        {
+          "id": "F",
+          "texto": "Falso"
+        }
       ],
       "respostaCorreta": "F",
       "dicas": [
@@ -207,7 +335,11 @@
       ],
       "explicacao": "Generics não aceitam primitivos: List<int> é erro de compilação. O caminho é List<Integer>, com autoboxing cuidando da conversão automática.",
       "erroComum": "Achar que primitivos servem direto como parâmetro de tipo.",
-      "conceitos": ["generics", "primitivo", "wrapper"]
+      "conceitos": [
+        "generics",
+        "primitivo",
+        "wrapper"
+      ]
     },
     {
       "codigo": "N2-M07-010",
@@ -217,10 +349,22 @@
       "codigoFonte": "public class Main {\n    public static void main(String[] args) {\n        Integer a = 128;\n        Integer b = 128;\n        Integer c = 127;\n        Integer d = 127;\n        System.out.println((a == b) + \"/\" + (c == d));\n    }\n}",
       "saidaEsperada": "false/true",
       "opcoes": [
-        { "id": "A", "texto": "true/true" },
-        { "id": "B", "texto": "false/false" },
-        { "id": "C", "texto": "true/false" },
-        { "id": "D", "texto": "false/true" }
+        {
+          "id": "A",
+          "texto": "true/true"
+        },
+        {
+          "id": "B",
+          "texto": "false/false"
+        },
+        {
+          "id": "C",
+          "texto": "true/false"
+        },
+        {
+          "id": "D",
+          "texto": "false/true"
+        }
       ],
       "respostaCorreta": "D",
       "dicas": [
@@ -230,7 +374,11 @@
       ],
       "explicacao": "a e b (128) são objetos distintos: a == b é false. c e d (127) vêm do cache e são o mesmo objeto: c == d é true. O resultado é false/true.",
       "erroComum": "Responder false/false, achando que o cache vale para qualquer número.",
-      "conceitos": ["cache de Integer", "==", "limite"]
+      "conceitos": [
+        "cache de Integer",
+        "==",
+        "limite"
+      ]
     },
     {
       "codigo": "N2-M07-011",
@@ -240,10 +388,22 @@
       "codigoFonte": "import java.util.*;\npublic class Main {\n    public static void main(String[] args) {\n        List<String> nomes = new ArrayList<>();\n        nomes.add(\"ana\");\n        List<?> copia = nomes;\n        System.out.println(copia.___(0));\n    }\n}",
       "saidaEsperada": "ana",
       "opcoes": [
-        { "id": "A", "texto": "add" },
-        { "id": "B", "texto": "indexOf" },
-        { "id": "C", "texto": "get" },
-        { "id": "D", "texto": "set" }
+        {
+          "id": "A",
+          "texto": "add"
+        },
+        {
+          "id": "B",
+          "texto": "indexOf"
+        },
+        {
+          "id": "C",
+          "texto": "get"
+        },
+        {
+          "id": "D",
+          "texto": "set"
+        }
       ],
       "respostaCorreta": "C",
       "dicas": [
@@ -253,7 +413,11 @@
       ],
       "explicacao": "copia.get(0) devolve o elemento (Object, impresso como ana). add e set não compilam em List<?> porque o tipo é desconhecido; indexOf devolveria 0, não o nome.",
       "erroComum": "Escrever add, copiando o hábito de List<String>.",
-      "conceitos": ["wildcard", "List<?>", "leitura"]
+      "conceitos": [
+        "wildcard",
+        "List<?>",
+        "leitura"
+      ]
     },
     {
       "codigo": "N2-M07-012",
@@ -265,10 +429,22 @@
       "linhaDoBug": 6,
       "saidaEsperada": "true",
       "opcoes": [
-        { "id": "A", "texto": "Linha 4" },
-        { "id": "B", "texto": "Linha 6" },
-        { "id": "C", "texto": "Linha 2" },
-        { "id": "D", "texto": "Linha 3" }
+        {
+          "id": "A",
+          "texto": "Linha 4"
+        },
+        {
+          "id": "B",
+          "texto": "Linha 6"
+        },
+        {
+          "id": "C",
+          "texto": "Linha 2"
+        },
+        {
+          "id": "D",
+          "texto": "Linha 3"
+        }
       ],
       "respostaCorreta": "B",
       "dicas": [
@@ -278,7 +454,11 @@
       ],
       "explicacao": "Como a não é final, b = a + \"quest\" cria um objeto novo em tempo de execução, enquanto c vem do pool: == devolve false. b.equals(c) compara o conteúdo e devolve true.",
       "erroComum": "Culpar a linha 4, que monta o texto certo; o problema é a comparação.",
-      "conceitos": ["String pool", "== x equals", "concatenação"]
+      "conceitos": [
+        "String pool",
+        "== x equals",
+        "concatenação"
+      ]
     },
     {
       "codigo": "N2-M07-013",
@@ -293,7 +473,13 @@
         "        Integer primeiro = nums.get(0);",
         "        List<Integer> nums = new ArrayList<>();"
       ],
-      "ordemCorreta": [4, 1, 3, 0, 2],
+      "ordemCorreta": [
+        4,
+        1,
+        3,
+        0,
+        2
+      ],
       "saidaEsperada": "10/5",
       "dicas": [
         "A lista precisa existir antes do add.",
@@ -301,7 +487,11 @@
         "Ordem: criar, add, guardar, dobrar e imprimir."
       ],
       "explicacao": "Criar a lista, add(5), guardar em primeiro, dobro = 5 * 2 = 10 e imprimir 10/5. Qualquer par vizinho trocado quebra a compilação ou lança exceção.",
-      "conceitos": ["generics", "unboxing", "ordem de execução"]
+      "conceitos": [
+        "generics",
+        "unboxing",
+        "ordem de execução"
+      ]
     },
     {
       "codigo": "N2-M07-014",
@@ -311,10 +501,22 @@
       "codigoFonte": "import java.util.*;\npublic class Main {\n    public static void main(String[] args) {\n        List<Integer> nums = Arrays.asList(1, 2, 3);\n        int total = somar(nums);\n        Integer box = total;\n        String s = \"\" + box;\n        System.out.println(s + \"/\" + (box == total));\n    }\n    static int somar(List<Integer> valores) {\n        int soma = 0;\n        for (int v : valores) { soma = soma + v; }\n        return soma;\n    }\n}",
       "saidaEsperada": "6/true",
       "opcoes": [
-        { "id": "A", "texto": "6/false" },
-        { "id": "B", "texto": "[1, 2, 3]/true" },
-        { "id": "C", "texto": "6/1" },
-        { "id": "D", "texto": "6/true" }
+        {
+          "id": "A",
+          "texto": "6/false"
+        },
+        {
+          "id": "B",
+          "texto": "[1, 2, 3]/true"
+        },
+        {
+          "id": "C",
+          "texto": "6/1"
+        },
+        {
+          "id": "D",
+          "texto": "6/true"
+        }
       ],
       "respostaCorreta": "D",
       "dicas": [
@@ -324,7 +526,11 @@
       ],
       "explicacao": "somar devolve 6, box embala 6, s vira \"6\" e box == total desembala o Integer para comparar com o int: 6 == 6 é true. O resultado é 6/true.",
       "erroComum": "Responder 6/false, achando que Integer e int nunca são iguais em ==.",
-      "conceitos": ["generics", "unboxing", "boxing"]
+      "conceitos": [
+        "generics",
+        "unboxing",
+        "boxing"
+      ]
     }
   ]
 }

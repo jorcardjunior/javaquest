@@ -10,10 +10,22 @@
       "dificuldade": 1,
       "enunciado": "O que significa dizer que um algoritmo é O(n)?",
       "opcoes": [
-        { "id": "A", "texto": "O tempo cresce proporcionalmente ao tamanho da entrada" },
-        { "id": "B", "texto": "O tempo é sempre o mesmo, seja qual for a entrada" },
-        { "id": "C", "texto": "O tempo cresce ao quadrado do tamanho da entrada" },
-        { "id": "D", "texto": "O tempo depende só da linguagem usada" }
+        {
+          "id": "A",
+          "texto": "O tempo cresce proporcionalmente ao tamanho da entrada"
+        },
+        {
+          "id": "B",
+          "texto": "O tempo é sempre o mesmo, seja qual for a entrada"
+        },
+        {
+          "id": "C",
+          "texto": "O tempo cresce ao quadrado do tamanho da entrada"
+        },
+        {
+          "id": "D",
+          "texto": "O tempo depende só da linguagem usada"
+        }
       ],
       "respostaCorreta": "A",
       "dicas": [
@@ -23,7 +35,11 @@
       ],
       "explicacao": "O(n) quer dizer que o trabalho cresce na proporção de n: se a entrada dobra, o tempo dobra. O(1) é constante e O(n^2) cresce com o quadrado.",
       "erroComum": "Confundir O(n) com O(1) ou com O(n^2).",
-      "conceitos": ["big-O", "complexidade linear", "tempo"]
+      "conceitos": [
+        "big-O",
+        "complexidade linear",
+        "tempo"
+      ]
     },
     {
       "codigo": "N2-M10-002",
@@ -33,10 +49,22 @@
       "codigoFonte": "public class Main {\n    public static void main(String[] args) {\n        int[] nums = { 5, 8, 12, 3 };\n        int alvo = 12;\n        int pos = -1;\n        for (int i = 0; i < nums.length; i++) {\n            if (nums[i] == alvo) {\n                pos = i;\n                break;\n            }\n        }\n        System.out.println(pos);\n    }\n}",
       "saidaEsperada": "2",
       "opcoes": [
-        { "id": "A", "texto": "3" },
-        { "id": "B", "texto": "2" },
-        { "id": "C", "texto": "-1" },
-        { "id": "D", "texto": "12" }
+        {
+          "id": "A",
+          "texto": "3"
+        },
+        {
+          "id": "B",
+          "texto": "2"
+        },
+        {
+          "id": "C",
+          "texto": "-1"
+        },
+        {
+          "id": "D",
+          "texto": "12"
+        }
       ],
       "respostaCorreta": "B",
       "dicas": [
@@ -46,7 +74,11 @@
       ],
       "explicacao": "A busca percorre o array até achar 12 no índice 2: pos vira 2 e o break para o laço. A saída é 2.",
       "erroComum": "Imprimir o valor (12) em vez do índice.",
-      "conceitos": ["busca linear", "índice", "break"]
+      "conceitos": [
+        "busca linear",
+        "índice",
+        "break"
+      ]
     },
     {
       "codigo": "N2-M10-003",
@@ -56,10 +88,22 @@
       "codigoFonte": "public class Main {\n    public static void main(String[] args) {\n        int[] nums = { 3, 1, 2 };\n        for (int i = 0; i < nums.length - 1; i++) {\n            for (int j = 0; j < ___; j++) {\n                if (nums[j] > nums[j + 1]) {\n                    int t = nums[j];\n                    nums[j] = nums[j + 1];\n                    nums[j + 1] = t;\n                }\n            }\n        }\n        System.out.println(nums[0] + \"-\" + nums[1] + \"-\" + nums[2]);\n    }\n}",
       "saidaEsperada": "1-2-3",
       "opcoes": [
-        { "id": "A", "texto": "nums.length - 1 - i" },
-        { "id": "B", "texto": "nums.length" },
-        { "id": "C", "texto": "i" },
-        { "id": "D", "texto": "0" }
+        {
+          "id": "A",
+          "texto": "nums.length - 1 - i"
+        },
+        {
+          "id": "B",
+          "texto": "nums.length"
+        },
+        {
+          "id": "C",
+          "texto": "i"
+        },
+        {
+          "id": "D",
+          "texto": "0"
+        }
       ],
       "respostaCorreta": "A",
       "dicas": [
@@ -69,7 +113,11 @@
       ],
       "explicacao": "Com j < nums.length - 1 - i o laço compara só pares válidos e ordena: 3-1-2 vira 1-2-3. nums.length estoura o array, i não compara quase nada e 0 não ordena nada.",
       "erroComum": "Usar nums.length e estourar o índice na última comparação.",
-      "conceitos": ["bubble sort", "limite do laço", "índice"]
+      "conceitos": [
+        "bubble sort",
+        "limite do laço",
+        "índice"
+      ]
     },
     {
       "codigo": "N2-M10-004",
@@ -79,10 +127,22 @@
       "codigoFonte": "public class Main {\n    public static void main(String[] args) {\n        int total = 0;\n        for (int i = 1; i <= 100; i++) {\n            total = total + i;\n        }\n        System.out.println(total);\n    }\n}",
       "saidaEsperada": "5050",
       "opcoes": [
-        { "id": "A", "texto": "5050" },
-        { "id": "B", "texto": "100" },
-        { "id": "C", "texto": "99" },
-        { "id": "D", "texto": "4950" }
+        {
+          "id": "A",
+          "texto": "5050"
+        },
+        {
+          "id": "B",
+          "texto": "100"
+        },
+        {
+          "id": "C",
+          "texto": "99"
+        },
+        {
+          "id": "D",
+          "texto": "4950"
+        }
       ],
       "respostaCorreta": "A",
       "dicas": [
@@ -92,7 +152,11 @@
       ],
       "explicacao": "O laço acumula a soma de 1 a 100: 100 * 101 / 2 = 5050. O tempo é O(n) porque o laço roda 100 vezes.",
       "erroComum": "Imprimir o último i (100) ou a soma sem o 100 (4950).",
-      "conceitos": ["laço", "acumulador", "soma de 1 a n"]
+      "conceitos": [
+        "laço",
+        "acumulador",
+        "soma de 1 a n"
+      ]
     },
     {
       "codigo": "N2-M10-005",
@@ -104,10 +168,22 @@
       "linhaDoBug": 6,
       "saidaEsperada": "1",
       "opcoes": [
-        { "id": "A", "texto": "Linha 7" },
-        { "id": "B", "texto": "Linha 5" },
-        { "id": "C", "texto": "Linha 6" },
-        { "id": "D", "texto": "Linha 3" }
+        {
+          "id": "A",
+          "texto": "Linha 7"
+        },
+        {
+          "id": "B",
+          "texto": "Linha 5"
+        },
+        {
+          "id": "C",
+          "texto": "Linha 6"
+        },
+        {
+          "id": "D",
+          "texto": "Linha 3"
+        }
       ],
       "respostaCorreta": "C",
       "dicas": [
@@ -117,14 +193,18 @@
       ],
       "explicacao": "A linha 6 usa i = nums.length, que é atribuição de int onde se espera boolean: o código não compila. Com i < nums.length o laço roda e encontra 8 no índice 1.",
       "erroComum": "Culpar o if da linha 7, que está correto.",
-      "conceitos": ["laço for", "atribuição x compilação", "condição"]
+      "conceitos": [
+        "laço for",
+        "atribuição x compilação",
+        "condição"
+      ]
     },
     {
       "codigo": "N2-M10-006",
       "tipo": "ORDENAR_LINHAS",
       "dificuldade": 3,
       "enunciado": "Coloque as linhas na ordem certa para o programa imprimir 1/6.",
-      "codigoFonte": "public class Main {\n    public static void main(String[] args) {\n        //__LINHAS__\n    }\n}",
+      "codigoFonte": "public class Main {\n    public static void main(String[] args) {\n        //__LINHAS__\n    }\n    static String modulo() { return \"M10\"; }\n}",
       "linhas": [
         "            if (nums[i] < menor) { menor = nums[i]; }",
         "        System.out.println(menor + \"/\" + (nums[0] + nums[1] + nums[2]));",
@@ -133,7 +213,14 @@
         "        int menor = nums[0];",
         "        for (int i = 1; i < nums.length; i++) {"
       ],
-      "ordemCorreta": [2, 4, 5, 0, 3, 1],
+      "ordemCorreta": [
+        2,
+        4,
+        5,
+        0,
+        3,
+        1
+      ],
       "saidaEsperada": "1/6",
       "dicas": [
         "nums precisa existir antes de qualquer leitura.",
@@ -141,7 +228,11 @@
         "Ordem: criar, guardar o primeiro, percorrer, comparar, fechar e imprimir."
       ],
       "explicacao": "Criar {3, 1, 2}, menor = 3, o laço percorre o resto e o if deixa menor = 1. A soma é 6 e a saída é 1/6. Qualquer par vizinho trocado quebra a compilação (uso antes de declarar ou chave desalinhada).",
-      "conceitos": ["busca do menor", "laço", "ordem de execução"]
+      "conceitos": [
+        "busca do menor",
+        "laço",
+        "ordem de execução"
+      ]
     },
     {
       "codigo": "N2-M10-007",
@@ -151,10 +242,22 @@
       "codigoFonte": "public class Main {\n    public static void main(String[] args) {\n        System.out.println(fat(4));\n    }\n    static int fat(int n) {\n        if (n <= 1) return 1;\n        return n * fat(n - 1);\n    }\n}",
       "saidaEsperada": "24",
       "opcoes": [
-        { "id": "A", "texto": "4" },
-        { "id": "B", "texto": "10" },
-        { "id": "C", "texto": "24" },
-        { "id": "D", "texto": "120" }
+        {
+          "id": "A",
+          "texto": "4"
+        },
+        {
+          "id": "B",
+          "texto": "10"
+        },
+        {
+          "id": "C",
+          "texto": "24"
+        },
+        {
+          "id": "D",
+          "texto": "120"
+        }
       ],
       "respostaCorreta": "C",
       "dicas": [
@@ -164,7 +267,11 @@
       ],
       "explicacao": "A recursão multiplica 4 * 3 * 2 * 1 até chegar no caso-base: fat(4) = 24.",
       "erroComum": "Somar em vez de multiplicar (10) ou parar em 5! (120).",
-      "conceitos": ["recursão", "caso-base", "fatorial"]
+      "conceitos": [
+        "recursão",
+        "caso-base",
+        "fatorial"
+      ]
     },
     {
       "codigo": "N2-M10-008",
@@ -176,10 +283,22 @@
       "linhaDoBug": 6,
       "saidaEsperada": "6",
       "opcoes": [
-        { "id": "A", "texto": "Linha 5" },
-        { "id": "B", "texto": "Linha 3" },
-        { "id": "C", "texto": "Linha 1" },
-        { "id": "D", "texto": "Linha 6" }
+        {
+          "id": "A",
+          "texto": "Linha 5"
+        },
+        {
+          "id": "B",
+          "texto": "Linha 3"
+        },
+        {
+          "id": "C",
+          "texto": "Linha 1"
+        },
+        {
+          "id": "D",
+          "texto": "Linha 6"
+        }
       ],
       "respostaCorreta": "D",
       "dicas": [
@@ -189,7 +308,11 @@
       ],
       "explicacao": "A função sempre chama conta(n - 1) sem caso-base: a pilha estoura com StackOverflowError. Com if (n <= 0) return 0; a soma 3+2+1+0 devolve 6.",
       "erroComum": "Culpar a linha 5 (o retorno), que é onde a chamada acontece mas o que falta é a parada.",
-      "conceitos": ["recursão", "caso-base", "pilha de chamadas"]
+      "conceitos": [
+        "recursão",
+        "caso-base",
+        "pilha de chamadas"
+      ]
     },
     {
       "codigo": "N2-M10-009",
@@ -197,8 +320,14 @@
       "dificuldade": 2,
       "enunciado": "A busca binária só funciona se a lista estiver ordenada.",
       "opcoes": [
-        { "id": "V", "texto": "Verdadeiro" },
-        { "id": "F", "texto": "Falso" }
+        {
+          "id": "V",
+          "texto": "Verdadeiro"
+        },
+        {
+          "id": "F",
+          "texto": "Falso"
+        }
       ],
       "respostaCorreta": "V",
       "dicas": [
@@ -208,7 +337,11 @@
       ],
       "explicacao": "A busca binária compara com o meio e descarta metade: isso só é seguro com a lista ordenada. Em lista desordenada ela pode ignorar a região onde o valor está.",
       "erroComum": "Achar que funciona igual em qualquer lista.",
-      "conceitos": ["busca binária", "ordenação", "pré-condição"]
+      "conceitos": [
+        "busca binária",
+        "ordenação",
+        "pré-condição"
+      ]
     },
     {
       "codigo": "N2-M10-010",
@@ -218,10 +351,22 @@
       "codigoFonte": "public class Main {\n    public static void main(String[] args) {\n        int[] nums = { 1, 3, 5, 7, 9 };\n        int alvo = 7;\n        int ini = 0, fim = nums.length - 1, achou = -1;\n        while (ini <= fim) {\n            int meio = (ini + fim) / 2;\n            if (nums[meio] == alvo) { achou = meio; break; }\n            if (nums[meio] < alvo) { ini = meio + 1; }\n            else { fim = meio - 1; }\n        }\n        System.out.println(achou);\n    }\n}",
       "saidaEsperada": "3",
       "opcoes": [
-        { "id": "A", "texto": "2" },
-        { "id": "B", "texto": "4" },
-        { "id": "C", "texto": "1" },
-        { "id": "D", "texto": "3" }
+        {
+          "id": "A",
+          "texto": "2"
+        },
+        {
+          "id": "B",
+          "texto": "4"
+        },
+        {
+          "id": "C",
+          "texto": "1"
+        },
+        {
+          "id": "D",
+          "texto": "3"
+        }
       ],
       "respostaCorreta": "D",
       "dicas": [
@@ -231,7 +376,11 @@
       ],
       "explicacao": "Primeiro meio = 2 (valor 5 < 7), a busca vai para a direita: ini = 3, meio = 3 e nums[3] = 7. achou vira 3 e a saída é 3.",
       "erroComum": "Registrar o valor (7) ou o índice errado da primeira comparação.",
-      "conceitos": ["busca binária", "meio", "metades"]
+      "conceitos": [
+        "busca binária",
+        "meio",
+        "metades"
+      ]
     },
     {
       "codigo": "N2-M10-011",
@@ -241,10 +390,22 @@
       "codigoFonte": "public class Main {\n    public static void main(String[] args) {\n        int[] nums = { 4, 2, 9, 1 };\n        int trocas = 0;\n        for (int i = 0; i < nums.length; i++) {\n            for (int j = 0; j < ___; j++) {\n                if (nums[j] > nums[j + 1]) {\n                    int t = nums[j]; nums[j] = nums[j + 1]; nums[j + 1] = t;\n                    trocas++;\n                }\n            }\n        }\n        System.out.println(trocas);\n    }\n}",
       "saidaEsperada": "4",
       "opcoes": [
-        { "id": "A", "texto": "nums.length" },
-        { "id": "B", "texto": "i" },
-        { "id": "C", "texto": "0" },
-        { "id": "D", "texto": "nums.length - 1 - i" }
+        {
+          "id": "A",
+          "texto": "nums.length"
+        },
+        {
+          "id": "B",
+          "texto": "i"
+        },
+        {
+          "id": "C",
+          "texto": "0"
+        },
+        {
+          "id": "D",
+          "texto": "nums.length - 1 - i"
+        }
       ],
       "respostaCorreta": "D",
       "dicas": [
@@ -254,7 +415,11 @@
       ],
       "explicacao": "Com j < nums.length - 1 - i o bubble sort ordena {4, 2, 9, 1} em 4 trocas. nums.length estoura o array, i e 0 contam menos trocas (2 e 0).",
       "erroComum": "Esquecer o -1 e estourar o índice na última comparação.",
-      "conceitos": ["bubble sort", "trocas", "limite do laço"]
+      "conceitos": [
+        "bubble sort",
+        "trocas",
+        "limite do laço"
+      ]
     },
     {
       "codigo": "N2-M10-012",
@@ -266,10 +431,22 @@
       "linhaDoBug": 6,
       "saidaEsperada": "15",
       "opcoes": [
-        { "id": "A", "texto": "Linha 5" },
-        { "id": "B", "texto": "Linha 6" },
-        { "id": "C", "texto": "Linha 8" },
-        { "id": "D", "texto": "Linha 3" }
+        {
+          "id": "A",
+          "texto": "Linha 5"
+        },
+        {
+          "id": "B",
+          "texto": "Linha 6"
+        },
+        {
+          "id": "C",
+          "texto": "Linha 8"
+        },
+        {
+          "id": "D",
+          "texto": "Linha 3"
+        }
       ],
       "respostaCorreta": "B",
       "dicas": [
@@ -279,7 +456,11 @@
       ],
       "explicacao": "Quando i = 5, nums[i] acessa nums[5], que não existe: a exceção é na linha 6. Com nums[i - 1] o laço lê os índices 0 a 4 e soma 15.",
       "erroComum": "Culpar a linha 5, que está com o laço dentro dos limites do tamanho.",
-      "conceitos": ["off-by-one", "índice do array", "laço"]
+      "conceitos": [
+        "off-by-one",
+        "índice do array",
+        "laço"
+      ]
     },
     {
       "codigo": "N2-M10-013",
@@ -294,7 +475,13 @@
         "        while (j >= 0 && nums[j] > chave) { nums[j + 1] = nums[j]; j--; }",
         "        int chave = nums[1], j = 0;"
       ],
-      "ordemCorreta": [1, 4, 3, 0, 2],
+      "ordemCorreta": [
+        1,
+        4,
+        3,
+        0,
+        2
+      ],
       "saidaEsperada": "2-5-8",
       "dicas": [
         "nums precisa existir antes de chave e do while.",
@@ -302,7 +489,11 @@
         "Ordem: criar, pegar a chave, deslocar, recolocar e imprimir."
       ],
       "explicacao": "Pegar chave = 2 e j = 0, o while desloca o 5 para a direita e nums[j + 1] = chave coloca o 2 no lugar: {2, 5, 8}. Qualquer par vizinho trocado quebra a compilação ou imprime antes da hora.",
-      "conceitos": ["insertion sort", "deslocamento", "ordem de execução"]
+      "conceitos": [
+        "insertion sort",
+        "deslocamento",
+        "ordem de execução"
+      ]
     },
     {
       "codigo": "N2-M10-014",
@@ -312,10 +503,22 @@
       "codigoFonte": "public class Main {\n    public static void main(String[] args) {\n        int[] nums = { 3, 1, 4, 1, 5, 9, 2, 6 };\n        int contagem = 0;\n        for (int i = 0; i < nums.length; i++) {\n            for (int j = i + 1; j < nums.length; j++) {\n                if (nums[i] > nums[j]) {\n                    contagem++;\n                }\n            }\n        }\n        System.out.println(contagem);\n    }\n}",
       "saidaEsperada": "8",
       "opcoes": [
-        { "id": "A", "texto": "10" },
-        { "id": "B", "texto": "16" },
-        { "id": "C", "texto": "8" },
-        { "id": "D", "texto": "6" }
+        {
+          "id": "A",
+          "texto": "10"
+        },
+        {
+          "id": "B",
+          "texto": "16"
+        },
+        {
+          "id": "C",
+          "texto": "8"
+        },
+        {
+          "id": "D",
+          "texto": "6"
+        }
       ],
       "respostaCorreta": "C",
       "dicas": [
@@ -325,7 +528,11 @@
       ],
       "explicacao": "O programa conta inversões: pares em que o elemento da esquerda é maior que o da direita. Somando 3 + 0 + 2 + 0 + 1 + 2 + 0 + 0 = 8.",
       "erroComum": "Contar todos os pares (28) ou errar a soma das contagens parciais.",
-      "conceitos": ["laços aninhados", "inversões", "contagem"]
+      "conceitos": [
+        "laços aninhados",
+        "inversões",
+        "contagem"
+      ]
     }
   ]
 }
