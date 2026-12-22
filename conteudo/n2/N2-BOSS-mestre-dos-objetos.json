@@ -1,0 +1,353 @@
+{
+  "modulo": "N2-BOSS",
+  "nivel": 2,
+  "titulo": "Chefe: Mestre dos Objetos",
+  "descricao": "10 exercícios sem dicas. Passe com 7 acertos para concluir o nível.",
+  "exercicios": [
+    {
+      "codigo": "N2-BOSS-001",
+      "tipo": "SAIDA_DO_CODIGO",
+      "dificuldade": 3,
+      "enunciado": "O que o programa imprime?",
+      "codigoFonte": "class Animal {\n    String falar() { return \"...\"; }\n    static String tipo() { return \"animal\"; }\n}\nclass Cachorro extends Animal {\n    @Override\n    String falar() { return \"au\"; }\n    static String tipo() { return \"cachorro\"; }\n}\npublic class Main {\n    public static void main(String[] args) {\n        Animal a = new Cachorro();\n        System.out.println(a.falar() + \"/\" + a.tipo());\n    }\n}",
+      "saidaEsperada": "au/animal",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "au/cachorro"
+        },
+        {
+          "id": "B",
+          "texto": ".../animal"
+        },
+        {
+          "id": "C",
+          "texto": "au/animal"
+        },
+        {
+          "id": "D",
+          "texto": ".../cachorro"
+        }
+      ],
+      "respostaCorreta": "C",
+      "boss": true,
+      "dicas": [],
+      "explicacao": "falar() é instanciada e sobrescrita: o objeto Cachorro executa a versão au. tipo() é static em ambas: método estático não sofre override, só escondimento, e a chamada a.tipo() resolve pela classe do referencial (Animal) e devolve animal.",
+      "erroComum": "Achar que todo método da subclasse é usado no polimorfismo.",
+      "conceitos": [
+        "override",
+        "escondimento de método estático",
+        "polimorfismo"
+      ]
+    },
+    {
+      "codigo": "N2-BOSS-002",
+      "tipo": "MULTIPLA_ESCOLHA",
+      "dificuldade": 3,
+      "enunciado": "Qual afirmação sobre classe abstrata está correta?",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "Pode ter métodos abstratos e não pode ser instanciada diretamente"
+        },
+        {
+          "id": "B",
+          "texto": "Só pode conter métodos abstratos, nunca concretos"
+        },
+        {
+          "id": "C",
+          "texto": "É idêntica a uma interface: só constantes e métodos abstratos"
+        },
+        {
+          "id": "D",
+          "texto": "Pode ser instanciada com new, desde que não tenha métodos abstratos"
+        }
+      ],
+      "respostaCorreta": "A",
+      "boss": true,
+      "dicas": [],
+      "explicacao": "Classe abstrata mistura métodos concretos e abstratos e não pode ser instanciada com new, mesmo sem nenhum método abstrato. Interfaces é que não têm estado de instância como classes.",
+      "erroComum": "Achar que sem métodos abstratos ela vira instanciável.",
+      "conceitos": [
+        "classe abstrata",
+        "instanciamento",
+        "métodos abstratos"
+      ]
+    },
+    {
+      "codigo": "N2-BOSS-003",
+      "tipo": "ACHE_O_BUG",
+      "dificuldade": 4,
+      "enunciado": "O programa deveria imprimir 150, mas imprime 50. Em qual linha está o erro?",
+      "codigoFonte": "public class Main {\n    public static void main(String[] args) {\n        Conta c = new Conta(100);\n        c.depositar(50);\n        System.out.println(c.saldo());\n    }\n}\nclass Conta {\n    private int saldo;\n    Conta(int inicial) { this.saldo = inicial; }\n    void depositar(int valor) { saldo = saldo - valor; }\n    int saldo() { return saldo; }\n}",
+      "codigoCorrigido": "public class Main {\n    public static void main(String[] args) {\n        Conta c = new Conta(100);\n        c.depositar(50);\n        System.out.println(c.saldo());\n    }\n}\nclass Conta {\n    private int saldo;\n    Conta(int inicial) { this.saldo = inicial; }\n    void depositar(int valor) { saldo = saldo + valor; }\n    int saldo() { return saldo; }\n}",
+      "linhaDoBug": 11,
+      "saidaEsperada": "150",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "Linha 12"
+        },
+        {
+          "id": "B",
+          "texto": "Linha 4"
+        },
+        {
+          "id": "C",
+          "texto": "Linha 10"
+        },
+        {
+          "id": "D",
+          "texto": "Linha 11"
+        }
+      ],
+      "respostaCorreta": "D",
+      "boss": true,
+      "dicas": [],
+      "explicacao": "depositar subtrai o valor (saldo = saldo - valor), então 100 - 50 = 50. Com saldo = saldo + valor o depósito soma e o saldo vira 150.",
+      "erroComum": "Culpar o método saldo(), que só devolve o valor.",
+      "conceitos": [
+        "encapsulamento",
+        "invariante",
+        "método de instância"
+      ]
+    },
+    {
+      "codigo": "N2-BOSS-004",
+      "tipo": "SAIDA_DO_CODIGO",
+      "dificuldade": 4,
+      "enunciado": "O que o programa imprime?",
+      "codigoFonte": "import java.util.*;\nimport java.util.stream.*;\npublic class Main {\n    public static void main(String[] args) {\n        Map<String, Integer> idade = new HashMap<>();\n        idade.put(\"ana\", 30);\n        idade.put(\"bia\", 25);\n        idade.put(\"caio\", 30);\n        long acima = idade.values().stream().filter(v -> v >= 30).count();\n        String chaves = idade.keySet().stream().sorted().collect(Collectors.joining(\",\"));\n        System.out.println(acima + \"/\" + chaves);\n    }\n}",
+      "saidaEsperada": "2/ana,bia,caio",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "2/bia,ana,caio"
+        },
+        {
+          "id": "B",
+          "texto": "3/ana,bia,caio"
+        },
+        {
+          "id": "C",
+          "texto": "2/ana,bia,caio"
+        },
+        {
+          "id": "D",
+          "texto": "1/ana,caio,bia"
+        }
+      ],
+      "respostaCorreta": "C",
+      "boss": true,
+      "dicas": [],
+      "explicacao": "values() tem 30, 25 e 30: o filter deixa os dois de 30 e o count devolve 2. keySet() ordenado alfabeticamente é ana, bia, caio, unidos por vírgula.",
+      "erroComum": "Contar todas as idades (3) ou esquecer a ordenação das chaves.",
+      "conceitos": [
+        "Map",
+        "stream",
+        "sorted",
+        "joining"
+      ]
+    },
+    {
+      "codigo": "N2-BOSS-005",
+      "tipo": "LACUNA",
+      "dificuldade": 4,
+      "enunciado": "Complete o comparator para que o programa imprima Ana/Caio.",
+      "codigoFonte": "import java.util.*;\npublic class Main {\n    public static void main(String[] args) {\n        List<String> nomes = Arrays.asList(\"Ana\", \"Bia\", \"Caio\");\n        nomes.sort(___);\n        System.out.println(nomes.get(0) + \"/\" + nomes.get(2));\n    }\n}",
+      "saidaEsperada": "Ana/Caio",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "String::compareTo"
+        },
+        {
+          "id": "B",
+          "texto": "(a, b) -> b.compareTo(a)"
+        },
+        {
+          "id": "C",
+          "texto": "Integer::sum"
+        },
+        {
+          "id": "D",
+          "texto": "-> 0"
+        }
+      ],
+      "respostaCorreta": "A",
+      "boss": true,
+      "dicas": [],
+      "explicacao": "String::compareTo é um Comparator natural (crescente): a lista fica Ana, Bia, Caio e get(0)/get(2) formam Ana/Caio. A lambda invertida deixa Caio/Ana e as demais opções não compilam.",
+      "erroComum": "Escrever a ordem decrescente e inverter o resultado.",
+      "conceitos": [
+        "Comparator",
+        "method reference",
+        "sort"
+      ]
+    },
+    {
+      "codigo": "N2-BOSS-006",
+      "tipo": "ORDENAR_LINHAS",
+      "dificuldade": 4,
+      "enunciado": "Coloque as linhas na ordem certa para o programa imprimir 1/2.",
+      "codigoFonte": "public class Main {\n    public static void main(String[] args) {\n        //__LINHAS__\n    }\n}\nclass Contador {\n    private int valor = 0;\n    void incrementar() { valor++; }\n    int valor() { return valor; }\n}",
+      "linhas": [
+        "        int dobro = atual * 2;",
+        "        System.out.println(atual + \"/\" + dobro);",
+        "        Contador c = new Contador();",
+        "        int atual = c.valor();",
+        "        c.incrementar();"
+      ],
+      "ordemCorreta": [
+        2,
+        4,
+        3,
+        0,
+        1
+      ],
+      "saidaEsperada": "1/2",
+      "boss": true,
+      "dicas": [],
+      "explicacao": "Criar o contador, incrementar uma vez (valor = 1), ler atual = 1, dobro = 2 e imprimir 1/2. Qualquer par vizinho trocado quebra a compilação ou lê o valor antes da hora.",
+      "conceitos": [
+        "encapsulamento",
+        "ordem de chamadas",
+        "estado do objeto"
+      ]
+    },
+    {
+      "codigo": "N2-BOSS-007",
+      "tipo": "SAIDA_DO_CODIGO",
+      "dificuldade": 5,
+      "enunciado": "O que o programa imprime?",
+      "codigoFonte": "public class Main {\n    public static void main(String[] args) {\n        Object[] itens = { new Pedido(50), new Pedido(150), \"avulso\" };\n        StringBuilder sb = new StringBuilder();\n        for (Object o : itens) {\n            sb.append(switch (o) {\n                case Pedido p when p.total() > 100 -> \"G\";\n                case Pedido p -> \"P\";\n                default -> \"X\";\n            });\n        }\n        System.out.println(sb);\n    }\n}\nrecord Pedido(int total) {}",
+      "saidaEsperada": "PGX",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "PPX"
+        },
+        {
+          "id": "B",
+          "texto": "PGX"
+        },
+        {
+          "id": "C",
+          "texto": "GPP"
+        },
+        {
+          "id": "D",
+          "texto": "XXX"
+        }
+      ],
+      "respostaCorreta": "B",
+      "boss": true,
+      "dicas": [],
+      "explicacao": "Pedido(50) não passa na guarda when (50 > 100 é falso) e cai no segundo caso: P. Pedido(150) passa na guarda e vira G. \"avulso\" não é Pedido e cai no default: X. A saída é PGX.",
+      "erroComum": "Achar que a guarda when é a primeira coisa avaliada para todo objeto, ou inverter a ordem dos itens.",
+      "conceitos": [
+        "pattern matching",
+        "guarda when",
+        "record"
+      ]
+    },
+    {
+      "codigo": "N2-BOSS-008",
+      "tipo": "MULTIPLA_ESCOLHA",
+      "dificuldade": 5,
+      "enunciado": "Com List<? extends Number> lista, qual operação é válida?",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "Adicionar um Integer na lista"
+        },
+        {
+          "id": "B",
+          "texto": "Ler um elemento como Number"
+        },
+        {
+          "id": "C",
+          "texto": "Ler um elemento como Integer"
+        },
+        {
+          "id": "D",
+          "texto": "Adicionar um Number na lista"
+        }
+      ],
+      "respostaCorreta": "B",
+      "boss": true,
+      "dicas": [],
+      "explicacao": "? extends Number garante que os elementos são Number (pode-se ler como Number), mas o compilador não sabe qual subtipo está lá: não se pode adicionar nem ler como Integer.",
+      "erroComum": "Achar que extends permite adicionar a subclasse.",
+      "conceitos": [
+        "wildcard",
+        "generics",
+        "covariância"
+      ]
+    },
+    {
+      "codigo": "N2-BOSS-009",
+      "tipo": "ACHE_O_BUG",
+      "dificuldade": 5,
+      "enunciado": "O programa deveria imprimir 12/0, mas termina com NoSuchElementException. Em qual linha está o erro?",
+      "codigoFonte": "import java.util.*;\nimport java.util.stream.*;\npublic class Main {\n    public static void main(String[] args) {\n        List<Integer> nums = Arrays.asList(1, 2, 3);\n        int soma = nums.stream().map(n -> n * 2).reduce(0, (a, b) -> a + b).intValue();\n        Optional<Integer> vazio = nums.stream().filter(n -> n > 10).findFirst();\n        System.out.println(soma + \"/\" + vazio.get());\n    }\n}",
+      "codigoCorrigido": "import java.util.*;\nimport java.util.stream.*;\npublic class Main {\n    public static void main(String[] args) {\n        List<Integer> nums = Arrays.asList(1, 2, 3);\n        int soma = nums.stream().map(n -> n * 2).reduce(0, (a, b) -> a + b).intValue();\n        Optional<Integer> vazio = nums.stream().filter(n -> n > 10).findFirst();\n        System.out.println(soma + \"/\" + vazio.orElse(0));\n    }\n}",
+      "linhaDoBug": 8,
+      "saidaEsperada": "12/0",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "Linha 8"
+        },
+        {
+          "id": "B",
+          "texto": "Linha 7"
+        },
+        {
+          "id": "C",
+          "texto": "Linha 6"
+        },
+        {
+          "id": "D",
+          "texto": "Linha 4"
+        }
+      ],
+      "respostaCorreta": "A",
+      "boss": true,
+      "dicas": [],
+      "explicacao": "Nenhum número passa no filter n > 10, então o Optional fica vazio e get() lança NoSuchElementException na linha 8. orElse(0) devolve 0 e a saída é 12/0.",
+      "erroComum": "Culpar a montagem do optional na linha 7, que está correta.",
+      "conceitos": [
+        "Optional",
+        "get x orElse",
+        "stream"
+      ]
+    },
+    {
+      "codigo": "N2-BOSS-010",
+      "tipo": "VERDADEIRO_FALSO",
+      "dificuldade": 3,
+      "enunciado": "A partir do Java 8, uma interface pode ter métodos concretos, desde que marcados com default.",
+      "opcoes": [
+        {
+          "id": "V",
+          "texto": "Verdadeiro"
+        },
+        {
+          "id": "F",
+          "texto": "Falso"
+        }
+      ],
+      "respostaCorreta": "V",
+      "boss": true,
+      "dicas": [],
+      "explicacao": "O modificador default dá corpo ao método na própria interface, mantendo compatibilidade com quem já a implementava. Métodos estáticos de interface também existem desde o Java 8.",
+      "erroComum": "Achar que interface só aceita métodos abstratos (regra antiga, pré-Java 8).",
+      "conceitos": [
+        "interface",
+        "método default",
+        "Java 8"
+      ]
+    }
+  ]
+}
