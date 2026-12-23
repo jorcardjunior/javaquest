@@ -1,0 +1,423 @@
+{
+  "modulo": "N3-M01",
+  "nivel": 3,
+  "titulo": "HTTP e REST",
+  "descricao": "Verbos, status, headers, idempotência e contratos REST.",
+  "exercicios": [
+    {
+      "codigo": "N3-M01-001",
+      "tipo": "MULTIPLA_ESCOLHA",
+      "dificuldade": 1,
+      "enunciado": "Qual verbo HTTP substitui por completo um recurso existente no servidor?",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "POST, pois cria sempre um novo recurso."
+        },
+        {
+          "id": "B",
+          "texto": "PUT, pois substitui o recurso inteiro pelo conteúdo enviado."
+        },
+        {
+          "id": "C",
+          "texto": "PATCH, pois aplica uma alteração parcial no recurso."
+        },
+        {
+          "id": "D",
+          "texto": "DELETE, pois remove o recurso antigo antes de gravar o novo."
+        }
+      ],
+      "respostaCorreta": "B",
+      "dicas": [
+        "Pense em qual verbo descreve a operação de substituição total.",
+        "POST cria; PATCH altera parte; DELETE remove.",
+        "O verbo que envia o recurso inteiro para a URL do recurso é PUT."
+      ],
+      "explicacao": "PUT substitui o recurso inteiro pelo corpo enviado: a mesma requisição repetida deixa o servidor no mesmo estado, por isso PUT é idempotente. POST cria um recurso novo (geralmente sob a coleção) e PATCH aplica uma alteração parcial.",
+      "erroComum": "Achar que POST serve para atualizar, porque 'envia dados para o servidor'.",
+      "conceitos": [
+        "PUT",
+        "POST x PATCH",
+        "idempotência"
+      ],
+      "trecho": "PUT /pedidos/42 HTTP/1.1\nContent-Type: application/json\n\n{\"cliente\": \"Ana\", \"itens\": [\"cadeira\"]}",
+      "linguagem": "http"
+    },
+    {
+      "codigo": "N3-M01-002",
+      "tipo": "MULTIPLA_ESCOLHA",
+      "dificuldade": 2,
+      "enunciado": "Um POST criou um novo recurso com sucesso. Qual status a resposta deve usar?",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "200 OK, pois a operação deu certo."
+        },
+        {
+          "id": "B",
+          "texto": "204 No Content, pois o corpo do novo recurso é opcional."
+        },
+        {
+          "id": "C",
+          "texto": "201 Created, pois um recurso novo passou a existir."
+        },
+        {
+          "id": "D",
+          "texto": "202 Accepted, pois a criação foi aceita para processamento futuro."
+        }
+      ],
+      "respostaCorreta": "C",
+      "dicas": [
+        "O status diz ao cliente o que aconteceu, não só que 'deu certo'.",
+        "200 é genérico; 202 indica trabalho assíncrono.",
+        "Existe um status específico para 'recurso criado'."
+      ],
+      "explicacao": "201 Created informa que a requisição criou um recurso; a resposta costuma trazer no header Location a URL do novo recurso. 200 significa apenas sucesso genérico, e 202 Accepted indica que o pedido foi aceito mas o processamento ainda vai acontecer.",
+      "erroComum": "Responder 200 para tudo, sem distinguir criação de sucesso comum.",
+      "conceitos": [
+        "201 Created",
+        "Location",
+        "status HTTP"
+      ],
+      "trecho": "POST /pedidos HTTP/1.1\nContent-Type: application/json\n\n{\"cliente\": \"Ana\"}\n\nHTTP/1.1 201 Created\nLocation: /pedidos/42",
+      "linguagem": "http"
+    },
+    {
+      "codigo": "N3-M01-003",
+      "tipo": "VERDADEIRO_FALSO",
+      "dificuldade": 2,
+      "enunciado": "GET e PUT são idempotentes: repetir a mesma requisição deixa o servidor no mesmo estado de executá-la uma vez só.",
+      "opcoes": [
+        {
+          "id": "V",
+          "texto": "Verdadeiro"
+        },
+        {
+          "id": "F",
+          "texto": "Falso"
+        }
+      ],
+      "respostaCorreta": "V",
+      "dicas": [
+        "Idempotência fala do efeito no servidor, não do número de chamadas.",
+        "GET lê sem mudar nada; PUT grava sempre o mesmo estado.",
+        "Repetir essas duas requisições não acumula efeito nenhum."
+      ],
+      "explicacao": "Uma requisição é idempotente quando repeti-la produz o mesmo efeito no servidor que executá-la uma única vez. GET não altera estado e PUT grava o mesmo conteúdo de novo, então ambas são idempotentes; POST não é, porque cada chamada cria um recurso novo.",
+      "erroComum": "Confundir idempotente com 'responde rápido' ou com 'responde 200'.",
+      "conceitos": [
+        "idempotência",
+        "GET",
+        "PUT"
+      ]
+    },
+    {
+      "codigo": "N3-M01-004",
+      "tipo": "MULTIPLA_ESCOLHA",
+      "dificuldade": 3,
+      "enunciado": "O cliente enviou um JSON malformado (chave sem aspas) na requisição. Qual status HTTP a API deve responder?",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "400 Bad Request, pois a requisição não pôde ser interpretada."
+        },
+        {
+          "id": "B",
+          "texto": "404 Not Found, pois o recurso pedido não foi encontrado."
+        },
+        {
+          "id": "C",
+          "texto": "422 Unprocessable Entity, pois o corpo é válido mas viola uma regra."
+        },
+        {
+          "id": "D",
+          "texto": "500 Internal Server Error, pois o servidor não conseguiu processar."
+        }
+      ],
+      "respostaCorreta": "A",
+      "dicas": [
+        "O problema está no formato do pedido, antes de qualquer regra de negócio.",
+        "404 fala de recurso inexistente; 500 culpa o servidor.",
+        "Erro de sintaxe no corpo da requisição é erro do cliente em montar a mensagem."
+      ],
+      "explicacao": "JSON malformado não pode ser nem analisado: é um problema de sintaxe do pedido, então o servidor responde 400 Bad Request. 422 é usado quando o corpo está sintaticamente válido mas viola regras de validação, e 500 indicaria falha do próprio servidor.",
+      "erroComum": "Devolver 500 quando o corpo não parseia, culpando o servidor pelo erro do cliente.",
+      "conceitos": [
+        "400 Bad Request",
+        "422 x 400",
+        "validação de corpo"
+      ],
+      "trecho": "POST /pedidos HTTP/1.1\nContent-Type: application/json\n\n{cliente: \"Ana\"}   <- chave sem aspas",
+      "linguagem": "http"
+    },
+    {
+      "codigo": "N3-M01-005",
+      "tipo": "MULTIPLA_ESCOLHA",
+      "dificuldade": 3,
+      "enunciado": "Qual header informa o tipo de mídia do corpo que está sendo enviado na requisição?",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "Authorization, pois o corpo vem de um usuário autenticado."
+        },
+        {
+          "id": "B",
+          "texto": "Accept, pois o cliente informa o que aceita receber."
+        },
+        {
+          "id": "C",
+          "texto": "Location, pois aponta para onde o corpo foi enviado."
+        },
+        {
+          "id": "D",
+          "texto": "Content-Type, pois descreve a mídia do corpo enviado."
+        }
+      ],
+      "respostaCorreta": "D",
+      "dicas": [
+        "O nome do header começa com 'Content', ligado ao corpo.",
+        "Accept fala do que a resposta pode trazer; Location é um endereço.",
+        "É o header obrigatório em POST/PUT com JSON."
+      ],
+      "explicacao": "Content-Type descreve a mídia do corpo enviado (application/json, text/plain...). Accept informa quais tipos de mídia o cliente aceita na resposta, Authorization cuida das credenciais e Location aponta a URL de um recurso, normalmente em respostas 201 ou 3xx.",
+      "erroComum": "Escolher Accept, pois ambos falam de tipos de mídia — mas em direções opostas.",
+      "conceitos": [
+        "Content-Type",
+        "Accept",
+        "headers HTTP"
+      ],
+      "trecho": "POST /pedidos HTTP/1.1\nContent-Type: application/json\nAccept: application/json\nAuthorization: Bearer <token>",
+      "linguagem": "http"
+    },
+    {
+      "codigo": "N3-M01-006",
+      "tipo": "VERDADEIRO_FALSO",
+      "dificuldade": 3,
+      "enunciado": "PATCH e PUT têm o mesmo significado: ambos substituem o recurso inteiro pelos dados enviados.",
+      "opcoes": [
+        {
+          "id": "V",
+          "texto": "Verdadeiro"
+        },
+        {
+          "id": "F",
+          "texto": "Falso"
+        }
+      ],
+      "respostaCorreta": "F",
+      "dicas": [
+        "Um dos dois envia só o que mudou.",
+        "PUT espera o recurso completo no corpo.",
+        "PATCH aplica uma alteração parcial, sem reenviar o objeto inteiro."
+      ],
+      "explicacao": "PUT substitui o recurso inteiro: o corpo deve conter o estado completo final. PATCH aplica uma alteração parcial, mudando apenas os campos enviados — por isso os dois não têm o mesmo significado e podem até ter idempotência diferente conforme a implementação.",
+      "erroComum": "Tratar PATCH como 'PUT pequeno' e mandar o objeto inteiro em toda atualização parcial.",
+      "conceitos": [
+        "PATCH",
+        "PUT",
+        "atualização parcial"
+      ]
+    },
+    {
+      "codigo": "N3-M01-007",
+      "tipo": "MULTIPLA_ESCOLHA",
+      "dificuldade": 4,
+      "enunciado": "O que significa dizer que DELETE é idempotente na prática?",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "Apagar duas vezes deixa o servidor no mesmo estado de apagar uma vez: o recurso segue inexistente na segunda chamada."
+        },
+        {
+          "id": "B",
+          "texto": "A segunda chamada apaga outro recurso por engano, já que o primeiro sumiu."
+        },
+        {
+          "id": "C",
+          "texto": "O servidor guarda a intenção de apagar e desfaz o primeiro DELETE na segunda chamada."
+        },
+        {
+          "id": "D",
+          "texto": "DELETE idempotente significa que o servidor responde 200 em todas as chamadas."
+        }
+      ],
+      "respostaCorreta": "A",
+      "dicas": [
+        "Idempotência é sobre o estado final, não sobre o código de status.",
+        "Depois de apagado, o recurso já não existe: de novo muda o quê?",
+        "Repetir a operação não produz efeito adicional acumulado."
+      ],
+      "explicacao": "Após o primeiro DELETE o recurso não existe mais; repetir a chamada não muda o estado do servidor (a segunda pode até responder 404, o que continua idempotente). O efeito final é exatamente o mesmo de ter apagado uma vez só.",
+      "erroComum": "Achar que idempotente exige sempre a mesma resposta HTTP, quando a regra é sobre o estado resultante.",
+      "conceitos": [
+        "idempotência",
+        "DELETE",
+        "estado do servidor"
+      ]
+    },
+    {
+      "codigo": "N3-M01-008",
+      "tipo": "MULTIPLA_ESCOLHA",
+      "dificuldade": 3,
+      "boss": true,
+      "enunciado": "Após um POST criar um recurso, o que a resposta costuma devolver para o cliente localizar o novo recurso?",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "200 OK com o JSON do recurso, sem indicar a nova URL."
+        },
+        {
+          "id": "B",
+          "texto": "201 Created com o header Location apontando para a URL do novo recurso."
+        },
+        {
+          "id": "C",
+          "texto": "204 No Content, pois o cliente deve perguntar de novo na coleção."
+        },
+        {
+          "id": "D",
+          "texto": "302 Found, redirecionando o cliente para a lista de recursos."
+        }
+      ],
+      "respostaCorreta": "B",
+      "conceitos": [
+        "201 Created",
+        "Location",
+        "contrato REST"
+      ],
+      "dicas": [],
+      "explicacao": "A prática comum é responder 201 Created acompanhado do header Location com o endereço do recurso criado, permitindo que o cliente o acesse imediatamente sem refazer a busca na coleção. 204 não traz corpo nem endereço, e 302 é redirecionamento de navegação, não o padrão de criação REST.",
+      "erroComum": "Devolver só 200 com o corpo e obrigar o cliente a montar a URL do novo recurso.",
+      "trecho": "POST /pedidos HTTP/1.1\n\nHTTP/1.1 201 Created\nLocation: /pedidos/42\nContent-Type: application/json\n\n{\"id\": 42, \"cliente\": \"Ana\"}",
+      "linguagem": "http"
+    },
+    {
+      "codigo": "N3-M01-009",
+      "tipo": "VERDADEIRO_FALSO",
+      "dificuldade": 3,
+      "boss": true,
+      "enunciado": "CORS existe para proteger o servidor de requisições maliciosas vindas de outros domínios.",
+      "opcoes": [
+        {
+          "id": "V",
+          "texto": "Verdadeiro"
+        },
+        {
+          "id": "F",
+          "texto": "Falso"
+        }
+      ],
+      "respostaCorreta": "F",
+      "conceitos": [
+        "CORS",
+        "same-origin policy",
+        "segurança de navegador"
+      ],
+      "dicas": [],
+      "explicacao": "CORS é um mecanismo de controle de acesso imposto pelo navegador para dizer quais origens externas podem ler respostas da API no contexto do usuário; ele protege o navegador e o usuário, não o servidor, que continua exposto a qualquer requisição direta (curl, postman). Segurança real do servidor exige autenticação e autorização.",
+      "erroComum": "Achar que habilitar CORS já é uma camada de segurança do backend.",
+      "trecho": "Access-Control-Allow-Origin: https://app.example.com\nAccess-Control-Allow-Methods: GET, POST",
+      "linguagem": "http"
+    },
+    {
+      "codigo": "N3-M01-010",
+      "tipo": "MULTIPLA_ESCOLHA",
+      "dificuldade": 4,
+      "boss": true,
+      "enunciado": "Um cliente antigo ignora campos novos do JSON devolvido pela API. Que princípio de evolução isso exemplifica?",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "Versionamento pela URL, pois o endereço do recurso mudou junto."
+        },
+        {
+          "id": "B",
+          "texto": "Fixação do contrato, pois o servidor recusa campos que o cliente não conhece."
+        },
+        {
+          "id": "C",
+          "texto": "Evolução tolerante a falhas: o cliente ignora campos que não conhece e segue funcionando."
+        },
+        {
+          "id": "D",
+          "texto": "Congelamento do contrato: nenhum campo pode ser adicionado à resposta."
+        }
+      ],
+      "respostaCorreta": "C",
+      "conceitos": [
+        "tolerância a falhas",
+        "evolução de API",
+        "contrato"
+      ],
+      "dicas": [],
+      "explicacao": "Evolução tolerante a falhas (inspirada na lei de Postel) diz que emissor e receptor devem ser conservadores: o cliente aceita campos extras que não conhece e o servidor aceita campos opcionais que não exige. Assim a API evolui sem quebrar clientes antigos — o oposto de fixar ou congelar o contrato.",
+      "erroComum": "Pensar que qualquer mudança de resposta exige criar /api/v2 imediatamente.",
+      "trecho": "GET /pedidos/42\n\nHTTP/1.1 200 OK\n{\"id\": 42, \"total\": 90, \"frete\": 10}\n// campo \"frete\" é novo: o cliente antigo simplesmente ignora",
+      "linguagem": "json"
+    },
+    {
+      "codigo": "N3-M01-011",
+      "tipo": "MULTIPLA_ESCOLHA",
+      "dificuldade": 4,
+      "boss": true,
+      "enunciado": "O e-mail enviado já existe em outro cadastro (conflito com o estado atual do recurso). Qual status HTTP é o mais adequado?",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "400 Bad Request, pois o corpo viola uma regra de negócio."
+        },
+        {
+          "id": "B",
+          "texto": "404 Not Found, pois o recurso com esse e-mail não pode ser criado."
+        },
+        {
+          "id": "C",
+          "texto": "422 Unprocessable Entity, pois a semântica do corpo está correta."
+        },
+        {
+          "id": "D",
+          "texto": "409 Conflict, pois a requisição conflita com o estado atual do servidor."
+        }
+      ],
+      "respostaCorreta": "D",
+      "conceitos": [
+        "409 Conflict",
+        "400 x 422 x 409",
+        "regra de negócio"
+      ],
+      "dicas": [],
+      "explicacao": "409 Conflict indica que a requisição conflita com o estado atual do recurso — outro registro já ocupa o e-mail. 400 é erro de sintaxe ou validação básica do corpo, 422 marca falha semântica após parse válido, e 404 falaria de recurso inexistente, não de colisão de estado.",
+      "erroComum": "Devolver 400 para qualquer erro de regra de negócio, misturando sintaxe com conflito.",
+      "trecho": "POST /cadastros HTTP/1.1\nContent-Type: application/json\n\n{\"email\": \"ana@exemplo.com\"}\n\nHTTP/1.1 409 Conflict",
+      "linguagem": "http"
+    },
+    {
+      "codigo": "N3-M01-012",
+      "tipo": "VERDADEIRO_FALSO",
+      "dificuldade": 5,
+      "boss": true,
+      "enunciado": "O status 304 Not Modified indica que o recurso não mudou desde a versão que o cliente já tem em cache.",
+      "opcoes": [
+        {
+          "id": "V",
+          "texto": "Verdadeiro"
+        },
+        {
+          "id": "F",
+          "texto": "Falso"
+        }
+      ],
+      "respostaCorreta": "V",
+      "conceitos": [
+        "304 Not Modified",
+        "cache HTTP",
+        "ETag"
+      ],
+      "dicas": [],
+      "explicacao": "No fluxo de cache, o cliente envia validators como If-None-Match (ETag); se o recurso está igual, o servidor responde 304 Not Modified sem corpo, e o cliente usa o que já tem guardado. É uma falha 3xx de revalidação bem-sucedida, não um erro.",
+      "erroComum": "Tratar 304 como erro de cache 'quebrado' ou como redirecionamento que muda a URL.",
+      "trecho": "GET /pedidos/42 HTTP/1.1\nIf-None-Match: \"v7\"\n\nHTTP/1.1 304 Not Modified\nETag: \"v7\"",
+      "linguagem": "http"
+    }
+  ]
+}

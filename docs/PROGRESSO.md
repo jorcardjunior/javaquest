@@ -34,9 +34,30 @@
 
 ## Plano da sessão atual
 
-1. ~~F0~~–~~F7~~ concluídas.
-2. ~~**F8**~~ concluída — Conteúdo Nível 2 (Core Java): **178 exercícios**, auditoria corrigida.
-3. Próxima: **F9** — Conteúdo Nível 3 (Backend Júnior).
+1. ~~F0~~–~~F8~~ concluídas.
+2. Em andamento: **F9** — Conteúdo Nível 3 (Backend Júnior): 130 exercícios
+   (10 módulos × 12 = 7 regulares + 5 boss + boss de nível 10).
+3. Depois: **F10** — Conteúdo Nível 4 (Pleno).
+
+## Plano da sessão (F9 — conteúdo Nível 3)
+
+Protocolo do doc 07, um módulo por vez na ordem do catálogo:
+
+1. Por módulo: plano em `docs/plano-modulos/N3-MYY.md` (12 linhas: código, tipo,
+   dificuldade, conceito) + arquivo `conteudo/n3/N3-MYY-slug.json`.
+2. Mistura por módulo (doc 03 §3): **M01–M08 e M10 (framework)** só MULT 70% + VF 30%
+   (regulares 5M+2V, boss 3M+2V; código em `trecho` não compilado); **M09 (Java puro)**
+   reg 1 SAIDA · 1 LACUNA · 1 ACHE · 1 ORDENAR · 2 MULT · 1 VF e boss 1 SAIDA · 1 LACUNA ·
+   1 ACHE · 2 MULT. Escada regular d1 15/d2 25/d3 35/d4 20/d5 5 ±10 → por módulo
+   [d1 1, d2 2, d3 3, d4 1, d5 0]; boss [3,3,4,4,5]; letra correta ≤45% por arquivo.
+3. Lotes de 5 + `python ferramentas/validar_conteudo.py <arquivo>` até `APROVADO`
+   (corrigir o exercício, nunca o validador); validador da pasta ao fim de cada módulo;
+   commit `fase-9: ...` por módulo; tabela de contagem do PROGRESSO.
+4. Ao fim do nível: `N3-BOSS` (10, d3–d5, sem dicas, 7 MULT + 3 VF) + auditoria doc 06 §4
+   com subagente sem contexto (`docs/auditorias/N3.md`), corrigir CRÍTICO/IMPORTANTE +
+   aceite + relatório.
+
+Fora do escopo: F12 (opcional, Judge0).
 
 ## Plano da sessão (F7 — conteúdo Nível 1)
 
