@@ -513,6 +513,43 @@
         "invariante",
         "getter"
       ]
+    },
+    {
+      "codigo": "N2-M02-015",
+      "tipo": "MULTIPLA_ESCOLHA",
+      "dificuldade": 4,
+      "enunciado": "Qual declaração descreve melhor uma classe imutável (immutable) em Java?",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "Todos os métodos são static e a classe não pode ser instanciada"
+        },
+        {
+          "id": "B",
+          "texto": "Todos os campos são final, não há setter e o estado nunca muda depois de criado"
+        },
+        {
+          "id": "C",
+          "texto": "A classe estende Object e sobrescreve todos os métodos"
+        },
+        {
+          "id": "D",
+          "texto": "A classe tem atributos públicos e construtor sem parâmetros"
+        }
+      ],
+      "respostaCorreta": "B",
+      "dicas": [
+        "Um objeto imutável mantém o mesmo estado da criação ao fim da vida.",
+        "final no campo impede reatribuição; sem setter não há como alterar.",
+        "Campos final iniciados no construtor e sem setters fixam o estado."
+      ],
+      "explicacao": "Classe imutável tem campos final inicializados no construtor, sem setters e sem expor referências mutáveis. Depois de criada, a instância nunca muda de estado, o que facilita compartilhar entre threads.",
+      "erroComum": "Achar que imutável significa que a classe não pode ter métodos.",
+      "conceitos": [
+        "imutabilidade",
+        "final",
+        "encapsulamento"
+      ]
     }
   ]
 }

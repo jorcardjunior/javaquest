@@ -515,6 +515,121 @@
         "switch",
         "guarda when"
       ]
+    },
+    {
+      "codigo": "N2-M09-015",
+      "tipo": "LACUNA",
+      "dificuldade": 2,
+      "enunciado": "Complete a linha com uma text block para que o programa imprima 16.",
+      "codigoFonte": "public class Main {\n    public static void main(String[] args) {\n        String sql = ___;\n        System.out.println(sql.length());\n    }\n}",
+      "saidaEsperada": "16",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "\"SELECT * FROM v\""
+        },
+        {
+          "id": "B",
+          "texto": "\"select * from v\""
+        },
+        {
+          "id": "C",
+          "texto": "\"\"\"\n        SELECT *\n        FROM v\n        \"\"\""
+        },
+        {
+          "id": "D",
+          "texto": "\"FROM v\""
+        }
+      ],
+      "respostaCorreta": "C",
+      "dicas": [
+        "A text block começa com três aspas seguidas de quebra de linha.",
+        "O texto termina com uma quebra de linha antes das aspas de fechamento.",
+        "As duas linhas (8 e 6 caracteres) mais as duas quebras de linha somam 16."
+      ],
+      "explicacao": "A text block com SELECT * e FROM v vale 16 caracteres: 8 da primeira linha, 1 do fim de linha, 6 da segunda e 1 do fim de linha final. As opções de uma linha só têm 15 ou menos caracteres.",
+      "erroComum": "Esquecer a quebra de linha final que a text block sempre inclui.",
+      "conceitos": [
+        "text block",
+        "String",
+        "multilinha"
+      ]
+    },
+    {
+      "codigo": "N2-M09-016",
+      "tipo": "SAIDA_DO_CODIGO",
+      "dificuldade": 3,
+      "enunciado": "O que o programa imprime?",
+      "codigoFonte": "sealed interface Forma permits Circulo, Retangulo {}\nrecord Circulo(double raio) implements Forma {}\nrecord Retangulo(double base, double altura) implements Forma {}\npublic class Main {\n    public static void main(String[] args) {\n        Forma f = new Circulo(2);\n        System.out.println(f instanceof Circulo);\n    }\n}",
+      "saidaEsperada": "true",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "false"
+        },
+        {
+          "id": "B",
+          "texto": "erro de compilação"
+        },
+        {
+          "id": "C",
+          "texto": "null"
+        },
+        {
+          "id": "D",
+          "texto": "true"
+        }
+      ],
+      "respostaCorreta": "D",
+      "dicas": [
+        "sealed permite listar em permits quem pode implementar a interface.",
+        "Circulo está na lista de permits e implementa Forma.",
+        "f é uma instância de Circulo, então o instanceof confirma."
+      ],
+      "explicacao": "Forma é sealed e permite só Circulo e Retangulo. Como f é new Circulo(2), o instanceof Circulo devolve true. Um tipo fora de permits não poderia implementar Forma.",
+      "erroComum": "Achar que sealed impede qualquer instanceof.",
+      "conceitos": [
+        "sealed",
+        "permits",
+        "instanceof"
+      ]
+    },
+    {
+      "codigo": "N2-M09-017",
+      "tipo": "MULTIPLA_ESCOLHA",
+      "dificuldade": 3,
+      "enunciado": "Sobre virtual threads (Java 21), qual afirmação está correta?",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "Elas substituem o paralelismo para cálculos intensivos de CPU"
+        },
+        {
+          "id": "B",
+          "texto": "Elas precisam de um pool de tamanho fixo configurado à mão"
+        },
+        {
+          "id": "C",
+          "texto": "Elas são baratas de criar em quantidade grande e o JVM cuida do agendamento"
+        },
+        {
+          "id": "D",
+          "texto": "Elas só podem ser criadas dentro do método main"
+        }
+      ],
+      "respostaCorreta": "C",
+      "dicas": [
+        "Virtual threads são leves: criar milhares não sobrecarrega.",
+        "O agendamento de tarefas em espera é feito pelo próprio JVM.",
+        "Para CPU intensiva, o caminho continua sendo paralelismo."
+      ],
+      "explicacao": "Virtual threads (Java 21) são baratas e o JVM agenda as tarefas, ideais para milhares de conexões em espera. Para cálculo pesado, paralelismo com threads de plataforma continua sendo o caminho.",
+      "erroComum": "Achar que virtual threads aceleram cálculo de CPU.",
+      "conceitos": [
+        "virtual threads",
+        "Java 21",
+        "concorrência"
+      ]
     }
   ]
 }

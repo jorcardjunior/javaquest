@@ -516,6 +516,43 @@
         "override",
         "interface"
       ]
+    },
+    {
+      "codigo": "N2-M04-015",
+      "tipo": "MULTIPLA_ESCOLHA",
+      "dificuldade": 4,
+      "enunciado": "Um carro TEM um motor. Na modelagem orientada a objetos, qual técnica traduz melhor essa relação \"tem\"?",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "Herança: Carro estende Motor"
+        },
+        {
+          "id": "B",
+          "texto": "Interface: Motor implementa Carro"
+        },
+        {
+          "id": "C",
+          "texto": "Static: Motor vira um método estático de Carro"
+        },
+        {
+          "id": "D",
+          "texto": "Composição: a classe Carro recebe um atributo do tipo Motor"
+        }
+      ],
+      "respostaCorreta": "D",
+      "dicas": [
+        "\"Tem um\" é relação de composição; \"é um\" é relação de herança.",
+        "Herança exige que a subclasse seja um tipo da superclasse.",
+        "O atributo do tipo Motor dentro de Carro modela a composição."
+      ],
+      "explicacao": "Composição modela \"tem um\": Carro guarda um atributo Motor e delega o trabalho a ele. Herança (\"é um\") só cabe quando a subclasse for de fato um tipo da superclasse, como Eletrico sendo um Veiculo.",
+      "erroComum": "Usar herança para qualquer relacionamento e criar hierarquias artificiais.",
+      "conceitos": [
+        "composição",
+        "herança",
+        "modelagem"
+      ]
     }
   ]
 }

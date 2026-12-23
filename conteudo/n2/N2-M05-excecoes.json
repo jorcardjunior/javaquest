@@ -516,6 +516,84 @@
         "return",
         "catch"
       ]
+    },
+    {
+      "codigo": "N2-M05-015",
+      "tipo": "SAIDA_DO_CODIGO",
+      "dificuldade": 4,
+      "enunciado": "O que o programa imprime?",
+      "codigoFonte": "class SaldoInsuficienteException extends Exception {\n    SaldoInsuficienteException(String msg) { super(msg); }\n}\npublic class Main {\n    public static void main(String[] args) {\n        try {\n            sacar(50, 30);\n        } catch (SaldoInsuficienteException e) {\n            System.out.println(\"erro: \" + e.getMessage());\n        }\n    }\n    static void sacar(int valor, int saldo) throws SaldoInsuficienteException {\n        if (valor > saldo) {\n            throw new SaldoInsuficienteException(\"saldo baixo\");\n        }\n        System.out.println(\"ok\");\n    }\n}",
+      "saidaEsperada": "erro: saldo baixo",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "ok"
+        },
+        {
+          "id": "B",
+          "texto": "erro: null"
+        },
+        {
+          "id": "C",
+          "texto": "erro de compilação"
+        },
+        {
+          "id": "D",
+          "texto": "erro: saldo baixo"
+        }
+      ],
+      "respostaCorreta": "D",
+      "dicas": [
+        "A exceção customizada estende Exception e é checada.",
+        "throw new SaldoInsuficienteException(\"saldo baixo\") carrega a mensagem.",
+        "O saque de 50 com saldo 30 é maior: a exceção é lançada e capturada."
+      ],
+      "explicacao": "sacar(50, 30) tem valor maior que saldo, então lança SaldoInsuficienteException com a mensagem saldo baixo. O catch imprime erro: seguido de getMessage().",
+      "erroComum": "Esperar que a exceção suba sem catch e encerre o programa com stack trace.",
+      "conceitos": [
+        "exceção customizada",
+        "throw",
+        "getMessage"
+      ]
+    },
+    {
+      "codigo": "N2-M05-016",
+      "tipo": "LACUNA",
+      "dificuldade": 3,
+      "enunciado": "Complete o try-with-resources para que o programa imprima abriu, usou e fechou (nessa ordem).",
+      "codigoFonte": "class Registro implements AutoCloseable {\n    Registro() { System.out.println(\"abriu\"); }\n    public void close() { System.out.println(\"fechou\"); }\n}\npublic class Main {\n    public static void main(String[] args) {\n        try (___) {\n            System.out.println(\"usou\");\n        } catch (Exception e) {\n            System.out.println(\"falhou\");\n        }\n    }\n}",
+      "saidaEsperada": "abriu\nusou\nfechou",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "Registro r = new Registro()"
+        },
+        {
+          "id": "B",
+          "texto": "int r = 0"
+        },
+        {
+          "id": "C",
+          "texto": "Registro r = null"
+        },
+        {
+          "id": "D",
+          "texto": "Registro r;"
+        }
+      ],
+      "respostaCorreta": "A",
+      "dicas": [
+        "try-with-resources fecha o recurso sozinho, mesmo sem exceção.",
+        "O recurso precisa implementar AutoCloseable, ou seja, ter o close.",
+        "Declare Registro r = new Registro() entre os parênteses do try."
+      ],
+      "explicacao": "Com Registro r = new Registro() no try, o construtor imprime abriu, o bloco imprime usou e o close automático imprime fechou, nessa ordem. int e recurso sem valor não são recursos válidos e não compilam.",
+      "erroComum": "Criar o recurso dentro do bloco do try em vez de entre os parênteses.",
+      "conceitos": [
+        "try-with-resources",
+        "AutoCloseable",
+        "close"
+      ]
     }
   ]
 }

@@ -523,6 +523,120 @@
         "produto",
         "product except self"
       ]
+    },
+    {
+      "codigo": "N2-M11-015",
+      "tipo": "SAIDA_DO_CODIGO",
+      "dificuldade": 4,
+      "enunciado": "O que o programa imprime?",
+      "codigoFonte": "import java.util.*;\npublic class Main {\n    static boolean equilibrado(String s) {\n        Deque<Character> pilha = new ArrayDeque<>();\n        for (char c : s.toCharArray()) {\n            if (c == '(') pilha.push(c);\n            else if (c == ')') {\n                if (pilha.isEmpty()) return false;\n                pilha.pop();\n            }\n        }\n        return pilha.isEmpty();\n    }\n    public static void main(String[] args) {\n        System.out.println(equilibrado(\"(())\"));\n        System.out.println(equilibrado(\")(\"));\n        System.out.println(equilibrado(\"(()\"));\n    }\n}",
+      "saidaEsperada": "true\nfalse\nfalse",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "true\nfalse\nfalse"
+        },
+        {
+          "id": "B",
+          "texto": "true\ntrue\ntrue"
+        },
+        {
+          "id": "C",
+          "texto": "false\nfalse\nfalse"
+        },
+        {
+          "id": "D",
+          "texto": "erro de compilação"
+        }
+      ],
+      "respostaCorreta": "A",
+      "dicas": [
+        "A pilha empilha \"(\" e desempilha ao ver \")\".",
+        "Um \")\" com a pilha vazia já desequilibra a string.",
+        "No fim, a pilha precisa estar vazia para estar equilibrado."
+      ],
+      "explicacao": "(()) empilha e desempilha em ordem e termina vazio: true. \")(\" começa com \")\" na pilha vazia: false. \"(()\" termina com \"(\" sobrando: false.",
+      "erroComum": "Só contar os parênteses e ignorar a ordem em que aparecem.",
+      "conceitos": [
+        "pilha",
+        "Deque",
+        "balanceamento"
+      ]
+    },
+    {
+      "codigo": "N2-M11-016",
+      "tipo": "LACUNA",
+      "dificuldade": 2,
+      "enunciado": "Complete o laço para que o programa imprime 3 (quantidade de cores distintas).",
+      "codigoFonte": "import java.util.*;\npublic class Main {\n    public static void main(String[] args) {\n        List<String> cores = List.of(\"azul\", \"verde\", \"azul\", \"vermelho\");\n        Set<String> unicas = new HashSet<>();\n        for (String c : cores) {\n            ___\n        }\n        System.out.println(unicas.size());\n    }\n}",
+      "saidaEsperada": "3",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "unicas.remove(c);"
+        },
+        {
+          "id": "B",
+          "texto": "unicas.clear();"
+        },
+        {
+          "id": "C",
+          "texto": "unicas.add(c);"
+        },
+        {
+          "id": "D",
+          "texto": "unicas = new HashSet<>();"
+        }
+      ],
+      "respostaCorreta": "C",
+      "dicas": [
+        "Set não guarda elementos repetidos.",
+        "add devolve true quando o elemento era novo no conjunto.",
+        "Chame o add de cada cor dentro do laço."
+      ],
+      "explicacao": "O HashSet recebe azul, verde, azul e vermelho, mas repetido não entra: o conjunto fica com 3 elementos e o size imprime 3. remove e clear deixam o conjunto vazio ou menor.",
+      "erroComum": "Contar com um contador manual e esquecer de ignorar repetidos.",
+      "conceitos": [
+        "Set",
+        "HashSet",
+        "duplicados"
+      ]
+    },
+    {
+      "codigo": "N2-M11-017",
+      "tipo": "ORDENAR_LINHAS",
+      "dificuldade": 4,
+      "enunciado": "Coloque as linhas na ordem certa para o programa imprimir 15 (a soma da diagonal principal).",
+      "codigoFonte": "public class Main {\n    public static void main(String[] args) {\n        // some a diagonal principal da matriz\n        //__LINHAS__\n    }\n}",
+      "linhas": [
+        "        System.out.println(soma);",
+        "            soma += m[i][i];",
+        "        int[][] m = {{1, 2, 3}, {4, 5, 6}, {7, 8, 9}};",
+        "        for (int i = 1; i < m.length; i++) {",
+        "        int soma = m[0][0];",
+        "        }"
+      ],
+      "ordemCorreta": [
+        2,
+        4,
+        3,
+        1,
+        5,
+        0
+      ],
+      "saidaEsperada": "15",
+      "dicas": [
+        "A diagonal principal é m[0][0], m[1][1], m[2][2].",
+        "soma começa com o primeiro elemento da diagonal.",
+        "Ordem: criar a matriz, iniciar a soma, percorrer i somando m[i][i] e imprimir."
+      ],
+      "explicacao": "A soma começa em m[0][0] = 1 e o laço soma m[1][1] = 5 e m[2][2] = 9, total 15. Qualquer par vizinho trocado quebra a compilação ou muda a saída.",
+      "erroComum": "Imprimir antes de fechar o laço, com a soma ainda incompleta.",
+      "conceitos": [
+        "matriz",
+        "diagonal",
+        "laço"
+      ]
     }
   ]
 }
