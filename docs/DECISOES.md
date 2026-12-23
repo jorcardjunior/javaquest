@@ -264,3 +264,29 @@
   distratores "óbvios", M02-011 com dois side-effects) ficam como pendência opcional
   registrada em `docs/auditorias/N1.md`: o doc 06 §4 só exige a correção de CRÍTICO e
   IMPORTANTE e nenhum MENOR pendente afeta gabarito, validador ou cobertura de tópicos.
+
+
+- 2026-12-22 — F8 — Auditoria do doc 06 §4 executada com subagente sem contexto
+  (`docs/auditorias/N2.md`, nota 6.5/10): 2 CRÍTICO, 14 IMPORTENTE e 21 MENOR.
+  Corrigidos **todos** os CRÍTICO e IMPORTANTE: enunciados de M09-005 (padrão do
+  instanceof) e M10-012 (laço 1-based) com a intenção declarada; M07-012 fechado com
+  `new String` na linha 5; 4 dicas que entregavam `linhaDoBug` (M02-008, M04-008,
+  M11-005, M11-008) sem o número; explicação de M06-007 ("31-2").
+- 2026-12-22 — F8 — Escada do N2 (N2-GERAL) resolvida **adicionando** 14 exercícios
+  regulares em vez de regradar dificuldades: M02-015 imutabilidade/final (MULT d4),
+  M04-015 composição×herança (MULT d4), M05-015 exceção customizada (SAIDA d4) +
+  M05-016 try-with-resources (LACUNA d3), M06-015 equals/hashCode (SAIDA d4) +
+  M06-016 Comparable/Comparator (ORDENAR d4), M09-015 text blocks (LACUNA d2) +
+  M09-016 sealed (SAIDA d3) + M09-017 virtual threads (MULT d3), M10-015 two pointers
+  (SAIDA d4) + M10-016 mapa de frequência (LACUNA d4), M11-015 parênteses balanceados
+  (SAIDA d4) + M11-016 duplicatas (LACUNA d2) + M11-017 diagonal da matriz (ORDENAR d4).
+  Cada adição cobre um tópico obrigatório que a auditoria apontou como ausente (o doc 03
+  diz que as metas são mínimos e "mais exercícios é melhor"). Total do nível: **178**
+  (meta mínima 164). Escada em ±10 p.p. nas duas bases (regulares e nível completo);
+  mix por módulo e letras ≤45% verificados por script.
+- 2026-12-22 — F8 — MENORs estruturais da auditoria N2 (duplicatas de enunciado/cenário
+  entre módulos, 3ª dica dos ORDENAR entregando a ordem) ficam como pendência opcional
+  registrada em `docs/auditorias/N2.md`: o doc 06 §4 só exige CRÍTICO e IMPORTANTE e
+  nenhuma pendência afeta gabarito, validador ou cobertura. 14 linhas de MENOR de texto
+  (explicações, erroComums, distratores, enunciado do boss) + 3 dicas extras com
+  `linhaDoBug` encontradas por varredura automática foram corrigidas.

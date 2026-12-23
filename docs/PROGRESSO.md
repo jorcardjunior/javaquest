@@ -13,7 +13,7 @@
 - [x] **F5** Frontend: telas de exercício (6 tipos) e feedback
 - [x] **F6** Gamificação e retenção (revisão, streak, conquistas, perfil, boss)
 - [x] **F7** Conteúdo Nível 1 — Fundamentos de Lógica
-- [ ] **F8** Conteúdo Nível 2 — Core Java
+- [x] **F8** Conteúdo Nível 2 — Core Java
 - [ ] **F9** Conteúdo Nível 3 — Backend Júnior
 - [ ] **F10** Conteúdo Nível 4 — Pleno
 - [ ] **F11** Conteúdo Nível 5 — Sênior
@@ -27,7 +27,7 @@
 | Nível | Meta mínima | Feitos | Validador |
 |---|---|---|---|
 | N1 | 135 + boss 10 | 153 | APROVADO |
-| N2 | 154 + boss 10 | 0 | — |
+| N2 | 154 + boss 10 | 178 | APROVADO |
 | N3 | 120 + boss 10 | 0 | — |
 | N4 | 120 + boss 10 | 0 | — |
 | N5 | 110 + boss 10 | 0 | — |
@@ -35,7 +35,8 @@
 ## Plano da sessão atual
 
 1. ~~F0~~–~~F7~~ concluídas.
-2. Próxima: **F8** — Conteúdo Nível 2 (Core Java).
+2. ~~**F8**~~ concluída — Conteúdo Nível 2 (Core Java): **178 exercícios**, auditoria corrigida.
+3. Próxima: **F9** — Conteúdo Nível 3 (Backend Júnior).
 
 ## Plano da sessão (F7 — conteúdo Nível 1)
 
@@ -54,6 +55,23 @@ Protocolo do doc 07, um módulo por vez na ordem do catálogo:
    contagem do `PROGRESSO.md`.
 5. Ao fim do nível: `N1-BOSS` (10, d3–d5, sem dicas) + auditoria do doc 06 §4 com
    subagente sem contexto (relatório em `docs/auditorias/N1.md`) + aceite + docs + relatório.
+
+Fora do escopo: F12 (opcional, Judge0).
+
+## Plano da sessão (F8 — conteúdo Nível 2)
+
+Mesmo protocolo do doc 07 da F7, com as metas do N2 (doc 03 §2/§3/§4):
+
+1. Por módulo (`N2-M01`..`N2-M11`): plano em `docs/plano-modulos/N2-MYY.md`
+   (14 linhas: 9 regulares + 5 boss `boss: true`/`dicas: []`, 2×d3 2×d4 1×d5) +
+   `conteudo/n2/N2-MYY-slug.json`.
+2. Mistura regular por módulo: SAIDA 3 · LACUNA 1 · ACHE 2 · ORDENAR 1 · MULT 1 · VF 1
+   (33/11/22/11/11/11%, dentro de 35/15/15/15/10/10 ±10). Escada regular: d1 3 · d2 4 · d3 2.
+3. Lotes de 5 + `python ferramentas/validar_conteudo.py <arquivo>` até `APROVADO`
+   (corrigir o exercício, nunca o validador); validador da pasta ao fim de cada módulo;
+   commit `fase-8: ...` por módulo; tabela de contagem do PROGRESSO.
+4. Ao fim do nível: `N2-BOSS` (10, d3–d5, sem dicas) + auditoria doc 06 §4 com subagente
+   sem contexto (`docs/auditorias/N2.md`), corrigir CRÍTICO/IMPORTANTE + aceite + relatório.
 
 Fora do escopo: F12 (opcional, Judge0).
 
@@ -113,3 +131,5 @@ Fora do escopo desta fase (opcional do roadmap): teste de nivelamento `POST /mod
 - 2026-12-18 — F5 — CONCLUÍDA — tipos `RespostaEnviada`/`RespostaRequest`/`Resultado`/`Dica` em `src/api/tipos.ts`; os 6 componentes de exercício (`MultiplaEscolha`, `VerdadeiroFalso`, `SaidaDoCodigo`, `Lacuna`, `AcheOBug`, `OrdenarLinhas` — arrastar + subir/descer) cada um com teste (selecionar, feedback, travar após verificar); `PainelDeFeedback` (aria-live, foco em Continuar, microcopy do doc 04, resposta correta, nota de revisão, código corrigido com linha destacada em ACHE_O_BUG) e `ResumoDaSessao` (acertos com barra, XP, tempo, streak, conquistas, "Voltam na revisão", Próxima sessão/Voltar à trilha) com testes; `ExercicioPage` com sessão de até 10 via `GET /api/modulos/{c}/proximo` em laço até 204, barra `min(10, totalRegulares)`, dica (`D`) em faixa warning que some em boss e ao acabar, Verificar só com resposta, atalhos `1–4`/`V`/`F`/`Enter`/`D`/`X` (confirmação de saída com Escape), opções embaralhadas no cliente, erros inline com `role="alert"` e tela de resumo; rota `/modulos/:codigo` real e `Layout` escondendo barra/navegação em `/modulos/*`. `npm run build` ok; `npm test`: **55 testes, 0 falhas** (14 arquivos); `npm run lint` (oxlint) **sem achados**; `git grep dangerouslySetInnerHTML` sem ocorrências. Aceite de navegador com `python ferramentas/verificar_sessao.py` (Playwright, backend 8081 + Vite 5173): **`RESULTADO: APROVADO (0 falhas)`** — módulo N1-M01, 2 exercícios respondidos **só no teclado** (dica com `D`, atalhos numéricos, `Enter` verifica e continua), explicação conferida no painel, XP `0 -> 24` no `GET /api/perfil`, tela sem navegação do Layout e 0 erros de console. Capturas `docs/evidencias/f5-{exercicio,feedback,resumo}-*.png`. Correção no caminho: a rota usa `:codigo` e a página passou a ler `codigo` (antes `useParams().codigoModulo` era `''` e gerava `/api/modulos//`).
 - 2026-12-19 — F6 — CONCLUÍDA — Backend: `ConquistaServiceTest` com 14 testes (todas as condições do doc 03 §7), `RespostaServiceTest` com reprovação de boss 3/5, `ExercicioService.proximoBoss` + regra §6.2.4 (`cincoRevisoesApos`: a 5ª revisão de item do caderno após a 1ª tentativa libera nova tentativa no mesmo dia) e `/api/perfil` devolvendo **todas** as conquistas (obtidas primeiro com `obtidaEm`, bloqueadas com `obtidaEm` null) — `mvnw test`: **109 testes, 0 falhas** (18 classes). Frontend: `rotulos.ts` extraído (`ROTULOS_DE_TIPO`/`TIPO_SEM_CODIGO_PROPRIO`); `RevisaoPage` com hub ("Revisão de hoje" + Caderno de erros com filtros módulo/conceito/caixa) e sessão de revisão (cabeçalho "Revisão · N itens", atalhos, `X` sai invalidando `['revisao']`+`['perfil']`); `PerfilPage` (nível + barra de XP, sequência atual/recorde, meta diária com anel SVG `role="progressbar"`, estatísticas derivadas da trilha, grade de conquistas com Trophy/Lock); boss na `ExercicioPage` (`?fase=BOSS`, cartão de entrada com cor do nível e microcopy do doc 04 §4.5, vidas 5/10 só visuais, limite 4/5–7/10, sem dicas, vitória "Chefe vencido!" com confete / derrota com as regras de nova tentativa / bloqueio 80%); `Celebracao` (overlay + `Confete` ≤1,14 s, `prefers-reduced-motion`, pulável por Escape/fundo) e `ToastDeConquista` (`aria-live="polite"` no topo, 4 s) integrados nas sessões de exercício e revisão. `npm test`: **71 testes, 0 falhas** (18 arquivos); `npm run lint` (oxlint) **sem achados**. Aceite: resposta errada gravou caixa 1 com `proxima_revisao` = hoje+1 (doc 03 §6.8), `UPDATE ... CURRENT_DATE - 1` simula o passar do tempo, SQL `WHERE proxima_revisao <= CURRENT_DATE` listou o item e `GET /api/revisao/hoje` devolveu `total: 1` (+ `/api/revisao/caderno` com caixa 1 e data); teste `desliga o confete com prefers-reduced-motion` verde; backend reiniciado após o reset do schema com `APP_CONTEUDO_INCLUIR_EXEMPLOS=true` (9 exercícios, 19 conquistas restaurados).
 - 2026-12-20 — F7 — CONCLUÍDA — Conteúdo do Nível 1: 10 arquivos em `conteudo/n1/` (9 módulos + `N1-BOSS-guardiao-da-logica.json`) com **153 exercícios** (meta mínima 145 superada: 98 regulares + 45 boss de módulo + 10 do chefe de nível), mistura do doc 03 (SAIDA 63 · ACHE 28 · LACUNA 20 · ORDENAR 19 · MULT 13 · VF 10), exatamente 5 boss por módulo (2×d3, 2×d4, 1×d5, `dicas: []`) e escada N1 dentro das faixas ±10 p.p. (d1 15,0% · d2 25,5% · d3 31,4% · d4 19,6% · d5 8,5%; letra de resposta máx. 28,2% por arquivo). Auditoria do doc 06 §4 com subagente sem contexto (`docs/auditorias/N1.md`, nota ~5.9/10): 3 CRÍTICO e 18 IMPORTENTE **todos corrigidos** — enunciados de ACHE_O_BUG com a intenção declarada (M04-008, M05-007, M01-013, M07-013, M08-008), ORDENAR M08-005 com esqueleto fixo, trocas M01-009→identificadores, M03-012→switch expression, M03-015→curto-circuito com efeito colateral, M06-012→reatribuição de referência, M07-007 com `new String` nas duas strings, distratores/explicações corrigidos; 8 exercícios novos cobrindo tópicos obrigatórios (divisão inteira, `continue`, for-each, mínimo, StringBuilder, sobrecarga, primos, inverter array); 8 d4 rebaixados para d1/d2/d3 sem tocar boss (MENORs estruturais pendentes registrados na auditoria). `python ferramentas/validar_conteudo.py conteudo/n1/`: **153 exercícios, 0 erros, APROVADO** (10/10 arquivos). Verificação de ponta a ponta: Docker/`javaquest-pg` resubidos (Docker Desktop estava desligado — causa do 1º `spring-boot:run` falho com `Permission denied: connect`), backend reiniciado e `ConteudoImportador` logou `niveis: 5 | arquivos: 10 | exercicios: 153`; API confere `totalRegulares` (N1-M01 = 10, N1-M04 = 12) e `/api/modulos/N1-M04/proximo` devolve 409 (módulo BLOQUEADO). Planos `docs/plano-modulos/N1-M01..M09` sincronizados com o conteúdo; `PROGRESSO`, `DECISOES` e `docs/auditorias/N1.md` atualizados; commits `e280a2d` (correções) + docs.
+
+- 2026-12-22 — F8 — CONCLUÍDA — Conteúdo do Nível 2: 12 arquivos em `conteudo/n2/` (11 módulos + `N2-BOSS-mestre-dos-objetos.json`) com **178 exercícios** (meta mínima 164 superada: 113 regulares + 55 boss de módulo + 10 do chefe), mistura do doc 03 (SAIDA 63 · ACHE 35 · LACUNA 27 · ORDENAR 25 · MULT 16 · VF 12), exatamente 5 boss por módulo (`boss: true`, `dicas: []`, difs [3,3,4,4,5]) e escada dentro das faixas ±10 p.p. **nas duas bases** — regulares: d1 29,2% · d2 40,7% · d3 22,1% · d4 8,0% · d5 0,0%; nível total: 18,5% · 25,8% · 28,1% · 19,7% · 7,9% — letra de resposta máx. por arquivo e mix por módulo conferidos por script. Auditoria do doc 06 §4 com subagente sem contexto (`docs/auditorias/N2.md`, nota 6.5/10): 2 CRÍTICO e 14 IMPORTENTE **todos corrigidos** — M09-005 e M10-012 com a intenção declarada no enunciado (padrão do instanceof; laço 1-based), M07-012 com `new String` na linha 5, 4 dicas que entregavam `linhaDoBug` (M02-008, M04-008, M11-005, M11-008) sem o número, explicação de M06-007 ("31-2"), e **14 exercícios novos** cobrindo a escada + todos os tópicos obrigatórios ausentes (M02 imutabilidade/final, M04 composição×herança, M05 exceção customizada + try-with-resources, M06 equals/hashCode + Comparable/Comparator, M09 text blocks + sealed + virtual threads, M10 two pointers + mapa de frequência, M11 parênteses + duplicatas + matrizes); 14 MENORs de texto corrigidos + 3 dicas extras com `linhaDoBug` achadas por varredura; 7 MENORs estruturais adiados como pendência registrada no próprio relatório. `python ferramentas/validar_conteudo.py conteudo/n2/`: **178 exercícios, 0 erros, APROVADO** (12/12 arquivos). Reinício do backend: `ConteudoImportador` logou `niveis: 5 | arquivos: 22 | exercicios: 331` (153 N1 + 178 N2); API confere `GET /api/modulos/N2-M09` → `totalRegulares: 12`, `N2-M05` → 11, `/proximo` → 409 (BLOQUEADO). Planos `docs/plano-modulos/N2-*` já existentes; `PROGRESSO`, `DECISOES` e `docs/auditorias/N2.md` atualizados; commits `e851cbe` (críticos/importantes), `6ab79d5` (+14), `ad16754` (menores) + docs.
