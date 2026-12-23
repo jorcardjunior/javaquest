@@ -1,0 +1,425 @@
+{
+  "modulo": "N3-M04",
+  "nivel": 3,
+  "titulo": "JPA e Hibernate",
+  "descricao": "Entidades, chaves, relacionamentos, fetch, N+1, transações e migrações.",
+  "exercicios": [
+    {
+      "codigo": "N3-M04-001",
+      "tipo": "MULTIPLA_ESCOLHA",
+      "dificuldade": 1,
+      "enunciado": "Qual anotação marca uma classe para ser mapeada como tabela no JPA?",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "@Entity, que associa a classe a uma tabela do banco."
+        },
+        {
+          "id": "B",
+          "texto": "@Service, que registra a classe como serviço do Spring."
+        },
+        {
+          "id": "C",
+          "texto": "@Document, que mapeia a classe para uma coleção de documentos."
+        },
+        {
+          "id": "D",
+          "texto": "@Dto, que define o contrato JSON da classe."
+        }
+      ],
+      "respostaCorreta": "A",
+      "dicas": [
+        "É a anotação raiz do mapeamento objeto-relacional.",
+        "Ela pertence ao pacote jakarta.persistence.",
+        "Sem ela, o Hibernate nem considera a classe para persistência."
+      ],
+      "explicacao": "@Entity (jakarta.persistence) diz ao provedor JPA que a classe representa uma entidade persistente e mapeia para uma tabela. @Service registra bean de lógica, @Document é do Mongo e @Dto não existe no Jakarta — nenhum deles cria mapeamento de banco.",
+      "erroComum": "Achar que @Repository já mapeia a classe na tabela; ela só marca o componente de acesso a dados.",
+      "conceitos": [
+        "@Entity",
+        "JPA",
+        "mapeamento"
+      ],
+      "trecho": "@Entity\n@Table(name = \"pedidos\")\npublic class Pedido {\n    @Id\n    private Long id;\n}",
+      "linguagem": "java"
+    },
+    {
+      "codigo": "N3-M04-002",
+      "tipo": "MULTIPLA_ESCOLHA",
+      "dificuldade": 2,
+      "enunciado": "Com @GeneratedValue(strategy = GenerationType.IDENTITY), de onde vem o valor do id?",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "O Java gera um número sequencial em memória antes do save."
+        },
+        {
+          "id": "B",
+          "texto": "O banco gera o valor na inserção; antes disso o campo fica null."
+        },
+        {
+          "id": "C",
+          "texto": "O Spring mantém um contador por aplicação e assigna no flush."
+        },
+        {
+          "id": "D",
+          "texto": "O valor é obrigatoriamente copiado do JSON enviado no POST."
+        }
+      ],
+      "respostaCorreta": "B",
+      "dicas": [
+        "IDENTITY fala em identidade do banco, não do objeto.",
+        "Antes do INSERT, o objeto em memória ainda não tem id.",
+        "É o banco que conhece a sequência da tabela."
+      ],
+      "explicacao": "Com IDENTITY a chave é gerada pelo próprio banco durante o INSERT (geralmente auto increment); até a persistência o campo permanece null e o Hibernate preenche a entidade com o valor gerado. As estratégias SEQUENCE e UUID/UUID_STRING transferem a geração para outro mecanismo, mas não para um contador do Spring.",
+      "erroComum": "Achar que o JPA preenche o id antes do save, e usar o objeto sem persistir.",
+      "conceitos": [
+        "@GeneratedValue",
+        "IDENTITY",
+        "chave primária"
+      ],
+      "trecho": "@Id\n@GeneratedValue(strategy = GenerationType.IDENTITY)\nprivate Long id;\n\n// novo pedido: id == null até o save()",
+      "linguagem": "java"
+    },
+    {
+      "codigo": "N3-M04-003",
+      "tipo": "VERDADEIRO_FALSO",
+      "dificuldade": 2,
+      "enunciado": "@ManyToOne indica que muitos registros de uma entidade se referem a um registro de outra entidade.",
+      "opcoes": [
+        {
+          "id": "V",
+          "texto": "Verdadeiro"
+        },
+        {
+          "id": "F",
+          "texto": "Falso"
+        }
+      ],
+      "respostaCorreta": "V",
+      "dicas": [
+        "Leia a anotação como 'muitos para um'.",
+        "Vários pedidos podem apontar para o mesmo cliente.",
+        "O lado contrário, do cliente para os pedidos, é @OneToMany."
+      ],
+      "explicacao": "@ManyToOne descreve a cardinalidade do lado que referencia: vários registros desta entidade apontam para um da outra (vários pedidos → um cliente). O lado oposto usa @OneToMany, e juntos eles expressam o mesmo relacionamento em duas pontas.",
+      "erroComum": "Inverter a leitura e usar @ManyToOne na classe do 'um' (cliente que tem vários pedidos).",
+      "conceitos": [
+        "@ManyToOne",
+        "cardinalidade",
+        "relacionamentos"
+      ]
+    },
+    {
+      "codigo": "N3-M04-004",
+      "tipo": "MULTIPLA_ESCOLHA",
+      "dificuldade": 3,
+      "enunciado": "O que acontece com um relacionamento anotado com FetchType.LAZY?",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "Os dados relacionados são buscados no mesmo SELECT da entidade principal."
+        },
+        {
+          "id": "B",
+          "texto": "Os dados são buscados sob demanda, quando o relacionamento é realmente acessado."
+        },
+        {
+          "id": "C",
+          "texto": "O relacionamento deixa de existir no mapeamento da entidade."
+        },
+        {
+          "id": "D",
+          "texto": "O carregamento funciona apenas em bancos NoSQL."
+        }
+      ],
+      "respostaCorreta": "B",
+      "dicas": [
+        "LAZY quer dizer 'preguiça', carregar depois.",
+        "O SELECT principal não traz a coleção; ela vem em outra consulta quando precisam.",
+        "EAGER seria o oposto: trazer junto sempre."
+      ],
+      "explicacao": "FetchType.LAZY adia a carga do relacionamento: a entidade principal é carregada e os dados associados só vão ao banco quando você acessa a propriedade. EAGER busca tudo no mesmo fluxo já na carga inicial — e é o comportamento padrão de coleções @OneToMany, por isso atenção ao N+1.",
+      "erroComum": "Achar que LAZY significa 'não carrega nunca', e quebrar o acesso fora da transação com LazyInitializationException.",
+      "conceitos": [
+        "FetchType.LAZY",
+        "EAGER",
+        "carregamento"
+      ],
+      "trecho": "@ManyToOne(fetch = FetchType.LAZY)\nprivate Cliente cliente;\n\n// o cliente só vai ao banco quando pedido.getCliente() for chamado",
+      "linguagem": "java"
+    },
+    {
+      "codigo": "N3-M04-005",
+      "tipo": "MULTIPLA_ESCOLHA",
+      "dificuldade": 3,
+      "enunciado": "Um laço percorre pedidos e chama pedido.getCliente() para cada um, disparando N+1 selects. Como corrigir?",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "Aumentar o pool de conexões para absorver as N consultas."
+        },
+        {
+          "id": "B",
+          "texto": "Trocar todos os relacionamentos da aplicação para EAGER."
+        },
+        {
+          "id": "C",
+          "texto": "Criar um índice em cada tabela envolvida pela consulta."
+        },
+        {
+          "id": "D",
+          "texto": "Usar @EntityGraph ou JPQL com join fetch, trazendo tudo em uma consulta só."
+        }
+      ],
+      "respostaCorreta": "D",
+      "dicas": [
+        "O problema é o número de consultas, não a lentidão de cada uma.",
+        "A correção junta as tabelas no SELECT inicial.",
+        "@EntityGraph e 'left join fetch' fazem o mesmo papel."
+      ],
+      "explicacao": "O N+1 nasce do carregamento sob demanda dentro do laço: uma consulta para a lista e mais uma por item. @EntityGraph ou um fetch join no JPQL trazem entidade e relacionamento em um único SELECT, eliminando as N consultas extras sem abandonar o JPA.",
+      "erroComum": "Mudar tudo para EAGER, o que apenas troca o N+1 por consultas gigantes em outros pontos.",
+      "conceitos": [
+        "N+1",
+        "@EntityGraph",
+        "join fetch"
+      ],
+      "trecho": "@EntityGraph(attributePaths = \"cliente\")\nList<Pedido> findAllBy();\n\n// ou: select p from Pedido p left join fetch p.cliente",
+      "linguagem": "java"
+    },
+    {
+      "codigo": "N3-M04-006",
+      "tipo": "VERDADEIRO_FALSO",
+      "dificuldade": 3,
+      "enunciado": "ddl-auto=update cria e altera tabelas conforme as entidades, e é a forma recomendada de versionar o schema em produção.",
+      "opcoes": [
+        {
+          "id": "V",
+          "texto": "Verdadeiro"
+        },
+        {
+          "id": "F",
+          "texto": "Falso"
+        }
+      ],
+      "respostaCorreta": "F",
+      "dicas": [
+        "O banco de produção muda por migração controlada, não por acaso.",
+        "O Hibernate não rebaixa colunas nem reescreve dados com segurança.",
+        "Existe uma ferramenta específica para versionar o schema."
+      ],
+      "explicacao": "Em produção o schema deve evoluir por migrações versionadas (Flyway ou Liquibase), com scripts revisados e registrados. O ddl-auto=update só altera o que consegue adicionar com segurança, não rebaixa colunas nem transforma dados, e pode gerar esquemas diferentes do esperado — em produção usa-se validate ou none junto com as migrações.",
+      "erroComum": "Deixar update no ambiente de produção e descobrir tarde demais que colunas antigas nunca foram removidas.",
+      "conceitos": [
+        "ddl-auto",
+        "Flyway",
+        "migração de schema"
+      ]
+    },
+    {
+      "codigo": "N3-M04-007",
+      "tipo": "MULTIPLA_ESCOLHA",
+      "dificuldade": 4,
+      "enunciado": "Qual é a função do Flyway em um projeto com Spring Boot?",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "Versionar o schema com migrações numeradas (V1__init.sql...) aplicadas em ordem."
+        },
+        {
+          "id": "B",
+          "texto": "Gerar as classes de entidade a partir das tabelas do banco."
+        },
+        {
+          "id": "C",
+          "texto": "Fazer cache das queries mais usadas pela aplicação."
+        },
+        {
+          "id": "D",
+          "texto": "Substituir o pool de conexões por um mais rápido."
+        }
+      ],
+      "respostaCorreta": "A",
+      "dicas": [
+        "O nome dele vem de 'voar para frente' em migrações.",
+        "Os arquivos têm prefixo V e número de versão.",
+        "É quem decide qual o estado do banco, não o Hibernate."
+      ],
+      "explicacao": "O Flyway controla o versionamento do banco: aplica scripts de migração nomeados com versão (V1__..., V2__...) na ordem correta, registra quais já rodaram em uma tabela de controle e falha se o banco estiver fora do esperado. As entidades JPA seguem o schema — não o contrário.",
+      "erroComum": "Achar que Flyway gera entidades (papel de ferramentas como Hibernate Tools) ou que é cache de query.",
+      "conceitos": [
+        "Flyway",
+        "migrações",
+        "schema versionado"
+      ],
+      "trecho": "src/main/resources/db/migration/\n  V1__cria_tabela_pedidos.sql\n  V2__adiciona_coluna_total.sql",
+      "linguagem": "bash"
+    },
+    {
+      "codigo": "N3-M04-008",
+      "tipo": "MULTIPLA_ESCOLHA",
+      "dificuldade": 3,
+      "boss": true,
+      "enunciado": "Um método de service anotado com @Transactional lança uma RuntimeException no meio. O que o Spring faz com as operações já executadas?",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "Faz commit mesmo com o erro, para preservar o que já foi gravado."
+        },
+        {
+          "id": "B",
+          "texto": "Faz rollback das alterações da transação e propaga a exceção."
+        },
+        {
+          "id": "C",
+          "texto": "Ignora a exceção e grava o que já foi executado."
+        },
+        {
+          "id": "D",
+          "texto": "Fecha a conexão sem rollback e deixa o banco decidir."
+        }
+      ],
+      "respostaCorreta": "B",
+      "conceitos": [
+        "@Transactional",
+        "rollback",
+        "RuntimeException"
+      ],
+      "dicas": [],
+      "explicacao": "Por padrão, exceções RuntimeException e Error disparam rollback na transação: as operações pendentes são desfeitas e a exceção segue o caminho normal de propagação. Exceções checked, em contraste, não causam rollback a menos que você declare rollbackFor. Commit automático com erro não é o comportamento da anotação.",
+      "erroComum": "Achar que qualquer exceção dá rollback (checked não dá por padrão) ou que o Spring engole o erro.",
+      "trecho": "@Transactional\npublic void transferir(Conta a, Conta b) {\n    a.debitar(100);   // fica pendente na transação\n    b.creditar(100);\n    throw new RuntimeException(\"falhou\");  // rollback desfaz o débito\n}",
+      "linguagem": "java"
+    },
+    {
+      "codigo": "N3-M04-009",
+      "tipo": "VERDADEIRO_FALSO",
+      "dificuldade": 3,
+      "boss": true,
+      "enunciado": "repository.save() com id nulo insere uma nova linha; com id preenchido, o Spring Data trata a entidade como existente e tenta atualizá-la (merge).",
+      "opcoes": [
+        {
+          "id": "V",
+          "texto": "Verdadeiro"
+        },
+        {
+          "id": "F",
+          "texto": "Falso"
+        }
+      ],
+      "respostaCorreta": "V",
+      "conceitos": [
+        "save()",
+        "merge",
+        "identidade de entidade"
+      ],
+      "dicas": [],
+      "explicacao": "O save() decide pelo estado da entidade: id nulo significa nova instância e dispara INSERT; id preenchido faz o Spring Data considerá-la existente e executar merge/UPDATE — que, se a linha não existir no banco, termina em exceção de lock otimista. Por isso um POST com id no corpo não deve virar insert automático.",
+      "erroComum": "Achar que save() sempre insere, e mandar id no JSON do POST achando que o banco ignora.",
+      "trecho": "Pedido novo = new Pedido();          // id null  → INSERT\nPedido existente = find(42);         // id 42    → UPDATE\nrepository.save(novo);\nrepository.save(existente);",
+      "linguagem": "java"
+    },
+    {
+      "codigo": "N3-M04-010",
+      "tipo": "MULTIPLA_ESCOLHA",
+      "dificuldade": 4,
+      "boss": true,
+      "enunciado": "Qual par de anotações descreve um relacionamento um-para-muitos entre Cliente e Pedido?",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "@OneToOne dos dois lados, com tabela de junção."
+        },
+        {
+          "id": "B",
+          "texto": "@ManyToMany em ambos os lados, apontando um para o outro."
+        },
+        {
+          "id": "C",
+          "texto": "@OneToMany em Cliente e @ManyToOne em Pedido, descrevendo a mesma relação nas duas pontas."
+        },
+        {
+          "id": "D",
+          "texto": "@ElementCollection dos dois lados, aceito para qualquer entidade."
+        }
+      ],
+      "respostaCorreta": "C",
+      "conceitos": [
+        "@OneToMany",
+        "@ManyToOne",
+        "bidirecional"
+      ],
+      "dicas": [],
+      "explicacao": "Um cliente tem muitos pedidos e cada pedido pertence a um cliente: do lado do 'um' (@OneToMany em cliente.pedidos) e do lado dos 'muitos' (@ManyToOne em pedido.cliente), apontando para o mesmo relacionamento. @ManyToMany exigiria tabela de junção e @ElementCollection não mapeia entidades de verdade.",
+      "erroComum": "Escrever @OneToMany nos dois lados e criar uma duplicação sem sentido do vínculo.",
+      "trecho": "@OneToMany(mappedBy = \"cliente\")\nprivate List<Pedido> pedidos;\n\n@ManyToOne\nprivate Cliente cliente;",
+      "linguagem": "java"
+    },
+    {
+      "codigo": "N3-M04-011",
+      "tipo": "MULTIPLA_ESCOLHA",
+      "dificuldade": 4,
+      "boss": true,
+      "enunciado": "Em @OneToMany(cascade = CascadeType.ALL), o que significa o cascade para a coleção de filhas?",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "O banco cria as tabelas filhas automaticamente em cascata."
+        },
+        {
+          "id": "B",
+          "texto": "As consultas da coleção passam a usar índice em cascata no banco."
+        },
+        {
+          "id": "C",
+          "texto": "A transação da coleção fica somente leitura (readOnly) por padrão."
+        },
+        {
+          "id": "D",
+          "texto": "Persistir, atualizar e remover a entidade principal propagam essas operações para as filhas da coleção."
+        }
+      ],
+      "respostaCorreta": "D",
+      "conceitos": [
+        "cascade",
+        "persist",
+        "remove"
+      ],
+      "dicas": [],
+      "explicacao": "CascadeType.ALL faz as operações de persistência do pai se propagarem para os filhos na coleção: salvar o cliente persiste os pedidos novos, remover o cliente remove os pedidos. É comportamento de sessão, não de schema (banco não cria tabela por cascade) nem de índice — e remove em cascata exige cuidado com o que se apaga.",
+      "erroComum": "Achar que cascade = criar coluna/tabela em cascata no banco.",
+      "trecho": "@OneToMany(cascade = CascadeType.ALL, mappedBy = \"cliente\")\nprivate List<Pedido> pedidos;\n\n// save(cliente) também persiste pedidos novos na lista",
+      "linguagem": "java"
+    },
+    {
+      "codigo": "N3-M04-012",
+      "tipo": "VERDADEIRO_FALSO",
+      "dificuldade": 5,
+      "boss": true,
+      "enunciado": "Uma entidade já persistida pode ser alterada fora de qualquer transação e o Hibernate grava as mudanças automaticamente quando o objeto muda.",
+      "opcoes": [
+        {
+          "id": "V",
+          "texto": "Verdadeiro"
+        },
+        {
+          "id": "F",
+          "texto": "Falso"
+        }
+      ],
+      "respostaCorreta": "F",
+      "conceitos": [
+        "entidade detached",
+        "transação",
+        "dirty checking"
+      ],
+      "dicas": [],
+      "explicacao": "O dirty checking do Hibernate só rastreia e sincroniza alterações enquanto a entidade está dentro de uma sessão/transação ativa. Fora disso a entidade está detached: modificá-la não dispara nada — é preciso abrir transação e persistir/merge as mudanças para o banco recebê-las.",
+      "erroComum": "Mudar um objeto obtido em uma requisição e esperar que 'sozinho' vá para o banco depois.",
+      "trecho": "Pedido p = repository.findById(42).get();  // dentro da transação\np.setTotal(99);                           // dirty check rastreia\n// transação fecha → fora da sessão, mudanças futuras NÃO são gravadas",
+      "linguagem": "java"
+    }
+  ]
+}
