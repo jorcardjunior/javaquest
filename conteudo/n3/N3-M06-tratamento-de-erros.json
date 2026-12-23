@@ -1,0 +1,427 @@
+{
+  "modulo": "N3-M06",
+  "nivel": 3,
+  "titulo": "Tratamento de erros em APIs",
+  "descricao": "@ControllerAdvice, ProblemDetail, mapeamento de status e mensagens seguras.",
+  "exercicios": [
+    {
+      "codigo": "N3-M06-001",
+      "tipo": "MULTIPLA_ESCOLHA",
+      "dificuldade": 1,
+      "enunciado": "Qual é a forma padrão do Spring de tratar exceções de vários controllers em um só lugar?",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "@ControllerAdvice com métodos @ExceptionHandler."
+        },
+        {
+          "id": "B",
+          "texto": "@Repository com métodos de consulta específicos."
+        },
+        {
+          "id": "C",
+          "texto": "try/catch repetido em cada endpoint do controller."
+        },
+        {
+          "id": "D",
+          "texto": "@ExceptionHandler declarado na classe principal com main."
+        }
+      ],
+      "respostaCorreta": "A",
+      "dicas": [
+        "A anotação tem a palavra 'Advice' (conselho/aplicação transversal).",
+        "Ela reúne handlers e os aplica a controllers de vários pacotes.",
+        "@ExceptionHandler é o método; o advice é onde ele mora."
+      ],
+      "explicacao": "@ControllerAdvice combina @ExceptionHandler em uma classe compartilhada, aplicada a todos (ou aos controllers escolhidos via basePackages), evitando try/catch duplicado em cada endpoint. @Repository cuida de dados e @ExceptionHandler solto em main não é registrado como handler.",
+      "erroComum": "Escrever try/catch em cada endpoint e repetir o mesmo mapeamento de status em todos.",
+      "conceitos": [
+        "@ControllerAdvice",
+        "@ExceptionHandler",
+        "tratamento centralizado"
+      ],
+      "trecho": "@RestControllerAdvice\npublic class ErrosApi {\n    @ExceptionHandler(EntidadeNaoEncontrada.class)\n    public ResponseEntity<ProblemDetail> naoEncontrada(EntidadeNaoEncontrada e) { ... }\n}",
+      "linguagem": "java"
+    },
+    {
+      "codigo": "N3-M06-002",
+      "tipo": "MULTIPLA_ESCOLHA",
+      "dificuldade": 2,
+      "enunciado": "O service chamou findById e não achou o registro. Qual status a API deve devolver?",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "400 Bad Request, pois o pedido tem um dado inválido."
+        },
+        {
+          "id": "B",
+          "texto": "404 Not Found, pois o recurso pedido não existe."
+        },
+        {
+          "id": "C",
+          "texto": "409 Conflict, pois há conflito com o estado atual."
+        },
+        {
+          "id": "D",
+          "texto": "500 Internal Server Error, pois o banco não devolveu linha."
+        }
+      ],
+      "respostaCorreta": "B",
+      "dicas": [
+        "O id chegou bem formado; o que falta é o registro.",
+        "409 é para colisão de estado, não para ausência.",
+        "Existe um status exatamente para 'não encontrado'."
+      ],
+      "explicacao": "Id válido mas registro inexistente é recurso não encontrado: 404 Not Found. 400 seria problema no próprio pedido (sintaxe/formato), 409 conflito com estado atual e 500 falha do servidor — ausência de dado não é erro interno.",
+      "erroComum": "Devolver 500 quando o findById retorna vazio, culpando o servidor pela ausência.",
+      "conceitos": [
+        "404",
+        "Optional vazio",
+        "mapeamento de exceção"
+      ],
+      "trecho": "@GetMapping(\"/pedidos/{id}\")\npublic Pedido buscar(@PathVariable Long id) {\n    return repository.findById(id)\n        .orElseThrow(() -> new EntidadeNaoEncontrada(\"pedido\", id));\n}",
+      "linguagem": "java"
+    },
+    {
+      "codigo": "N3-M06-003",
+      "tipo": "VERDADEIRO_FALSO",
+      "dificuldade": 2,
+      "enunciado": "ProblemDetail é o formato padrão do Spring para corpos de erro REST (type, title, status, detail), seguindo a RFC 9457.",
+      "opcoes": [
+        {
+          "id": "V",
+          "texto": "Verdadeiro"
+        },
+        {
+          "id": "F",
+          "texto": "Falso"
+        }
+      ],
+      "respostaCorreta": "V",
+      "dicas": [
+        "O Spring6 passou a devolver esse objeto nos erros REST.",
+        "Ele padroniza campos como type, title, status e detail.",
+        "A sigla da RFC é 9457 (antes era 7807)."
+      ],
+      "explicacao": "ProblemDetail (org.springframework.http.ProblemDetail) é o tipo que o Spring devolve em erros REST, com os campos da RFC 9457 — type, title, status, detail, instance — permitindo extensões próprias. Ele padroniza o corpo de erro em vez de cada API inventar o seu JSON.",
+      "erroComum": "Achar que ProblemDetail é só mais um wrapper de JSON, sem vínculo com padrão de RFC.",
+      "conceitos": [
+        "ProblemDetail",
+        "RFC 9457",
+        "corpo de erro"
+      ],
+      "trecho": "{\n  \"type\": \"https://api.exemplo.com/erros/pedido-nao-encontrado\",\n  \"title\": \"Pedido não encontrado\",\n  \"status\": 404,\n  \"detail\": \"Não existe pedido com id 42.\"\n}",
+      "linguagem": "json"
+    },
+    {
+      "codigo": "N3-M06-004",
+      "tipo": "MULTIPLA_ESCOLHA",
+      "dificuldade": 3,
+      "enunciado": "Por que a API não deve devolver a stack trace completa no corpo de uma resposta 500?",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "Porque o corpo JSON ficaria grande demais para o cliente processar."
+        },
+        {
+          "id": "B",
+          "texto": "Porque stack trace não pode ser convertida em JSON."
+        },
+        {
+          "id": "C",
+          "texto": "Porque expõe detalhes internos da aplicação (classes, caminhos, SQL) a qualquer um que ler a resposta."
+        },
+        {
+          "id": "D",
+          "texto": "Porque o cliente precisaria de Java instalado para interpretar a pilha."
+        }
+      ],
+      "respostaCorreta": "C",
+      "dicas": [
+        "Pense em quem pode ler a resposta: qualquer pessoa na rede.",
+        "A pilha revela estrutura interna, versões e até consultas.",
+        "O detalhe do erro interno fica no log do servidor, não na resposta."
+      ],
+      "explicacao": "A stack trace vaza informações úteis a um atacante (nomes de classes, caminhos de arquivo, sintaxe de SQL, versões) sem ajudar o cliente, que não tem como agir sobre ela. O correto é registrar a pilha no log, devolver um ProblemDetail genérico e um identificador para correlação.",
+      "erroComum": "Devolver e.printStackTrace() no JSON para 'ajudar o frontend a debugar'.",
+      "conceitos": [
+        "vazamento de informação",
+        "500",
+        "logging"
+      ],
+      "trecho": "HTTP/1.1 500 Internal Server Error\n{\"type\":\".../erro-interno\",\"title\":\"Erro inesperado\",\n \"detail\":\"Tente novamente. Referência: trace-9f3a.\"}\n// a pilha completa fica só no log do servidor",
+      "linguagem": "http"
+    },
+    {
+      "codigo": "N3-M06-005",
+      "tipo": "MULTIPLA_ESCOLHA",
+      "dificuldade": 3,
+      "enunciado": "Uma exceção de runtime lançada no service não tem @ExceptionHandler nenhum. Qual status o Spring devolve por padrão?",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "404 Not Found, pois o recurso pode não existir."
+        },
+        {
+          "id": "B",
+          "texto": "400 Bad Request, pois algo na requisição falhou."
+        },
+        {
+          "id": "C",
+          "texto": "422 Unprocessable Entity, pois a regra de negócio quebrou."
+        },
+        {
+          "id": "D",
+          "texto": "500 Internal Server Error, pois a falha é do processamento interno."
+        }
+      ],
+      "respostaCorreta": "D",
+      "dicas": [
+        "Ninguém tratou: o erro sobe até o topo do servidor.",
+        "Exceção não prevista é falha interna, não problema do pedido.",
+        "Os outros status exigem mapeamento explícito."
+      ],
+      "explicacao": "Sem handler que mapeie a exceção, o erro não tratado chega ao manipulador padrão do servidor e vira 500 Internal Server Error. 404, 400 e 422 só aparecem quando existe tratamento (ou convenção) que os seleciona — por isso mapear exceções de negócio é parte do contrato da API.",
+      "erroComum": "Achar que o Spring 'adivinha' 404 ou 409 para qualquer exceção sem mapeamento.",
+      "conceitos": [
+        "exceção não tratada",
+        "500",
+        "mapeamento padrão"
+      ],
+      "trecho": "@Service\npublic class PedidoService {\n    public void cancelar(Long id) {\n        throw new IllegalStateException(\"estado invalido\");  // sem handler → 500\n    }\n}",
+      "linguagem": "java"
+    },
+    {
+      "codigo": "N3-M06-006",
+      "tipo": "VERDADEIRO_FALSO",
+      "dificuldade": 3,
+      "enunciado": "Para o usuário final debugar mais rápido, a resposta de erro deve incluir a pilha completa e o SQL executado.",
+      "opcoes": [
+        {
+          "id": "V",
+          "texto": "Verdadeiro"
+        },
+        {
+          "id": "F",
+          "texto": "Falso"
+        }
+      ],
+      "respostaCorreta": "F",
+      "dicas": [
+        "Quem recebe a resposta é o cliente, não o time de infra.",
+        "SQL revela estrutura do banco; pilha revela a aplicação.",
+        "Existe um identificador que liga resposta e log sem expor nada."
+      ],
+      "explicacao": "A resposta para o cliente deve ser segura e acionável: mensagem clara e um traceId para o time correlacionar com o log interno, onde a pilha e o SQL ficam. Vazar esses dados expõe o funcionamento interno e viola boas práticas de segurança de APIs.",
+      "erroComum": "Confundir 'logar bem' com 'devolver tudo no corpo da resposta'.",
+      "conceitos": [
+        "mensagens seguras",
+        "traceId",
+        "segurança de API"
+      ]
+    },
+    {
+      "codigo": "N3-M06-007",
+      "tipo": "MULTIPLA_ESCOLHA",
+      "dificuldade": 4,
+      "enunciado": "Um @ExceptionHandler precisa devolver status customizado e ProblemDetail. Qual é a assinatura adequada?",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "ResponseEntity<ProblemDetail> com o status escolhido no corpo do método."
+        },
+        {
+          "id": "B",
+          "texto": "void, registrando o erro apenas no log do servidor."
+        },
+        {
+          "id": "C",
+          "texto": "String com JSON escrito à mão e status fixo 200."
+        },
+        {
+          "id": "D",
+          "texto": "O método só pode relançar a exceção para o container resolver."
+        }
+      ],
+      "respostaCorreta": "A",
+      "dicas": [
+        "A resposta precisa carregar status e corpo.",
+        "ProblemDetail é o corpo; o status vai junto.",
+        "ResponseEntity é o tipo que combina os dois."
+      ],
+      "explicacao": "Retornar ResponseEntity<ProblemDetail> permite escolher o status (ResponseEntity.status(404).body(problema)) e montar o corpo padronizado de uma vez. void não devolve nada ao cliente, JSON manual com 200 mente sobre o resultado e só relançar dispensaria o próprio handler.",
+      "erroComum": "Escrever o handler devolvendo ResponseEntity sem setar status, caindo em 200 para erro.",
+      "conceitos": [
+        "@ExceptionHandler",
+        "ResponseEntity",
+        "ProblemDetail"
+      ],
+      "trecho": "@ExceptionHandler(EntidadeNaoEncontrada.class)\npublic ResponseEntity<ProblemDetail> tratar(EntidadeNaoEncontrada e) {\n    ProblemDetail p = ProblemDetail.forStatus(404);\n    p.setDetail(e.getMessage());\n    return ResponseEntity.status(404).body(p);\n}",
+      "linguagem": "java"
+    },
+    {
+      "codigo": "N3-M06-008",
+      "tipo": "MULTIPLA_ESCOLHA",
+      "dificuldade": 3,
+      "boss": true,
+      "enunciado": "O POST tentou criar um registro com e-mail que já existe (chave única). Qual status descreve melhor a situação?",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "400 Bad Request, pois o corpo viola uma regra de negócio."
+        },
+        {
+          "id": "B",
+          "texto": "409 Conflict, pois a requisição conflita com o estado atual do servidor."
+        },
+        {
+          "id": "C",
+          "texto": "404 Not Found, pois o registro com esse e-mail não pode ser criado."
+        },
+        {
+          "id": "D",
+          "texto": "422 Unprocessable Entity, pois o JSON não pôde ser processado."
+        }
+      ],
+      "respostaCorreta": "B",
+      "conceitos": [
+        "409 Conflict",
+        "chave única",
+        "estado do servidor"
+      ],
+      "dicas": [],
+      "explicacao": "O pedido está bem formado, mas o estado atual do servidor já contém aquele e-mail: é um conflito com o recurso existente, papel do 409. 400 cobre falha de formato/validação do corpo, 404 ausência de recurso e 422 erro semântico; duplicidade de chave única é conflito de estado.",
+      "erroComum": "Devolver 400 para tudo que é regra de negócio, perdendo a distinção entre formato e conflito.",
+      "trecho": "POST /cadastros {\"email\": \"ana@exemplo.com\"}\n\nHTTP/1.1 409 Conflict\n{\"title\":\"E-mail já cadastrado\",\"status\":409}",
+      "linguagem": "http"
+    },
+    {
+      "codigo": "N3-M06-009",
+      "tipo": "VERDADEIRO_FALSO",
+      "dificuldade": 3,
+      "boss": true,
+      "enunciado": "@ControllerAdvice é um componente do Spring que reúne métodos @ExceptionHandler e os aplica aos controllers.",
+      "opcoes": [
+        {
+          "id": "V",
+          "texto": "Verdadeiro"
+        },
+        {
+          "id": "F",
+          "texto": "Falso"
+        }
+      ],
+      "respostaCorreta": "V",
+      "conceitos": [
+        "@ControllerAdvice",
+        "@ExceptionHandler",
+        "componente"
+      ],
+      "dicas": [],
+      "explicacao": "@ControllerAdvice é um estereótipo de componente: o Spring o detecta, coleta seus métodos @ExceptionHandler e os registra para resolver exceções dos controllers alcançados (todos, ou os limitados por basePackages). É exatamente a centralização do tratamento transversal de erros.",
+      "erroComum": "Achar que @ControllerAdvice é só um comentário organizacional sem efeito em tempo de execução.",
+      "trecho": "@RestControllerAdvice(basePackages = \"com.exemplo.api\")\npublic class ErrosApi {\n    @ExceptionHandler(IllegalArgumentException.class)\n    public ResponseEntity<ProblemDetail> argInvalido(IllegalArgumentException e) { ... }\n}",
+      "linguagem": "java"
+    },
+    {
+      "codigo": "N3-M06-010",
+      "tipo": "MULTIPLA_ESCOLHA",
+      "dificuldade": 4,
+      "boss": true,
+      "enunciado": "Ao devolver um erro 500 para o cliente, qual corpo é o mais adequado?",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "A exception completa com a causa raiz, para diagnóstico imediato do cliente."
+        },
+        {
+          "id": "B",
+          "texto": "O SQL executado, para o cliente conferir se os dados estavam certos."
+        },
+        {
+          "id": "C",
+          "texto": "Uma mensagem orientada ao usuário com um identificador (traceId) para correlação no log interno."
+        },
+        {
+          "id": "D",
+          "texto": "A stack trace formatada em texto, já que é apenas texto e não código-fonte."
+        }
+      ],
+      "respostaCorreta": "C",
+      "conceitos": [
+        "ProblemDetail",
+        "traceId",
+        "mensagens seguras"
+      ],
+      "dicas": [],
+      "explicacao": "O corpo deve orientar o usuário (o que houve, o que fazer) e trazer um traceId que o time usa para achar a stack trace no log — sem expor nada interno. Exception, SQL e pilha no corpo vazam detalhes de implementação e não servem à ação do cliente.",
+      "erroComum": "Achar que quanto mais técnica a mensagem, mais útil ela é para quem chamou a API.",
+      "trecho": "{\n  \"type\": \"https://api.exemplo.com/erros/erro-interno\",\n  \"title\": \"Erro inesperado\",\n  \"status\": 500,\n  \"detail\": \"Não foi possível processar. Referência: trace-9f3a.\",\n  \"instance\": \"/pedidos\"\n}",
+      "linguagem": "json"
+    },
+    {
+      "codigo": "N3-M06-011",
+      "tipo": "MULTIPLA_ESCOLHA",
+      "dificuldade": 4,
+      "boss": true,
+      "enunciado": "A API usa 400 para corpo malformado e 422 para dado que passou no parse mas viola regra semântica. O cliente enviou JSON válido com data de nascimento no futuro. Qual status?",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "400 Bad Request, pois o dado é inválido de qualquer forma."
+        },
+        {
+          "id": "B",
+          "texto": "404 Not Found, pois o recurso não pode ser aceito."
+        },
+        {
+          "id": "C",
+          "texto": "500 Internal Server Error, pois a validação falhou no servidor."
+        },
+        {
+          "id": "D",
+          "texto": "422 Unprocessable Entity, pois o corpo foi entendido mas a regra semântica falhou."
+        }
+      ],
+      "respostaCorreta": "D",
+      "conceitos": [
+        "422",
+        "validação semântica",
+        "contrato de status"
+      ],
+      "dicas": [],
+      "explicacao": "O JSON está sintaticamente correto e a estrutura foi processada — o que falha é o significado do valor (data futura), papel do 422 Unprocessable Entity na convenção adotada. 400 ficaria para o corpo malformado, 404 para ausência de recurso e 500 não se aplica a falha de regra do cliente.",
+      "erroComum": "Mandar 400 para qualquer valor inválido, ignorando a distinção entre sintaxe e semântica definida no contrato.",
+      "trecho": "POST /cadastros {\"nome\":\"Ana\",\"nascimento\":\"2031-01-01\"}\n\nHTTP/1.1 422 Unprocessable Entity\n{\"title\":\"Dados inválidos\",\"status\":422}",
+      "linguagem": "http"
+    },
+    {
+      "codigo": "N3-M06-012",
+      "tipo": "VERDADEIRO_FALSO",
+      "dificuldade": 5,
+      "boss": true,
+      "enunciado": "Como 500 é erro do servidor, devolver a pilha completa na resposta é aceitável: a culpa não é do cliente, então não há risco.",
+      "opcoes": [
+        {
+          "id": "V",
+          "texto": "Verdadeiro"
+        },
+        {
+          "id": "F",
+          "texto": "Falso"
+        }
+      ],
+      "respostaCorreta": "F",
+      "conceitos": [
+        "500",
+        "vazamento de informação",
+        "segurança"
+      ],
+      "dicas": [],
+      "explicacao": "Independente de quem causou, a resposta passa pela rede e pode ser lida por qualquer pessoa: a pilha revela estrutura interna, caminhos, versões e até consultas, informação valiosa para atacar a aplicação. Em 500 o correto é logar a pilha no servidor e devolver ProblemDetail com traceId.",
+      "erroComum": "Usar a origem do erro (servidor x cliente) como critério para decidir o que vazar na resposta.",
+      "trecho": "HTTP/1.1 500 Internal Server Error\n// NUNCA: {\"erro\":\"java.lang.NullPointerException at ...\"}\n// SIM:   {\"detail\":\"Erro inesperado. Referência: trace-9f3a.\"}",
+      "linguagem": "http"
+    }
+  ]
+}
