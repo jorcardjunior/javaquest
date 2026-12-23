@@ -1,0 +1,344 @@
+{
+  "modulo": "N3-BOSS",
+  "nivel": 3,
+  "titulo": "Chefe: Revisor de Pull Request",
+  "descricao": "Revisão de PR misturando todos os módulos do nível 3: REST, Spring, JPA, SQL, erros, testes, Git e Clean Code.",
+  "exercicios": [
+    {
+      "codigo": "N3-BOSS-001",
+      "tipo": "MULTIPLA_ESCOLHA",
+      "dificuldade": 3,
+      "boss": true,
+      "enunciado": "No PR, o POST /pedidos cria o recurso e responde 200 OK com o id no corpo. O que o revisor deve apontar?",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "Responder 201 Created com o header Location apontando para o novo recurso."
+        },
+        {
+          "id": "B",
+          "texto": "Manter 200: qualquer sucesso é 200, independentemente de criação."
+        },
+        {
+          "id": "C",
+          "texto": "Trocar para 204 No Content, dispensando o corpo com o id."
+        },
+        {
+          "id": "D",
+          "texto": "Mudar o método para GET, que é o verbo correto de criação."
+        }
+      ],
+      "respostaCorreta": "A",
+      "conceitos": [
+        "201 Created",
+        "Location",
+        "contrato REST"
+      ],
+      "dicas": [],
+      "explicacao": "Criação de recurso pede 201 Created e o header Location com a URL do novo recurso, permitindo ao cliente acessá-lo direto. 200 genérico esconde a criação, 204 remove o corpo que o cliente usa e GET não cria nada.",
+      "erroComum": "Achar que 200 serve para toda operação bem-sucedida, sem distinguir criação.",
+      "trecho": "POST /pedidos HTTP/1.1\n\nHTTP/1.1 200 OK\n{\"id\": 42}\n\n// revisor pede:\nHTTP/1.1 201 Created\nLocation: /pedidos/42",
+      "linguagem": "http"
+    },
+    {
+      "codigo": "N3-BOSS-002",
+      "tipo": "MULTIPLA_ESCOLHA",
+      "dificuldade": 3,
+      "boss": true,
+      "enunciado": "No PR, a classe @Service cria suas dependências com new Notificador() dentro do construtor. Qual é o problema apontado no review?",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "Falta de comentário explicando o que o construtor faz."
+        },
+        {
+          "id": "B",
+          "texto": "A dependência é criada internamente, quebrando a injeção do Spring e a testabilidade com mocks."
+        },
+        {
+          "id": "C",
+          "texto": "A classe está sem @Transactional, o que invalida o service."
+        },
+        {
+          "id": "D",
+          "texto": "O construtor deveria ser private para impedir instanciação externa."
+        }
+      ],
+      "respostaCorreta": "B",
+      "conceitos": [
+        "IoC",
+        "injeção de dependência",
+        "testabilidade"
+      ],
+      "dicas": [],
+      "explicacao": "Com new dentro, o objeto cria sua própria dependência: o container não injeta, não há troca em testes (não dá para colocar um mock) e o acoplamento fica fixo. O padrão é receber a dependência por construtor, permitindo injeção e substituição em teste.",
+      "erroComum": "Achar que new em service é detalhe de estilo, sem efeito no teste unitário.",
+      "trecho": "@Service\npublic class PedidoService {\n    private final Notificador notificador;\n\n    public PedidoService() {\n        this.notificador = new Notificador();  // revisor: injete, não new\n    }\n}",
+      "linguagem": "java"
+    },
+    {
+      "codigo": "N3-BOSS-003",
+      "tipo": "VERDADEIRO_FALSO",
+      "dificuldade": 3,
+      "boss": true,
+      "enunciado": "No review, devolver a entidade JPA direto é indiferente ao DTO desde que o JSON gerado fique igual ao do contrato.",
+      "opcoes": [
+        {
+          "id": "V",
+          "texto": "Verdadeiro"
+        },
+        {
+          "id": "F",
+          "texto": "Falso"
+        }
+      ],
+      "respostaCorreta": "F",
+      "conceitos": [
+        "DTO",
+        "contrato",
+        "desacoplamento"
+      ],
+      "dicas": [],
+      "explicacao": "Mesmo com JSON idêntico hoje, a entidade expõe o modelo de persistência: campos novos, relacionamentos e mudanças de mapeamento vazam amanhã sem aviso, e o contrato da API passa a depender do banco. O DTO mantém o contrato estável e independente — a igualdade atual é coincidência frágil.",
+      "erroComum": "Julgar o contrato só pelo JSON atual, ignorando o acoplamento de longo prazo.",
+      "trecho": "@GetMapping(\"/pedidos/{id}\")\npublic Pedido buscar(@PathVariable Long id) {  // revisor: devolva PedidoDTO\n    return repository.findById(id).orElseThrow();\n}",
+      "linguagem": "java"
+    },
+    {
+      "codigo": "N3-BOSS-004",
+      "tipo": "MULTIPLA_ESCOLHA",
+      "dificuldade": 3,
+      "boss": true,
+      "enunciado": "O PR lista 500 pedidos e, para cada um, acessa getCliente(); o log mostra 501 selects. Qual é a sugestão do revisor?",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "Remover o relacionamento cliente do Pedido, que não é usado."
+        },
+        {
+          "id": "B",
+          "texto": "Aumentar o pool de conexões para absorver as 501 consultas."
+        },
+        {
+          "id": "C",
+          "texto": "Mudar para FetchType.LAZY e usar fetch join/@EntityGraph na listagem."
+        },
+        {
+          "id": "D",
+          "texto": "Trocar o repositório JPA por SQL escrito à mão em cada chamada."
+        }
+      ],
+      "respostaCorreta": "C",
+      "conceitos": [
+        "N+1",
+        "LAZY",
+        "fetch join"
+      ],
+      "dicas": [],
+      "explicacao": "O padrão N+1 nasce do carregamento sob demanda dentro do laço: uma consulta para a lista e mais uma por item. LAZY evita o carregamento implícito e um fetch join/@EntityGraph traz pedido e cliente em um SELECT só, eliminando as 500 consultas extras sem abandonar o JPA.",
+      "erroComum": "Aumentar o pool, tratando sintoma (mais conexões) em vez da causa (N+1).",
+      "trecho": "@EntityGraph(attributePaths = \"cliente\")\nList<Pedido> findAllBy();\n// log: 1 select, não 501",
+      "linguagem": "java"
+    },
+    {
+      "codigo": "N3-BOSS-005",
+      "tipo": "MULTIPLA_ESCOLHA",
+      "dificuldade": 4,
+      "boss": true,
+      "enunciado": "No PR, o filtro usa WHERE YEAR(data_criacao) = 2025 e o plano de execução mostra varredura completa. O que apontar?",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "Falta índice; criar índice em YEAR(data_criacao) resolve em qualquer banco."
+        },
+        {
+          "id": "B",
+          "texto": "A consulta deveria usar GROUP BY no lugar do WHERE."
+        },
+        {
+          "id": "C",
+          "texto": "Trocar SELECT * por SELECT explícito de colunas."
+        },
+        {
+          "id": "D",
+          "texto": "Função na coluna impede o uso do índice: comparar a coluna com o intervalo (data_criacao >= ... AND < ...)."
+        }
+      ],
+      "respostaCorreta": "D",
+      "conceitos": [
+        "índice",
+        "sargability",
+        "filtro de data"
+      ],
+      "dicas": [],
+      "explicacao": "Aplicar função na coluna (YEAR(...)) faz o banco calcular para cada linha e ignora índice comum em data_criacao — busca total. O correto é isolar a coluna no lado esquerdo: data_criacao >= '2025-01-01' AND data_criacao < '2026-01-01', permitindo seek no índice. GROUP BY e SELECT de colunas não mudam o plano nesse cenário.",
+      "erroComum": "Criar índice em expressão sem perceber que a consulta nem compara a coluna pura.",
+      "trecho": "-- ruim: WHERE YEAR(data_criacao) = 2025\n-- ok:  WHERE data_criacao >= '2025-01-01'\n--      AND data_criacao <  '2026-01-01'",
+      "linguagem": "sql"
+    },
+    {
+      "codigo": "N3-BOSS-006",
+      "tipo": "MULTIPLA_ESCOLHA",
+      "dificuldade": 4,
+      "boss": true,
+      "enunciado": "O PR devolve 500 com corpo {\"erro\": e.toString(), \"pilha\": e.getStackTrace()}. Qual é a correção exigida no review?",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "Registrar a pilha no log e devolver ProblemDetail com mensagem segura e traceId."
+        },
+        {
+          "id": "B",
+          "texto": "Manter o corpo, pois 500 é erro do servidor e o cliente pode debugar."
+        },
+        {
+          "id": "C",
+          "texto": "Enxugar o JSON removendo apenas o campo pilha, mantendo toString()."
+        },
+        {
+          "id": "D",
+          "texto": "Comprimir o corpo em base64 para o cliente não ler por acaso."
+        }
+      ],
+      "respostaCorreta": "A",
+      "conceitos": [
+        "vazamento de informação",
+        "ProblemDetail",
+        "traceId"
+      ],
+      "dicas": [],
+      "explicacao": "A pilha e toString() vazam classes, caminhos e até SQL para qualquer um que leia a resposta: elas ficam no log, e o cliente recebe ProblemDetail com mensagem orientada ao usuário e traceId para correlação. Manter toString(), esconder em base64 ou justificar pelo status 500 não fecha o vazamento.",
+      "erroComum": "Remover só a pilha e deixar toString(), que ainda expõe tipo e mensagem internas.",
+      "trecho": "HTTP/1.1 500 Internal Server Error\n// ruim: {\"erro\":\"com.exemplo...@1a2b\", \"pilha\":[...]}\n// ok:   {\"detail\":\"Erro inesperado. Referência: trace-9f3a.\"}",
+      "linguagem": "http"
+    },
+    {
+      "codigo": "N3-BOSS-007",
+      "tipo": "VERDADEIRO_FALSO",
+      "dificuldade": 4,
+      "boss": true,
+      "enunciado": "No PR, o teste com @WebMvcTest verifica status e corpo via MockMvc cobre o caminho web da API sem subir banco de dados.",
+      "opcoes": [
+        {
+          "id": "V",
+          "texto": "Verdadeiro"
+        },
+        {
+          "id": "F",
+          "texto": "Falso"
+        }
+      ],
+      "respostaCorreta": "V",
+      "conceitos": [
+        "@WebMvcTest",
+        "MockMvc",
+        "camada web"
+      ],
+      "dicas": [],
+      "explicacao": "@WebMvcTest carrega só a camada web (controllers, conversores) e o MockMvc simula requisições, verificando status, headers e corpo sem servidor real nem banco — exatamente o teste do caminho HTTP do controller. Persistência, quando necessária, é coberta por outro slice (@DataJpaTest).",
+      "erroComum": "Achar que teste sem banco 'não conta' como cobertura do endpoint.",
+      "trecho": "@WebMvcTest(PedidoController.class)\nclass PedidoControllerTest {\n    @Test void criaPedido() throws Exception {\n        mockMvc.perform(post(\"/pedidos\").contentType(APPLICATION_JSON).content(json))\n               .andExpect(status().isCreated());\n    }\n}",
+      "linguagem": "java"
+    },
+    {
+      "codigo": "N3-BOSS-008",
+      "tipo": "MULTIPLA_ESCOLHA",
+      "dificuldade": 4,
+      "boss": true,
+      "enunciado": "O PR traz um commit contendo .env com a chave de produção da API de pagamento. Qual é a conduta correta do revisor?",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "Mesclar e adicionar .env ao .gitignore para os próximos commits."
+        },
+        {
+          "id": "B",
+          "texto": "Bloquear a mescla, retirar o arquivo do histórico e rotacionar a chave no provedor."
+        },
+        {
+          "id": "C",
+          "texto": "Aprovar, pois .env de desenvolvimento pode ir para o repositório."
+        },
+        {
+          "id": "D",
+          "texto": "Renomear o arquivo para .env.local e revisar de novo."
+        }
+      ],
+      "respostaCorreta": "B",
+      "conceitos": [
+        "segredos",
+        "histórico",
+        "rotação"
+      ],
+      "dicas": [],
+      "explicacao": "A chave já está no histórico (e em clones): não basta ignorar futuros — é preciso impedir a mescla, remover do histórico e rotacionar a chave, tratando a antiga como vazada. .gitignore não apaga o passado, e renomear o arquivo não remove o conteúdo commitado.",
+      "erroComum": "Deixar passar com 'só um .env' e adicionar ao gitignore depois da mescla.",
+      "trecho": "git show --stat\n# 1 arquivo alterado: .env  <- bloquear mescla\n# depois: git filter-repo --invert-paths --path .env + rotacionar a chave",
+      "linguagem": "bash"
+    },
+    {
+      "codigo": "N3-BOSS-009",
+      "tipo": "MULTIPLA_ESCOLHA",
+      "dificuldade": 5,
+      "boss": true,
+      "enunciado": "O PR adiciona a função processarTudo() com 120 linhas que lê, valida, calcula e grava. Qual comentário de review é o mais útil?",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "Pedir para renomear para processarTudoV2 mantendo as 120 linhas."
+        },
+        {
+          "id": "B",
+          "texto": "Sugerir comentários numerados explicando cada bloco das 120 linhas."
+        },
+        {
+          "id": "C",
+          "texto": "Pedir para quebrar em funções pequenas, cada uma com um nome de intenção."
+        },
+        {
+          "id": "D",
+          "texto": "Pedir para mover as 120 linhas para uma classe util estática."
+        }
+      ],
+      "respostaCorreta": "C",
+      "conceitos": [
+        "funções pequenas",
+        "refatoração",
+        "code smell"
+      ],
+      "dicas": [],
+      "explicacao": "Funções pequenas e nomeadas por intenção tornam o fluxo legível, revisável e testável — cada etapa (ler, validar, calcular, gravar) vira um passo nomeado. Renomear não reduz a complexidade, comentar cobre o sintoma e uma classe util gigante só desloca o problema.",
+      "erroComum": "Aceitar o PR comentando a função inteira em vez de exigir a quebra.",
+      "trecho": "// no review:\n// 120 linhas em processarTudo() -> extrair\n// lerDados() / validar() / calcular() / gravar()",
+      "linguagem": "java"
+    },
+    {
+      "codigo": "N3-BOSS-010",
+      "tipo": "VERDADEIRO_FALSO",
+      "dificuldade": 5,
+      "boss": true,
+      "enunciado": "No review, manter System.out.println temporários no PR é aceitável, desde que o autor troque por log em um próximo commit.",
+      "opcoes": [
+        {
+          "id": "V",
+          "texto": "Verdadeiro"
+        },
+        {
+          "id": "F",
+          "texto": "Falso"
+        }
+      ],
+      "respostaCorreta": "F",
+      "conceitos": [
+        "logging",
+        "println",
+        "prática de review"
+      ],
+      "dicas": [],
+      "explicacao": "println não tem nível, contexto nem destino configurável e não deve chegar na base nem como 'temporário' — o próximo commit raramente chega. O correto é trocar pelo logger (ex.: log.info com traceId) antes de mesclar; o review existe justamente para barrar isso na porta.",
+      "erroComum": "Aprovar debug provisório com prazo, confiando na memória do time.",
+      "trecho": "// no PR:\nSystem.out.println(\"pedido: \" + pedido);   // revisor: use log.info\n// log.info(\"Pedido {} criado\", pedido.getId());",
+      "linguagem": "java"
+    }
+  ]
+}
