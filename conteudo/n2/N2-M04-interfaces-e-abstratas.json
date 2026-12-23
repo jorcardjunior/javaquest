@@ -20,11 +20,11 @@
         },
         {
           "id": "C",
-          "texto": "Um conjunto de linhas de execução"
+          "texto": "Um molde com atributos e métodos, como uma classe comum"
         },
         {
           "id": "D",
-          "texto": "Um tipo de arquivo .class"
+          "texto": "Uma classe que só tem métodos abstratos"
         }
       ],
       "respostaCorreta": "A",
@@ -188,7 +188,7 @@
       "respostaCorreta": "C",
       "dicas": [
         "Método com corpo dentro de interface precisa de um modificador especial.",
-        "O corpo { return \"ping\"; } da linha 7 é o problema.",
+        "O corpo { return \"ping\"; } do método dentro da interface é o problema.",
         "A classe Ping está correta: não precisa sobrescrever nada."
       ],
       "explicacao": "O método da linha 7 tem corpo, mas falta o default: em interface, só métodos default ou static podem ter corpo. Com default, o método vale para todas as classes e o programa imprime ping.",

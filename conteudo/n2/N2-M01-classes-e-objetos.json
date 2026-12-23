@@ -190,7 +190,7 @@
       "respostaCorreta": "C",
       "dicas": [
         "O parâmetro do construtor tem o mesmo nome do atributo.",
-        "Repare o que a linha 10 está atribuindo a quê.",
+        "Repare o que a atribuição do construtor está fazendo com o valor.",
         "Sem o this, o valor fica preso no parâmetro."
       ],
       "explicacao": "Na linha 10, saldo = saldo usa o parâmetro dos dois lados e o atributo continua 0. O certo é this.saldo = saldo: guardar o parâmetro no atributo do objeto.",
@@ -225,7 +225,7 @@
         "dobro precisa ser calculado antes de ser impresso.",
         "Ordem: criar a Conta, calcular o dobro, imprimir o dobro e depois o saldo."
       ],
-      "explicacao": "A ordem é: criar c (linha 2), calcular dobro = c.saldo * 2 (linha 4), imprimir dobro (40) e por último imprimir c.saldo (20). Qualquer par vizinho trocado quebra a compilação ou inverte a saída.",
+      "explicacao": "A ordem é: criar c (linha 3), calcular dobro = c.saldo * 2 (linha 4), imprimir dobro (40) e por último imprimir c.saldo (20). Qualquer par vizinho trocado quebra a compilação ou inverte a saída.",
       "conceitos": [
         "ordem de execução",
         "objeto",

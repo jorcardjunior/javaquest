@@ -327,7 +327,7 @@
       "codigo": "N2-BOSS-010",
       "tipo": "VERDADEIRO_FALSO",
       "dificuldade": 3,
-      "enunciado": "A partir do Java 8, uma interface pode ter métodos concretos, desde que marcados com default.",
+      "enunciado": "A partir do Java 8, uma interface pode ter métodos concretos, além dos métodos abstratos.",
       "opcoes": [
         {
           "id": "V",

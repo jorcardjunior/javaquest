@@ -444,7 +444,7 @@
       "boss": true,
       "dicas": [],
       "explicacao": "saldo.get(\"bia\") devolve null e somar null com 50 lança NullPointerException no unboxing. getOrDefault(\"bia\", 0) devolve 0 para chave ausente e o total fica 50.",
-      "erroComum": "Culpar a linha 5 (o put da ana), que está correta.",
+      "erroComum": "Culpar a linha 4 (a declaração do Map), que só cria o mapa.",
       "conceitos": [
         "Map",
         "getOrDefault",

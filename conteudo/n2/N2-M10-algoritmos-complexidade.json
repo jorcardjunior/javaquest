@@ -307,7 +307,7 @@
         "Toda recursão precisa de um caso que não se repete."
       ],
       "explicacao": "A função sempre chama conta(n - 1) sem caso-base: a pilha estoura com StackOverflowError. Com if (n <= 0) return 0; a soma 3+2+1+0 devolve 6.",
-      "erroComum": "Culpar a linha 5 (o retorno), que é onde a chamada acontece mas o que falta é a parada.",
+      "erroComum": "Culpar a linha 3 (a chamada recursiva), que é o mecanismo normal da recursão.",
       "conceitos": [
         "recursão",
         "caso-base",
@@ -512,7 +512,7 @@
       "boss": true,
       "dicas": [],
       "explicacao": "O programa conta inversões: pares em que o elemento da esquerda é maior que o da direita. Somando 3 + 0 + 2 + 0 + 1 + 2 + 0 + 0 = 8.",
-      "erroComum": "Contar todos os pares (28) ou errar a soma das contagens parciais.",
+      "erroComum": "Responder 16 (contar cada inversão duas vezes) ou errar a soma das contagens parciais.",
       "conceitos": [
         "laços aninhados",
         "inversões",

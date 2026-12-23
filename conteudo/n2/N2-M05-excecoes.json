@@ -31,7 +31,7 @@
       "dicas": [
         "catch só roda quando existe exceção.",
         "try roda o código normal, não é garantido até o fim.",
-        "A palavra remete a 'sempre' em português."
+        "O finally executa mesmo com return ou exceção."
       ],
       "explicacao": "finally é o bloco garantido: executa em qualquer caminho, com ou sem exceção, mesmo com return dentro do try. catch só acontece quando uma exceção compatível é lançada.",
       "erroComum": "Escolher catch, achando que ele sempre roda.",
@@ -188,11 +188,11 @@
       "respostaCorreta": "D",
       "dicas": [
         "A linha 4 é proposital: o texto abc não é número.",
-        "Repare no tipo da exceção capturada na linha 6.",
+        "Repare no tipo da exceção capturada no catch.",
         "NumberFormatException é a exceção do parseInt."
       ],
       "explicacao": "Integer.parseInt(\"abc\") lança NumberFormatException, mas a linha 6 captura NullPointerException: a exceção real passa reto e o programa morre. Capturando NumberFormatException, a mensagem nao e numero é impressa.",
-      "erroComum": "Culpar a linha 4, que faz exatamente o que o enunciado quer.",
+      "erroComum": "Escolher a linha 3 (o try), que só abre o bloco e não captura a exceção.",
       "conceitos": [
         "catch",
         "NumberFormatException",

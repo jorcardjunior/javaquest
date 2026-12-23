@@ -373,7 +373,7 @@
       "boss": true,
       "dicas": [],
       "explicacao": "A melhor soma consecutiva é o trecho {4, -1, 2, 1} = 6. Kadane decide a cada passo começar de novo ou estender a soma anterior.",
-      "erroComum": "Somar tudo (4) ou pegar o maior elemento isolado (4).",
+      "erroComum": "Estender a soma até o fim do array e responder 5, ignorando onde parar deixaria de valer a pena.",
       "conceitos": [
         "kadane",
         "subarray",
@@ -409,7 +409,7 @@
       "boss": true,
       "dicas": [],
       "explicacao": "Com i até 10 a sequência é 1 2 Fizz 4 Buzz Fizz 7 8 Fizz Buzz. Com 5, 3 ou 1 o texto termina cedo demais.",
-      "erroComum": "Usar 15, que incluiria o FizzBuzz do fim.",
+      "erroComum": "Parar em 5, terminando a sequência no Buzz antes dos 10 números.",
       "conceitos": [
         "fizzbuzz",
         "laço",
