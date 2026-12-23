@@ -1,0 +1,425 @@
+{
+  "modulo": "N3-M08",
+  "nivel": 3,
+  "titulo": "Git, Maven e ambiente",
+  "descricao": "Branches, commits, PR, merge x rebase, segredos, 12-fator e escopos Maven.",
+  "exercicios": [
+    {
+      "codigo": "N3-M08-001",
+      "tipo": "MULTIPLA_ESCOLHA",
+      "dificuldade": 1,
+      "enunciado": "O que o arquivo .gitignore faz no repositório?",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "Lista arquivos e pastas que o Git não deve versionar."
+        },
+        {
+          "id": "B",
+          "texto": "Oculta os arquivos apenas na janela do editor."
+        },
+        {
+          "id": "C",
+          "texto": "Criptografa o conteúdo do repositório inteiro."
+        },
+        {
+          "id": "D",
+          "texto": "Protege a branch principal contra pushes."
+        }
+      ],
+      "respostaCorreta": "A",
+      "dicas": [
+        "Ele é lido pelo próprio Git, não pelo editor.",
+        "Padrões como target/ e .env entram ali.",
+        "Arquivos já commitados continuam no histórico."
+      ],
+      "explicacao": ".gitignore declara padrões que o Git ignora: eles não entram no staging nem em commits futuros. É a primeira linha de defesa para binários, build e arquivos locais — mas não remove do histórico o que já foi commitado.",
+      "erroComum": "Achar que o gitignore apaga do histórico arquivos que já foram versionados.",
+      "conceitos": [
+        ".gitignore",
+        "versionamento",
+        "artefatos de build"
+      ],
+      "trecho": "# .gitignore\ntarget/\n*.class\n.env\n.idea/",
+      "linguagem": "bash"
+    },
+    {
+      "codigo": "N3-M08-002",
+      "tipo": "MULTIPLA_ESCOLHA",
+      "dificuldade": 2,
+      "enunciado": "Uma chave de API foi commitada por engano. Qual é a ação correta?",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "Apagar o arquivo do diretório de trabalho e seguir em frente."
+        },
+        {
+          "id": "B",
+          "texto": "Remover o segredo do histórico e rotacionar a chave no provedor."
+        },
+        {
+          "id": "C",
+          "texto": "Adicionar o arquivo ao .gitignore; o histórico já fica protegido."
+        },
+        {
+          "id": "D",
+          "texto": "Fazer um commit novo por cima para sobrescrever o conteúdo."
+        }
+      ],
+      "respostaCorreta": "B",
+      "dicas": [
+        "O segredo vive no histórico, não só na árvore atual.",
+        "Quem já clonou tem cópia dele.",
+        "Depois de vazada, a chave deve ser considerada comprometida."
+      ],
+      "explicacao": "O histórico preserva tudo o que já foi commitado, e clones antigos mantêm a cópia: é preciso tirar o segredo do histórico (filter-repo ou BFG) e, acima de tudo, rotacionar a chave no provedor — a antiga passa a ser tratada como vazada. O .gitignore evita novo commit, mas não resolve o que já vazou.",
+      "erroComum": "Só adicionar ao .gitignore e achar que a chave deixou de estar exposta.",
+      "conceitos": [
+        "segredos",
+        "histórico do Git",
+        "rotação de credencial"
+      ],
+      "trecho": "git filter-repo --invert-paths --path .env\n# e no provedor: revogar a chave antiga e emitir outra",
+      "linguagem": "bash"
+    },
+    {
+      "codigo": "N3-M08-003",
+      "tipo": "VERDADEIRO_FALSO",
+      "dificuldade": 2,
+      "enunciado": "Um bom commit é atômico: reúne uma mudança lógica e completa, sem misturar refatoração e feature sem relação.",
+      "opcoes": [
+        {
+          "id": "V",
+          "texto": "Verdadeiro"
+        },
+        {
+          "id": "F",
+          "texto": "Falso"
+        }
+      ],
+      "respostaCorreta": "V",
+      "dicas": [
+        "Pense em reverter: um commit errado sai limpo.",
+        "Histórico legível é commit por mudança, não por dia.",
+        "Atomidade também facilita o review no pull request."
+      ],
+      "explicacao": "Commit atômico contém uma mudança coesa que faz sentido sozinha: compila, testa e pode ser revertido sem efeitos colaterais. Misturar temas distintos no mesmo commit impede reverter uma parte só e confunde quem revisa.",
+      "erroComum": "Juntar tudo o que mudou na semana em um único commit 'ajustes'.",
+      "conceitos": [
+        "commit atômico",
+        "histórico",
+        "revert"
+      ]
+    },
+    {
+      "codigo": "N3-M08-004",
+      "tipo": "MULTIPLA_ESCOLHA",
+      "dificuldade": 3,
+      "enunciado": "O que o git rebase faz com a sua branch?",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "Junta o histórico das branches sem alterar nenhum commit existente."
+        },
+        {
+          "id": "B",
+          "texto": "Apaga as branches remotas já integradas na principal."
+        },
+        {
+          "id": "C",
+          "texto": "Reaplica os seus commits sobre a base nova, reescrevendo o histórico."
+        },
+        {
+          "id": "D",
+          "texto": "Desfaz o último commit mantendo as mudanças no diretório de trabalho."
+        }
+      ],
+      "respostaCorreta": "C",
+      "dicas": [
+        "O nome fala em 'colocar de novo em cima'.",
+        "Os hashes dos commits mudam depois da operação.",
+        "git merge junta sem reescrever; rebase é outro mecanismo."
+      ],
+      "explicacao": "Rebase desfaz os commits da sua branch e os reaplica, um a um, sobre o topo da base atualizada — o histórico fica linear, mas os hashes mudam (por isso não se faz rebase em branch compartilhada). Merge, em contraste, preserva os commits como estão e cria um commit de junção.",
+      "erroComum": "Usar rebase todo dia sem saber que ele reescreve histórico.",
+      "conceitos": [
+        "rebase",
+        "merge",
+        "histórico"
+      ],
+      "trecho": "git fetch origin\ngit rebase origin/main   # seus commits sobem para o topo da main",
+      "linguagem": "bash"
+    },
+    {
+      "codigo": "N3-M08-005",
+      "tipo": "MULTIPLA_ESCOLHA",
+      "dificuldade": 3,
+      "enunciado": "Na prática, qual é o papel principal de um pull request?",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "Fazer backup automático do repositório na nuvem."
+        },
+        {
+          "id": "B",
+          "texto": "Substituir o arquivo .gitignore do projeto."
+        },
+        {
+          "id": "C",
+          "texto": "Compilar o projeto em execução contínua sempre que abrir."
+        },
+        {
+          "id": "D",
+          "texto": "Propor a mudança para revisão antes de integrar à branch principal."
+        }
+      ],
+      "respostaCorreta": "D",
+      "dicas": [
+        "O nome remete a pedir a integração ('puxar' o merge).",
+        "Ele reúne diff, comentários e verificações.",
+        "A revisão humana é o coração do fluxo."
+      ],
+      "explicacao": "O pull request abre a mudança para o time: mostra o diff, recebe comentários, roda verificações (CI) e só depois permite o merge na base. Backups são remotos, .gitignore é versionamento e CI é o que o PR costuma disparar — mas o papel central é proposta de integração revisada.",
+      "erroComum": "Tratar o PR como só um 'botão de merge', pulando a revisão.",
+      "conceitos": [
+        "pull request",
+        "code review",
+        "integração"
+      ],
+      "trecho": "feature/pagamento  ──PR──▶  main\n# diff + comentários + CI antes do merge",
+      "linguagem": "bash"
+    },
+    {
+      "codigo": "N3-M08-006",
+      "tipo": "VERDADEIRO_FALSO",
+      "dificuldade": 3,
+      "enunciado": "Depois de adicionar .env ao .gitignore, o segredo que já foi commitado fica protegido e não há mais nada a fazer.",
+      "opcoes": [
+        {
+          "id": "V",
+          "texto": "Verdadeiro"
+        },
+        {
+          "id": "F",
+          "texto": "Falso"
+        }
+      ],
+      "respostaCorreta": "F",
+      "dicas": [
+        "O gitignore age em commits futuros.",
+        "O histórico antigo continua acessível a quem clonou.",
+        "Credencial vazada deve ser trocada no provedor."
+      ],
+      "explicacao": "O .gitignore apenas impede novos rastreamentos: o conteúdo já commitado segue no histórico (e em clones existentes). É preciso remover do histórico e rotacionar a credencial — esperar que o ignore resolva o vazamento é ilusão.",
+      "erroComum": "Achar que .gitignore apaga arquivos do passado no Git.",
+      "conceitos": [
+        ".gitignore",
+        "histórico",
+        "vazamento de segredo"
+      ]
+    },
+    {
+      "codigo": "N3-M08-007",
+      "tipo": "MULTIPLA_ESCOLHA",
+      "dificuldade": 4,
+      "enunciado": "No princípio do 12-fator, como a configuração que muda por ambiente deve ser feita?",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "Guardar configuração e segredos fora do código, via variáveis de ambiente."
+        },
+        {
+          "id": "B",
+          "texto": "Compilar propriedades diferentes em um jar para cada ambiente."
+        },
+        {
+          "id": "C",
+          "texto": "Usar o mesmo arquivo .env versionado em todos os ambientes."
+        },
+        {
+          "id": "D",
+          "texto": "Decidir o ambiente com if (ambiente.equals(\"producao\")) dentro do código."
+        }
+      ],
+      "respostaCorreta": "A",
+      "dicas": [
+        "O mesmo artefato deve subir em qualquer ambiente.",
+        "A config muda; o build não.",
+        "Porta, URL de banco e segredo entram no ambiente, não no repositório."
+      ],
+      "explicacao": "O 12-fator separa configuração do código: o que varia entre ambientes (portas, credenciais, URLs) vive em variáveis de ambiente (ou arquivos locais não versionados), e o mesmo build é promovido entre ambientes. Compilar por ambiente, versionar .env ou ramificar no código viola essa separação.",
+      "erroComum": "Commitar application-producao.properties com senha dentro e achar que está organizado.",
+      "conceitos": [
+        "12-fator",
+        "configuração",
+        "variáveis de ambiente"
+      ],
+      "trecho": "# ambiente (não no repositório)\nexport DB_URL=jdbc:postgresql://prod/db\nexport API_KEY=...\n\n# o mesmo jar sobe em dev e prod",
+      "linguagem": "bash"
+    },
+    {
+      "codigo": "N3-M08-008",
+      "tipo": "MULTIPLA_ESCOLHA",
+      "dificuldade": 3,
+      "boss": true,
+      "enunciado": "No Maven, o que significa uma dependência com <scope>provided</scope>?",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "Dependência sempre incluída dentro do jar final do projeto."
+        },
+        {
+          "id": "B",
+          "texto": "Disponível em compilação e teste, mas não empacotada — o container a fornece."
+        },
+        {
+          "id": "C",
+          "texto": "Dependência usada só em runtime, fora da fase de compilação."
+        },
+        {
+          "id": "D",
+          "texto": "Dependência excluída até da compilação do projeto."
+        }
+      ],
+      "respostaCorreta": "B",
+      "conceitos": [
+        "Maven",
+        "scope provided",
+        "empacotamento"
+      ],
+      "dicas": [],
+      "explicacao": "provided indica que o ambiente (servidor de aplicação, container) já fornece aquela biblioteca: ela está no classpath de compilação e teste, mas não entra no jar — evitando conflito de versão com a do container. compile é empacotada, runtime fica de fora da compilação e test é só para teste.",
+      "erroComum": "Colocar tudo em compile e gerar jar gigante conflitando com bibliotecas do servidor.",
+      "trecho": "<dependency>\n  <groupId>jakarta.servlet</groupId>\n  <artifactId>jakarta.servlet-api</artifactId>\n  <scope>provided</scope>\n</dependency>",
+      "linguagem": "xml"
+    },
+    {
+      "codigo": "N3-M08-009",
+      "tipo": "VERDADEIRO_FALSO",
+      "dificuldade": 3,
+      "boss": true,
+      "enunciado": "Reescrever histórico com rebase em uma branch compartilhada confunde quem já clonou ou fez pull dela.",
+      "opcoes": [
+        {
+          "id": "V",
+          "texto": "Verdadeiro"
+        },
+        {
+          "id": "F",
+          "texto": "Falso"
+        }
+      ],
+      "respostaCorreta": "V",
+      "conceitos": [
+        "rebase",
+        "branch compartilhada",
+        "histórico"
+      ],
+      "dicas": [],
+      "explicacao": "Rebase gera novos commits (novos hashes) sobre a base; quem já baixou a branch antiga terá divergência e precisará de merge complexo ou force pull. Por isso a regra clássica: rebase apenas em branches locais e próprias; em compartilhadas, use merge.",
+      "erroComum": "Rebasar a main ou branch de colega e causar force push obrigatório para todos.",
+      "trecho": "# seguro: rebase da sua feature local\ngit rebase main\n# arriscado: rebase de branch que outros usam",
+      "linguagem": "bash"
+    },
+    {
+      "codigo": "N3-M08-010",
+      "tipo": "MULTIPLA_ESCOLHA",
+      "dificuldade": 4,
+      "boss": true,
+      "enunciado": "Onde deve viver o código de uma funcionalidade em andamento enquanto é desenvolvida?",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "Direto na main, commit a commit, sem revisão."
+        },
+        {
+          "id": "B",
+          "texto": "Somente em arquivo local do editor, nunca versionado."
+        },
+        {
+          "id": "C",
+          "texto": "Em uma branch por feature, integrada à base por pull request."
+        },
+        {
+          "id": "D",
+          "texto": "Em um arquivo .env dedicado à funcionalidade."
+        }
+      ],
+      "respostaCorreta": "C",
+      "conceitos": [
+        "branch",
+        "feature branch",
+        "pull request"
+      ],
+      "dicas": [],
+      "explicacao": "O fluxo comum é branch por feature (ex.: feature/pagamento): o trabalho avança isolado, é integrado via pull request com revisão e verificações, e só então chega à main. Desenvolver direto na main quebra a revisão; arquivo local nem sai da máquina; .env é para config, não para código.",
+      "erroComum": "Trabalhar em main 'para não dar trabalho' e deixar a base instável para o time.",
+      "trecho": "git checkout -b feature/pagamento\n# ... commits ...\ngit push -u origin feature/pagamento   # abre o PR",
+      "linguagem": "bash"
+    },
+    {
+      "codigo": "N3-M08-011",
+      "tipo": "MULTIPLA_ESCOLHA",
+      "dificuldade": 4,
+      "boss": true,
+      "enunciado": "O que mvn package faz por padrão em um projeto com testes?",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "Executa apenas a compilação, pulando testes e empacotamento."
+        },
+        {
+          "id": "B",
+          "texto": "Sobe o servidor embutido com a aplicação."
+        },
+        {
+          "id": "C",
+          "texto": "Publica o artefato direto no repositório remoto."
+        },
+        {
+          "id": "D",
+          "texto": "Gera o artefato (jar) e, por padrão, roda os testes antes."
+        }
+      ],
+      "respostaCorreta": "D",
+      "conceitos": [
+        "ciclo de vida do Maven",
+        "package",
+        "testes"
+      ],
+      "dicas": [],
+      "explicacao": "O ciclo do Maven executa as fases na ordem: package compila, roda os testes e monta o artefato (jar/war) no target/. Publicar é deploy; subir servidor não é papel do Maven; pular testes exige flag (-DskipTests) — o padrão inclui a suíte.",
+      "erroComum": "Usar -DskipTests por rotina e descobrir tarde que a suíte estava quebrada.",
+      "trecho": "mvn package\n# compile → test → package (target/app.jar)",
+      "linguagem": "bash"
+    },
+    {
+      "codigo": "N3-M08-012",
+      "tipo": "VERDADEIRO_FALSO",
+      "dificuldade": 5,
+      "boss": true,
+      "enunciado": "Cada ambiente deve ter seu próprio build do mesmo código, com os segredos embutidos no jar.",
+      "opcoes": [
+        {
+          "id": "V",
+          "texto": "Verdadeiro"
+        },
+        {
+          "id": "F",
+          "texto": "Falso"
+        }
+      ],
+      "respostaCorreta": "F",
+      "conceitos": [
+        "build único",
+        "12-fator",
+        "segredos"
+      ],
+      "dicas": [],
+      "explicacao": "O 12-fator manda que o build seja único e rolável: o mesmo artefato sobe em dev, staging e produção, e a configuração (inclusive segredos) entra pelo ambiente. Build por ambiente com segredo embutido transforma cada deploy em rebuild, espalha credencial no binário e impede promover exatamente o que foi testado.",
+      "erroComum": "Gerar jar-dev e jar-prod com propriedades diferentes, achando que é flexibilidade.",
+      "trecho": "# errado: mvn package -Pprod com segredo no jar\n# certo:  mesmo app.jar + DB_URL/SECRET do ambiente",
+      "linguagem": "bash"
+    }
+  ]
+}
