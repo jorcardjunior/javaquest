@@ -179,14 +179,14 @@
         "Ela não inicializa repositórios nem entidades.",
         "A requisição é simulada com MockMvc, sem porta de verdade."
       ],
-      "explicacao": "@WebMvcTest monta um contexto enxuto só com a camada web — @Controller/@RestController, filtros e conversores — e testa com MockMvc simulando requisições. Persistência e beans de serviço não sobem: dependências externas devem ser @MockBean, deixando o teste rápido.",
+      "explicacao": "@WebMvcTest monta um contexto enxuto só com a camada web — @Controller/@RestController, filtros e conversores — e testa com MockMvc simulando requisições. Persistência e beans de serviço não sobem: dependências externas devem ser @MockitoBean, deixando o teste rápido.",
       "erroComum": "Usar @WebMvcTest e falhar por repositório nulo, esquecendo que a camada de dados não carrega.",
       "conceitos": [
         "@WebMvcTest",
         "MockMvc",
         "fatia de contexto"
       ],
-      "trecho": "@WebMvcTest(PedidoController.class)\nclass PedidoControllerTest {\n    @MockBean\n    private PedidoService service;\n    @Autowired\n    private MockMvc mockMvc;\n}",
+      "trecho": "@WebMvcTest(PedidoController.class)\nclass PedidoControllerTest {\n    @MockitoBean\n    private PedidoService service;\n    @Autowired\n    private MockMvc mockMvc;\n}",
       "linguagem": "java"
     },
     {
@@ -226,7 +226,7 @@
       "opcoes": [
         {
           "id": "A",
-          "texto": "Que o método salvar foi chamado no dublê com aquele argumento."
+          "texto": "Que o banco gravou a linha em disco de verdade."
         },
         {
           "id": "B",
@@ -234,14 +234,14 @@
         },
         {
           "id": "C",
-          "texto": "Que o banco gravou a linha em disco de verdade."
+          "texto": "Que o método salvar foi chamado no dublê com aquele argumento."
         },
         {
           "id": "D",
           "texto": "Que a cobertura de linhas do projeto aumentou."
         }
       ],
-      "respostaCorreta": "A",
+      "respostaCorreta": "C",
       "dicas": [
         "A palavra 'verify' quer dizer conferir a chamada.",
         "Ela não fala de retorno nem de banco real.",
@@ -330,7 +330,7 @@
       "opcoes": [
         {
           "id": "A",
-          "texto": "Somente testes de ponta a ponta no navegador, clicando na funcionalidade."
+          "texto": "Testes unitários focados na regra, somados a testes de integração no caminho crítico."
         },
         {
           "id": "B",
@@ -338,14 +338,14 @@
         },
         {
           "id": "C",
-          "texto": "Testes unitários focados na regra, somados a testes de integração no caminho crítico."
+          "texto": "Somente testes de ponta a ponta no navegador, clicando na funcionalidade."
         },
         {
           "id": "D",
           "texto": "Testes de carga, que medem o tempo de resposta da regra."
         }
       ],
-      "respostaCorreta": "C",
+      "respostaCorreta": "A",
       "conceitos": [
         "o que testar",
         "unitário + integração",
@@ -362,35 +362,35 @@
       "tipo": "MULTIPLA_ESCOLHA",
       "dificuldade": 4,
       "boss": true,
-      "enunciado": "O que você garante ao escrever verify(salvar).salvar(pedido)?",
+      "enunciado": "O teste falha em verify(salvar).salvar(pedido), embora o serviço tenha salvo um pedido correto: o service copiou o DTO para uma nova instância antes de persistir. O que corrigir?",
       "opcoes": [
         {
           "id": "A",
-          "texto": "Que o método gravou a linha no banco de dados real."
+          "texto": "Trocar para verify(salvar).salvar(any()) e não conferir mais nada além da chamada."
         },
         {
           "id": "B",
-          "texto": "Que o dublê foi instanciado corretamente pelo contexto do teste."
+          "texto": "Remover o verify: teste de unidade não deve conferir colaborações."
         },
         {
           "id": "C",
-          "texto": "Que o teste cobriu 100% das linhas do método."
+          "texto": "Aumentar o tempo do teste até o Mockito capturar a referência certa."
         },
         {
           "id": "D",
-          "texto": "Que o método foi invocado com aqueles argumentos, independentemente do que ele retornou."
+          "texto": "Usar argThat ou ArgumentCaptor para comparar o estado do objeto salvo, já que a referência mudou."
         }
       ],
       "respostaCorreta": "D",
       "conceitos": [
-        "verify",
-        "argumentos",
-        "colaboração"
+        "matchers",
+        "referência x estado",
+        "verify"
       ],
       "dicas": [],
-      "explicacao": "verify confirma a ocorrência da chamada com os argumentos indicados (ou matchers), sem opinar sobre retorno, banco real nem cobertura. É a asserção de interação: o sistema sob teste precisou chamar o colaborador daquela forma.",
-      "erroComum": "Esperar do verify a prova de que o dado foi persistido — isso exigiria outro teste, com repositório real.",
-      "trecho": "service.cancelar(42);\n\nverify(repository).save(argThat(p -> p.getId() == 42\n        && p.getStatus() == Status.CANCELADO));",
+      "explicacao": "verify com objeto literal compara referências (equals padrão), e a instância persistida é outra — por isso falha mesmo com dados corretos. argThat/ArgumentCaptor inspeciona o estado dos campos do argumento recebido; any() só confirma a chamada, o que enfraquece o teste, e tempo não muda a comparação de identidade.",
+      "erroComum": "Trocar por any() logo de cara, perdendo a asserção de estado e deixando o teste verde sem conferir nada.",
+      "trecho": "verify(repositorio).salvar(argThat(p ->\n        p.getCliente().equals(\"Ana\") && p.getTotal() == 90));\n// referência nova, estado igual → o matcher confere o estado",
       "linguagem": "java"
     },
     {
@@ -398,7 +398,7 @@
       "tipo": "VERDADEIRO_FALSO",
       "dificuldade": 5,
       "boss": true,
-      "enunciado": "@WebMvcTest carrega a persistência e faz rollback automático a cada teste, igual a @DataJpaTest.",
+      "enunciado": "Um teste com @WebMvcTest chama endpoint cujo controller usa PedidoRepository sem nenhum mock; o Spring fornece o repositório automaticamente com banco em memória.",
       "opcoes": [
         {
           "id": "V",
@@ -412,13 +412,13 @@
       "respostaCorreta": "F",
       "conceitos": [
         "@WebMvcTest",
-        "@DataJpaTest",
-        "escopo de contexto"
+        "escopo de contexto",
+        "@MockitoBean"
       ],
       "dicas": [],
-      "explicacao": "@WebMvcTest monta só a camada web: não há repositório nem transação JPA para dar rollback — por isso suas dependências de dados viram @MockBean. O rollback automático em transação é característica de @DataJpaTest (e testes @Transactional), não da fatia web.",
-      "erroComum": "Assumir que todo slice do Spring tem banco em memória e rollback por padrão.",
-      "trecho": "@WebMvcTest(PedidoController.class)  // sem JPA: use @MockBean no service\n@DataJpaTest                       // com JPA: rollback automático",
+      "explicacao": "@WebMvcTest carrega só a camada web: JPA, repositórios e serviços não estão no contexto, então a dependência não existe e o teste falha por bean ausente. A correção é declarar @MockitoBean na dependência (ou testar a persistência em @DataJpaTest) — o slice nunca ganha banco em memória sozinho.",
+      "erroComum": "Assumir que todo slice do Spring monta a aplicação inteira com H2 por baixo.",
+      "trecho": "@WebMvcTest(PedidoController.class)\nclass PedidoControllerTest {\n    @MockitoBean                 // sem isto: NoSuchBeanDefinitionException\n    private PedidoService service;\n}",
       "linguagem": "java"
     }
   ]

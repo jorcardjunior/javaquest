@@ -138,7 +138,7 @@
       "dicas": [
         "Profile é configuração, e configuração no Spring Boot é propriedade.",
         "Existe uma propriedade com o nome exato do profile no meio.",
-        "spring.profiles.active é a chave que o Boot lê na subida."
+        "Existe uma propriedade única que o Boot lê na subida para escolher o profile."
       ],
       "explicacao": "O profile ativo é definido pela propriedade spring.profiles.active=dev, na linha de comando (--spring.profiles.active=dev), nas variáveis de ambiente ou em application.properties. O arquivo application-dev.properties só é carregado depois que o profile está ativo; renomear o arquivo sozinho não ativa profile nenhum.",
       "erroComum": "Achar que o simples fato de existir um arquivo application-dev.properties já ativa o profile.",
@@ -208,7 +208,7 @@
       "dicas": [
         "O starter web já inclui o que é preciso para subir a aplicação.",
         "java -jar app.jar costuma ser suficiente para servir as requisições.",
-        "O servidor vem dentro do próprio pacote da aplicação."
+        "O starter web traz o que é preciso para servir as requisições."
       ],
       "explicacao": "O Spring Boot embute o servidor de aplicação: com spring-boot-starter-web o Tomcat (ou Jetty/Undertow) vai dentro do jar e a aplicação sobre com java -jar. Servidor externo só é necessário se você optar por gerar um war e fazer deploy em um contêiner próprio.",
       "erroComum": "Seguir o hábito de Servlet antigo e procurar um Tomcat instalado para colocar o war dentro.",
@@ -398,7 +398,7 @@
       "tipo": "VERDADEIRO_FALSO",
       "dificuldade": 5,
       "boss": true,
-      "enunciado": "Propriedades passadas na linha de comando (--app.saudacao=Oi) sobrescrevem as definidas em application.properties.",
+      "enunciado": "Segundo a precedência do Spring Boot, argumentos de linha de comando têm prioridade sobre variáveis de ambiente, que por sua vez têm prioridade sobre application.properties.",
       "opcoes": [
         {
           "id": "V",
@@ -412,13 +412,13 @@
       "respostaCorreta": "V",
       "conceitos": [
         "configuração externa",
-        "prioridade de propriedades",
+        "precedência",
         "command line args"
       ],
       "dicas": [],
-      "explicacao": "O Spring Boot ordena as fontes de configuração por prioridade: argumentos de linha de comando ficam acima de application.properties (e de variáveis de ambiente, dependendo da ordem oficial), então o valor passado em --app.saudacao=Oi prevalece sobre o arquivo. É assim que se sobrescreve configuração sem rebuild.",
-      "erroComum": "Achar que application.properties sempre vence, por ser o arquivo do projeto.",
-      "trecho": "# application.properties\napp.saudacao=\"Olá\"\n\n# execução\njava -jar app.jar --app.saudacao=Oi   # vence: \"Oi\"",
+      "explicacao": "A ordem oficial de fontes externas coloca argumentos de linha de comando acima de variáveis de ambiente (SPRING_APPLICATION_JSON, props da JVM e demais fontes ficam nessa faixa), e application.properties vem abaixo delas. Por isso --app.saudacao=Oi vence tanto o arquivo quanto a variável DB_URL_EXPORTADA — conflito de configuração se resolve conhecendo essa cadeia, não sorteando.",
+      "erroComum": "Achar que application.properties, por ser o arquivo do projeto, sempre vence.",
+      "trecho": "# precedência (maior para menor):\n# 1. --app.saudacao=Oi        (linha de comando)\n# 2. export APP_SAUDAÇÃO=...  (variável de ambiente)\n# 3. app.saudacao=Olá         (application.properties)",
       "linguagem": "properties"
     }
   ]

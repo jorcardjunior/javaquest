@@ -208,7 +208,7 @@
       "dicas": [
         "Todo índice ocupa espaço em disco e memória.",
         "Colunas muito gravadas ficam mais lentas com índice demais.",
-        "Índice ajuda leitura e atrapalha escrita."
+        "Todo índice é mantido a cada gravação — pense em INSERT/UPDATE."
       ],
       "explicacao": "Índice acelera buscas e ordenações em certos padrões, mas ocupa espaço, é mantido a cada INSERT/UPDATE/DELETE e nem toda consulta consegue usá-lo (funções na coluna, LIKE sem prefixo...). Indexar tudo degrada escritas e desperdiça armazenamento — indexa-se por evidência de consulta lenta.",
       "erroComum": "Criar índice em toda coluna 'por segurança' e notar o banco ficando mais lento para gravar.",

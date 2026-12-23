@@ -281,35 +281,35 @@
       "tipo": "MULTIPLA_ESCOLHA",
       "dificuldade": 5,
       "boss": true,
-      "enunciado": "O PR adiciona a função processarTudo() com 120 linhas que lê, valida, calcula e grava. Qual comentário de review é o mais útil?",
+      "enunciado": "A refatoração quebrou o método gigante em métodos pequenos e mudou a assinatura pública do PedidoService, usada por outro time. O que negociar no review?",
       "opcoes": [
         {
           "id": "A",
-          "texto": "Pedir para renomear para processarTudoV2 mantendo as 120 linhas."
+          "texto": "Exigir que todos os times migrem no mesmo PR, sem versão intermediária."
         },
         {
           "id": "B",
-          "texto": "Sugerir comentários numerados explicando cada bloco das 120 linhas."
+          "texto": "Esconder as assinaturas novas para ninguém perceber a mudança."
         },
         {
           "id": "C",
-          "texto": "Pedir para quebrar em funções pequenas, cada uma com um nome de intenção."
+          "texto": "Manter as assinaturas antigas como delegação, comunicando a mudança para os consumidores."
         },
         {
           "id": "D",
-          "texto": "Pedir para mover as 120 linhas para uma classe util estática."
+          "texto": "Voltar ao método único de 120 linhas até que todos migrarem."
         }
       ],
       "respostaCorreta": "C",
       "conceitos": [
-        "funções pequenas",
+        "contrato público",
         "refatoração",
-        "code smell"
+        "compatibilidade"
       ],
       "dicas": [],
-      "explicacao": "Funções pequenas e nomeadas por intenção tornam o fluxo legível, revisável e testável — cada etapa (ler, validar, calcular, gravar) vira um passo nomeado. Renomear não reduz a complexidade, comentar cobre o sintoma e uma classe util gigante só desloca o problema.",
-      "erroComum": "Aceitar o PR comentando a função inteira em vez de exigir a quebra.",
-      "trecho": "// no review:\n// 120 linhas em processarTudo() -> extrair\n// lerDados() / validar() / calcular() / gravar()",
+      "explicacao": "Refatoração não pode quebrar consumidores: manter as assinaturas antigas como delegação para as novas preserva o contrato enquanto a mudança é comunicada e migrada em outro PR. Exigir migração simultânea acopla os times, esconder gera dívida e reverter abandona a melhoria — o review negocia compatibilidade, não escolhe entre limpeza e ruptura.",
+      "erroComum": "Tratar assinatura pública como detalhe interno, quebrando quem já chama o service.",
+      "trecho": "@Deprecated\npublic Pedido criar(PedidoDTO dto) {   // contrato antigo: delega\n    return criador.criar(dto);          // impl nova, migrada aos poucos\n}",
       "linguagem": "java"
     },
     {
@@ -317,7 +317,7 @@
       "tipo": "VERDADEIRO_FALSO",
       "dificuldade": 5,
       "boss": true,
-      "enunciado": "No review, manter System.out.println temporários no PR é aceitável, desde que o autor troque por log em um próximo commit.",
+      "enunciado": "Para depurar em produção, basta trocar os println por log.info com a mensagem completa, mesmo quando ela contém dados pessoais como CPF.",
       "opcoes": [
         {
           "id": "V",
@@ -330,14 +330,14 @@
       ],
       "respostaCorreta": "F",
       "conceitos": [
+        "dado sensível",
         "logging",
-        "println",
-        "prática de review"
+        "LGPD"
       ],
       "dicas": [],
-      "explicacao": "println não tem nível, contexto nem destino configurável e não deve chegar na base nem como 'temporário' — o próximo commit raramente chega. O correto é trocar pelo logger (ex.: log.info com traceId) antes de mesclar; o review existe justamente para barrar isso na porta.",
-      "erroComum": "Aprovar debug provisório com prazo, confiando na memória do time.",
-      "trecho": "// no PR:\nSystem.out.println(\"pedido: \" + pedido);   // revisor: use log.info\n// log.info(\"Pedido {} criado\", pedido.getId());",
+      "explicacao": "Trocar println por logger é o passo certo, mas a mensagem completa com CPF viola privacidade e políticas de dados: log é retido, indexado e visto por muitas pessoas. O revisor exige mascarar o dado sensível (somente últimos dígitos ou identificador interno), usar o nível apropriado e manter o traceId — debug não é licença para vazar dado pessoal.",
+      "erroComum": "Achar que log interno é ambiente privado e registrar dado pessoal sem restrição.",
+      "trecho": "// errado: log.info(\"CPF {} criado\", cpf);\n// certo: log.info(\"Cadastro criado trace={} cpf=***.***.***-{}\", traceId, ultimos2);",
       "linguagem": "java"
     }
   ]

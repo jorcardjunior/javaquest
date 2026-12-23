@@ -208,7 +208,7 @@
       "dicas": [
         "Onde a validação acontece: no recebimento ou depois do insert?",
         "Com @Valid no parâmetro, o Spring dispara a validação antes de chamar sua lógica.",
-        "Erro de validação vira resposta 400, nada é persistido."
+        "Com @Valid no parâmetro, o Spring avalia os campos antes de entrar no método."
       ],
       "explicacao": "Com @Valid (ou @Validated) no parâmetro anotado com @RequestBody, o Spring executa a Bean Validation antes de entrar no corpo do método: se falhar, devolve 400 com os erros de campo e nada chega ao banco. A validação não espera a persistência — ela protege a porta de entrada.",
       "erroComum": "Esquecer o @Valid e achar que as anotações @NotBlank agem sozinhas no DTO.",
@@ -328,35 +328,35 @@
       "tipo": "MULTIPLA_ESCOLHA",
       "dificuldade": 4,
       "boss": true,
-      "enunciado": "GET /buscas?termo=cafe&page=1 chega no controller. Como o método lê o valor de termo?",
+      "enunciado": "GET /buscas?termo=cafe&page=abc chega num controller cujo parâmetro page é int. O que acontece com a requisição?",
       "opcoes": [
         {
           "id": "A",
-          "texto": "@PathVariable String termo, pois termo é um parâmetro da chamada."
+          "texto": "404 Not Found, pois a página pedida não existe."
         },
         {
           "id": "B",
-          "texto": "@RequestBody String termo, pois GET também pode trazer corpo."
+          "texto": "200 OK com page = 0, pois a conversão usa o valor padrão."
         },
         {
           "id": "C",
-          "texto": "@RequestParam(\"termo\") String termo, pois termo está na query string."
+          "texto": "400 Bad Request: a conversão do parâmetro falhou e o Spring responde erro de argumento."
         },
         {
           "id": "D",
-          "texto": "@RequestHeader String termo, pois a busca viaja no cabeçalho."
+          "texto": "500 Internal Server Error, pois a exceção de conversão é interna ao servidor."
         }
       ],
       "respostaCorreta": "C",
       "conceitos": [
-        "@RequestParam",
-        "query string",
-        "bind de parâmetros"
+        "conversão de tipos",
+        "MethodArgumentTypeMismatch",
+        "400"
       ],
       "dicas": [],
-      "explicacao": "Depois do ponto de interrogação são pares chave=valor de query string, lidos com @RequestParam (o nome do atributo casa com a chave; o valor padrão da anotação é o próprio nome). @PathVariable pegaria trechos do caminho, @RequestBody lê corpo (inexistente aqui) e @RequestHeader lê cabeçalhos.",
-      "erroComum": "Escrever @PathVariable e receber null/erro, esquecendo que termo não faz parte do caminho.",
-      "trecho": "GET /buscas?termo=cafe&page=1 HTTP/1.1\n\n@GetMapping(\"/buscas\")\npublic Page buscar(@RequestParam String termo, @RequestParam(defaultValue = \"0\") int page)",
+      "explicacao": "page=abc não converte para int: o Spring lança MethodArgumentTypeMismatchException e o tratamento padrão devolve 400 Bad Request, apontando o parâmetro com problema. defaultValue só cobre a ausência do parâmetro, não valor inválido; 404 e 500 não se aplicam a falha de conversão de entrada.",
+      "erroComum": "Achar que parâmetro inválido vira 500, ou que o default cobre qualquer valor.",
+      "trecho": "GET /buscas?termo=cafe&page=abc\n\n@GetMapping(\"/buscas\")\nPage buscar(@RequestParam String termo,\n            @RequestParam int page)   // page=abc → 400",
       "linguagem": "http"
     },
     {
@@ -400,7 +400,7 @@
       "tipo": "VERDADEIRO_FALSO",
       "dificuldade": 5,
       "boss": true,
-      "enunciado": "Um DTO precisa ser uma entidade JPA (@Entity) para o Jackson convertê-lo em JSON.",
+      "enunciado": "Anotar @Valid no parâmetro de query @RequestParam ativa a validação das constraint annotations ali declaradas.",
       "opcoes": [
         {
           "id": "V",
@@ -413,14 +413,14 @@
       ],
       "respostaCorreta": "F",
       "conceitos": [
-        "DTO",
-        "serialização",
-        "JPA x Jackson"
+        "Bean Validation",
+        "@Validated",
+        "validação de parâmetros"
       ],
       "dicas": [],
-      "explicacao": "O Jackson serializa qualquer classe com getters (ou records) sem nenhuma anotação JPA: @Entity é assinatura de persistência e não tem relação com a conversão em JSON. Justamente por isso o DTO é uma classe simples — contrato de API sem dependência do banco.",
-      "erroComum": "Copiar anotações da entidade para o DTO por hábito, achando que são obrigatórias no JSON.",
-      "trecho": "public record PedidoDTO(String cliente, List<String> itens) { }\n// sem @Entity, sem @Table: o Jackson serializa normalmente",
+      "explicacao": "@Valid funciona em parâmetros anotados com @RequestBody (e @ModelAttribute) — o corpo é validado antes do método. Parâmetros de URL/query exigem validação de método, ativada por @Validated na classe do controller, com as constraints no próprio parâmetro; sem essa anotação na classe, @Valid em @RequestParam não dispara nada.",
+      "erroComum": "Copiar @Valid para todos os parâmetros achando que ele é universal.",
+      "trecho": "@Validated                     // na CLASSE do controller\n@RestController\nclass BuscaController {\n    @GetMapping(\"/buscas\")\n    Page buscar(@RequestParam @Positive int page) { ... }\n}",
       "linguagem": "java"
     }
   ]

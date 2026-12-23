@@ -55,7 +55,7 @@
         },
         {
           "id": "B",
-          "texto": "404 Not Found, pois o recurso pedido não existe."
+          "texto": "500 Internal Server Error, pois o banco não devolveu linha."
         },
         {
           "id": "C",
@@ -63,10 +63,10 @@
         },
         {
           "id": "D",
-          "texto": "500 Internal Server Error, pois o banco não devolveu linha."
+          "texto": "404 Not Found, pois o recurso pedido não existe."
         }
       ],
-      "respostaCorreta": "B",
+      "respostaCorreta": "D",
       "dicas": [
         "O id chegou bem formado; o que falta é o registro.",
         "409 é para colisão de estado, não para ausência.",
@@ -164,7 +164,7 @@
         },
         {
           "id": "B",
-          "texto": "400 Bad Request, pois algo na requisição falhou."
+          "texto": "500 Internal Server Error, pois a falha é do processamento interno."
         },
         {
           "id": "C",
@@ -172,10 +172,10 @@
         },
         {
           "id": "D",
-          "texto": "500 Internal Server Error, pois a falha é do processamento interno."
+          "texto": "400 Bad Request, pois algo na requisição falhou."
         }
       ],
-      "respostaCorreta": "D",
+      "respostaCorreta": "B",
       "dicas": [
         "Ninguém tratou: o erro sobe até o topo do servidor.",
         "Exceção não prevista é falha interna, não problema do pedido.",
@@ -210,7 +210,7 @@
       "dicas": [
         "Quem recebe a resposta é o cliente, não o time de infra.",
         "SQL revela estrutura do banco; pilha revela a aplicação.",
-        "Existe um identificador que liga resposta e log sem expor nada."
+        "O time de infra é quem precisa da pilha — o cliente recebe o quê?"
       ],
       "explicacao": "A resposta para o cliente deve ser segura e acionável: mensagem clara e um traceId para o time correlacionar com o log interno, onde a pilha e o SQL ficam. Vazar esses dados expõe o funcionamento interno e viola boas práticas de segurança de APIs.",
       "erroComum": "Confundir 'logar bem' com 'devolver tudo no corpo da resposta'.",
@@ -400,7 +400,7 @@
       "tipo": "VERDADEIRO_FALSO",
       "dificuldade": 5,
       "boss": true,
-      "enunciado": "Como 500 é erro do servidor, devolver a pilha completa na resposta é aceitável: a culpa não é do cliente, então não há risco.",
+      "enunciado": "Quando existem handlers para uma exceção específica e para Exception genérico, o Spring pode escolher o genérico primeiro, dependendo da ordem dos métodos no advice.",
       "opcoes": [
         {
           "id": "V",
@@ -413,15 +413,15 @@
       ],
       "respostaCorreta": "F",
       "conceitos": [
-        "500",
-        "vazamento de informação",
-        "segurança"
+        "resolução de handler",
+        "@ExceptionHandler",
+        "especificidade"
       ],
       "dicas": [],
-      "explicacao": "Independente de quem causou, a resposta passa pela rede e pode ser lida por qualquer pessoa: a pilha revela estrutura interna, caminhos, versões e até consultas, informação valiosa para atacar a aplicação. Em 500 o correto é logar a pilha no servidor e devolver ProblemDetail com traceId.",
-      "erroComum": "Usar a origem do erro (servidor x cliente) como critério para decidir o que vazar na resposta.",
-      "trecho": "HTTP/1.1 500 Internal Server Error\n// NUNCA: {\"erro\":\"java.lang.NullPointerException at ...\"}\n// SIM:   {\"detail\":\"Erro inesperado. Referência: trace-9f3a.\"}",
-      "linguagem": "http"
+      "explicacao": "O Spring seleciona o handler mais específico para o tipo da exceção (ex.: EntidadeNaoEncontrada vence Exception), independentemente da ordem em que os métodos aparecem no @ControllerAdvice. A ordem só desempata tratadores igualmente específicos — nunca faz o genérico roubar a exceção específica.",
+      "erroComum": "Reordenar métodos no advice achando que a posição controla a precedência.",
+      "trecho": "@RestControllerAdvice\nclass ErrosApi {\n    @ExceptionHandler(EntidadeNaoEncontrada.class)  // vence sempre\n    ResponseEntity<ProblemDetail> naoEncontrada(...) { ... }\n    @ExceptionHandler(Exception.class)             // só o que sobrar\n    ResponseEntity<ProblemDetail> generica(...) { ... }\n}",
+      "linguagem": "java"
     }
   ]
 }

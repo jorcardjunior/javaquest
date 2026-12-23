@@ -177,7 +177,7 @@
       "dicas": [
         "O problema é o número de consultas, não a lentidão de cada uma.",
         "A correção junta as tabelas no SELECT inicial.",
-        "@EntityGraph e 'left join fetch' fazem o mesmo papel."
+        "A correção junta as duas tabelas no SELECT inicial — existe uma forma de dizer isso ao repositório."
       ],
       "explicacao": "O N+1 nasce do carregamento sob demanda dentro do laço: uma consulta para a lista e mais uma por item. @EntityGraph ou um fetch join no JPQL trazem entidade e relacionamento em um único SELECT, eliminando as N consultas extras sem abandonar o JPA.",
       "erroComum": "Mudar tudo para EAGER, o que apenas troca o N+1 por consultas gigantes em outros pontos.",

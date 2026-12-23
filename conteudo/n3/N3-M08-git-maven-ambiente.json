@@ -270,7 +270,7 @@
         },
         {
           "id": "B",
-          "texto": "Disponível em compilação e teste, mas não empacotada — o container a fornece."
+          "texto": "Dependência excluída até da compilação do projeto."
         },
         {
           "id": "C",
@@ -278,10 +278,10 @@
         },
         {
           "id": "D",
-          "texto": "Dependência excluída até da compilação do projeto."
+          "texto": "Disponível em compilação e teste, mas não empacotada — o container a fornece."
         }
       ],
-      "respostaCorreta": "B",
+      "respostaCorreta": "D",
       "conceitos": [
         "Maven",
         "scope provided",
@@ -326,35 +326,35 @@
       "tipo": "MULTIPLA_ESCOLHA",
       "dificuldade": 4,
       "boss": true,
-      "enunciado": "Onde deve viver o código de uma funcionalidade em andamento enquanto é desenvolvida?",
+      "enunciado": "Produção está quebrada e a branch main é protegida (exige PR e CI verde, ~10 min). Qual é a conduta correta?",
       "opcoes": [
         {
           "id": "A",
-          "texto": "Direto na main, commit a commit, sem revisão."
+          "texto": "Fazer push direto na main, pois emergência dispensa as regras do time."
         },
         {
           "id": "B",
-          "texto": "Somente em arquivo local do editor, nunca versionado."
+          "texto": "Esperar o próximo release planejado, pois produção aguarda a janela."
         },
         {
           "id": "C",
-          "texto": "Em uma branch por feature, integrada à base por pull request."
+          "texto": "Criar branch hotfix com commit único e PR revisado com prioridade, dentro da proteção."
         },
         {
           "id": "D",
-          "texto": "Em um arquivo .env dedicado à funcionalidade."
+          "texto": "Desativar temporariamente a proteção da branch para todo o time liberar o push."
         }
       ],
       "respostaCorreta": "C",
       "conceitos": [
-        "branch",
-        "feature branch",
-        "pull request"
+        "branch protegida",
+        "hotfix",
+        "fluxo de revisão"
       ],
       "dicas": [],
-      "explicacao": "O fluxo comum é branch por feature (ex.: feature/pagamento): o trabalho avança isolado, é integrado via pull request com revisão e verificações, e só então chega à main. Desenvolver direto na main quebra a revisão; arquivo local nem sai da máquina; .env é para config, não para código.",
-      "erroComum": "Trabalhar em main 'para não dar trabalho' e deixar a base instável para o time.",
-      "trecho": "git checkout -b feature/pagamento\n# ... commits ...\ngit push -u origin feature/pagamento   # abre o PR",
+      "explicacao": "A proteção existe justamente para emergências: branch hotfix, commit atômico, PR com prioridade e revisão rápida mantém histórico, CI e rastreabilidade mesmo sob pressão. Push direto quebra a regra, esperar piora a produção e desativar a proteção para todos tira a salvaguarda de todo o time.",
+      "erroComum": "Achar que urgência autoriza bypass da proteção da branch.",
+      "trecho": "git checkout -b hotfix/pagamento-500\n# commit único, PR com prioridade, CI verde, merge\n# (main segue protegida)",
       "linguagem": "bash"
     },
     {
@@ -370,7 +370,7 @@
         },
         {
           "id": "B",
-          "texto": "Sobe o servidor embutido com a aplicação."
+          "texto": "Gera o artefato (jar) e, por padrão, roda os testes antes."
         },
         {
           "id": "C",
@@ -378,10 +378,10 @@
         },
         {
           "id": "D",
-          "texto": "Gera o artefato (jar) e, por padrão, roda os testes antes."
+          "texto": "Sobe o servidor embutido com a aplicação."
         }
       ],
-      "respostaCorreta": "D",
+      "respostaCorreta": "B",
       "conceitos": [
         "ciclo de vida do Maven",
         "package",

@@ -224,7 +224,7 @@
       "opcoes": [
         {
           "id": "A",
-          "texto": "Reduzir o problema ao menor caso que ainda reproduz a falha."
+          "texto": "Reescrever o módulo inteiro com outro framework."
         },
         {
           "id": "B",
@@ -232,14 +232,14 @@
         },
         {
           "id": "C",
-          "texto": "Reescrever o módulo inteiro com outro framework."
+          "texto": "Reduzir o problema ao menor caso que ainda reproduz a falha."
         },
         {
           "id": "D",
           "texto": "Aumentar o tamanho do arquivo de log para caber tudo."
         }
       ],
-      "respostaCorreta": "A",
+      "respostaCorreta": "C",
       "dicas": [
         "Isolar quer dizer cercar, diminuir o alcance.",
         "Remover o que não influencia até sobrar o essencial.",
@@ -266,7 +266,7 @@
         },
         {
           "id": "B",
-          "texto": "No primeiro frame que cita o seu código: ali está o ponto exato da falha."
+          "texto": "Somente no nome da exceção, sem examinar os frames."
         },
         {
           "id": "C",
@@ -274,10 +274,10 @@
         },
         {
           "id": "D",
-          "texto": "Somente no nome da exceção, sem examinar os frames."
+          "texto": "No primeiro frame que cita o seu código: ali está o ponto exato da falha."
         }
       ],
-      "respostaCorreta": "B",
+      "respostaCorreta": "D",
       "conceitos": [
         "frames",
         "ponto da falha",
@@ -294,7 +294,7 @@
       "tipo": "VERDADEIRO_FALSO",
       "dificuldade": 3,
       "boss": true,
-      "enunciado": "Quando uma exceção apresenta \"Caused by: ...\", a causa listada é a exceção original que deu origem à exceção capturada acima dela.",
+      "enunciado": "Capturar uma exceção e relançar new IllegalStateException(\"erro ao processar\", e) preserva a causa original na stack trace.",
       "opcoes": [
         {
           "id": "V",
@@ -307,14 +307,14 @@
       ],
       "respostaCorreta": "V",
       "conceitos": [
-        "Caused by",
-        "causa raiz",
-        "encadeamento"
+        "causa encadeada",
+        "relançar exceção",
+        "constructor cause"
       ],
       "dicas": [],
-      "explicacao": "A JVM encadeia exceções: a de cima é a que foi capturada ou relançada (muitas vezes reformulada pelo framework), e o Caused by preserva a exceção que disparou tudo. Ler até o fim do Caused by é chegar ao problema original.",
-      "erroComum": "Tratar a exceção de cima como a causa e corrigir o sintoma.",
-      "trecho": "jakarta.servlet.ServletException: handler falhou\nCaused by: java.lang.IllegalStateException: pedido ja cancelado\n    at com.exemplo.PedidoService.cancelar(PedidoService.java:57)",
+      "explicacao": "Passar a exceção original como causa no construtor (segundo argumento) faz a JVM registrá-la na cadeia Caused by, mantendo o rastro completo mesmo com mensagem genérica na exceção de cima. Se a causa fosse descartada, o diagnóstico se perderia na mensagem reformulada.",
+      "erroComum": "Relançar new IllegalStateException(\"erro\") sem passar a causa, apagando o rastro.",
+      "trecho": "try {\n    repository.save(pedido);\n} catch (DataAccessException e) {\n    throw new IllegalStateException(\"erro ao processar\", e);  // causa preservada\n}",
       "linguagem": "java"
     },
     {
@@ -326,7 +326,7 @@
       "opcoes": [
         {
           "id": "A",
-          "texto": "ERROR, pois toda mensagem registrada deve chamar atenção."
+          "texto": "INFO, pois confirma uma operação concluída em nível normal."
         },
         {
           "id": "B",
@@ -334,14 +334,14 @@
         },
         {
           "id": "C",
-          "texto": "INFO, pois confirma uma operação concluída em nível normal."
+          "texto": "ERROR, pois toda mensagem registrada deve chamar atenção."
         },
         {
           "id": "D",
           "texto": "TRACE, pois é um detalhe mínimo que ninguém deve ler."
         }
       ],
-      "respostaCorreta": "C",
+      "respostaCorreta": "A",
       "conceitos": [
         "nível INFO",
         "log operacional",
@@ -366,7 +366,7 @@
         },
         {
           "id": "B",
-          "texto": "A JVM ficou sem memória para alocar novos objetos."
+          "texto": "Um valor null foi usado sem verificação antes do uso."
         },
         {
           "id": "C",
@@ -374,10 +374,10 @@
         },
         {
           "id": "D",
-          "texto": "Um valor null foi usado sem verificação antes do uso."
+          "texto": "A JVM ficou sem memória para alocar novos objetos."
         }
       ],
-      "respostaCorreta": "D",
+      "respostaCorreta": "B",
       "conceitos": [
         "NullPointerException",
         "leitura de mensagem",
@@ -394,7 +394,7 @@
       "tipo": "VERDADEIRO_FALSO",
       "dificuldade": 5,
       "boss": true,
-      "enunciado": "System.out.println espalhado pelo código é a forma profissional de depurar em produção.",
+      "enunciado": "Para investigar uma falha intermitente em produção, basta ativar DEBUG no logger da aplicação inteira; nível, contexto e traceId não são necessários.",
       "opcoes": [
         {
           "id": "V",
@@ -407,15 +407,15 @@
       ],
       "respostaCorreta": "F",
       "conceitos": [
-        "logging",
-        "produção",
-        "println x logger"
+        "níveis de log",
+        "traceId",
+        "investigação em produção"
       ],
       "dicas": [],
-      "explicacao": "println não tem nível, formato, destino configurável nem rotação: em produção você precisa de um logger com níveis (INFO/WARN/ERROR), contexto (traceId), timestamp e controle por ambiente. println sai para o stdout sem filtro e é aceitável no máximo em exercício de aprendizado.",
-      "erroComum": "Espalhar println para 'ver se funciona' e deixar no código que sobe para produção.",
-      "trecho": "// ruim:  System.out.println(\"pedido: \" + pedido);\n// certo: log.info(\"Pedido {} criado\", pedido.getId());",
-      "linguagem": "java"
+      "explicacao": "Ativar DEBUG globalmente satura o log, degrada o desempenho e pode expor dados sem contexto. A investigação profissional usa o nível certo no escopo afetado, contexto (traceId correlacionando a requisição) e campos estruturados — nível sozinho, na aplicação inteira, produz ruído e não responde quem, quando e em qual chamada a falha ocorreu.",
+      "erroComum": "Ligar DEBUG em tudo durante incidente e depois não achar o evento no meio do volume.",
+      "trecho": "DEBUG c.e.api - processando pedido 42 (trace=9f3a)   # escopo + contexto\n// x  aplicar DEBUG global sem traceId",
+      "linguagem": "bash"
     }
   ]
 }

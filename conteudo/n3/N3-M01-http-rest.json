@@ -31,7 +31,7 @@
       "dicas": [
         "Pense em qual verbo descreve a operação de substituição total.",
         "POST cria; PATCH altera parte; DELETE remove.",
-        "O verbo que envia o recurso inteiro para a URL do recurso é PUT."
+        "É o verbo aplicado à URL do próprio recurso, com o estado completo no corpo."
       ],
       "explicacao": "PUT substitui o recurso inteiro pelo corpo enviado: a mesma requisição repetida deixa o servidor no mesmo estado, por isso PUT é idempotente. POST cria um recurso novo (geralmente sob a coleção) e PATCH aplica uma alteração parcial.",
       "erroComum": "Achar que POST serve para atualizar, porque 'envia dados para o servidor'.",
@@ -101,7 +101,7 @@
       "dicas": [
         "Idempotência fala do efeito no servidor, não do número de chamadas.",
         "GET lê sem mudar nada; PUT grava sempre o mesmo estado.",
-        "Repetir essas duas requisições não acumula efeito nenhum."
+        "Compare o estado final depois de 1 e de 2 chamadas de GET e de PUT."
       ],
       "explicacao": "Uma requisição é idempotente quando repeti-la produz o mesmo efeito no servidor que executá-la uma única vez. GET não altera estado e PUT grava o mesmo conteúdo de novo, então ambas são idempotentes; POST não é, porque cada chamada cria um recurso novo.",
       "erroComum": "Confundir idempotente com 'responde rápido' ou com 'responde 200'.",
@@ -208,7 +208,7 @@
       "dicas": [
         "Um dos dois envia só o que mudou.",
         "PUT espera o recurso completo no corpo.",
-        "PATCH aplica uma alteração parcial, sem reenviar o objeto inteiro."
+        "Um dos dois exige o estado completo no corpo; o outro não."
       ],
       "explicacao": "PUT substitui o recurso inteiro: o corpo deve conter o estado completo final. PATCH aplica uma alteração parcial, mudando apenas os campos enviados — por isso os dois não têm o mesmo significado e podem até ter idempotência diferente conforme a implementação.",
       "erroComum": "Tratar PATCH como 'PUT pequeno' e mandar o objeto inteiro em toda atualização parcial.",
@@ -396,7 +396,7 @@
       "tipo": "VERDADEIRO_FALSO",
       "dificuldade": 5,
       "boss": true,
-      "enunciado": "O status 304 Not Modified indica que o recurso não mudou desde a versão que o cliente já tem em cache.",
+      "enunciado": "Uma API pode tornar POST idempotente exigindo uma chave de idempotência: requisições repetidas com a mesma chave devolvem o resultado original sem criar outro recurso.",
       "opcoes": [
         {
           "id": "V",
@@ -409,14 +409,14 @@
       ],
       "respostaCorreta": "V",
       "conceitos": [
-        "304 Not Modified",
-        "cache HTTP",
-        "ETag"
+        "idempotência",
+        "chave de idempotência",
+        "retry seguro"
       ],
       "dicas": [],
-      "explicacao": "No fluxo de cache, o cliente envia validators como If-None-Match (ETag); se o recurso está igual, o servidor responde 304 Not Modified sem corpo, e o cliente usa o que já tem guardado. É uma falha 3xx de revalidação bem-sucedida, não um erro.",
-      "erroComum": "Tratar 304 como erro de cache 'quebrado' ou como redirecionamento que muda a URL.",
-      "trecho": "GET /pedidos/42 HTTP/1.1\nIf-None-Match: \"v7\"\n\nHTTP/1.1 304 Not Modified\nETag: \"v7\"",
+      "explicacao": "É o padrão de Idempotency-Key: o cliente envia uma chave única e o servidor guarda a resposta da primeira execução; repetições com a mesma chave retornam o mesmo resultado sem inserir de novo. Assim um retry após timeout não duplica o pedido — é a síntese entre POST e a garantia de idempotência que o GET/PUT têm sozinhos.",
+      "erroComum": "Achar que POST nunca pode ser idempotente, sem conhecer a chave de idempotência.",
+      "trecho": "POST /pedidos HTTP/1.1\nIdempotency-Key: 5f0a9c...\n\nHTTP/1.1 201 Created   // 1ª vez\nHTTP/1.1 200 OK        // retry com a mesma chave: mesmo resultado, sem novo pedido",
       "linguagem": "http"
     }
   ]
