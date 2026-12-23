@@ -1,0 +1,430 @@
+{
+  "modulo": "N3-M09",
+  "nivel": 3,
+  "titulo": "Clean Code",
+  "descricao": "Nomes, funções pequenas, comentários, DRY/KISS/YAGNI, code smells e refatoração.",
+  "exercicios": [
+    {
+      "codigo": "N3-M09-001",
+      "tipo": "SAIDA_DO_CODIGO",
+      "dificuldade": 1,
+      "enunciado": "Qual é a saída do programa?",
+      "codigoFonte": "public class Main {\n    static boolean temEstoque(int quantidade) {\n        return quantidade > 0;\n    }\n    public static void main(String[] args) {\n        boolean disponivel = temEstoque(3) && !temEstoque(0);\n        System.out.println(disponivel);\n    }\n}",
+      "saidaEsperada": "true",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "false"
+        },
+        {
+          "id": "B",
+          "texto": "true"
+        },
+        {
+          "id": "C",
+          "texto": "1"
+        },
+        {
+          "id": "D",
+          "texto": "0"
+        }
+      ],
+      "respostaCorreta": "B",
+      "dicas": [
+        "A função devolve um booleano, e o println imprime esse booleano.",
+        "! inverte o resultado da segunda chamada.",
+        "temEstoque(3) é true; !temEstoque(0) também é true."
+      ],
+      "explicacao": "temEstoque(3) retorna true e temEstoque(0) retorna false, cujo complemento é true; true && true resulta em true, e é esse valor que o println imprime. Ler código com nomes de intenção como temEstoque torna o rastreamento direto.",
+      "erroComum": "Imprimir o número da quantidade (3) em vez do booleano calculado.",
+      "conceitos": [
+        "nomenclatura",
+        "boolean",
+        "curto-circuito"
+      ]
+    },
+    {
+      "codigo": "N3-M09-002",
+      "tipo": "LACUNA",
+      "dificuldade": 2,
+      "enunciado": "Complete a chamada para que o programa imprima a letra inicial de \"ana\" seguida de ponto.",
+      "codigoFonte": "public class Main {\n    static String inicial(String nome) {\n        return nome.substring(0, 1).toUpperCase();\n    }\n    public static void main(String[] args) {\n        String s = ___(\"ana\");\n        System.out.println(s + \".\");\n    }\n}",
+      "saidaEsperada": "A.",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "inicial"
+        },
+        {
+          "id": "B",
+          "texto": "nome"
+        },
+        {
+          "id": "C",
+          "texto": "substring"
+        },
+        {
+          "id": "D",
+          "texto": "toUpperCase"
+        }
+      ],
+      "respostaCorreta": "A",
+      "dicas": [
+        "A lacuna está antes dos parênteses: é o nome do que será chamado.",
+        "O método que devolve a inicial já existe na classe.",
+        "Chame a função cujo nome descreve a intenção."
+      ],
+      "explicacao": "inicial(\"ana\") devolve \"A\" (substring da primeira letra, maiúscula), e a saída fica \"A.\". nome é a variável do parâmetro e não é chamável assim; substring e uppercase não são invocáveis como função livre com a String — as três alternativas erradas não compilam.",
+      "erroComum": "Escrever o nome do parâmetro (nome) achando que ele é a função.",
+      "conceitos": [
+        "extração de método",
+        "nomenclatura",
+        "chamada de função"
+      ]
+    },
+    {
+      "codigo": "N3-M09-003",
+      "tipo": "ACHE_O_BUG",
+      "dificuldade": 2,
+      "enunciado": "O programa deveria imprimir a soma das notas (21), mas lança ArrayIndexOutOfBoundsException. Qual linha contém o defeito que causa a falha?",
+      "codigoFonte": "public class Main {\n    public static void main(String[] args) {\n        int[] notas = {7, 8, 6};\n        int soma = 0;\n        for (int i = 0; i <= notas.length; i++) {\n            soma += notas[i];\n        }\n        System.out.println(soma);\n    }\n}",
+      "codigoCorrigido": "public class Main {\n    public static void main(String[] args) {\n        int[] notas = {7, 8, 6};\n        int soma = 0;\n        for (int i = 0; i < notas.length; i++) {\n            soma += notas[i];\n        }\n        System.out.println(soma);\n    }\n}",
+      "linhaDoBug": 5,
+      "saidaEsperada": "21",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "Linha 3"
+        },
+        {
+          "id": "B",
+          "texto": "Linha 4"
+        },
+        {
+          "id": "C",
+          "texto": "Linha 6"
+        },
+        {
+          "id": "D",
+          "texto": "Linha 5"
+        }
+      ],
+      "respostaCorreta": "D",
+      "dicas": [
+        "O laço precisa percorrer exatamente as posições válidas do array.",
+        "A exceção estoura ao acessar um índice que não existe.",
+        "Compare o limite da condição com o tamanho real do array."
+      ],
+      "explicacao": "A condição i <= notas.length permite i igual a 3, índice inexistente em um array de tamanho 3, causando a exceção. Trocar para i < notas.length percorre apenas 0, 1 e 2, e a soma 7+8+6 = 21 é impressa. As demais linhas, isoladas, não impedem a soma.",
+      "erroComum": "Achar que o problema é a inicialização da soma, quando ela está correta.",
+      "conceitos": [
+        "caso de borda",
+        "limite do laço",
+        "índice de array"
+      ]
+    },
+    {
+      "codigo": "N3-M09-004",
+      "tipo": "ORDENAR_LINHAS",
+      "dificuldade": 3,
+      "enunciado": "Ordene as linhas para que o programa imprima o maior valor do array {3, 5, 2}.",
+      "codigoFonte": "public class Main {\n    public static void main(String[] args) {\n//__LINHAS__\n    }\n}",
+      "linhas": [
+        "        System.out.println(maior);",
+        "        for (int n : nums) { if (n > maior) maior = n; }",
+        "        int maior = nums[0];",
+        "        int[] nums = {3, 5, 2};"
+      ],
+      "ordemCorreta": [
+        3,
+        2,
+        1,
+        0
+      ],
+      "saidaEsperada": "5",
+      "dicas": [
+        "Declare o dado antes de usá-lo.",
+        "Guarde o valor inicial antes de comparar na varredura.",
+        "Imprima apenas depois de percorrer todos os elementos."
+      ],
+      "explicacao": "A ordem é: criar o array, guardar o primeiro valor em maior, varrer comparando cada elemento e só então imprimir — qualquer inversão entre essas etapas quebra compilação ou sai com o valor errado (imprimir antes da varredura mostraria 3, não 5).",
+      "erroComum": "Imprimir antes do laço, achando que maior já está pronto com o resultado final.",
+      "conceitos": [
+        "ordem de execução",
+        "dependência entre linhas",
+        "refatoração"
+      ]
+    },
+    {
+      "codigo": "N3-M09-005",
+      "tipo": "MULTIPLA_ESCOLHA",
+      "dificuldade": 3,
+      "enunciado": "O mesmo cálculo de frete está copiado em três métodos diferentes. Que refatoração aplica o princípio DRY?",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "Comentar em cada cópia que o código é igual aos outros."
+        },
+        {
+          "id": "B",
+          "texto": "Duplicar o método de novo em uma quarta classe para manter a simetria."
+        },
+        {
+          "id": "C",
+          "texto": "Extrair um único método calcularFrete e chamá-lo nos três lugares."
+        },
+        {
+          "id": "D",
+          "texto": "Converter as três cópias em strings e montar o resultado em tempo de execução."
+        }
+      ],
+      "respostaCorreta": "C",
+      "dicas": [
+        "DRY significa Don't Repeat Yourself.",
+        "A regra é ter uma única fonte da verdade.",
+        "Extrair um método elimina a cópia e concentra a correção."
+      ],
+      "explicacao": "DRY pede que cada conhecimento tenha uma única representação no código: extrair calcularFrete deixa a regra em um só lugar, corrigido uma vez e aproveitado pelos três chamadores. Comentar ou duplicar mantém a repetição; transformar em string troca código por dados frágeis.",
+      "erroComum": "Achar que comentar a duplicação já resolve, mantendo as três cópias.",
+      "conceitos": [
+        "DRY",
+        "extração de método",
+        "duplicação"
+      ]
+    },
+    {
+      "codigo": "N3-M09-006",
+      "tipo": "MULTIPLA_ESCOLHA",
+      "dificuldade": 3,
+      "enunciado": "Qual princípio diz que você não deve construir funcionalidade até ela ser necessária?",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "DRY, porque código novo não pode repetir nomes das outras partes."
+        },
+        {
+          "id": "B",
+          "texto": "KISS, porque manter tudo simples é sempre a primeira escolha."
+        },
+        {
+          "id": "C",
+          "texto": "SOLID, porque cada classe deve ter uma única responsabilidade."
+        },
+        {
+          "id": "D",
+          "texto": "YAGNI, porque You Aren't Gonna Need It: só construa quando precisar."
+        }
+      ],
+      "respostaCorreta": "D",
+      "dicas": [
+        "O nome do princípio é uma frase em inglês sobre o futuro.",
+        "Ele combate cache, fila e plugin pedidos 'por via das dúvidas'.",
+        "As siglas das outras três falam de repetição, simplicidade e design."
+      ],
+      "explicacao": "YAGNI (You Aren't Gonna Need It) orienta a não implementar nada com base em necessidade futura especulativa: cache, fila e plugins para uma função que lê uma lista são construção prematura. DRY trata de duplicação, KISS de simplicidade e SOLID do design de classes — nenhum fala de adiar o que não foi pedido.",
+      "erroComum": "Confundir YAGNI com KISS e justificar tudo pelo 'simples demais'.",
+      "conceitos": [
+        "YAGNI",
+        "simplicidade",
+        "escopo"
+      ]
+    },
+    {
+      "codigo": "N3-M09-007",
+      "tipo": "VERDADEIRO_FALSO",
+      "dificuldade": 4,
+      "enunciado": "Comentário que só repete o que o código já diz (// incrementa i) deve ser removido: um bom nome se explica.",
+      "opcoes": [
+        {
+          "id": "V",
+          "texto": "Verdadeiro"
+        },
+        {
+          "id": "F",
+          "texto": "Falso"
+        }
+      ],
+      "respostaCorreta": "V",
+      "dicas": [
+        "O comentário não acrescenta informação nova.",
+        "O nome da variável e da operação já descrevem a ação.",
+        "Comentário bom explica o porquê, não o quê."
+      ],
+      "explicacao": "Comentário que repete o código é ruído: envelhece junto e atrapalha a leitura. Quando o código está bem nomeado, o quê já está claro; comentário deve explicar intenção ou restrição não óbvia (o porquê), e o resto se elimina.",
+      "erroComum": "Comentar cada linha por hábito, achando que documentação é sinônimo de quantidade.",
+      "conceitos": [
+        "comentários",
+        "nomenclatura",
+        "código autoexplicativo"
+      ]
+    },
+    {
+      "codigo": "N3-M09-008",
+      "tipo": "SAIDA_DO_CODIGO",
+      "dificuldade": 3,
+      "boss": true,
+      "enunciado": "Qual é a saída do programa?",
+      "codigoFonte": "public class Main {\n    static int areaRetangulo(int largura, int altura) {\n        return largura * altura;\n    }\n    public static void main(String[] args) {\n        int a = areaRetangulo(4, 5);\n        int b = areaRetangulo(a, 2);\n        System.out.println(b);\n    }\n}",
+      "saidaEsperada": "40",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "40"
+        },
+        {
+          "id": "B",
+          "texto": "20"
+        },
+        {
+          "id": "C",
+          "texto": "80"
+        },
+        {
+          "id": "D",
+          "texto": "10"
+        }
+      ],
+      "respostaCorreta": "A",
+      "conceitos": [
+        "extração de método",
+        "reutilização",
+        "rastreamento"
+      ],
+      "dicas": [],
+      "explicacao": "areaRetangulo(4, 5) devolve 20, guardado em a; depois areaRetangulo(20, 2) devolve 40, que é o valor impresso. O comportamento é o mesmo de calcular tudo inline — extrair método organiza sem mudar o resultado.",
+      "erroComum": "Imprimir a primeira área (20) em vez da segunda chamada."
+    },
+    {
+      "codigo": "N3-M09-009",
+      "tipo": "LACUNA",
+      "dificuldade": 3,
+      "boss": true,
+      "enunciado": "Complete o predicado para que o programa imprima false (não é possível vender com estoque zero).",
+      "codigoFonte": "public class Main {\n    static boolean podeVender(int estoque) {\n        return ___;\n    }\n    public static void main(String[] args) {\n        System.out.println(podeVender(0) && podeVender(3));\n    }\n}",
+      "saidaEsperada": "false",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "estoque >= 0"
+        },
+        {
+          "id": "B",
+          "texto": "estoque > 0"
+        },
+        {
+          "id": "C",
+          "texto": "estoque"
+        },
+        {
+          "id": "D",
+          "texto": "estoque > 0 ? 1 : 0"
+        }
+      ],
+      "respostaCorreta": "B",
+      "conceitos": [
+        "predicado",
+        "boolean",
+        "condição de venda"
+      ],
+      "dicas": [],
+      "explicacao": "podeVender(0) precisa ser false para o && resultar em false: a condição é estoque > 0. Com >= 0 as duas chamadas seriam true e a saída seria true; estoque puro e o ternário devolvem int, o que não compila em método boolean.",
+      "erroComum": "Usar >= 0, esquecendo que zero não permite vender."
+    },
+    {
+      "codigo": "N3-M09-010",
+      "tipo": "MULTIPLA_ESCOLHA",
+      "dificuldade": 4,
+      "boss": true,
+      "enunciado": "A função processar2() tem 80 linhas e faz leitura, cálculo e gravação. Qual é a melhor refatoração?",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "Renomear para processar3 e manter o corpo exatamente igual."
+        },
+        {
+          "id": "B",
+          "texto": "Adicionar comentários numerando cada bloco das 80 linhas."
+        },
+        {
+          "id": "C",
+          "texto": "Quebrar em funções pequenas, cada uma com um nome de intenção."
+        },
+        {
+          "id": "D",
+          "texto": "Mover as 80 linhas para uma classe util estática gigante."
+        }
+      ],
+      "respostaCorreta": "C",
+      "conceitos": [
+        "funções pequenas",
+        "responsabilidade única",
+        "refatoração"
+      ],
+      "dicas": [],
+      "explicacao": "Funções pequenas com nomes de intenção tornam o fluxo legível, testável e revisável: leitura, cálculo e gravação viram passos nomeados. Renomear não muda a complexidade, comentar 80 linhas cobre o sintoma, e uma classe util gigante só move o problema.",
+      "erroComum": "Achar que o problema é o nome da função, não o tamanho e as múltiplas responsabilidades."
+    },
+    {
+      "codigo": "N3-M09-011",
+      "tipo": "MULTIPLA_ESCOLHA",
+      "dificuldade": 4,
+      "boss": true,
+      "enunciado": "O número 0.02 aparece em cinco cálculos de juros sem explicação. O que fazer?",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "Deixar como está: literais numéricos são mais rápidos de ler."
+        },
+        {
+          "id": "B",
+          "texto": "Comentar cada aparição com a mesma explicação repetida."
+        },
+        {
+          "id": "C",
+          "texto": "Guardar em um arquivo .txt e ler o número em tempo de execução."
+        },
+        {
+          "id": "D",
+          "texto": "Extrair uma constante com nome de intenção, como TAXA_JUROS."
+        }
+      ],
+      "respostaCorreta": "D",
+      "conceitos": [
+        "magic number",
+        "constante nomeada",
+        "intenção"
+      ],
+      "dicas": [],
+      "explicacao": "Extrair TAXA_JUROS = 0.02 substitui o magic number por um nome que comunica o propósito em todos os usos, e a mudança do valor passa a ter um único ponto. Deixar espalhado, comentar repetido ou inventar arquivo externo não resolve a falta de significado.",
+      "erroComum": "Achar que número literal é sempre mais direto que uma constante nomeada.",
+      "trecho": "static final double TAXA_JUROS = 0.02;\n\n// antes: double juros = saldo * 0.02;\n// depois: double juros = saldo * TAXA_JUROS;",
+      "linguagem": "java"
+    },
+    {
+      "codigo": "N3-M09-012",
+      "tipo": "VERDADEIRO_FALSO",
+      "dificuldade": 5,
+      "boss": true,
+      "enunciado": "Refatorar significa alterar o comportamento do programa para corrigir um bug de performance.",
+      "opcoes": [
+        {
+          "id": "V",
+          "texto": "Verdadeiro"
+        },
+        {
+          "id": "F",
+          "texto": "Falso"
+        }
+      ],
+      "respostaCorreta": "F",
+      "conceitos": [
+        "refatoração",
+        "comportamento",
+        "manutenção"
+      ],
+      "dicas": [],
+      "explicacao": "Refatoração é mudar a estrutura interna preservando o comportamento observável: mesmo resultado, código mais limpo. Corrigir bug ou melhorar performance manda no que o programa faz — é outra atividade, e confundir as duas transforma cada limpeza em risco de regressão.",
+      "erroComum": "Achar que mexer no código é refatoração, mesmo quando a saída do programa muda."
+    }
+  ]
+}
