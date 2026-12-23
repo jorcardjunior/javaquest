@@ -290,3 +290,33 @@
   nenhuma pendência afeta gabarito, validador ou cobertura. 14 linhas de MENOR de texto
   (explicações, erroComums, distratores, enunciado do boss) + 3 dicas extras com
   `linhaDoBug` encontradas por varredura automática foram corrigidas.
+
+- 2026-12-23 — F9 — Auditoria do doc 06 §4 executada com subagente sem contexto
+  (`docs/auditorias/N3.md`, nota 7.0/10): 0 CRÍTICO, 28 IMPORTANTE e 34 MENOR.
+  Corrigidos **todos** os 28 IMPORTANTES: (a) N3-GERAL — sequência de gabarito idêntica
+  em 5 arquivos (M05/M06/M07/M08/M10 `A B V C D F A B V C D F`) resolvida por troca de
+  pares de exercícios MULT, preservando as contagens por letra (≤45%) e o balanço V/F —
+  hoje as 11 sequências do nível são distintas; (b) 9 3ªs dicas que entregavam o
+  gabarito (M01-001/003/006, M02-004/006, M03-006, M04-005, M05-006, M06-006) reescritas
+  como critério decisivo sem concluir; (c) 12 boss com conteúdo 2–4 níveis abaixo do
+  rótulo reescritos mantendo os slots [3,3,4,4,5] e o balanço V/F por módulo (lista
+  completa na seção "Correções pós-auditoria" da auditoria); (d) `@MockBean` →
+  `@MockitoBean` em M07-005 — `@MockBean` foi removido no Spring Boot 4.0 e o projeto
+  roda em Boot 4.2; varredura confirmou zero ocorrências em `conteudo/n3/`; (e) M09-001
+  a M09-004, que eram lógica de N1 dentro do módulo de Clean Code, reescritos como
+  executáveis de N3 ligados ao tópico (extração de método com nome de intenção,
+  efeito colateral em estado estático, cadeia bruto→desconto→líquido); (f) M09-008 com
+  enunciado idêntico ao M09-001 deduplicado.
+- 2026-12-23 — F9 — Mistura do N3 seguiu o doc 03 §3 por exceção: N3-M09 (Java puro)
+  reg1 SAIDA · 1 LACUNA · 1 ACHE · 1 ORDENAR · 2 MULT · 1 VF (escada [1,2,2,3,3,3,4])
+  e boss 1 SAIDA · 1 LACUNA · 1 ACHE · 2 MULT; os 10 módulos framework ficaram com
+  reg 5 MULT + 2 VF e boss 3 MULT + 2 VF. Dificuldades dos exercícios reescritos na
+  correção pós-auditoria foram mantidas — a escada do nível não mudou (d1 7,7% ·
+  d2 15,4% · d3 41,5% · d4 26,2% · d5 9,2%, todas ±10 p.p.).
+- 2026-12-23 — F9 — MENORs estruturais da auditoria N3 (d5 de M04-012/M05-012/M08-012
+  com conteúdo de d3, d4 de M02-010/011/M04-010/M10-010 com conteúdo de d1/d2, ordem
+  de dicas invertida em M01-005/M10-002/003, pares quase idênticos restantes
+  M08-002/006, M01-002/008, M02-002/009, M05-001/003, 409 duplicado M01-011/M06-008,
+  frame "OLHE AQUI" do M10-008, distratores "óbvios" pontuais) ficam como pendência
+  opcional registrada em `docs/auditorias/N3.md`: o doc 06 §4 só exige CRÍTICO e
+  IMPORTANTE e nenhuma pendência afeta gabarito, validador, escada ou cobertura.
