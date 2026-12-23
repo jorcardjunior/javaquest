@@ -1,0 +1,421 @@
+{
+  "modulo": "N3-M10",
+  "nivel": 3,
+  "titulo": "Depuração e leitura de erros",
+  "descricao": "Stack trace, logs, causa raiz e o ciclo reproduzir → isolar → corrigir.",
+  "exercicios": [
+    {
+      "codigo": "N3-M10-001",
+      "tipo": "MULTIPLA_ESCOLHA",
+      "dificuldade": 1,
+      "enunciado": "O que é uma stack trace?",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "Uma lista dos métodos empilhados até o ponto da falha."
+        },
+        {
+          "id": "B",
+          "texto": "Um relatório de desempenho da aplicação em execução."
+        },
+        {
+          "id": "C",
+          "texto": "O código-fonte completo da classe que lançou a exceção."
+        },
+        {
+          "id": "D",
+          "texto": "A lista de dependências do projeto no momento do erro."
+        }
+      ],
+      "respostaCorreta": "A",
+      "dicas": [
+        "O nome vem de 'pilha' (stack) de chamadas.",
+        "Ela mostra por quais métodos o programa passou até o erro.",
+        "É o caminho inverso: do erro de volta até o início."
+      ],
+      "explicacao": "A stack trace é a pilha de chamadas ativas no momento da exceção: quais métodos chamaram quais até chegar ao ponto da falha. Ela não traz desempenho, nem o fonte inteiro, nem dependências — é o roteiro das chamadas para localizar onde o erro aconteceu.",
+      "erroComum": "Ler só o nome da exceção e ignorar os frames, que dizem onde ela ocorreu.",
+      "conceitos": [
+        "stack trace",
+        "exceção",
+        "diagnóstico"
+      ],
+      "trecho": "java.lang.NullPointerException: Cannot invoke \"String.length()\" because \"nome\" is null\n    at com.exemplo.PedidoService.validar(PedidoService.java:42)\n    at com.exemplo.PedidoController.criar(PedidoController.java:18)",
+      "linguagem": "java"
+    },
+    {
+      "codigo": "N3-M10-002",
+      "tipo": "MULTIPLA_ESCOLHA",
+      "dificuldade": 2,
+      "enunciado": "O que a primeira linha de uma stack trace informa?",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "O nome do método main de onde a aplicação partiu."
+        },
+        {
+          "id": "B",
+          "texto": "O tipo da exceção e a mensagem (ex.: NullPointerException: ...)."
+        },
+        {
+          "id": "C",
+          "texto": "A quantidade total de linhas do arquivo onde houve o erro."
+        },
+        {
+          "id": "D",
+          "texto": "A versão exata da JVM em execução no servidor."
+        }
+      ],
+      "respostaCorreta": "B",
+      "dicas": [
+        "Ela começa com o nome da classe da exceção.",
+        "Depois dos dois-pontos vem a mensagem descrevendo o caso.",
+        "Os frames vêm nas linhas seguintes, embaixo."
+      ],
+      "explicacao": "A primeira linha traz o fully qualified name da exceção e a mensagem (por exemplo, NullPointerException: Cannot invoke \"length\" porque \"nome\" é nulo) — o que falhou e por quê, resumido. O restante da saída são os frames das chamadas.",
+      "erroComum": "Olhar só a mensagem e pular a causa descrita nos frames seguintes.",
+      "conceitos": [
+        "exceção",
+        "mensagem de erro",
+        "stack trace"
+      ],
+      "trecho": "java.lang.IllegalStateException: pedido em estado invalido\n    at com.exemplo.PedidoService.cancelar(PedidoService.java:57)",
+      "linguagem": "java"
+    },
+    {
+      "codigo": "N3-M10-003",
+      "tipo": "VERDADEIRO_FALSO",
+      "dificuldade": 2,
+      "enunciado": "A primeira linha da stack trace identifica o tipo da exceção e a mensagem, seguida dos frames a partir do ponto em que ela foi lançada.",
+      "opcoes": [
+        {
+          "id": "V",
+          "texto": "Verdadeiro"
+        },
+        {
+          "id": "F",
+          "texto": "Falso"
+        }
+      ],
+      "respostaCorreta": "V",
+      "dicas": [
+        "A ordem é: exceção primeiro, chamadas depois.",
+        "O frame mais alto da lista é o ponto de lançamento.",
+        "Os frames abaixo são quem chamou, até o main."
+      ],
+      "explicacao": "A convenção da JVM é apresentar na primeira linha a exceção com sua mensagem e, em seguida, os frames da pilha começando pelo método onde a exceção foi criada, descendo até quem chamou. Essa estrutura permite rastrear a origem lendo de cima para baixo.",
+      "erroComum": "Achar que a primeira linha é o log do servidor ou informação do container.",
+      "conceitos": [
+        "stack trace",
+        "frames",
+        "ponto de lançamento"
+      ]
+    },
+    {
+      "codigo": "N3-M10-004",
+      "tipo": "MULTIPLA_ESCOLHA",
+      "dificuldade": 3,
+      "enunciado": "O que significa a parte \"Caused by: ...\" em uma stack trace?",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "O log completo da aplicação desde a subida do servidor."
+        },
+        {
+          "id": "B",
+          "texto": "O nome do servidor onde a falha aconteceu."
+        },
+        {
+          "id": "C",
+          "texto": "A exceção original que deu origem à exceção atual (a causa raiz)."
+        },
+        {
+          "id": "D",
+          "texto": "O arquivo de configuração que estava sendo lido no erro."
+        }
+      ],
+      "respostaCorreta": "C",
+      "dicas": [
+        "A frase em inglês quer dizer 'causado por'.",
+        "Frameworks capturam exceções e relançam outra por cima.",
+        "A causa raiz é a que costuma ter a mensagem útil."
+      ],
+      "explicacao": "Quando uma exceção envolve outra, a JVM preserva a original em \"Caused by\": é a causa raiz, o problema de verdade, enquanto a exceção de cima só conta onde ele foi capturado ou reformulado. Depurar bem é descer até o último Caused by.",
+      "erroComum": "Ler só a exceção de cima (a reformulada pelo framework) e tratar sintoma, não causa.",
+      "conceitos": [
+        "Caused by",
+        "causa raiz",
+        "encadeamento de exceções"
+      ],
+      "trecho": "org.springframework.web.util.NestedServletException: ...\nCaused by: java.lang.NullPointerException: \"total\" is null\n    at com.exemplo.PedidoService.calcular(PedidoService.java:42)",
+      "linguagem": "java"
+    },
+    {
+      "codigo": "N3-M10-005",
+      "tipo": "MULTIPLA_ESCOLHA",
+      "dificuldade": 3,
+      "enunciado": "Chegou um relato de bug do usuário. Qual é o primeiro passo correto?",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "Corrigir de imediato o ponto do código que parece estranho."
+        },
+        {
+          "id": "B",
+          "texto": "Refatorar o módulo inteiro antes de qualquer investigação."
+        },
+        {
+          "id": "C",
+          "texto": "Subir um hotfix e esperar o próximo relato para ver se resolveu."
+        },
+        {
+          "id": "D",
+          "texto": "Reproduzir o problema com os dados do relato, anotando os passos."
+        }
+      ],
+      "respostaCorreta": "D",
+      "dicas": [
+        "Sem reprodução, não há como confirmar nem validar a correção.",
+        "O relato traz entrada, ação e resultado esperado.",
+        "Só depois de reproduzir é que se isola e corrige."
+      ],
+      "explicacao": "Reproduzir com os dados (ou equivalentes) transforma um relato vago em um caso concreto e repetível: é a base para isolar a causa, corrigir e provar com teste de regressão que a falha sumiu. Corrigir no escuro, refatorar antes de investigar ou soltar hotfix sem confirmação são apostas.",
+      "erroComum": "Mudar código pelo relato sem conseguir rodar o problema, sem poder validar a solução.",
+      "conceitos": [
+        "reprodução",
+        "depuração",
+        "teste de regressão"
+      ]
+    },
+    {
+      "codigo": "N3-M10-006",
+      "tipo": "VERDADEIRO_FALSO",
+      "dificuldade": 3,
+      "enunciado": "Log de nível ERROR deve ser usado para mensagens informativas de rotina, assim o arquivo de log nunca fica vazio.",
+      "opcoes": [
+        {
+          "id": "V",
+          "texto": "Verdadeiro"
+        },
+        {
+          "id": "F",
+          "texto": "Falso"
+        }
+      ],
+      "respostaCorreta": "F",
+      "dicas": [
+        "ERROR sinaliza falha; operação bem-sucedida não é falha.",
+        "Existe um nível próprio para confirmação de rotina.",
+        "Nível errado satura o log e esconde os erros reais."
+      ],
+      "explicacao": "ERROR marca falhas que exigem atenção; operações concluídas em ordem usam INFO, detalhes de desenvolvimento DEBUG e situações suspeitas WARN. Usar ERROR para rotina polui o log, cega o monitoramento (alertas disparam à toa) e esconde os erros verdadeiros no ruído.",
+      "erroComum": "Escrever tudo em ERROR 'para garantir que apareça no log'.",
+      "conceitos": [
+        "níveis de log",
+        "INFO x ERROR",
+        "monitoramento"
+      ]
+    },
+    {
+      "codigo": "N3-M10-007",
+      "tipo": "MULTIPLA_ESCOLHA",
+      "dificuldade": 4,
+      "enunciado": "Depois de reproduzir o bug, o que significa isolar o problema?",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "Reduzir o problema ao menor caso que ainda reproduz a falha."
+        },
+        {
+          "id": "B",
+          "texto": "Trocar o banco de dados por um mais rápido."
+        },
+        {
+          "id": "C",
+          "texto": "Reescrever o módulo inteiro com outro framework."
+        },
+        {
+          "id": "D",
+          "texto": "Aumentar o tamanho do arquivo de log para caber tudo."
+        }
+      ],
+      "respostaCorreta": "A",
+      "dicas": [
+        "Isolar quer dizer cercar, diminuir o alcance.",
+        "Remover o que não influencia até sobrar o essencial.",
+        "Menor caso = menos variáveis para investigar."
+      ],
+      "explicacao": "Isolar é remover entradas, dados e caminhos até chegar ao menor cenário que ainda falha: com menos variáveis, a causa aparece — e esse caso mínimo vira teste de regressão após a correção. Trocar stack, reescrever ou só aumentar log não reduz o problema.",
+      "erroComum": "Atacar a correção com o caso grande e completo, sem descobrir qual parte dele quebra.",
+      "conceitos": [
+        "isolamento",
+        "menor caso",
+        "depuração"
+      ]
+    },
+    {
+      "codigo": "N3-M10-008",
+      "tipo": "MULTIPLA_ESCOLHA",
+      "dificuldade": 3,
+      "boss": true,
+      "enunciado": "Uma NullPointerException aparece com frames do Spring e do seu projeto misturados. Onde olhar primeiro para achar o ponto exato da falha?",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "Na última linha do arquivo de log, sempre."
+        },
+        {
+          "id": "B",
+          "texto": "No primeiro frame que cita o seu código: ali está o ponto exato da falha."
+        },
+        {
+          "id": "C",
+          "texto": "No arquivo application.properties, onde a porta é definida."
+        },
+        {
+          "id": "D",
+          "texto": "Somente no nome da exceção, sem examinar os frames."
+        }
+      ],
+      "respostaCorreta": "B",
+      "conceitos": [
+        "frames",
+        "ponto da falha",
+        "stack trace"
+      ],
+      "dicas": [],
+      "explicacao": "Os frames superiores mostram onde a exceção nasceu: desça a pilha até o primeiro frame do seu pacote (ex.: com.exemplo...) — é o seu método desreferenciando o null. Culpar o Spring pela presença dos frames dele é erro comum: o framework só aparece porque chamou o seu código.",
+      "erroComum": "Ler o frame do Spring no topo e abrir issue no repositório errado.",
+      "trecho": "java.lang.NullPointerException: \"nome\" is null\n    at org.springframework...   <- framework\n    at com.exemplo.api.PedidoService.validar(PedidoService.java:42)  <- OLHE AQUI\n    at com.exemplo.api.PedidoController.criar(...)",
+      "linguagem": "java"
+    },
+    {
+      "codigo": "N3-M10-009",
+      "tipo": "VERDADEIRO_FALSO",
+      "dificuldade": 3,
+      "boss": true,
+      "enunciado": "Quando uma exceção apresenta \"Caused by: ...\", a causa listada é a exceção original que deu origem à exceção capturada acima dela.",
+      "opcoes": [
+        {
+          "id": "V",
+          "texto": "Verdadeiro"
+        },
+        {
+          "id": "F",
+          "texto": "Falso"
+        }
+      ],
+      "respostaCorreta": "V",
+      "conceitos": [
+        "Caused by",
+        "causa raiz",
+        "encadeamento"
+      ],
+      "dicas": [],
+      "explicacao": "A JVM encadeia exceções: a de cima é a que foi capturada ou relançada (muitas vezes reformulada pelo framework), e o Caused by preserva a exceção que disparou tudo. Ler até o fim do Caused by é chegar ao problema original.",
+      "erroComum": "Tratar a exceção de cima como a causa e corrigir o sintoma.",
+      "trecho": "jakarta.servlet.ServletException: handler falhou\nCaused by: java.lang.IllegalStateException: pedido ja cancelado\n    at com.exemplo.PedidoService.cancelar(PedidoService.java:57)",
+      "linguagem": "java"
+    },
+    {
+      "codigo": "N3-M10-010",
+      "tipo": "MULTIPLA_ESCOLHA",
+      "dificuldade": 4,
+      "boss": true,
+      "enunciado": "O serviço registrou \"Pedido 42 criado com sucesso\". Qual nível de log é o adequado?",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "ERROR, pois toda mensagem registrada deve chamar atenção."
+        },
+        {
+          "id": "B",
+          "texto": "WARN, pois a operação pode falhar em algum momento."
+        },
+        {
+          "id": "C",
+          "texto": "INFO, pois confirma uma operação concluída em nível normal."
+        },
+        {
+          "id": "D",
+          "texto": "TRACE, pois é um detalhe mínimo que ninguém deve ler."
+        }
+      ],
+      "respostaCorreta": "C",
+      "conceitos": [
+        "nível INFO",
+        "log operacional",
+        "níveis de log"
+      ],
+      "dicas": [],
+      "explicacao": "INFO serve para eventos normais e relevantes do negócio (recurso criado, job concluído): é o que se espera ler no dia a dia. ERROR é falha, WARN é anomalia que merece atenção sem ser erro, e TRACE é depuração extremamente detalhada, escondida em produção.",
+      "erroComum": "Mandar mensagem de sucesso para ERROR ou WARN por exagero de importância.",
+      "trecho": "INFO  c.e.api.PedidoController - Pedido 42 criado com sucesso\nERROR c.e.api.PedidoController - ... (só falhas reais)",
+      "linguagem": "bash"
+    },
+    {
+      "codigo": "N3-M10-011",
+      "tipo": "MULTIPLA_ESCOLHA",
+      "dificuldade": 4,
+      "boss": true,
+      "enunciado": "A stack trace mostra: Cannot invoke \"String.length()\" because \"nome\" is null. Qual é a causa provável?",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "O banco de dados está fora do ar naquele instante."
+        },
+        {
+          "id": "B",
+          "texto": "A JVM ficou sem memória para alocar novos objetos."
+        },
+        {
+          "id": "C",
+          "texto": "O JSON enviado ao endpoint está sintaticamente malformado."
+        },
+        {
+          "id": "D",
+          "texto": "Um valor null foi usado sem verificação antes do uso."
+        }
+      ],
+      "respostaCorreta": "D",
+      "conceitos": [
+        "NullPointerException",
+        "leitura de mensagem",
+        "null safety"
+      ],
+      "dicas": [],
+      "explicacao": "A mensagem diz explicitamente que a variável nome é null e o programa tentou invocar length() nela: o valor não foi preenchido ou veio vazio do dado de origem, e falta a checagem (ou o uso de Optional). Banco fora, memória e JSON malformado produziriam outras exceções com mensagens diferentes.",
+      "erroComum": "Ler só o tipo da exceção e ignorar a mensagem com o detalhe do caso.",
+      "trecho": "java.lang.NullPointerException: Cannot invoke \"String.length()\" because \"nome\" is null\n    at com.exemplo.PedidoService.validar(PedidoService.java:42)",
+      "linguagem": "java"
+    },
+    {
+      "codigo": "N3-M10-012",
+      "tipo": "VERDADEIRO_FALSO",
+      "dificuldade": 5,
+      "boss": true,
+      "enunciado": "System.out.println espalhado pelo código é a forma profissional de depurar em produção.",
+      "opcoes": [
+        {
+          "id": "V",
+          "texto": "Verdadeiro"
+        },
+        {
+          "id": "F",
+          "texto": "Falso"
+        }
+      ],
+      "respostaCorreta": "F",
+      "conceitos": [
+        "logging",
+        "produção",
+        "println x logger"
+      ],
+      "dicas": [],
+      "explicacao": "println não tem nível, formato, destino configurável nem rotação: em produção você precisa de um logger com níveis (INFO/WARN/ERROR), contexto (traceId), timestamp e controle por ambiente. println sai para o stdout sem filtro e é aceitável no máximo em exercício de aprendizado.",
+      "erroComum": "Espalhar println para 'ver se funciona' e deixar no código que sobe para produção.",
+      "trecho": "// ruim:  System.out.println(\"pedido: \" + pedido);\n// certo: log.info(\"Pedido {} criado\", pedido.getId());",
+      "linguagem": "java"
+    }
+  ]
+}
