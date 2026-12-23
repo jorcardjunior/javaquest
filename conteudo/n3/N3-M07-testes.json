@@ -1,0 +1,425 @@
+{
+  "modulo": "N3-M07",
+  "nivel": 3,
+  "titulo": "Testes",
+  "descricao": "Pirâmide, JUnit 5, AAA, Mockito, @WebMvcTest e @DataJpaTest.",
+  "exercicios": [
+    {
+      "codigo": "N3-M07-001",
+      "tipo": "MULTIPLA_ESCOLHA",
+      "dificuldade": 1,
+      "enunciado": "Qual framework de testes o Spring Boot usa por padrão no projeto gerado?",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "JUnit 5 (Jupiter), com a suíte do Boot já configurada."
+        },
+        {
+          "id": "B",
+          "texto": "TestNG, que substitui o JUnit em projetos Spring."
+        },
+        {
+          "id": "C",
+          "texto": "JUnit 4, mantido como única opção suportada."
+        },
+        {
+          "id": "D",
+          "texto": "Cucumber, que executa testes escritos em linguagem natural."
+        }
+      ],
+      "respostaCorreta": "A",
+      "dicas": [
+        "As dependências do starter de teste já trazem esse pacote.",
+        "As anotações dele ficam em org.junit.jupiter.api.",
+        "É a geração atual do JUnit, com @Test e Assertions."
+      ],
+      "explicacao": "O spring-boot-starter-test traz o JUnit 5 (Jupiter): @Test, Assertions e extensões do Spring ficam prontas para usar. TestNG e Cucumber podem ser adicionados à mão, e o JUnit 4 é legado — nenhum deles é o padrão do Boot.",
+      "erroComum": "Importar org.junit.Test do JUnit 4 por hábito e esbarrar em dependências antigas.",
+      "conceitos": [
+        "JUnit 5",
+        "spring-boot-starter-test",
+        "suíte de testes"
+      ],
+      "trecho": "import org.junit.jupiter.api.Test;\nimport static org.junit.jupiter.api.Assertions.assertEquals;\n\nclass PedidoTest {\n    @Test\n    void calculaTotal() {\n        assertEquals(100, pedido.getTotal());\n    }\n}",
+      "linguagem": "java"
+    },
+    {
+      "codigo": "N3-M07-002",
+      "tipo": "MULTIPLA_ESCOLHA",
+      "dificuldade": 2,
+      "enunciado": "No padrão AAA de testes, o que a etapa Arrange faz?",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "Executa a ação principal sobre o sistema testado."
+        },
+        {
+          "id": "B",
+          "texto": "Prepara o cenário: objetos, dados de entrada e mocks."
+        },
+        {
+          "id": "C",
+          "texto": "Compara o resultado com o valor esperado."
+        },
+        {
+          "id": "D",
+          "texto": "Libera os recursos utilizados ao final do teste."
+        }
+      ],
+      "respostaCorreta": "B",
+      "dicas": [
+        "A palavra vem de 'arranjar', colocar tudo no lugar.",
+        "Ela acontece antes de qualquer chamada do método testado.",
+        "Act executa; Assert verifica; Arrange prepara."
+      ],
+      "explicacao": "Arrange monta o cenário do teste: cria as instâncias, configura mocks e define os dados de entrada. Depois vêm Act (executar a ação) e Assert (verificar o resultado) — preparar antes é o que torna o teste legível e isolado.",
+      "erroComum": "Confundir Arrange com Assert, montando a verificação antes de preparar os dados.",
+      "conceitos": [
+        "AAA",
+        "padrão de teste",
+        "fixtures"
+      ],
+      "trecho": "@Test\nvoid debitaSaldo() {\n    // Arrange\n    Conta c = new Conta(100);\n    // Act\n    c.debitar(30);\n    // Assert\n    assertEquals(70, c.getSaldo());\n}",
+      "linguagem": "java"
+    },
+    {
+      "codigo": "N3-M07-003",
+      "tipo": "VERDADEIRO_FALSO",
+      "dificuldade": 2,
+      "enunciado": "Na pirâmide de testes, os testes unitários devem ser mais numerosos e rápidos que os testes de ponta a ponta.",
+      "opcoes": [
+        {
+          "id": "V",
+          "texto": "Verdadeiro"
+        },
+        {
+          "id": "F",
+          "texto": "Falso"
+        }
+      ],
+      "respostaCorreta": "V",
+      "dicas": [
+        "A forma de pirâmide tem a base larga e o topo fino.",
+        "Unitários não sobem servidor nem banco; E2E sobe tudo.",
+        "Mais camada, mais testes e menor custo cada um."
+      ],
+      "explicacao": "A pirâmide tem base larga de testes unitários (rápidos, baratos, isolados) e topo estreito de ponta a ponta (lentos, caros, frágeis). Inverter — só E2E — deixa a suíte lenta e demorada para dar feedback; a base numerosa protege o refactoring.",
+      "erroComum": "Escrever só teste E2E 'porque testa o sistema inteiro', e a suíte ficar lenta e instável.",
+      "conceitos": [
+        "pirâmide de testes",
+        "unitário",
+        "E2E"
+      ]
+    },
+    {
+      "codigo": "N3-M07-004",
+      "tipo": "MULTIPLA_ESCOLHA",
+      "dificuldade": 3,
+      "enunciado": "O que a anotação @Mock do Mockito cria no teste?",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "Uma instância real da classe, carregada com dados de produção."
+        },
+        {
+          "id": "B",
+          "texto": "Um banco em memória que substitui o banco de dados."
+        },
+        {
+          "id": "C",
+          "texto": "Um dublê com comportamento configurável, sem a lógica real da classe."
+        },
+        {
+          "id": "D",
+          "texto": "Um proxy de HTTP que encaminha chamadas para o servidor."
+        }
+      ],
+      "respostaCorreta": "C",
+      "dicas": [
+        "O nome diz: é uma simulação (mock/dublê).",
+        "A lógica real não executa: você define o retorno.",
+        "Ele evita depender de repositório, HTTP ou regra alheia."
+      ],
+      "explicacao": "@Mock cria um substituto da classe: os métodos não executam a lógica original e você configura o comportamento com when(...).thenReturn(...). Assim o teste isola a unidade sob teste, sem banco, rede ou dependências pesadas — o oposto de instanciar a classe real.",
+      "erroComum": "Achar que @Mock roda a implementação de verdade com dados falsos.",
+      "conceitos": [
+        "@Mock",
+        "Mockito",
+        "isolamento de teste"
+      ],
+      "trecho": "@Mock\nprivate Notificador notificador;\n\nwhen(notificador.enviar(any())).thenReturn(true);  // comportamento configurado",
+      "linguagem": "java"
+    },
+    {
+      "codigo": "N3-M07-005",
+      "tipo": "MULTIPLA_ESCOLHA",
+      "dificuldade": 3,
+      "enunciado": "O que a anotação @WebMvcTest carrega no contexto de teste?",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "Todo o contexto da aplicação, conectando no banco real de desenvolvimento."
+        },
+        {
+          "id": "B",
+          "texto": "Apenas as classes @Entity mapeadas pelo Hibernate."
+        },
+        {
+          "id": "C",
+          "texto": "O servidor embutido em porta real, subindo a aplicação inteira."
+        },
+        {
+          "id": "D",
+          "texto": "Só a camada web (controllers, conversores e MockMvc), sem JPA nem repositórios."
+        }
+      ],
+      "respostaCorreta": "D",
+      "dicas": [
+        "O nome tem 'Web': a fatia de HTTP da aplicação.",
+        "Ela não inicializa repositórios nem entidades.",
+        "A requisição é simulada com MockMvc, sem porta de verdade."
+      ],
+      "explicacao": "@WebMvcTest monta um contexto enxuto só com a camada web — @Controller/@RestController, filtros e conversores — e testa com MockMvc simulando requisições. Persistência e beans de serviço não sobem: dependências externas devem ser @MockBean, deixando o teste rápido.",
+      "erroComum": "Usar @WebMvcTest e falhar por repositório nulo, esquecendo que a camada de dados não carrega.",
+      "conceitos": [
+        "@WebMvcTest",
+        "MockMvc",
+        "fatia de contexto"
+      ],
+      "trecho": "@WebMvcTest(PedidoController.class)\nclass PedidoControllerTest {\n    @MockBean\n    private PedidoService service;\n    @Autowired\n    private MockMvc mockMvc;\n}",
+      "linguagem": "java"
+    },
+    {
+      "codigo": "N3-M07-006",
+      "tipo": "VERDADEIRO_FALSO",
+      "dificuldade": 3,
+      "enunciado": "Cobertura de 100% das linhas de código garante que o projeto está livre de bugs.",
+      "opcoes": [
+        {
+          "id": "V",
+          "texto": "Verdadeiro"
+        },
+        {
+          "id": "F",
+          "texto": "Falso"
+        }
+      ],
+      "respostaCorreta": "F",
+      "dicas": [
+        "Cobertura mede o que foi executado, não o que foi conferido.",
+        "Um teste que chama o método e não verifica nada conta cobertura.",
+        "Asserção fraca passa com o código errado em execução."
+      ],
+      "explicacao": "Cobertura é métrica de execução, não de qualidade: dá para cobrir 100% das linhas com testes que não comparam nada, e mesmo com boas asserções a cobertura não prova ausência de bugs. Ela serve para achar zonas esquecidas, não como garantia.",
+      "erroComum": "Perseguir 100% de cobertura com asserts vazios e celebrar métrica sem valor de verdade.",
+      "conceitos": [
+        "cobertura",
+        "qualidade de teste",
+        "asserção"
+      ]
+    },
+    {
+      "codigo": "N3-M07-007",
+      "tipo": "MULTIPLA_ESCOLHA",
+      "dificuldade": 4,
+      "enunciado": "O que a chamada verify(mock).salvar(pedido) confirma no teste?",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "Que o método salvar foi chamado no dublê com aquele argumento."
+        },
+        {
+          "id": "B",
+          "texto": "Que o teste terminou sem nenhuma exceção lançada."
+        },
+        {
+          "id": "C",
+          "texto": "Que o banco gravou a linha em disco de verdade."
+        },
+        {
+          "id": "D",
+          "texto": "Que a cobertura de linhas do projeto aumentou."
+        }
+      ],
+      "respostaCorreta": "A",
+      "dicas": [
+        "A palavra 'verify' quer dizer conferir a chamada.",
+        "Ela não fala de retorno nem de banco real.",
+        "Os argumentos informados são o padrão esperado da invocação."
+      ],
+      "explicacao": "verify assera que o método do dublê foi de fato invocado, com os argumentos esperados (ou com matchers any()). É como garantir que a colaboração aconteceu — diferente de when, que define o retorno, e diferente de qualquer verificação sobre banco ou exceção.",
+      "erroComum": "Achar que verify confere o valor gravado; ele só confere a ocorrência da chamada.",
+      "conceitos": [
+        "verify",
+        "interação",
+        "Mockito"
+      ],
+      "trecho": "service.criar(dto);\n\nverify(notificador).enviar(argThat(m -> m.getAssunto().contains(\"Pedido\")));",
+      "linguagem": "java"
+    },
+    {
+      "codigo": "N3-M07-008",
+      "tipo": "MULTIPLA_ESCOLHA",
+      "dificuldade": 3,
+      "boss": true,
+      "enunciado": "O que a anotação @DataJpaTest oferece para o teste?",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "Apenas a camada web, com MockMvc e controllers."
+        },
+        {
+          "id": "B",
+          "texto": "O contexto de persistência com banco de teste e rollback automático a cada teste."
+        },
+        {
+          "id": "C",
+          "texto": "O servidor HTTP em porta real, subindo a aplicação inteira."
+        },
+        {
+          "id": "D",
+          "texto": "Um repositório mockado, sem banco nenhum por baixo."
+        }
+      ],
+      "respostaCorreta": "B",
+      "conceitos": [
+        "@DataJpaTest",
+        "rollback",
+        "banco de teste"
+      ],
+      "dicas": [],
+      "explicacao": "@DataJpaTest sobe o contexto de persistência (entidades, repositórios) com banco de teste (em memória ou de teste) e roda cada teste dentro de transação com rollback automático, deixando o banco limpo. Não carrega controllers nem serviços web — o escopo é a fatia JPA.",
+      "erroComum": "Usar @DataJpaTest para testar endpoint HTTP e descobrir que a camada web não está no contexto.",
+      "trecho": "@DataJpaTest\nclass PedidoRepositoryTest {\n    @Autowired\n    private PedidoRepository repository;\n    // cada teste rola ao final: nada fica gravado entre testes\n}",
+      "linguagem": "java"
+    },
+    {
+      "codigo": "N3-M07-009",
+      "tipo": "VERDADEIRO_FALSO",
+      "dificuldade": 3,
+      "boss": true,
+      "enunciado": "Mockito.when(mock.calcular()).thenReturn(10) define o que o dublê devolve quando o método é chamado.",
+      "opcoes": [
+        {
+          "id": "V",
+          "texto": "Verdadeiro"
+        },
+        {
+          "id": "F",
+          "texto": "Falso"
+        }
+      ],
+      "respostaCorreta": "V",
+      "conceitos": [
+        "when/thenReturn",
+        "stub",
+        "comportamento"
+      ],
+      "dicas": [],
+      "explicacao": "when(...) registra a chamada esperada e thenReturn(10) estipula o retorno do dublê para ela — é o stub que controla o comportamento do mock no teste. A asserção sobre o resultado do sistema continua sendo papel do Assert; when só prepara a resposta do colaborador.",
+      "erroComum": "Usar when achando que ele verifica a chamada: verificação é verify, comportamento é when.",
+      "trecho": "when(calculadora.calcular(anyInt())).thenReturn(10);\n\nint r = service.faturar(5);   // calculadora devolve 10, sem rodar a lógica",
+      "linguagem": "java"
+    },
+    {
+      "codigo": "N3-M07-010",
+      "tipo": "MULTIPLA_ESCOLHA",
+      "dificuldade": 4,
+      "boss": true,
+      "enunciado": "Uma regra de negócio crítica (cálculo de juros) precisa de cobertura. Qual conjunto de testes melhor cobre a situação?",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "Somente testes de ponta a ponta no navegador, clicando na funcionalidade."
+        },
+        {
+          "id": "B",
+          "texto": "Apenas inspeção manual do código antes de cada deploy."
+        },
+        {
+          "id": "C",
+          "texto": "Testes unitários focados na regra, somados a testes de integração no caminho crítico."
+        },
+        {
+          "id": "D",
+          "texto": "Testes de carga, que medem o tempo de resposta da regra."
+        }
+      ],
+      "respostaCorreta": "C",
+      "conceitos": [
+        "o que testar",
+        "unitário + integração",
+        "risco"
+      ],
+      "dicas": [],
+      "explicacao": "Regra crítica pede teste unitário rápido e nomeado por comportamento (casos: juros simples, negativo, limite) mais integração do caminho que persiste e devolve o resultado. Só E2E é lento e frágil; inspeção manual não escala; carga mede desempenho, não correção do cálculo.",
+      "erroComum": "Cobrir regra crítica só com E2E e descobrir regressão tardiamente, quando o teste é caro de rodar.",
+      "trecho": "@Test\nvoid jurosSimplesCobraPorDia() {\n    assertEquals(110, juros.calcular(100, 10, 1));\n}\n\n// + integração: endpoint devolve o mesmo valor que a unidade calculou",
+      "linguagem": "java"
+    },
+    {
+      "codigo": "N3-M07-011",
+      "tipo": "MULTIPLA_ESCOLHA",
+      "dificuldade": 4,
+      "boss": true,
+      "enunciado": "O que você garante ao escrever verify(salvar).salvar(pedido)?",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "Que o método gravou a linha no banco de dados real."
+        },
+        {
+          "id": "B",
+          "texto": "Que o dublê foi instanciado corretamente pelo contexto do teste."
+        },
+        {
+          "id": "C",
+          "texto": "Que o teste cobriu 100% das linhas do método."
+        },
+        {
+          "id": "D",
+          "texto": "Que o método foi invocado com aqueles argumentos, independentemente do que ele retornou."
+        }
+      ],
+      "respostaCorreta": "D",
+      "conceitos": [
+        "verify",
+        "argumentos",
+        "colaboração"
+      ],
+      "dicas": [],
+      "explicacao": "verify confirma a ocorrência da chamada com os argumentos indicados (ou matchers), sem opinar sobre retorno, banco real nem cobertura. É a asserção de interação: o sistema sob teste precisou chamar o colaborador daquela forma.",
+      "erroComum": "Esperar do verify a prova de que o dado foi persistido — isso exigiria outro teste, com repositório real.",
+      "trecho": "service.cancelar(42);\n\nverify(repository).save(argThat(p -> p.getId() == 42\n        && p.getStatus() == Status.CANCELADO));",
+      "linguagem": "java"
+    },
+    {
+      "codigo": "N3-M07-012",
+      "tipo": "VERDADEIRO_FALSO",
+      "dificuldade": 5,
+      "boss": true,
+      "enunciado": "@WebMvcTest carrega a persistência e faz rollback automático a cada teste, igual a @DataJpaTest.",
+      "opcoes": [
+        {
+          "id": "V",
+          "texto": "Verdadeiro"
+        },
+        {
+          "id": "F",
+          "texto": "Falso"
+        }
+      ],
+      "respostaCorreta": "F",
+      "conceitos": [
+        "@WebMvcTest",
+        "@DataJpaTest",
+        "escopo de contexto"
+      ],
+      "dicas": [],
+      "explicacao": "@WebMvcTest monta só a camada web: não há repositório nem transação JPA para dar rollback — por isso suas dependências de dados viram @MockBean. O rollback automático em transação é característica de @DataJpaTest (e testes @Transactional), não da fatia web.",
+      "erroComum": "Assumir que todo slice do Spring tem banco em memória e rollback por padrão.",
+      "trecho": "@WebMvcTest(PedidoController.class)  // sem JPA: use @MockBean no service\n@DataJpaTest                       // com JPA: rollback automático",
+      "linguagem": "java"
+    }
+  ]
+}
