@@ -1,0 +1,427 @@
+{
+  "modulo": "N3-M03",
+  "nivel": 3,
+  "titulo": "Controllers, DTOs e validação",
+  "descricao": "Bindings de requisição, ResponseEntity, DTO e Bean Validation.",
+  "exercicios": [
+    {
+      "codigo": "N3-M03-001",
+      "tipo": "MULTIPLA_ESCOLHA",
+      "dificuldade": 1,
+      "enunciado": "Qual anotação indica que o parâmetro de um controller recebe o corpo JSON da requisição?",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "@RequestBody, que lê o corpo e converte para o objeto."
+        },
+        {
+          "id": "B",
+          "texto": "@PathVariable, que lê um trecho do caminho da URL."
+        },
+        {
+          "id": "C",
+          "texto": "@RequestParam, que lê um parâmetro da query string."
+        },
+        {
+          "id": "D",
+          "texto": "@Autowired, que injeta o corpo como bean do Spring."
+        }
+      ],
+      "respostaCorreta": "A",
+      "dicas": [
+        "O nome da anotação fala em 'body' (corpo).",
+        "PathVariable e RequestParam vêm da URL, não do corpo.",
+        "A conversão de JSON para objeto é feita pelo Jackson durante a leitura do corpo."
+      ],
+      "explicacao": "@RequestBody lê o corpo da requisição e o converte (via HttpMessageConverter/Jackson) para o tipo do parâmetro. @PathVariable pega trechos do caminho, @RequestParam pega a query string e @Autowired injeta beans do container, não conteúdo HTTP.",
+      "erroComum": "Usar @RequestParam para receber o JSON, que só funciona para parâmetros de URL.",
+      "conceitos": [
+        "@RequestBody",
+        "HttpMessageConverter",
+        "Jackson"
+      ],
+      "trecho": "@PostMapping(\"/pedidos\")\npublic ResponseEntity<Pedido> criar(@RequestBody PedidoDTO dto) {\n    // dto veio do corpo JSON da requisição\n}",
+      "linguagem": "java"
+    },
+    {
+      "codigo": "N3-M03-002",
+      "tipo": "MULTIPLA_ESCOLHA",
+      "dificuldade": 2,
+      "enunciado": "Na rota GET /pedidos/{id}, qual anotação captura o valor de id no método do controller?",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "@RequestParam, pois id é um parâmetro da requisição."
+        },
+        {
+          "id": "B",
+          "texto": "@PathVariable, pois id é um trecho do caminho da URL."
+        },
+        {
+          "id": "C",
+          "texto": "@RequestBody, pois id vem no corpo até em GET."
+        },
+        {
+          "id": "D",
+          "texto": "@RequestHeader, pois o id costuma viajar no cabeçalho."
+        }
+      ],
+      "respostaCorreta": "B",
+      "dicas": [
+        "O valor está entre chaves no mapeamento da rota.",
+        "A variável do método tem que combinar com o nome dentro das chaves.",
+        "Path = caminho; esse valor faz parte do caminho."
+      ],
+      "explicacao": "Trechos entre chaves no caminho (/{id}) são variáveis de caminho e chegam ao método via @PathVariable, desde que o nome do parâmetro (ou o nome declarado na anotação) coincida com o da rota. Query string seria @RequestParam; corpo seria @RequestBody.",
+      "erroComum": "Escrever @RequestParam em rota com {id}, que resultaria em erro de vínculo na subida.",
+      "conceitos": [
+        "@PathVariable",
+        "rotas",
+        "path variables"
+      ],
+      "trecho": "@GetMapping(\"/pedidos/{id}\")\npublic Pedido buscar(@PathVariable Long id) {\n    return service.buscar(id);\n}",
+      "linguagem": "java"
+    },
+    {
+      "codigo": "N3-M03-003",
+      "tipo": "VERDADEIRO_FALSO",
+      "dificuldade": 2,
+      "enunciado": "@RequestParam lê valores da query string (?page=2), enquanto @PathVariable lê trechos da URL (/pedidos/{id}).",
+      "opcoes": [
+        {
+          "id": "V",
+          "texto": "Verdadeiro"
+        },
+        {
+          "id": "F",
+          "texto": "Falso"
+        }
+      ],
+      "respostaCorreta": "V",
+      "dicas": [
+        "Um vem depois do ponto de interrogação, o outro faz parte do caminho.",
+        "A diferença é de onde o valor é extraído, não do tipo dele.",
+        "Ambos podem ser obrigatórios ou ter valor padrão."
+      ],
+      "explicacao": "@RequestParam recupera pares chave=valor da query string (ex.: ?page=2), enquanto @PathVariable recupera trechos declarados entre chaves no caminho da rota (ex.: /pedidos/{id}). É a localização do dado na requisição que muda.",
+      "erroComum": "Tratar os dois como 'parâmetros' intercambiáveis e anotar errado a rota.",
+      "conceitos": [
+        "@RequestParam",
+        "@PathVariable",
+        "URL"
+      ]
+    },
+    {
+      "codigo": "N3-M03-004",
+      "tipo": "MULTIPLA_ESCOLHA",
+      "dificuldade": 3,
+      "enunciado": "O método do controller precisa devolver status 201, um header Location e o corpo. O que usar?",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "void, pois o Spring escolhe o status e os headers sozinho."
+        },
+        {
+          "id": "B",
+          "texto": "@ResponseStatus em cada método, única forma de controlar a resposta."
+        },
+        {
+          "id": "C",
+          "texto": "ResponseEntity, que permite montar status, headers e corpo juntos."
+        },
+        {
+          "id": "D",
+          "texto": "String com o JSON, pois status só se configura em arquivo de servidor."
+        }
+      ],
+      "respostaCorreta": "C",
+      "dicas": [
+        "A classe de retorno precisa carregar tudo: código, cabeçalhos e corpo.",
+        "@ResponseStatus define só o status, sem header Location customizado.",
+        "Existe um tipo do Spring exatamente para 'resposta completa'."
+      ],
+      "explicacao": "ResponseEntity<T> devolve status (ResponseEntity.status(201)), headers (header(\"Location\", url)) e corpo de uma vez. void deixa o Spring usar o status padrão, @ResponseStatus limita-se ao código HTTP e configurar status em arquivo de servidor não existe em app Spring Boot.",
+      "erroComum": "Responder 200 fixo e montar o Location manualmente em outro lugar, fora do retorno do método.",
+      "conceitos": [
+        "ResponseEntity",
+        "status 201",
+        "headers de resposta"
+      ],
+      "trecho": "@PostMapping(\"/pedidos\")\npublic ResponseEntity<Pedido> criar(@RequestBody PedidoDTO dto) {\n    Pedido p = service.criar(dto);\n    URI loc = URI.create(\"/pedidos/\" + p.getId());\n    return ResponseEntity.created(loc).body(p);\n}",
+      "linguagem": "java"
+    },
+    {
+      "codigo": "N3-M03-005",
+      "tipo": "MULTIPLA_ESCOLHA",
+      "dificuldade": 3,
+      "enunciado": "Por que a API devolve um DTO em vez da entidade JPA direto?",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "Entidade JPA não consegue ser serializada em JSON pelo Jackson."
+        },
+        {
+          "id": "B",
+          "texto": "DTO sempre executa mais rápido que a entidade no mesmo servidor."
+        },
+        {
+          "id": "C",
+          "texto": "Manter o contrato HTTP desacoplado do modelo de persistência e não vazar relacionamentos internos."
+        },
+        {
+          "id": "D",
+          "texto": "Jackson só serializa classes anotadas com @Dto na aplicação."
+        }
+      ],
+      "respostaCorreta": "C",
+      "dicas": [
+        "Pense em quem muda primeiro: o banco ou o contrato da API.",
+        "Entidade tem referências lazy e campos internos que o cliente não deve ver.",
+        "DTO separa 'o que a API promete' de 'o que o banco guarda'."
+      ],
+      "explicacao": "O DTO define o contrato da API de forma independente do modelo persistido: evita expor relacionamentos, campos internos e estrutura de banco, e permite evoluir os dois lados sem quebrar clientes. Entidade serializa normalmente — a razão é desacoplar e proteger o contrato, não limitação técnica do Jackson.",
+      "erroComum": "Achar que DTO é só 'copia da entidade sem regra nenhuma' e abandonar a camada.",
+      "conceitos": [
+        "DTO",
+        "contrato de API",
+        "desacoplamento"
+      ],
+      "trecho": "public class PedidoDTO {\n    private String cliente;\n    private List<String> itens;   // sem id, sem dataInterna, sem lazy\n}\n\n// resposta: {\"cliente\": \"Ana\", \"itens\": [\"cadeira\"]}",
+      "linguagem": "java"
+    },
+    {
+      "codigo": "N3-M03-006",
+      "tipo": "VERDADEIRO_FALSO",
+      "dificuldade": 3,
+      "enunciado": "As anotações de validação (@NotBlank, @Size) só agem depois que o dado já foi gravado no banco; a API aceita qualquer JSON.",
+      "opcoes": [
+        {
+          "id": "V",
+          "texto": "Verdadeiro"
+        },
+        {
+          "id": "F",
+          "texto": "Falso"
+        }
+      ],
+      "respostaCorreta": "F",
+      "dicas": [
+        "Onde a validação acontece: no recebimento ou depois do insert?",
+        "Com @Valid no parâmetro, o Spring dispara a validação antes de chamar sua lógica.",
+        "Erro de validação vira resposta 400, nada é persistido."
+      ],
+      "explicacao": "Com @Valid (ou @Validated) no parâmetro anotado com @RequestBody, o Spring executa a Bean Validation antes de entrar no corpo do método: se falhar, devolve 400 com os erros de campo e nada chega ao banco. A validação não espera a persistência — ela protege a porta de entrada.",
+      "erroComum": "Esquecer o @Valid e achar que as anotações @NotBlank agem sozinhas no DTO.",
+      "conceitos": [
+        "Bean Validation",
+        "@Valid",
+        "400 Bad Request"
+      ],
+      "trecho": "@PostMapping(\"/pedidos\")\npublic Pedido criar(@Valid @RequestBody PedidoDTO dto) {\n    // só chega aqui se todos os campos passaram na validação\n}",
+      "linguagem": "java"
+    },
+    {
+      "codigo": "N3-M03-007",
+      "tipo": "MULTIPLA_ESCOLHA",
+      "dificuldade": 4,
+      "enunciado": "O JSON traz \"dataNascimento\": \"2000-01-10\" e o DTO tem um campo LocalDate. O que faz a conversão acontecer?",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "Nada: o Jackson converte LocalDate nativamente, sem suporte extra."
+        },
+        {
+          "id": "B",
+          "texto": "O JavaTimeModule, que ensina o Jackson a ler datas no formato ISO-8601 para LocalDate."
+        },
+        {
+          "id": "C",
+          "texto": "O @RequestBody transforma a string em LocalDate antes de chamar o método do controller."
+        },
+        {
+          "id": "D",
+          "texto": "Só o banco entende datas: o controller sempre recebe String e converte na mão."
+        }
+      ],
+      "respostaCorreta": "B",
+      "dicas": [
+        "O Jackson precisa conhecer os tipos de data/hora da JDK.",
+        "O starter web já traz esse módulo no classpath.",
+        "O formato no JSON é o padrão ISO de data."
+      ],
+      "explicacao": "O Jackson não sabe desserializar LocalDate sozinho: o módulo JavaTimeModule (incluído pelo spring-boot-starter-web) registra os conversores de data/hora da JDK e lê o formato ISO-8601. Sem ele, você veria InvalidFormatException ao receber a data; a conversão acontece dentro do processamento do corpo, não antes do método.",
+      "erroComum": "Achar que qualquer JSON com data vira LocalDate automaticamente, sem o módulo de datas.",
+      "conceitos": [
+        "Jackson",
+        "JavaTimeModule",
+        "LocalDate"
+      ],
+      "trecho": "{\n  \"nome\": \"Ana\",\n  \"dataNascimento\": \"2000-01-10\"\n}\n// DTO: private LocalDate dataNascimento;",
+      "linguagem": "json"
+    },
+    {
+      "codigo": "N3-M03-008",
+      "tipo": "MULTIPLA_ESCOLHA",
+      "dificuldade": 3,
+      "boss": true,
+      "enunciado": "O JSON está sintaticamente válido, mas um campo anotado com @NotBlank veio vazio e o @Valid está no parâmetro. Qual é o status padrão da resposta do Spring?",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "404 Not Found, pois o recurso pedido não pôde ser montado."
+        },
+        {
+          "id": "B",
+          "texto": "400 Bad Request, pois a requisição violou as regras de validação do corpo."
+        },
+        {
+          "id": "C",
+          "texto": "422 Unprocessable Entity, pois o corpo é válido mas a regra falhou."
+        },
+        {
+          "id": "D",
+          "texto": "500 Internal Server Error, pois o controller lançou erro de argumento."
+        }
+      ],
+      "respostaCorreta": "B",
+      "conceitos": [
+        "@Valid",
+        "MethodArgumentNotValidException",
+        "400"
+      ],
+      "dicas": [],
+      "explicacao": "O Spring converte a falha de Bean Validation em MethodArgumentNotValidException e o handler padrão responde 400 Bad Request com os erros de campo no corpo. 422 é uma alternativa que se pode configurar, mas o padrão da framework é 400; 404 e 500 não se aplicam a falha de validação de entrada.",
+      "erroComum": "Devolver 500 quando a validação falha, tratando erro do cliente como falha do servidor.",
+      "trecho": "@PostMapping(\"/pedidos\")\npublic Pedido criar(@Valid @RequestBody PedidoDTO dto) { }\n\n// corpo com \"cliente\": \"\"  →  400 Bad Request",
+      "linguagem": "java"
+    },
+    {
+      "codigo": "N3-M03-009",
+      "tipo": "VERDADEIRO_FALSO",
+      "dificuldade": 3,
+      "boss": true,
+      "enunciado": "@ResponseStatus define o status da resposta direto no método do controller, sem precisar usar ResponseEntity.",
+      "opcoes": [
+        {
+          "id": "V",
+          "texto": "Verdadeiro"
+        },
+        {
+          "id": "F",
+          "texto": "Falso"
+        }
+      ],
+      "respostaCorreta": "V",
+      "conceitos": [
+        "@ResponseStatus",
+        "status HTTP",
+        "controller"
+      ],
+      "dicas": [],
+      "explicacao": "@ResponseStatus(HttpStatus.CREATED) no método (ou na exceção) faz o Spring devolver aquele status, dispensando o ResponseEntity quando só o código muda. Para combinar status com headers personalizados na mesma resposta, ainda assim é preciso ResponseEntity.",
+      "erroComum": "Achar que @ResponseStatus serve para montar headers e corpo além do código de status.",
+      "trecho": "@ResponseStatus(HttpStatus.CREATED)\n@PostMapping(\"/pedidos\")\npublic Pedido criar(@RequestBody PedidoDTO dto) {\n    return service.criar(dto);\n}",
+      "linguagem": "java"
+    },
+    {
+      "codigo": "N3-M03-010",
+      "tipo": "MULTIPLA_ESCOLHA",
+      "dificuldade": 4,
+      "boss": true,
+      "enunciado": "GET /buscas?termo=cafe&page=1 chega no controller. Como o método lê o valor de termo?",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "@PathVariable String termo, pois termo é um parâmetro da chamada."
+        },
+        {
+          "id": "B",
+          "texto": "@RequestBody String termo, pois GET também pode trazer corpo."
+        },
+        {
+          "id": "C",
+          "texto": "@RequestParam(\"termo\") String termo, pois termo está na query string."
+        },
+        {
+          "id": "D",
+          "texto": "@RequestHeader String termo, pois a busca viaja no cabeçalho."
+        }
+      ],
+      "respostaCorreta": "C",
+      "conceitos": [
+        "@RequestParam",
+        "query string",
+        "bind de parâmetros"
+      ],
+      "dicas": [],
+      "explicacao": "Depois do ponto de interrogação são pares chave=valor de query string, lidos com @RequestParam (o nome do atributo casa com a chave; o valor padrão da anotação é o próprio nome). @PathVariable pegaria trechos do caminho, @RequestBody lê corpo (inexistente aqui) e @RequestHeader lê cabeçalhos.",
+      "erroComum": "Escrever @PathVariable e receber null/erro, esquecendo que termo não faz parte do caminho.",
+      "trecho": "GET /buscas?termo=cafe&page=1 HTTP/1.1\n\n@GetMapping(\"/buscas\")\npublic Page buscar(@RequestParam String termo, @RequestParam(defaultValue = \"0\") int page)",
+      "linguagem": "http"
+    },
+    {
+      "codigo": "N3-M03-011",
+      "tipo": "MULTIPLA_ESCOLHA",
+      "dificuldade": 4,
+      "boss": true,
+      "enunciado": "O PUT chegou com um PedidoDTO válido. Qual é a forma correta de aplicar a atualização na entidade persistida?",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "Serializar a entidade direto, sem camada de mapeamento nenhuma."
+        },
+        {
+          "id": "B",
+          "texto": "Gravar o JSON recebido como texto bruto no banco e ler depois."
+        },
+        {
+          "id": "C",
+          "texto": "Deixar o Jackson fazer merge automático na entidade a partir do id enviado."
+        },
+        {
+          "id": "D",
+          "texto": "Mapear o DTO para a entidade (copiar campos ou usar mapper) antes de salvar."
+        }
+      ],
+      "respostaCorreta": "D",
+      "conceitos": [
+        "DTO→entidade",
+        "atualização",
+        "mapper"
+      ],
+      "dicas": [],
+      "explicacao": "O DTO não deve ser persistido: copie os campos aceitos para a entidade carregada do banco (ou use um mapper) e salve a entidade atualizada. Assim campos internos (id, status, timestamps) não são sobrescritos pelo JSON, e o Jackson segue tratando só o contrato da API — não existe merge automático do corpo na entidade.",
+      "erroComum": "Achar que o Spring atualiza a entidade sozinho só porque o JSON tem o id.",
+      "trecho": "@PutMapping(\"/pedidos/{id}\")\npublic Pedido atualizar(@PathVariable Long id, @Valid @RequestBody PedidoDTO dto) {\n    Pedido entidade = repository.findById(id).orElseThrow();\n    entidade.setCliente(dto.getCliente());  // copia do DTO\n    return repository.save(entidade);\n}",
+      "linguagem": "java"
+    },
+    {
+      "codigo": "N3-M03-012",
+      "tipo": "VERDADEIRO_FALSO",
+      "dificuldade": 5,
+      "boss": true,
+      "enunciado": "Um DTO precisa ser uma entidade JPA (@Entity) para o Jackson convertê-lo em JSON.",
+      "opcoes": [
+        {
+          "id": "V",
+          "texto": "Verdadeiro"
+        },
+        {
+          "id": "F",
+          "texto": "Falso"
+        }
+      ],
+      "respostaCorreta": "F",
+      "conceitos": [
+        "DTO",
+        "serialização",
+        "JPA x Jackson"
+      ],
+      "dicas": [],
+      "explicacao": "O Jackson serializa qualquer classe com getters (ou records) sem nenhuma anotação JPA: @Entity é assinatura de persistência e não tem relação com a conversão em JSON. Justamente por isso o DTO é uma classe simples — contrato de API sem dependência do banco.",
+      "erroComum": "Copiar anotações da entidade para o DTO por hábito, achando que são obrigatórias no JSON.",
+      "trecho": "public record PedidoDTO(String cliente, List<String> itens) { }\n// sem @Entity, sem @Table: o Jackson serializa normalmente",
+      "linguagem": "java"
+    }
+  ]
+}
