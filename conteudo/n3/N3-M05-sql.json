@@ -1,0 +1,425 @@
+{
+  "modulo": "N3-M05",
+  "nivel": 3,
+  "titulo": "SQL",
+  "descricao": "SELECT, JOIN, agregação, subconsultas, índices, ACID e normalização.",
+  "exercicios": [
+    {
+      "codigo": "N3-M05-001",
+      "tipo": "MULTIPLA_ESCOLHA",
+      "dificuldade": 1,
+      "enunciado": "Qual cláusula do SELECT filtra linhas antes de qualquer agregação?",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "WHERE, que aplica a condição a cada linha da tabela."
+        },
+        {
+          "id": "B",
+          "texto": "HAVING, que filtra grupos depois do GROUP BY."
+        },
+        {
+          "id": "C",
+          "texto": "ORDER BY, que define a ordenação do resultado."
+        },
+        {
+          "id": "D",
+          "texto": "GROUP BY, que junta linhas com o mesmo valor em uma coluna."
+        }
+      ],
+      "respostaCorreta": "A",
+      "dicas": [
+        "A cláusula vem logo depois da lista de colunas e do FROM.",
+        "HAVING só existe depois de agrupar.",
+        "Ela decide quais linhas entram no resultado."
+      ],
+      "explicacao": "WHERE avalia a condição linha a linha e descarta as que não cumprem, antes de agrupar ou ordenar. HAVING filtra grupos já formados, ORDER BY só reordena e GROUP BY só agrupa — nenhum dos três serve para excluir linhas individuais antes da agregação.",
+      "erroComum": "Usar WHERE com função de agregação (WHERE SUM(...)) e receber erro de sintaxe.",
+      "conceitos": [
+        "WHERE",
+        "cláusulas do SELECT",
+        "filtro de linhas"
+      ],
+      "trecho": "SELECT id, total\nFROM pedidos\nWHERE total > 100;",
+      "linguagem": "sql"
+    },
+    {
+      "codigo": "N3-M05-002",
+      "tipo": "MULTIPLA_ESCOLHA",
+      "dificuldade": 2,
+      "enunciado": "Qual expressão devolve o número de linhas de cada grupo formado por GROUP BY?",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "SUM(total), que soma a coluna total do grupo."
+        },
+        {
+          "id": "B",
+          "texto": "COUNT(*), que conta as linhas do grupo."
+        },
+        {
+          "id": "C",
+          "texto": "AVG(total), que calcula a média da coluna total."
+        },
+        {
+          "id": "D",
+          "texto": "MAX(total), que devolve o maior valor da coluna."
+        }
+      ],
+      "respostaCorreta": "B",
+      "dicas": [
+        "A função não depende de coluna nenhuma: conta tudo.",
+        "SUM, AVG e MAX trabalham com valores, não com quantidade de linhas.",
+        "O asterisco significa 'qualquer coluna'."
+      ],
+      "explicacao": "COUNT(*) conta as linhas de cada grupo (ou da tabela inteira sem GROUP BY). SUM soma valores, AVG calcula média e MAX devolve o maior — nenhum deles mede quantidade de registros.",
+      "erroComum": "Confundir COUNT(*) com COUNT(coluna), que não conta valores nulos.",
+      "conceitos": [
+        "COUNT",
+        "funções de agregação",
+        "GROUP BY"
+      ],
+      "trecho": "SELECT cliente_id, COUNT(*) AS qtd\nFROM pedidos\nGROUP BY cliente_id;",
+      "linguagem": "sql"
+    },
+    {
+      "codigo": "N3-M05-003",
+      "tipo": "VERDADEIRO_FALSO",
+      "dificuldade": 2,
+      "enunciado": "WHERE filtra linhas individuais antes da agregação; HAVING filtra grupos já agregados, em conjunto com GROUP BY.",
+      "opcoes": [
+        {
+          "id": "V",
+          "texto": "Verdadeiro"
+        },
+        {
+          "id": "F",
+          "texto": "Falso"
+        }
+      ],
+      "respostaCorreta": "V",
+      "dicas": [
+        "Cada um atua em um momento diferente da execução.",
+        "Sobre o que WHERE age: linha; sobre o que HAVING age: grupo.",
+        "Por isso HAVING pode usar SUM/COUNT e WHERE não."
+      ],
+      "explicacao": "WHERE descarta linhas antes de agrupar e não aceita funções de agregação; HAVING é aplicado depois do GROUP BY e pode comparar agregados (HAVING COUNT(*) > 5). São etapas distintas da consulta, não sinônimos.",
+      "erroComum": "Escrever HAVING sem GROUP BY para filtrar linhas simples, ou WHERE com SUM e receber erro.",
+      "conceitos": [
+        "WHERE",
+        "HAVING",
+        "ordem de execução do SELECT"
+      ]
+    },
+    {
+      "codigo": "N3-M05-004",
+      "tipo": "MULTIPLA_ESCOLHA",
+      "dificuldade": 3,
+      "enunciado": "O que devolve a consulta SELECT p.id, c.nome FROM pedidos p JOIN clientes c ON p.cliente_id = c.id?",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "Todos os pedidos, mesmo os que não têm cliente correspondente."
+        },
+        {
+          "id": "B",
+          "texto": "Todos os clientes, mesmo os que não fizeram pedido."
+        },
+        {
+          "id": "C",
+          "texto": "Apenas os pedidos cujo cliente_id corresponde a um cliente existente."
+        },
+        {
+          "id": "D",
+          "texto": "O produto cartesiano: cada pedido combinado com todos os clientes."
+        }
+      ],
+      "respostaCorreta": "C",
+      "dicas": [
+        "JOIN simples (INNER) exige correspondência dos dois lados.",
+        "Sem match em qualquer lado, a linha não aparece.",
+        "LEFT JOIN seria o que manteria os pedidos sem cliente."
+      ],
+      "explicacao": "O JOIN sem especificação é INNER JOIN: só entram as linhas em que a condição ON encontra correspondência nos dois lados — pedidos com cliente existente. Pedidos órfãs e clientes sem pedido ficam de fora; para manter a esquerda seria preciso LEFT JOIN.",
+      "erroComum": "Achar que JOIN simples traz tudo da tabela da esquerda, como se fosse LEFT JOIN.",
+      "conceitos": [
+        "INNER JOIN",
+        "correspondência",
+        "ON"
+      ],
+      "trecho": "SELECT p.id, c.nome\nFROM pedidos p\nJOIN clientes c ON p.cliente_id = c.id;",
+      "linguagem": "sql"
+    },
+    {
+      "codigo": "N3-M05-005",
+      "tipo": "MULTIPLA_ESCOLHA",
+      "dificuldade": 3,
+      "enunciado": "Queremos os clientes cujos pedidos somam mais de 1000. Qual consulta está correta?",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "SELECT cliente_id FROM pedidos WHERE SUM(total) > 1000;"
+        },
+        {
+          "id": "B",
+          "texto": "SELECT cliente_id FROM pedidos GROUP BY cliente_id WHERE SUM(total) > 1000;"
+        },
+        {
+          "id": "C",
+          "texto": "SELECT cliente_id FROM pedidos GROUP BY cliente_id HAVING COUNT(*) > 1000;"
+        },
+        {
+          "id": "D",
+          "texto": "SELECT cliente_id FROM pedidos GROUP BY cliente_id HAVING SUM(total) > 1000;"
+        }
+      ],
+      "respostaCorreta": "D",
+      "dicas": [
+        "O filtro é sobre um agregado, não sobre a linha.",
+        "WHERE não aceita SUM; o filtro de agregado tem outro nome.",
+        "Tem que agrupar por cliente antes de somar."
+      ],
+      "explicacao": "A soma por cliente exige GROUP BY cliente_id, e o filtro sobre o agregado vai no HAVING: GROUP BY cliente_id HAVING SUM(total) > 1000. WHERE não recebe funções de agregação e HAVING sem o GROUP BY não separa os pedidos por cliente; COUNT(*) contaria quantidade de pedidos, não o faturamento.",
+      "erroComum": "Escrever WHERE SUM(total) > 1000, esquecendo que WHERE roda antes da agregação.",
+      "conceitos": [
+        "GROUP BY",
+        "HAVING",
+        "agregação"
+      ],
+      "trecho": "SELECT cliente_id, SUM(total)\nFROM pedidos\nGROUP BY cliente_id\nHAVING SUM(total) > 1000;",
+      "linguagem": "sql"
+    },
+    {
+      "codigo": "N3-M05-006",
+      "tipo": "VERDADEIRO_FALSO",
+      "dificuldade": 3,
+      "enunciado": "Índice só traz ganho e custa nada: o ideal é indexar todas as colunas usadas em qualquer consulta.",
+      "opcoes": [
+        {
+          "id": "V",
+          "texto": "Verdadeiro"
+        },
+        {
+          "id": "F",
+          "texto": "Falso"
+        }
+      ],
+      "respostaCorreta": "F",
+      "dicas": [
+        "Todo índice ocupa espaço em disco e memória.",
+        "Colunas muito gravadas ficam mais lentas com índice demais.",
+        "Índice ajuda leitura e atrapalha escrita."
+      ],
+      "explicacao": "Índice acelera buscas e ordenações em certos padrões, mas ocupa espaço, é mantido a cada INSERT/UPDATE/DELETE e nem toda consulta consegue usá-lo (funções na coluna, LIKE sem prefixo...). Indexar tudo degrada escritas e desperdiça armazenamento — indexa-se por evidência de consulta lenta.",
+      "erroComum": "Criar índice em toda coluna 'por segurança' e notar o banco ficando mais lento para gravar.",
+      "conceitos": [
+        "índice",
+        "custo de escrita",
+        "performance"
+      ]
+    },
+    {
+      "codigo": "N3-M05-007",
+      "tipo": "MULTIPLA_ESCOLHA",
+      "dificuldade": 4,
+      "enunciado": "SELECT id FROM pedidos WHERE total > (SELECT AVG(total) FROM pedidos); O que a consulta devolve?",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "Os pedidos com total maior que a média geral dos totais."
+        },
+        {
+          "id": "B",
+          "texto": "A média dos totais de cada cliente."
+        },
+        {
+          "id": "C",
+          "texto": "Todos os pedidos, pois a subconsulta só serve de ilustração."
+        },
+        {
+          "id": "D",
+          "texto": "Os pedidos com total menor que a média geral dos totais."
+        }
+      ],
+      "respostaCorreta": "A",
+      "dicas": [
+        "A subconsulta devolve um único número.",
+        "O parênteses compara cada total com aquele número.",
+        "AVG sem GROUP BY devolve uma linha só."
+      ],
+      "explicacao": "A subconsulta no WHERE é avaliada primeiro e devolve um valor escalar — a média geral de total. A consulta externa então compara cada linha com esse número, trazendo os pedidos acima da média. Ela não muda o resultado para 'abaixo de' nem virar grupo por cliente.",
+      "erroComum": "Esquecer os parênteses e escrever WHERE total > SELECT AVG(...), o que é erro de sintaxe.",
+      "conceitos": [
+        "subconsulta",
+        "escalar",
+        "WHERE com subconsulta"
+      ],
+      "trecho": "SELECT id, total\nFROM pedidos\nWHERE total > (SELECT AVG(total) FROM pedidos);",
+      "linguagem": "sql"
+    },
+    {
+      "codigo": "N3-M05-008",
+      "tipo": "MULTIPLA_ESCOLHA",
+      "dificuldade": 3,
+      "boss": true,
+      "enunciado": "Qual propriedade ACID garante que uma transação é aplicada por inteiro ou não é aplicada de forma nenhuma?",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "Consistência: os dados sempre satisfazem as regras de integridade."
+        },
+        {
+          "id": "B",
+          "texto": "Atomicidade: tudo ou nada, sem estado intermediário visível."
+        },
+        {
+          "id": "C",
+          "texto": "Isolamento: transações paralelas não enxergam trabalho um do outro."
+        },
+        {
+          "id": "D",
+          "texto": "Durabilidade: o que foi confirmado sobrevive a falhas."
+        }
+      ],
+      "respostaCorreta": "B",
+      "conceitos": [
+        "ACID",
+        "atomicidade",
+        "transação"
+      ],
+      "dicas": [],
+      "explicacao": "Atomicidade é a propriedade da transação ser uma unidade: ou todas as suas operações são confirmadas, ou nenhuma é, mesmo em caso de erro no meio. Isolamento trata de concorrência, durabilidade do que persistiu e consistência das regras após a transação.",
+      "erroComum": "Confundir atomicidade com isolamento, achando que 'tudo ou nada' fala de transações simultâneas.",
+      "trecho": "BEGIN;\nUPDATE conta SET saldo = saldo - 100 WHERE id = 1;\nUPDATE conta SET saldo = saldo + 100 WHERE id = 2;\nCOMMIT;  -- ou ROLLBACK inteiro, nunca só metade",
+      "linguagem": "sql"
+    },
+    {
+      "codigo": "N3-M05-009",
+      "tipo": "VERDADEIRO_FALSO",
+      "dificuldade": 3,
+      "boss": true,
+      "enunciado": "Chave primária não aceita valor nulo nem valor repetido na tabela.",
+      "opcoes": [
+        {
+          "id": "V",
+          "texto": "Verdadeiro"
+        },
+        {
+          "id": "F",
+          "texto": "Falso"
+        }
+      ],
+      "respostaCorreta": "V",
+      "conceitos": [
+        "chave primária",
+        "unicidade",
+        "NOT NULL"
+      ],
+      "dicas": [],
+      "explicacao": "A chave primária identifica cada registro de forma única: por definição ela é NOT NULL e possui restrição de unicidade (via PRIMARY KEY ou UNIQUE). Sem isso não haveria como localizar a linha de forma determinística.",
+      "erroComum": "Achar que nulo é aceito 'porque o banco é tolerante', esquecendo que NULL nunca é igual a nada.",
+      "trecho": "CREATE TABLE pedidos (\n  id BIGINT PRIMARY KEY,   -- não nulo e único\n  total NUMERIC(10,2) NOT NULL\n);",
+      "linguagem": "sql"
+    },
+    {
+      "codigo": "N3-M05-010",
+      "tipo": "MULTIPLA_ESCOLHA",
+      "dificuldade": 4,
+      "boss": true,
+      "enunciado": "A tabela pedidos repete nome e telefone do cliente em cada linha. Como reduzir essa duplicação?",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "Adicionar mais colunas de dados em pedidos, para caber tudo junto."
+        },
+        {
+          "id": "B",
+          "texto": "Repetir o nome do cliente também na tabela de pagamentos."
+        },
+        {
+          "id": "C",
+          "texto": "Extrair a entidade clientes e referenciar pedidos por cliente_id."
+        },
+        {
+          "id": "D",
+          "texto": "Criar um índice único sobre o nome do cliente na tabela pedidos."
+        }
+      ],
+      "respostaCorreta": "C",
+      "conceitos": [
+        "normalização",
+        "chave estrangeira",
+        "3FN"
+      ],
+      "dicas": [],
+      "explicacao": "Essa é a forma normal de terceiro nível: atributos que dependem do cliente (nome, telefone) saem da tabela pedidos e vão para clientes, ligados por cliente_id como chave estrangeira. Assim cada dado é gravado uma vez só — mudar o telefone do cliente não exige atualizar todas as linhas.",
+      "erroComum": "Achar que índice resolve duplicação: índice acelera busca, não remove dados repetidos.",
+      "trecho": "clientes(id PK, nome, telefone)\npedidos(id PK, total, cliente_id FK → clientes.id)\n-- nome do cliente não repede mais em cada pedido",
+      "linguagem": "sql"
+    },
+    {
+      "codigo": "N3-M05-011",
+      "tipo": "MULTIPLA_ESCOLHA",
+      "dificuldade": 4,
+      "boss": true,
+      "enunciado": "Em SELECT p.id, c.nome FROM pedidos p LEFT JOIN clientes c ON p.cliente_id = c.id, o que a consulta garante?",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "Apenas clientes que possuem pedido correspondente."
+        },
+        {
+          "id": "B",
+          "texto": "Apenas pedidos que possuem cliente correspondente."
+        },
+        {
+          "id": "C",
+          "texto": "Somente as linhas em que os dois lados têm correspondência."
+        },
+        {
+          "id": "D",
+          "texto": "Todos os pedidos, com NULL nas colunas do cliente quando não há correspondência."
+        }
+      ],
+      "respostaCorreta": "D",
+      "conceitos": [
+        "LEFT JOIN",
+        "NULL",
+        "correspondência"
+      ],
+      "dicas": [],
+      "explicacao": "LEFT JOIN mantém todas as linhas da tabela da esquerda (pedidos); quando não há cliente correspondente, as colunas de clientes vêm com NULL. INNER JOIN deixaria de fora esses pedidos, e o resultado não traz clientes sem pedido — estes ficariam com RIGHT JOIN ou FULL JOIN.",
+      "erroComum": "Inverter o lado do LEFT e achar que são os clientes que ficam garantidos.",
+      "trecho": "SELECT p.id, c.nome\nFROM pedidos p\nLEFT JOIN clientes c ON p.cliente_id = c.id;\n-- pedido sem cliente aparece com nome = NULL",
+      "linguagem": "sql"
+    },
+    {
+      "codigo": "N3-M05-012",
+      "tipo": "VERDADEIRO_FALSO",
+      "dificuldade": 5,
+      "boss": true,
+      "enunciado": "ORDER BY sempre aproveita índice existente e ordena qualquer volume de linhas sem custo adicional.",
+      "opcoes": [
+        {
+          "id": "V",
+          "texto": "Verdadeiro"
+        },
+        {
+          "id": "F",
+          "texto": "Falso"
+        }
+      ],
+      "respostaCorreta": "F",
+      "conceitos": [
+        "ORDER BY",
+        "índice",
+        "ordenação"
+      ],
+      "dicas": [],
+      "explicacao": "ORDER BY só usa índice quando a ordem do índice casa com a consulta (mesmas colunas, mesma direção, sem filtro que invalide); caso contrário o banco faz ordenação com memória temporária e espaço em disco (sort), cara em volume grande. Mesmo com índice, varredura tem custo — nada é de graça.",
+      "erroComum": "Assumir que criar índice elimina o custo de qualquer ORDER BY.",
+      "trecho": "SELECT id FROM pedidos ORDER BY total DESC;\n-- usa índice em (total) se existir e casar; senão, sort temporário",
+      "linguagem": "sql"
+    }
+  ]
+}
