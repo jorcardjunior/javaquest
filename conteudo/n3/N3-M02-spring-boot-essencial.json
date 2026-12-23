@@ -1,0 +1,425 @@
+{
+  "modulo": "N3-M02",
+  "nivel": 3,
+  "titulo": "Spring Boot essencial",
+  "descricao": "IoC, beans, estereótipos, camadas, profiles, starters e auto-configuração.",
+  "exercicios": [
+    {
+      "codigo": "N3-M02-001",
+      "tipo": "MULTIPLA_ESCOLHA",
+      "dificuldade": 1,
+      "enunciado": "O que significa Inversão de Controle (IoC) com injeção de dependência no Spring?",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "As dependências são criadas e fornecidas pelo container; a classe só declara o que precisa."
+        },
+        {
+          "id": "B",
+          "texto": "A classe cria suas próprias dependências com new, seguindo uma convenção do Spring."
+        },
+        {
+          "id": "C",
+          "texto": "O Spring gera um banco de dados exclusivo para cada bean registrado."
+        },
+        {
+          "id": "D",
+          "texto": "O controle do fluxo passa para o usuário, que sempre escreve XML para registrar os beans."
+        }
+      ],
+      "respostaCorreta": "A",
+      "dicas": [
+        "A palavra 'inversão' indica que quem cria muda de lado.",
+        "Em vez de new Dependenca() dentro da classe, quem recebe não constrói.",
+        "O container do Spring monta o gráfico de objetos e entrega pronto."
+      ],
+      "explicacao": "Em IoC a criação das dependências é invertida: em vez de a classe fazer new nas suas colaboradoras, ela declara o que precisa (construtor ou campo) e o container do Spring instancia e injeta. Isso desacopla as classes e facilita testes com substitutos.",
+      "erroComum": "Achar que IoC é o Spring 'controlar o fluxo' da aplicação, como um framework de rotas.",
+      "conceitos": [
+        "IoC",
+        "injeção de dependência",
+        "container Spring"
+      ],
+      "trecho": "@Service\npublic class PedidoService {\n    private final Notificador notificador;\n\n    public PedidoService(Notificador notificador) {\n        this.notificador = notificador;  // injetado, não é new Notificador()\n    }\n}",
+      "linguagem": "java"
+    },
+    {
+      "codigo": "N3-M02-002",
+      "tipo": "MULTIPLA_ESCOLHA",
+      "dificuldade": 2,
+      "enunciado": "Qual é o escopo padrão de um bean registrado no Spring Boot?",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "prototype, pois cada injeção recebe um objeto novo."
+        },
+        {
+          "id": "B",
+          "texto": "singleton, pois existe uma única instância por contexto de aplicação."
+        },
+        {
+          "id": "C",
+          "texto": "request, pois cada requisição HTTP cria um bean."
+        },
+        {
+          "id": "D",
+          "texto": "session, pois o bean vive junto com a sessão do usuário."
+        }
+      ],
+      "respostaCorreta": "B",
+      "dicas": [
+        "É o escopo mais econômico em memória.",
+        "request e session só existem em aplicações web.",
+        "O Spring cria o objeto uma vez e reutiliza em todas as injeções."
+      ],
+      "explicacao": "O escopo padrão é singleton: o container cria uma instância do bean por contexto de aplicação e reutiliza a mesma em todas as injeções. Os demais escopos (prototype, request, session) precisam ser declarados explicitamente com @Scope.",
+      "erroComum": "Achar que cada @Autowired gera um objeto novo, como se o escopo padrão fosse prototype.",
+      "conceitos": [
+        "escopo singleton",
+        "@Scope",
+        "contexto Spring"
+      ],
+      "trecho": "@Service\npublic class PedidoService { /* escopo padrão: singleton */ }\n\n// duas injeções recebem a MESMA instância",
+      "linguagem": "java"
+    },
+    {
+      "codigo": "N3-M02-003",
+      "tipo": "VERDADEIRO_FALSO",
+      "dificuldade": 2,
+      "enunciado": "@Component, @Service e @Repository registram a classe como bean do container; a diferença entre eles é principalmente semântica (qual camada a classe representa).",
+      "opcoes": [
+        {
+          "id": "V",
+          "texto": "Verdadeiro"
+        },
+        {
+          "id": "F",
+          "texto": "Falso"
+        }
+      ],
+      "respostaCorreta": "V",
+      "dicas": [
+        "Os três são estereótipos do mesmo pacote de component scanning.",
+        "@Repository tem tratamento extra de exceções de persistência, mas os três viram bean.",
+        "A escolha conta para quem lê o código saber a camada."
+      ],
+      "explicacao": "Os três são estereótipos detectados pelo component scanning e registrados como beans; a diferença principal é a intenção de camada (componente genérico, serviço de regra, repositório de dados), com o detalhe de que @Repository ainda traduz exceções de persistência. Para o container, todos são beans.",
+      "erroComum": "Achar que @Service cria um 'serviço' em outro processo, ou que só @Component vira bean.",
+      "conceitos": [
+        "estereótipos",
+        "component scanning",
+        "camadas"
+      ]
+    },
+    {
+      "codigo": "N3-M02-004",
+      "tipo": "MULTIPLA_ESCOLHA",
+      "dificuldade": 3,
+      "enunciado": "Como a aplicação ativa o profile 'dev' na hora de rodar?",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "Basta renomear application.properties para application-dev.properties, sem mudar mais nada."
+        },
+        {
+          "id": "B",
+          "texto": "Anotando a classe principal com @EnableProfile, que o Spring registra sozinho."
+        },
+        {
+          "id": "C",
+          "texto": "Definindo a propriedade spring.profiles.active=dev (linha de comando ou application.properties)."
+        },
+        {
+          "id": "D",
+          "texto": "O Spring ativa o profile dev automaticamente quando a porta do servidor é 8081."
+        }
+      ],
+      "respostaCorreta": "C",
+      "dicas": [
+        "Profile é configuração, e configuração no Spring Boot é propriedade.",
+        "Existe uma propriedade com o nome exato do profile no meio.",
+        "spring.profiles.active é a chave que o Boot lê na subida."
+      ],
+      "explicacao": "O profile ativo é definido pela propriedade spring.profiles.active=dev, na linha de comando (--spring.profiles.active=dev), nas variáveis de ambiente ou em application.properties. O arquivo application-dev.properties só é carregado depois que o profile está ativo; renomear o arquivo sozinho não ativa profile nenhum.",
+      "erroComum": "Achar que o simples fato de existir um arquivo application-dev.properties já ativa o profile.",
+      "conceitos": [
+        "profiles",
+        "spring.profiles.active",
+        "configuração externa"
+      ],
+      "trecho": "# application.properties\nspring.profiles.active=dev\n\n# ou na linha de comando\n# java -jar app.jar --spring.profiles.active=dev",
+      "linguagem": "properties"
+    },
+    {
+      "codigo": "N3-M02-005",
+      "tipo": "MULTIPLA_ESCOLHA",
+      "dificuldade": 3,
+      "enunciado": "O que é um starter Maven do Spring Boot?",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "Um plugin do Maven que compila o projeto e embute o servidor de aplicação."
+        },
+        {
+          "id": "B",
+          "texto": "A biblioteca de log usada por padrão em todo projeto Spring Boot."
+        },
+        {
+          "id": "C",
+          "texto": "Um gerador de código que cria automaticamente as classes de controller."
+        },
+        {
+          "id": "D",
+          "texto": "Uma dependência agregada que traz bibliotecas compatíveis e sua autoconfiguração."
+        }
+      ],
+      "respostaCorreta": "D",
+      "dicas": [
+        "O nome dele começa com spring-boot-starter- no pom.xml.",
+        "Ele não gera código: só declara dependências.",
+        "O ponto do starter é evitar ficar escolhendo versões de bibliotecas à mão."
+      ],
+      "explicacao": "Um starter é uma dependência Maven (ou Gradle) agregada: junta as bibliotecas de uma funcionalidade em versões compatíveis e inclui a autoconfiguração correspondente. spring-boot-starter-web, por exemplo, traz Spring MVC, servlet API e o servidor embutido, sem gerar código nem atuar como plugin de compilação.",
+      "erroComum": "Confundir starter com plugin do Maven ou com ferramenta de scaffolding.",
+      "conceitos": [
+        "starters",
+        "dependências",
+        "auto-configuração"
+      ],
+      "trecho": "<dependency>\n  <groupId>org.springframework.boot</groupId>\n  <artifactId>spring-boot-starter-web</artifactId>\n</dependency>",
+      "linguagem": "xml"
+    },
+    {
+      "codigo": "N3-M02-006",
+      "tipo": "VERDADEIRO_FALSO",
+      "dificuldade": 3,
+      "enunciado": "Uma aplicação Spring Boot precisa de um servidor de aplicação externo (Tomcat instalado à parte) para rodar.",
+      "opcoes": [
+        {
+          "id": "V",
+          "texto": "Verdadeiro"
+        },
+        {
+          "id": "F",
+          "texto": "Falso"
+        }
+      ],
+      "respostaCorreta": "F",
+      "dicas": [
+        "O starter web já inclui o que é preciso para subir a aplicação.",
+        "java -jar app.jar costuma ser suficiente para servir as requisições.",
+        "O servidor vem dentro do próprio pacote da aplicação."
+      ],
+      "explicacao": "O Spring Boot embute o servidor de aplicação: com spring-boot-starter-web o Tomcat (ou Jetty/Undertow) vai dentro do jar e a aplicação sobre com java -jar. Servidor externo só é necessário se você optar por gerar um war e fazer deploy em um contêiner próprio.",
+      "erroComum": "Seguir o hábito de Servlet antigo e procurar um Tomcat instalado para colocar o war dentro.",
+      "conceitos": [
+        "servidor embutido",
+        "spring-boot-starter-web",
+        "executable jar"
+      ]
+    },
+    {
+      "codigo": "N3-M02-007",
+      "tipo": "MULTIPLA_ESCOLHA",
+      "dificuldade": 4,
+      "enunciado": "Quando a auto-configuração do Spring Boot cria um DataSource?",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "Quando a aplicação não definiu o próprio e as condições do classpath (driver JDBC presente) foram atendidas."
+        },
+        {
+          "id": "B",
+          "texto": "Sempre, sobrescrevendo qualquer DataSource que a aplicação criar com @Bean."
+        },
+        {
+          "id": "C",
+          "texto": "Somente se a classe da aplicação anotada com @Bean também carregar @ConditionalOnMissingBean."
+        },
+        {
+          "id": "D",
+          "texto": "Apenas quando o profile ativo da aplicação for prod."
+        }
+      ],
+      "respostaCorreta": "A",
+      "dicas": [
+        "A auto-configuração é condicional, não mandatória.",
+        "O princípio é: configuração sua tem prioridade.",
+        "Faltam duas coisas: você não ter definido, e o driver estar no classpath."
+      ],
+      "explicacao": "A auto-configuração usa condições (por exemplo @ConditionalOnMissingBean): o DataSource automático só entra em cena quando a aplicação não declarou o seu próprio e o classpath satisfaz as condições, como a presença de um driver JDBC. Se você define um @Bean, o automático cede lugar — a configuração manual tem prioridade.",
+      "erroComum": "Achar que a auto-configuração ignora o que o desenvolvedor escreveu e sobrescreve tudo.",
+      "conceitos": [
+        "auto-configuração",
+        "@ConditionalOnMissingBean",
+        "classpath"
+      ],
+      "trecho": "@Bean\npublic DataSource dataSource() {\n    return DataSourceBuilder.create()...build();\n}\n// com este @Bean, o DataSource automático NÃO é criado",
+      "linguagem": "java"
+    },
+    {
+      "codigo": "N3-M02-008",
+      "tipo": "MULTIPLA_ESCOLHA",
+      "dificuldade": 3,
+      "boss": true,
+      "enunciado": "Em uma aplicação em camadas, qual é a ordem de chamada típica de uma requisição até o banco?",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "Repository → Service → Controller, pois o dado sobe até o usuário."
+        },
+        {
+          "id": "B",
+          "texto": "Controller → Service → Repository, pois as dependências apontam para as camadas de baixo."
+        },
+        {
+          "id": "C",
+          "texto": "Service → Controller → Repository, pois o serviço orquestra a entrada e a saída."
+        },
+        {
+          "id": "D",
+          "texto": "A ordem é livre: qualquer camada pode chamar qualquer outra sem restrição."
+        }
+      ],
+      "respostaCorreta": "B",
+      "conceitos": [
+        "camadas",
+        "separação de responsabilidades",
+        "dependências"
+      ],
+      "dicas": [],
+      "explicacao": "A requisição chega no Controller (HTTP), que delega regras ao Service, que por sua vez usa o Repository para persistir; as dependências apontam sempre para baixo, sem o Repository conhecer o Controller. Inverter as chamadas quebra a separação de responsabilidades e dificulta testes.",
+      "erroComum": "Deixar o Controller consultar o Repository direto, enxergando a camada de baixo pulando a de meio.",
+      "trecho": "@RestController\n@RequestMapping(\"/pedidos\")\nclass PedidoController {\n    private final PedidoService service;\n}\n\nclass PedidoService {\n    private final PedidoRepository repository;\n}",
+      "linguagem": "java"
+    },
+    {
+      "codigo": "N3-M02-009",
+      "tipo": "VERDADEIRO_FALSO",
+      "dificuldade": 3,
+      "boss": true,
+      "enunciado": "Um bean de escopo singleton é criado em uma nova instância toda vez que aparece em uma injeção @Autowired.",
+      "opcoes": [
+        {
+          "id": "V",
+          "texto": "Verdadeiro"
+        },
+        {
+          "id": "F",
+          "texto": "Falso"
+        }
+      ],
+      "respostaCorreta": "F",
+      "conceitos": [
+        "escopo singleton",
+        "contexto de aplicação",
+        "@Autowired"
+      ],
+      "dicas": [],
+      "explicacao": "Singleton significa uma única instância por contexto de aplicação: o container cria o bean uma vez e entrega a mesma referência em todas as injeções. Nova instância a cada injeção seria o comportamento do escopo prototype, que precisa ser declarado explicitamente.",
+      "erroComum": "Associar 'singleton' a 'uma por requisição', confundindo com escopo request.",
+      "trecho": "@Service\npublic class Auditoria { /* singleton */ }\n\n// Controller e Service injetam a MESMA instância de Auditoria",
+      "linguagem": "java"
+    },
+    {
+      "codigo": "N3-M02-010",
+      "tipo": "MULTIPLA_ESCOLHA",
+      "dificuldade": 4,
+      "boss": true,
+      "enunciado": "Duas classes implementam Pagamento e você usa @Qualifier na injeção. Qual é o efeito?",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "Transforma o bean injetado em escopo protótipo."
+        },
+        {
+          "id": "B",
+          "texto": "Ativa o profile informado durante a injeção daquela dependência."
+        },
+        {
+          "id": "C",
+          "texto": "Escolhe qual das implementações será injetada, identificada pelo nome do bean."
+        },
+        {
+          "id": "D",
+          "texto": "Desliga a validação das dependências apenas naquele construtor."
+        }
+      ],
+      "respostaCorreta": "C",
+      "conceitos": [
+        "@Qualifier",
+        "beans alternativos",
+        "injeção qualificada"
+      ],
+      "dicas": [],
+      "explicacao": "Quando há mais de um candidato para o mesmo tipo, @Qualifier aponta o nome do bean desejado (por exemplo @Qualifier(\"cartao\")) e o container injeta aquela implementação. Sem ele a injeção falharia por ambiguidade; ele não muda escopo, profile nem validação.",
+      "erroComum": "Usar @Primary e @Qualifier como se fossem a mesma coisa: @Primary define o padrão, @Qualifier escolhe explicitamente.",
+      "trecho": "interface Pagamento { void pagar(); }\n\n@Service(\"cartao\")\nclass PagamentoCartao implements Pagamento { }\n@Service(\"pix\")\nclass PagamentoPix implements Pagamento { }\n\nconstructor: @Qualifier(\"pix\") Pagamento pagamento",
+      "linguagem": "java"
+    },
+    {
+      "codigo": "N3-M02-011",
+      "tipo": "MULTIPLA_ESCOLHA",
+      "dificuldade": 4,
+      "boss": true,
+      "enunciado": "Como uma classe recebe o valor da propriedade app.saudacao definida em application.properties?",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "Com @Autowired em cima da variável String, que o Spring preenche com o valor."
+        },
+        {
+          "id": "B",
+          "texto": "Com @PropertySource na classe; a anotação já escreve o valor em todos os campos."
+        },
+        {
+          "id": "C",
+          "texto": "Com @Bean devolvendo a literal \"app.saudacao\" no corpo do método."
+        },
+        {
+          "id": "D",
+          "texto": "Com @Value(\"${app.saudacao}\") na variável, que resolve a propriedade no contexto."
+        }
+      ],
+      "respostaCorreta": "D",
+      "conceitos": [
+        "@Value",
+        "propriedades externas",
+        "placeholder"
+      ],
+      "dicas": [],
+      "explicacao": "@Value com o placeholder ${app.saudacao} faz o container buscar a propriedade no Environment (application.properties, variáveis de ambiente, linha de comando) e injetar o valor resolvido. @Autowired injeta beans, não literais de propriedade; @PropertySource só registra o arquivo como fonte, sem escrever nos campos.",
+      "erroComum": "Achar que @PropertySource sozinho já popula as variáveis da classe.",
+      "trecho": "@Value(\"${app.saudacao}\")\nprivate String saudacao;\n\n# application.properties\napp.saudacao=\"Olá, mundo!\"",
+      "linguagem": "properties"
+    },
+    {
+      "codigo": "N3-M02-012",
+      "tipo": "VERDADEIRO_FALSO",
+      "dificuldade": 5,
+      "boss": true,
+      "enunciado": "Propriedades passadas na linha de comando (--app.saudacao=Oi) sobrescrevem as definidas em application.properties.",
+      "opcoes": [
+        {
+          "id": "V",
+          "texto": "Verdadeiro"
+        },
+        {
+          "id": "F",
+          "texto": "Falso"
+        }
+      ],
+      "respostaCorreta": "V",
+      "conceitos": [
+        "configuração externa",
+        "prioridade de propriedades",
+        "command line args"
+      ],
+      "dicas": [],
+      "explicacao": "O Spring Boot ordena as fontes de configuração por prioridade: argumentos de linha de comando ficam acima de application.properties (e de variáveis de ambiente, dependendo da ordem oficial), então o valor passado em --app.saudacao=Oi prevalece sobre o arquivo. É assim que se sobrescreve configuração sem rebuild.",
+      "erroComum": "Achar que application.properties sempre vence, por ser o arquivo do projeto.",
+      "trecho": "# application.properties\napp.saudacao=\"Olá\"\n\n# execução\njava -jar app.jar --app.saudacao=Oi   # vence: \"Oi\"",
+      "linguagem": "properties"
+    }
+  ]
+}
