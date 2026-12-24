@@ -1,0 +1,457 @@
+{
+  "modulo": "N4-M02",
+  "nivel": 4,
+  "titulo": "Padrões de projeto",
+  "descricao": "Strategy, Factory, Builder, Observer, Decorator, Adapter e Singleton com seus problemas, em Java puro.",
+  "exercicios": [
+    {
+      "codigo": "N4-M02-001",
+      "tipo": "SAIDA_DO_CODIGO",
+      "dificuldade": 1,
+      "enunciado": "A Calculadora recebe uma Estrategia e permite trocá-la em runtime. Qual é a saída do programa?",
+      "codigoFonte": "interface Estrategia { int calcular(int a, int b); }\nclass Soma implements Estrategia { public int calcular(int a, int b) { return a + b; } }\nclass Multiplicacao implements Estrategia { public int calcular(int a, int b) { return a * b; } }\nclass Calculadora {\n    private Estrategia estrategia;\n    Calculadora(Estrategia estrategia) { this.estrategia = estrategia; }\n    void trocarEstrategia(Estrategia nova) { this.estrategia = nova; }\n    int executar(int a, int b) { return estrategia.calcular(a, b); }\n}\npublic class Main {\n    public static void main(String[] args) {\n        Calculadora c = new Calculadora(new Soma());\n        int primeiro = c.executar(3, 4);\n        c.trocarEstrategia(new Multiplicacao());\n        int segundo = c.executar(3, 4);\n        System.out.println(primeiro + \"-\" + segundo);\n    }\n}",
+      "saidaEsperada": "7-12",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "7-12"
+        },
+        {
+          "id": "B",
+          "texto": "12-7"
+        },
+        {
+          "id": "C",
+          "texto": "7-7"
+        },
+        {
+          "id": "D",
+          "texto": "12-12"
+        }
+      ],
+      "respostaCorreta": "A",
+      "dicas": [
+        "A instância troca de estratégia no meio da execução, sem recriar a calculadora.",
+        "O primeiro resultado sai com a estratégia inicial; o segundo, com a recém-escolhida.",
+        "Os dois valores são ligados pelo caractere que aparece entre eles no println."
+      ],
+      "explicacao": "A calculadora começa com Soma (3 + 4 = 7) e, depois de trocarEstrategia, a segunda chamada usa Multiplicacao (3 x 4 = 12); a saída liga os dois resultados com hífen. É o Strategy funcionando: a regra mora fora do objeto dono do cálculo e pode ser substituída em runtime sem alterar quem chama.",
+      "erroComum": "Somar os dois resultados ou esquecer que a troca só vale a partir da segunda chamada.",
+      "conceitos": [
+        "Strategy",
+        "estratégia em runtime",
+        "polimorfismo"
+      ]
+    },
+    {
+      "codigo": "N4-M02-002",
+      "tipo": "LACUNA",
+      "dificuldade": 2,
+      "enunciado": "Complete a última chamada do fluxo do PedidoBuilder para que o programa imprima o resumo do pedido montado.",
+      "codigoFonte": "class Pedido {\n    String item;\n    int qtd;\n    Pedido(String item, int qtd) { this.item = item; this.qtd = qtd; }\n    String resumo() { return item + \" x\" + qtd; }\n}\nclass PedidoBuilder {\n    private String item = \"generico\";\n    private int qtd = 1;\n    PedidoBuilder comItem(String i) { this.item = i; return this; }\n    PedidoBuilder comQtd(int q) { this.qtd = q; return this; }\n    Pedido build() { return new Pedido(item, qtd); }\n}\npublic class Main {\n    public static void main(String[] args) {\n        Pedido p = new PedidoBuilder().comItem(\"cafe\").comQtd(2)___;\n        System.out.println(p.resumo());\n    }\n}",
+      "saidaEsperada": "cafe x2",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": ".criar()"
+        },
+        {
+          "id": "B",
+          "texto": ".build()"
+        },
+        {
+          "id": "C",
+          "texto": ".montar()"
+        },
+        {
+          "id": "D",
+          "texto": ".construir()"
+        }
+      ],
+      "respostaCorreta": "B",
+      "dicas": [
+        "A cadeia de chamadas devolve o próprio builder até o último passo.",
+        "O resultado da última chamada precisa ser do tipo Pedido, não do builder.",
+        "O padrão usado aqui tem um método de finalização de nome muito comum."
+      ],
+      "explicacao": "A cadeia termina com .build(), que devolve o Pedido montado com item cafe e quantidade 2 — a impressão fica cafe x2. Os outros nomes não existem em PedidoBuilder, então o programa nem compila. O Builder separa a construção passo a passo da representação final do objeto.",
+      "erroComum": "Deixar a cadeia terminar no builder e tentar chamar resumo() sobre ele.",
+      "conceitos": [
+        "Builder",
+        "construção fluente",
+        "montagem em etapas"
+      ]
+    },
+    {
+      "codigo": "N4-M02-003",
+      "tipo": "ACHE_O_BUG",
+      "dificuldade": 3,
+      "enunciado": "O builder recebe o saldo de 250 informado na cadeia, mas o programa imprime a conta com saldo zero. Qual linha contém o defeito?",
+      "codigoFonte": "class ContaBanco {\n    String titular;\n    double saldo;\n    ContaBanco(String titular, double saldo) { this.titular = titular; this.saldo = saldo; }\n}\nclass ContaBuilder {\n    private String titular = \"anonimo\";\n    private double saldo = 0;\n    ContaBuilder comTitular(String t) { titular = t; return this; }\n    ContaBuilder comSaldo(double s) { saldo = 0; return this; }\n    ContaBanco build() { return new ContaBanco(titular, saldo); }\n}\npublic class Main {\n    public static void main(String[] args) {\n        ContaBanco c = new ContaBuilder().comTitular(\"ana\").comSaldo(250).build();\n        System.out.println(c.titular + \":\" + (int) c.saldo);\n    }\n}",
+      "codigoCorrigido": "class ContaBanco {\n    String titular;\n    double saldo;\n    ContaBanco(String titular, double saldo) { this.titular = titular; this.saldo = saldo; }\n}\nclass ContaBuilder {\n    private String titular = \"anonimo\";\n    private double saldo = 0;\n    ContaBuilder comTitular(String t) { titular = t; return this; }\n    ContaBuilder comSaldo(double s) { saldo = s; return this; }\n    ContaBanco build() { return new ContaBanco(titular, saldo); }\n}\npublic class Main {\n    public static void main(String[] args) {\n        ContaBanco c = new ContaBuilder().comTitular(\"ana\").comSaldo(250).build();\n        System.out.println(c.titular + \":\" + (int) c.saldo);\n    }\n}",
+      "linhaDoBug": 10,
+      "saidaEsperada": "ana:250",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "Linha 8"
+        },
+        {
+          "id": "B",
+          "texto": "Linha 11"
+        },
+        {
+          "id": "C",
+          "texto": "Linha 10"
+        },
+        {
+          "id": "D",
+          "texto": "Linha 15"
+        }
+      ],
+      "respostaCorreta": "C",
+      "dicas": [
+        "Com saldo de 250 informado, a conta sai com zero — o valor se perde no caminho.",
+        "O valor chega até o método do builder; confira se ele é guardado no campo certo.",
+        "O Main informa direito e o build() devolve o campo: o defeito está em como o valor é aplicado."
+      ],
+      "explicacao": "Na linha 10, comSaldo recebe o valor informado mas grava zero no campo saldo, descartando os 250; por isso o programa imprime ana:0 em vez de ana:250. Trocando para saldo = s, o builder aplica o campo e o build() devolve a conta certa: um campo esquecido no Builder muda silenciosamente o resultado final.",
+      "erroComum": "Suspeitar do construtor de ContaBanco ou da chamada no Main, que estão corretos.",
+      "conceitos": [
+        "Builder",
+        "aplicação de campo",
+        "estado do objeto"
+      ]
+    },
+    {
+      "codigo": "N4-M02-004",
+      "tipo": "MULTIPLA_ESCOLHA",
+      "dificuldade": 3,
+      "enunciado": "No TarifaStrategyService do plano de cobranças, o desconto é escolhido por um if/else encadeado com seis condições (faixa de valor, plano e campanha). Quando vale extrair cada regra para uma classe de estratégia?",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "Enquanto houver apenas duas condições: com duas, um if é sempre mais barato que duas classes."
+        },
+        {
+          "id": "B",
+          "texto": "Nunca: em Java, if/else é sempre mais rápido que despachar a chamada para um objeto."
+        },
+        {
+          "id": "C",
+          "texto": "Só quando as regras forem idênticas entre si — se elas podem mudar, a estratégia não serve."
+        },
+        {
+          "id": "D",
+          "texto": "Quando as regras crescem, podem ser escolhidas em tempo de execução e cada uma muda por um motivo próprio: virar classes isola o teste de cada regra e permite trocar sem tocar no serviço."
+        }
+      ],
+      "respostaCorreta": "D",
+      "dicas": [
+        "Um if/else encadeado resolve enquanto as regras forem poucas e fixas.",
+        "Cada condição nova obriga a reabrir e retestar o mesmo método já em produção.",
+        "Pense em quem decide a regra em tempo de execução e em quem testa cada regra isoladamente."
+      ],
+      "explicacao": "O if/else atende enquanto as regras são poucas e fixas, mas a cada regra nova o mesmo método é reaberto e retestado. Quando as regras crescem, podem variar em tempo de execução e cada uma muda por um motivo próprio; extrair cada uma para uma classe de estratégia isola o teste e permite trocar a regra sem reabrir o serviço — o encadeamento de condições não oferece nenhum desses ganhos.",
+      "erroComum": "Achar que a estratégia serve só para eliminar if: o ganho real está no isolamento e na troca em runtime.",
+      "conceitos": [
+        "Strategy",
+        "acoplamento",
+        "custo de extensão"
+      ],
+      "trecho": "interface RegraDesconto { double aplicar(double valor); }\nclass DescontoOuro implements RegraDesconto { ... }\nclass DescontoPrata implements RegraDesconto { ... }\nclass TarifaStrategyService {\n    double desconto(double v, String plano, boolean campanha) {\n        if (plano.equals(\"ouro\")) { ... }\n        else if (plano.equals(\"prata\")) { ... }\n        else if (campanha) { ... }\n        // mais 3 condicoes encadeadas no mesmo metodo\n    }\n}",
+      "linguagem": "java"
+    },
+    {
+      "codigo": "N4-M02-005",
+      "tipo": "MULTIPLA_ESCOLHA",
+      "dificuldade": 4,
+      "enunciado": "Na NotificacaoFactory do módulo de alertas, um cliente envia a chave \"email\", \"sms\" ou \"push\" e recebe um Notificador. Quem escolhe a implementação concreta e o que isso desacopla?",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "A fábrica decide a partir da chave recebida; o cliente passa a depender só da interface Notificador, desacoplando-o das classes concretas e de como elas são construídas."
+        },
+        {
+          "id": "B",
+          "texto": "O cliente escolhe, instanciando new Email() direto no seu código — assim ele controla tudo e a fábrica fica só registrando log."
+        },
+        {
+          "id": "C",
+          "texto": "Cada implementação se escolhe no próprio construtor, e a fábrica apenas chama o log depois da criação."
+        },
+        {
+          "id": "D",
+          "texto": "Ninguém escolhe: a JVM sorteia uma implementação a cada chamada para garantir cobertura de todos os canais."
+        }
+      ],
+      "respostaCorreta": "A",
+      "dicas": [
+        "Hoje o new da classe concreta aparece espalhado por vários pontos do cliente.",
+        "A chave chega de fora; quem conhece os detalhes de construção é a peça central da fábrica.",
+        "O cliente passa a conhecer só a abstração — o detalhe concreto fica isolado atrás da fábrica."
+      ],
+      "explicacao": "A fábrica recebe a chave e centraliza a escolha da implementação; o cliente, antes preso a instanciar Email(), passa a depender apenas da interface Notificador. Isso desacopla o cliente das classes concretas e de como elas são construídas: trocar ou acrescentar um canal vira mudança só na fábrica, sem reabrir o cliente nem seus testes.",
+      "erroComum": "Achar que a fábrica existe para registrar log e que quem decide a implementação continua sendo o cliente.",
+      "conceitos": [
+        "Factory",
+        "desacoplamento",
+        "abstração"
+      ],
+      "trecho": "class NotificacaoFactory {\n    Notificador criar(String chave) {\n        if (chave.equals(\"email\")) return new Email();\n        if (chave.equals(\"sms\")) return new Sms();\n        return new Push();\n    }\n}\nclass ClienteDoAlerta {\n    void avisar(String chave) {\n        Notificador n = factory.criar(chave); // cliente conhece so a interface\n        n.enviar(\"evento\");\n    }\n}",
+      "linguagem": "java"
+    },
+    {
+      "codigo": "N4-M02-006",
+      "tipo": "MULTIPLA_ESCOLHA",
+      "dificuldade": 4,
+      "enunciado": "Para o NotificadorEmail do projeto Aurora ganhar log e depois cache, o time criou as subclasses NotificadorEmailComLog e NotificadorEmailComLogECache. Qual alternativa dá comportamento aditivo em runtime?",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "Criar mais uma subclasse NotificadorEmailComLogECacheComRateLimit para cada combinação nova que surgir."
+        },
+        {
+          "id": "B",
+          "texto": "Embrulhar: LogDecorator recebe um Notificador, delega a chamada e acrescenta o log; CacheDecorator embrulha o anterior — as camadas se combinam em runtime, sem uma subclasse por combinação."
+        },
+        {
+          "id": "C",
+          "texto": "Guardar log e cache como flags booleanas dentro de NotificadorEmail e checar as duas no início do método enviar."
+        },
+        {
+          "id": "D",
+          "texto": "Usar herança dupla em camadas: NotificadorEmailComLog extends NotificadorEmail e NotificadorComCache extends LogDecorator."
+        }
+      ],
+      "respostaCorreta": "B",
+      "dicas": [
+        "Com três comportamentos, a herança geraria uma subclasse para cada combinação possível.",
+        "O decorator envolve o objeto e delega, somando o comportamento antes ou depois da chamada.",
+        "A combinação passa a ser montada em tempo de execução, na ordem que a necessidade pedir."
+      ],
+      "explicacao": "Cada combinação de comportamento viraria uma subclasse nova, e a ordem ficaria presa em tempo de compilação. O decorator resolve embrulhando: LogDecorator recebe um Notificador, delega a chamada e soma o log; CacheDecorator embrulha o anterior — as camadas se combinam em runtime, na ordem desejada, sem criar uma classe por combinação.",
+      "erroComum": "Confundir decorator com herança: embrulhar é compor em tempo de execução, não derivar.",
+      "conceitos": [
+        "Decorator",
+        "composição",
+        "comportamento aditivo"
+      ],
+      "trecho": "class NotificadorEmail { void enviar(String m) { ... } }\nclass NotificadorEmailComLog extends NotificadorEmail { ... }\nclass NotificadorEmailComLogECache extends NotificadorEmailComLog { ... }\n// cada combinacao nova obriga mais uma subclasse\n\nclass LogDecorator implements Notificador {\n    private final Notificador envolvido;\n    void enviar(String m) { registraLog(m); envolvido.enviar(m); }\n}",
+      "linguagem": "java"
+    },
+    {
+      "codigo": "N4-M02-007",
+      "tipo": "VERDADEIRO_FALSO",
+      "dificuldade": 5,
+      "enunciado": "No projeto Aurora, o ConfigSingleton guarda um Map de propriedades em campo estático e é chamado por estático em 14 classes; testes de integração que rodam na mesma JVM herdam as propriedades gravadas por outro teste. Isso dificulta testes isolados.",
+      "opcoes": [
+        {
+          "id": "V",
+          "texto": "Verdadeiro"
+        },
+        {
+          "id": "F",
+          "texto": "Falso"
+        }
+      ],
+      "respostaCorreta": "V",
+      "dicas": [
+        "O estado mora em um campo estático compartilhado por toda a aplicação.",
+        "Vários testes rodam na mesma JVM e enxergam o que ficou gravado antes deles.",
+        "Considere o custo de um estado mutável visível a qualquer chamador."
+      ],
+      "explicacao": "Como o estado é global e compartilhado, um teste que grava propriedades deixa resíduo para o próximo, que passa a depender da ordem de execução na mesma JVM. Esse acoplamento escondido pelo estado estático quebra o isolamento entre testes: para recuperá-lo, receba a configuração por injeção e mantenha uma instância única só onde ela for realmente necessária.",
+      "erroComum": "Achar que ter uma instância única por si só já não afeta quem está testando.",
+      "conceitos": [
+        "Singleton",
+        "estado global",
+        "teste isolado"
+      ],
+      "trecho": "class ConfigSingleton {\n    private static final ConfigSingleton UNICA = new ConfigSingleton();\n    private final Map<String, String> propriedades = new HashMap<>();\n    static ConfigSingleton getInstance() { return UNICA; }\n    void definir(String chave, String valor) { propriedades.put(chave, valor); }\n}\n// 14 classes chamam ConfigSingleton.getInstance().definir(...)",
+      "linguagem": "java"
+    },
+    {
+      "codigo": "N4-M02-008",
+      "tipo": "SAIDA_DO_CODIGO",
+      "dificuldade": 3,
+      "boss": true,
+      "enunciado": "AdaptadorLeitor converte a interface legada lerDados(String) para a interface moderna ler(String). Qual é a saída do programa?",
+      "codigoFonte": "class LeitorLegado {\n    String lerDados(String arquivo) { return \"[\" + arquivo + \"]\"; }\n}\ninterface LeitorModern { String ler(String arquivo); }\nclass AdaptadorLeitor implements LeitorModern {\n    private final LeitorLegado legado;\n    AdaptadorLeitor(LeitorLegado legado) { this.legado = legado; }\n    public String ler(String arquivo) {\n        return \"adapt:\" + legado.lerDados(arquivo);\n    }\n}\npublic class Main {\n    public static void main(String[] args) {\n        LeitorModern leitor = new AdaptadorLeitor(new LeitorLegado());\n        String primeiro = leitor.ler(\"conf\");\n        String segundo = leitor.ler(\"perf\");\n        System.out.println(primeiro + \" \" + segundo);\n    }\n}",
+      "saidaEsperada": "adapt:[conf] adapt:[perf]",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "[conf] [perf]"
+        },
+        {
+          "id": "B",
+          "texto": "conf perf"
+        },
+        {
+          "id": "C",
+          "texto": "adapt:[conf] adapt:[perf]"
+        },
+        {
+          "id": "D",
+          "texto": "adapt:conf adapt:perf"
+        }
+      ],
+      "respostaCorreta": "C",
+      "dicas": [],
+      "explicacao": "O cliente chama ler(\"conf\"), o adaptador traduz para lerDados no leitor legado (que devolve [conf]) e devolve o texto com o prefixo adapt:. A mesma coisa acontece para perf, então a saída é adapt:[conf] adapt:[perf]. O cliente enxerga só a interface moderna e o legado continua funcionando sem mudança — é o Adapter no meio da chamada.",
+      "erroComum": "Imprimir só o resultado do leitor legado, esquecendo o prefixo que o adaptador acrescenta.",
+      "conceitos": [
+        "Adapter",
+        "interface legada",
+        "tradução de chamada"
+      ]
+    },
+    {
+      "codigo": "N4-M02-009",
+      "tipo": "LACUNA",
+      "dificuldade": 3,
+      "boss": true,
+      "enunciado": "Complete a notificação dentro do laço do Painel para que o disparo alcance todos os ouvintes registrados.",
+      "codigoFonte": "import java.util.ArrayList;\nimport java.util.List;\ninterface Ouvinte { void atualizar(String evento); }\nclass Botao implements Ouvinte {\n    public void atualizar(String evento) { System.out.println(\"botao:\" + evento); }\n}\nclass Teclado implements Ouvinte {\n    public void atualizar(String evento) { System.out.println(\"teclado:\" + evento); }\n}\nclass Painel {\n    private final List<Ouvinte> ouvintes = new ArrayList<>();\n    void adicionar(Ouvinte o) { ouvintes.add(o); }\n    void disparar(String evento) {\n        for (Ouvinte o : ouvintes) {\n            o.___(evento);\n        }\n    }\n}\npublic class Main {\n    public static void main(String[] args) {\n        Painel p = new Painel();\n        p.adicionar(new Botao());\n        p.adicionar(new Teclado());\n        p.disparar(\"clique\");\n        System.out.println(\"fim\");\n    }\n}",
+      "saidaEsperada": "botao:clique\nteclado:clique\nfim",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "notificar"
+        },
+        {
+          "id": "B",
+          "texto": "enviar"
+        },
+        {
+          "id": "C",
+          "texto": "adicionar"
+        },
+        {
+          "id": "D",
+          "texto": "atualizar"
+        }
+      ],
+      "respostaCorreta": "D",
+      "dicas": [],
+      "explicacao": "O laço percorre a lista de ouvintes e chama em cada um o método previsto na interface Ouvinte, que é atualizar(String); só esse texto compila e imprime botao:clique, teclado:clique e fim. notificar e enviar não existem na interface e adicionar pertence ao Painel, não ao ouvinte — nos três casos o programa nem roda.",
+      "erroComum": "Usar o nome do método do painel (adicionar) sobre o objeto ouvinte.",
+      "conceitos": [
+        "Observer",
+        "notificação",
+        "interface do assinante"
+      ]
+    },
+    {
+      "codigo": "N4-M02-010",
+      "tipo": "ACHE_O_BUG",
+      "dificuldade": 4,
+      "boss": true,
+      "enunciado": "O Emissor deve notificar os assinantes na ordem em que assinaram (Caixa primeiro, depois Painel), mas o programa imprime o Painel antes do Caixa. Qual linha contém o defeito?",
+      "codigoFonte": "import java.util.ArrayList;\nimport java.util.List;\ninterface Assinante { void receber(String msg); }\nclass Caixa implements Assinante {\n    public void receber(String msg) { System.out.println(\"caixa:\" + msg); }\n}\nclass PainelAssinante implements Assinante {\n    public void receber(String msg) { System.out.println(\"painel:\" + msg); }\n}\nclass Emissor {\n    private final List<Assinante> assinantes = new ArrayList<>();\n    void assinar(Assinante a) { assinantes.add(0, a); }\n    void emitir(String msg) {\n        for (Assinante s : assinantes) {\n            s.receber(msg);\n        }\n    }\n}\npublic class Main {\n    public static void main(String[] args) {\n        Emissor e = new Emissor();\n        e.assinar(new Caixa());\n        e.assinar(new PainelAssinante());\n        e.emitir(\"baixa\");\n        System.out.println(\"fim\");\n    }\n}",
+      "codigoCorrigido": "import java.util.ArrayList;\nimport java.util.List;\ninterface Assinante { void receber(String msg); }\nclass Caixa implements Assinante {\n    public void receber(String msg) { System.out.println(\"caixa:\" + msg); }\n}\nclass PainelAssinante implements Assinante {\n    public void receber(String msg) { System.out.println(\"painel:\" + msg); }\n}\nclass Emissor {\n    private final List<Assinante> assinantes = new ArrayList<>();\n    void assinar(Assinante a) { assinantes.add(a); }\n    void emitir(String msg) {\n        for (Assinante s : assinantes) {\n            s.receber(msg);\n        }\n    }\n}\npublic class Main {\n    public static void main(String[] args) {\n        Emissor e = new Emissor();\n        e.assinar(new Caixa());\n        e.assinar(new PainelAssinante());\n        e.emitir(\"baixa\");\n        System.out.println(\"fim\");\n    }\n}",
+      "linhaDoBug": 12,
+      "saidaEsperada": "caixa:baixa\npainel:baixa\nfim",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "Linha 12"
+        },
+        {
+          "id": "B",
+          "texto": "Linha 5"
+        },
+        {
+          "id": "C",
+          "texto": "Linha 15"
+        },
+        {
+          "id": "D",
+          "texto": "Linha 23"
+        }
+      ],
+      "respostaCorreta": "A",
+      "dicas": [],
+      "explicacao": "Na linha 12, assinar usa assinantes.add(0, a), inserindo sempre no início: o Painel, inscrito depois, acaba notificado antes do Caixa e a ordem esperada se inverte. Com add(a) o Caixa fica na primeira posição e a saída é caixa:baixa, painel:baixa e fim — a ordem de notificação faz parte do contrato do Observer, e inserir no índice errado muda o resultado sem quebrar a compilação.",
+      "erroComum": "Conferir só os métodos receber e o Main, que estão corretos, e ignorar a ordem de inserção.",
+      "conceitos": [
+        "Observer",
+        "ordem de notificação",
+        "lista de assinantes"
+      ]
+    },
+    {
+      "codigo": "N4-M02-011",
+      "tipo": "MULTIPLA_ESCOLHA",
+      "dificuldade": 4,
+      "boss": true,
+      "enunciado": "No projeto Aurora, o RegistroAuditoriaSingleton é um singleton com Map estático acessado por getInstance() em 14 classes. Qual a leitura correta sobre os problemas desse uso?",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "Singleton resolve qualquer problema de estado: com uma instância só, não há o que compartilhar errado."
+        },
+        {
+          "id": "B",
+          "texto": "O estado global compartilhado amarra os testes entre si (um deixa resíduo para o outro), o acesso estático esconde ciclos de dependência e as 14 classes ficam presas ao tipo concreto — em teste, o ideal é receber a instância (ou uma interface) por injeção."
+        },
+        {
+          "id": "C",
+          "texto": "O único problema é performance: getInstance() trava a JVM a cada chamada e deixa a auditoria lenta."
+        },
+        {
+          "id": "D",
+          "texto": "Basta tornar o campo final; com ele, os testes voltam a ficar isolados automaticamente."
+        }
+      ],
+      "respostaCorreta": "B",
+      "dicas": [],
+      "explicacao": "Ter uma instância só não é o problema: o problema é o Map estático mutável visível a todos, que faz um teste herdar o resíduo do anterior, e o acesso direto por getInstance() em 14 classes, que esconde ciclos de dependência e prende cada classe ao tipo concreto. Em teste, receba a instância (ou melhor, uma interface) por injeção, mantendo uma única instância só onde ela for realmente necessária.",
+      "erroComum": "Escolher a leitura que trata o singleton como solução pronta para estado compartilhado.",
+      "conceitos": [
+        "Singleton",
+        "acoplamento",
+        "teste de unidade"
+      ],
+      "trecho": "class RegistroAuditoria {\n    private static final RegistroAuditoria UNICA = new RegistroAuditoria();\n    private final Map<String, String> eventos = new HashMap<>();\n    static RegistroAuditoria getInstance() { return UNICA; }\n    void registrar(String e) { eventos.put(e, ...); }\n}\n// 14 classes chamam RegistroAuditoria.getInstance().registrar(...)",
+      "linguagem": "java"
+    },
+    {
+      "codigo": "N4-M02-012",
+      "tipo": "MULTIPLA_ESCOLHA",
+      "dificuldade": 5,
+      "boss": true,
+      "enunciado": "Na TradingDesk, o motor de alertas precisa calcular a regra de gatilho, escolher a regra certa por tipo de ativo e avisar os inscritos. Qual combinação de padrões organiza melhor essas três responsabilidades?",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "Um único AlertaService com um if/else gigante que decide a regra, instancia a notificação e chama os destinatários."
+        },
+        {
+          "id": "B",
+          "texto": "Singleton para guardar as regras em campo estático, Strategy só no cálculo e nada mais — fábrica e observador atrapalham a leitura do serviço."
+        },
+        {
+          "id": "C",
+          "texto": "Strategy modela cada regra de gatilho em sua própria classe, Factory escolhe a regra a partir do tipo de ativo e Observer mantém os inscritos que recebem o alerta — trocar regra, critério de escolha ou destinatários não toca nas demais peças."
+        },
+        {
+          "id": "D",
+          "texto": "Duplicar o motor em três versões do AlertaService, uma por regra, e migrar os clientes aos poucos."
+        }
+      ],
+      "respostaCorreta": "C",
+      "dicas": [],
+      "explicacao": "Os três padrões atacam partes diferentes do mesmo motor: Strategy modela cada regra de gatilho em sua própria classe, Factory escolhe a regra a partir do tipo de ativo e Observer mantém a lista de inscritos que recebem o alerta. Assim trocar a regra, o critério de escolha ou os destinatários não toca nas demais peças — um serviço monolítico ou três serviços duplicados misturam as três responsabilidades no mesmo lugar.",
+      "erroComum": "Escolher o plano mais rápido (um service com tudo dentro) e pagar o acoplamento na próxima regra nova.",
+      "conceitos": [
+        "Strategy",
+        "Factory",
+        "Observer"
+      ],
+      "trecho": "interface RegraGatilho { boolean disparar(Ativo a); }\nclass FabricaRegras { RegraGatilho para(String tipoAtivo) { ... } }\nclass MotorDeAlertas {\n    private final List<OuvinteAlerta> inscritos = new ArrayList<>();\n    void processar(Ativo a) {\n        RegraGatilho regra = fabrica.para(a.getTipo());\n        if (regra.disparar(a)) { inscritos.forEach(o -> o.alertar(a)); }\n    }\n}",
+      "linguagem": "java"
+    }
+  ]
+}
