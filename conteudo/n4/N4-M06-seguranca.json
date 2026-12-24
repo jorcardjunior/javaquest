@@ -1,0 +1,429 @@
+{
+  "modulo": "N4-M06",
+  "nivel": 4,
+  "titulo": "Segurança",
+  "descricao": "Spring Security, autenticação x autorização, JWT, OAuth2/OIDC, OWASP, SQL injection, CORS/CSRF e BCrypt em cenários de backend.",
+  "exercicios": [
+    {
+      "codigo": "N4-M06-001",
+      "tipo": "MULTIPLA_ESCOLHA",
+      "dificuldade": 1,
+      "enunciado": "No SecurityConfig do JavaQuest, GET /api/perfis exige apenas usuário autenticado e DELETE /api/usuarios/{id} exige o papel ADMIN. Qual descrição separa corretamente autenticação e autorização?",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "Autenticação decide se a rota pode ser apagada; autorização confirma de quem é o token apresentado."
+        },
+        {
+          "id": "B",
+          "texto": "Autenticação identifica quem é o usuário (valida credenciais ou token); autorização decide o que esse usuário pode fazer em cada rota."
+        },
+        {
+          "id": "C",
+          "texto": "São nomes diferentes para a mesma checagem de papel feita pelo Spring Security."
+        },
+        {
+          "id": "D",
+          "texto": "Autenticação vale só no formulário de login; autorização acontece em toda requisição, mesmo sem usuário identificado."
+        }
+      ],
+      "respostaCorreta": "B",
+      "dicas": [
+        "Uma das duas acontece uma única vez, na entrada do sistema; a outra se repete a cada endpoint.",
+        "Pense em duas perguntas: 'quem é você?' e 'o que esse usuário pode fazer?'.",
+        "Leia cada opção perguntando se ela está descrevendo quem é o usuário ou o que ele pode fazer."
+      ],
+      "explicacao": "Autenticação responde 'quem é você': valida as credenciais no login ou a assinatura do token e monta o contexto do usuário. Autorização responde 'o que esse usuário pode fazer': no Spring Security, regras como hasRole(\"ADMIN\") decidem acesso rota a rota. A ordem é sempre identificar primeiro e permitir depois.",
+      "erroComum": "Tratar a checagem de papel como parte da autenticação, quando ela é uma decisão de autorização.",
+      "conceitos": [
+        "autenticação",
+        "autorização",
+        "Spring Security"
+      ],
+      "trecho": "http.authorizeHttpRequests(auth -> auth\n    .requestMatchers(\"/api/perfis\").authenticated()        // quem é: autenticado\n    .requestMatchers(\"/api/usuarios/*\").hasRole(\"ADMIN\")); // o que pode: papel ADMIN",
+      "linguagem": "java"
+    },
+    {
+      "codigo": "N4-M06-002",
+      "tipo": "MULTIPLA_ESCOLHA",
+      "dificuldade": 2,
+      "enunciado": "No CadastroService do JavaQuest, dois usuários digitam a mesma senha 'Segura@123' e o BCryptPasswordEncoder grava duas strings diferentes na tabela javaquest.usuario. O que explica as strings serem diferentes?",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "O BCrypt usa aleatoriedade pura, sem guardar nada extra: cada gravação sorteia um resultado novo que não pode ser conferido no login."
+        },
+        {
+          "id": "B",
+          "texto": "As duas senhas ficam idênticas no banco; só o prefixo do hash muda por causa da versão do algoritmo."
+        },
+        {
+          "id": "C",
+          "texto": "Cada gravação sorteia um salt que vai embutido no próprio hash: o mesmo valor com salts diferentes gera strings diferentes, e esse salt permite conferir o login depois."
+        },
+        {
+          "id": "D",
+          "texto": "O BCrypt aplica MD5 sobre a senha antes do hash, e o MD5 usa um IV diferente a cada execução."
+        }
+      ],
+      "respostaCorreta": "C",
+      "dicas": [
+        "Parte do valor guardado muda a cada gravação de propósito — e ela viaja dentro da própria string do hash.",
+        "Sem essa parte, quem rouba a tabela compara os hashes de milhares de senhas comuns de uma vez só.",
+        "Compare as opções procurando a que também explica como o servidor confere o login sem guardar o texto original."
+      ],
+      "explicacao": "O BCrypt gera um salt aleatório a cada gravação e o embute no hash (prefixo $2a$, custo e o próprio salt), então o mesmo valor digitado produz strings diferentes. No login, o salt recuperado do hash permite recomputar e comparar. MD5 ou SHA puro, sem salt, permitem ataque de tabela de senhas — por isso senha nunca vai para um hash genérico.",
+      "erroComum": "Achar que hashes diferentes significa que a senha foi guardada em texto puro ou que o BCrypt perdeu o dado.",
+      "conceitos": [
+        "BCrypt",
+        "salt",
+        "hash de senha"
+      ],
+      "trecho": "String h1 = encoder.encode(\"Segura@123\");  // $2a$10$... salt sorteado 1\nString h2 = encoder.encode(\"Segura@123\");  // $2a$10$... salt sorteado 2 (diferente)\nencoder.matches(\"Segura@123\", h1);         // true: confere com o salt embutido no hash",
+      "linguagem": "java"
+    },
+    {
+      "codigo": "N4-M06-003",
+      "tipo": "VERDADEIRO_FALSO",
+      "dificuldade": 2,
+      "enunciado": "O JavaQuest envia o JWT no header Authorization: Bearer por uma conexão HTTPS; sem TLS, o mesmo header trafegaria legível na rede. A afirmação de que o HTTPS protege o token contra leitura durante o trânsito está correta.",
+      "opcoes": [
+        {
+          "id": "V",
+          "texto": "Verdadeiro"
+        },
+        {
+          "id": "F",
+          "texto": "Falso"
+        }
+      ],
+      "respostaCorreta": "V",
+      "dicas": [
+        "O risco em trânsito é escuta passiva: alguém na rede lê o pacote sem precisar alterá-lo.",
+        "O TLS cifra o canal inteiro da requisição, não apenas o corpo da mensagem.",
+        "Imagine um atacante na mesma Wi-Fi capturando pacotes: o que ele consegue ler do header Authorization?"
+      ],
+      "explicacao": "TLS cifra toda a conexão entre cliente e servidor, então quem captura pacotes vê apenas bytes ilegíveis e o Bearer token não é revelado no caminho. Isso cobre só o trânsito: se o token vaziar por XSS, log ou dispositivo comprometido, ele continua valendo até expirar — guardar bem o token é outra camada.",
+      "erroComum": "Achar que HTTPS também impede o roubo do token depois que ele chegou ao navegador do usuário.",
+      "conceitos": [
+        "HTTPS",
+        "TLS",
+        "token em trânsito"
+      ],
+      "trecho": "GET /api/pedidos HTTP/1.1\nHost: api.javaquest.dev\nAuthorization: Bearer eyJhbGciOiJIUzI1NiJ9...\n\n# com TLS, um sniffer no caminho só enxerga bytes cifrados deste header",
+      "linguagem": "http"
+    },
+    {
+      "codigo": "N4-M06-004",
+      "tipo": "MULTIPLA_ESCOLHA",
+      "dificuldade": 3,
+      "enunciado": "No JwtAuthenticationFilter do JavaQuest o token chega em Authorization: Bearer; o filtro decodifica o payload e lê os claims sub e role antes de qualquer checagem. Onde assinatura e expiração precisam ser verificadas?",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "Basta ler o claim exp decodificado: se estiver no passado, recusar; a assinatura serve só para saber a origem e pode ser pulada."
+        },
+        {
+          "id": "B",
+          "texto": "No navegador, antes de enviar o token: o servidor confia no que o cliente garantiu sobre assinatura e validade."
+        },
+        {
+          "id": "C",
+          "texto": "No logout, para confirmar que o token era válido enquanto esteve em uso."
+        },
+        {
+          "id": "D",
+          "texto": "Antes de confiar em qualquer claim: validar a assinatura com o segredo ou a chave pública e comparar exp com o relógio do servidor; payload decodificado sem assinatura não vale nada."
+        }
+      ],
+      "respostaCorreta": "D",
+      "dicas": [
+        "Base64 é codificação, não cifra: qualquer pessoa abre o payload e ainda pode reescrevê-lo.",
+        "Um atacante pode trocar role por ADMIN e recodificar — o que faria o servidor rejeitar a cópia alterada?",
+        "Pense na ordem do filtro: a checagem tem de acontecer antes de o contexto do usuário ser montado."
+      ],
+      "explicacao": "O payload de um JWT é Base64URL — legível e editável — então aceitá-lo antes da assinatura permite forjar qualquer claim. O filtro deve verificar a assinatura (HMAC com o segredo ou RSA/EC com a chave pública) e comparar exp com o relógio do servidor antes de usar sub ou role em qualquer decisão; assinatura inválida ou exp vencido resulta em 401.",
+      "erroComum": "Decodificar o payload e confiar no que está escrito ali, achando que Base64 protege o conteúdo.",
+      "conceitos": [
+        "JWT",
+        "assinatura",
+        "expiração"
+      ],
+      "trecho": "# payload do token (Base64URL, sem cifra nenhuma):\neyJzdWIiOiJhbmEiLCJyb2xlIjoiQURNSU4iLCJleHAiOjE3MDAwMDAwMDB9\n# decodificando: {\"sub\":\"ana\",\"role\":\"ADMIN\",\"exp\":1700000000}\n# qualquer pessoa reescreve esse texto — por isso a assinatura vem antes de tudo",
+      "linguagem": "bash"
+    },
+    {
+      "codigo": "N4-M06-005",
+      "tipo": "VERDADEIRO_FALSO",
+      "dificuldade": 3,
+      "enunciado": "O front do JavaQuest roda em https://app.javaquest.dev e a API em https://api.javaquest.dev, com CORS liberando apenas a origem do app. Um revisor afirmou: 'como o CORS já restringe as origens, um site malicioso não consegue mandar POST apagando /api/pedidos/42 com o cookie do usuário — o CORS cobre isso.' A afirmação está correta.",
+      "opcoes": [
+        {
+          "id": "V",
+          "texto": "Verdadeiro"
+        },
+        {
+          "id": "F",
+          "texto": "Falso"
+        }
+      ],
+      "respostaCorreta": "F",
+      "dicas": [
+        "CORS é regra aplicada pelo navegador para controlar quem pode LER a resposta — pense em quem executa a checagem.",
+        "Uma requisição simples, como o POST de um form, pode nem passar por preflight antes de chegar ao servidor.",
+        "Separe os dois cenários: o site malicioso LENDO a resposta da API e o site malicioso FAZENDO a requisição chegar ao servidor."
+      ],
+      "explicacao": "O CORS decide no navegador quem pode ler respostas de outra origem e libera preflights de requisições complexas; ele não cancela uma requisição simples que já saiu — um POST de form cross-site com cookie chega ao servidor normalmente. Quem barra esse envio é a proteção anti-CSRF (token sincronizado ou cookie SameSite), sempre somada à autorização; liberar origens no CORS não substitui o CSRF.",
+      "erroComum": "Tratar Access-Control-Allow-Origin como barreira que impede requisições de outras origens de chegarem ao servidor.",
+      "conceitos": [
+        "CORS",
+        "CSRF",
+        "same-origin policy"
+      ],
+      "trecho": "POST /api/pedidos/42 HTTP/1.1\nHost: api.javaquest.dev\nOrigin: https://site-malicioso.dev\nCookie: JSESSIONID=abc123\nContent-Type: application/x-www-form-urlencoded\n\nacao=excluir\n\n# o navegador pode deixar este POST sair; o CORS não o cancela depois de enviado\n# quem recusa é o token anti-CSRF ou a política SameSite do cookie",
+      "linguagem": "http"
+    },
+    {
+      "codigo": "N4-M06-006",
+      "tipo": "MULTIPLA_ESCOLHA",
+      "dificuldade": 4,
+      "enunciado": "O pentest do JavaQuest apontou: 'GET /api/usuarios?email= devolve o cadastro completo de qualquer usuário — trocando o parâmetro, um cliente lê o registro de outro, sem nenhuma checagem de dono.' Qual correção ataca a falha descrita?",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "Conferir no service que o usuário autenticado é dono do recurso ou tem papel ADMIN e responder 403 nos demais casos — é a classe broken access control da OWASP."
+        },
+        {
+          "id": "B",
+          "texto": "Ocultar o campo email na resposta JSON, mantendo a busca por parâmetro livre para todos os usuários."
+        },
+        {
+          "id": "C",
+          "texto": "Trocar GET por POST, pois POST não é cacheado pelos proxies e passa despercebido."
+        },
+        {
+          "id": "D",
+          "texto": "Exigir HTTPS e aumentar o tamanho mínimo da senha, já que a falha é de transporte e de credencial."
+        }
+      ],
+      "respostaCorreta": "A",
+      "dicas": [
+        "A falha não está no que a resposta mostra, e sim em quem pode pedir o que não é dele.",
+        "Mudar o verbo ou esconder campos não altera o fato de o servidor atender o pedido de outro usuário.",
+        "Só uma das correções muda a decisão do servidor de atender o pedido; as outras mexem em formato da resposta, verbo ou transporte."
+      ],
+      "explicacao": "O cenário é broken access control, o item mais crítico da OWASP Top 10: o servidor atende a leitura sem conferir se o usuário autenticado tem direito ao recurso. A correção é checar dono ou papel antes de consultar e responder 403 quando não houver permissão; esconder o e-mail, trocar o verbo ou insistir em HTTPS não muda quem pode acessar o quê.",
+      "erroComum": "Corrigir escondendo campos da resposta, deixando o endpoint acessível a qualquer usuário logado.",
+      "conceitos": [
+        "OWASP Top 10",
+        "broken access control",
+        "autorização por recurso"
+      ],
+      "trecho": "GET /api/usuarios?email=ana@exemplo.com HTTP/1.1\nAuthorization: Bearer <token-de-bruno>\n\nHTTP/1.1 403 Forbidden\n# correção: o service compara o dono do recurso com o usuário do contexto antes de consultar",
+      "linguagem": "http"
+    },
+    {
+      "codigo": "N4-M06-007",
+      "tipo": "MULTIPLA_ESCOLHA",
+      "dificuldade": 4,
+      "enunciado": "No RelatorioRepository do JavaQuest a busca por nome usa concatenação de String com o parâmetro, e o pentest enviou o valor ' OR '1'='1 e listou todos os usuários. Por que a versão com PreparedStatement ou JPQL parametrizado resolve?",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "Porque o PreparedStatement rejeita automaticamente valores contendo OR, usando uma lista de palavras proibidas."
+        },
+        {
+          "id": "B",
+          "texto": "Porque o texto da consulta é fixado e os valores viajam como parâmetros separados: o banco trata o valor enviado como dado, não como comando, mantendo a sintaxe do SELECT original."
+        },
+        {
+          "id": "C",
+          "texto": "Porque ele escapa as aspas com barra invertida e executa o mesmo SQL montado por concatenação."
+        },
+        {
+          "id": "D",
+          "texto": "Porque o JPQL é executado só em memória pelo Hibernate e nunca chega ao banco de dados."
+        }
+      ],
+      "respostaCorreta": "B",
+      "dicas": [
+        "O atacante não força o banco a falhar: ele faz o texto da consulta terminar em outro lugar.",
+        "Na concatenação o valor do usuário vira sintaxe; na consulta parametrizada ele continua sendo um valor.",
+        "Pense em quando o valor digitado passa a fazer parte da consulta: durante a montagem do texto, ou depois que o texto já existe?"
+      ],
+      "explicacao": "Com concatenação, o input entra na string do SQL e muda a sintaxe: o trecho ' OR '1'='1 fecha o WHERE e deixa a condição sempre verdadeira. Com PreparedStatement — e com JPQL do Spring Data, já parametrizado — a consulta é fixada e os valores são aplicados separadamente depois; o banco nunca reinterpreta o dado como comando. Escapar aspas à mão não é a proteção.",
+      "erroComum": "Achar que escapar aspas ou validar contra uma lista de palavras proibidas substitui a consulta parametrizada.",
+      "conceitos": [
+        "SQL injection",
+        "PreparedStatement",
+        "JPQL parametrizado"
+      ],
+      "trecho": "-- INSEGURO: o input do usuário vira parte da sintaxe\nSELECT * FROM javaquest.usuario\nWHERE nome = '' OR '1'='1;\n\n-- SEGURO: consulta fixa + parâmetro\nSELECT * FROM javaquest.usuario\nWHERE nome = ?;   -- \"' OR '1'='1\" é apenas o valor do parâmetro",
+      "linguagem": "sql"
+    },
+    {
+      "codigo": "N4-M06-008",
+      "tipo": "MULTIPLA_ESCOLHA",
+      "dificuldade": 3,
+      "boss": true,
+      "enunciado": "No login com Google do JavaQuest (OIDC), o front recebe um code, troca por token no authorization server do Google e a API JavaQuest valida o access token sem chamar o Google a cada requisição. Qual separação de papéis e conceitos está correta?",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "O resource server (API JavaQuest) é quem emite o token, e o authorization server (Google) só confere a senha do usuário."
+        },
+        {
+          "id": "B",
+          "texto": "Scope e role são a mesma coisa: pedir scope openid já concede papel USER no banco do JavaQuest."
+        },
+        {
+          "id": "C",
+          "texto": "O authorization server (Google) autentica e emite os tokens; o resource server (API JavaQuest) valida o token e decide o acesso. Scope é o que foi autorizado naquele consentimento (openid, email); role é papel interno do sistema (USER, ADMIN)."
+        },
+        {
+          "id": "D",
+          "texto": "O access token precisa ser enviado ao Google em toda requisição para ele conferir, porque só o authorization server pode autorizar."
+        }
+      ],
+      "respostaCorreta": "C",
+      "dicas": [],
+      "explicacao": "No fluxo OIDC, o authorization server autentica o usuário e emite code, access token e id token; o resource server valida localmente a assinatura do access token e aplica as permissões. Scope descreve o consentimento daquela autorização (openid, email, profile), enquanto role é papel atribuído dentro do sistema — âmbitos diferentes, e nenhum substitui o outro.",
+      "erroComum": "Confundir scope com role, achando que pedir um scope já concede permissão administrativa.",
+      "conceitos": [
+        "OAuth2",
+        "OIDC",
+        "scope x role"
+      ],
+      "trecho": "POST /oauth2/token HTTP/1.1\nHost: accounts.google.com        # authorization server: emite o token\ngrant_type=authorization_code&code=4/0Aea...\n\nGET /api/pedidos HTTP/1.1\nAuthorization: Bearer <access_token>\n# resource server: API JavaQuest valida a assinatura e autoriza, sem chamar o Google",
+      "linguagem": "http"
+    },
+    {
+      "codigo": "N4-M06-009",
+      "tipo": "VERDADEIRO_FALSO",
+      "dificuldade": 3,
+      "boss": true,
+      "enunciado": "O front do JavaQuest guarda o JWT em window.localStorage e o envia em todo fetch. Um revisor afirmou: 'guardar o token no localStorage aumenta o risco em comparação com cookie httpOnly, porque qualquer XSS consegue ler o valor e se passar pelo usuário.' A afirmação do revisor está correta.",
+      "opcoes": [
+        {
+          "id": "V",
+          "texto": "Verdadeiro"
+        },
+        {
+          "id": "F",
+          "texto": "Falso"
+        }
+      ],
+      "respostaCorreta": "V",
+      "dicas": [],
+      "explicacao": "localStorage é plenamente acessível ao JavaScript da origem, então um XSS lê o token e o reenvia de qualquer lugar, sem o servidor perceber; um cookie httpOnly não é exposto ao script. Mitigar XSS, manter TTL curto e, quando houver cookie de sessão, combinar httpOnly com SameSite são as camadas — o armazenamento no navegador nunca é neutro.",
+      "erroComum": "Achar que localStorage é seguro porque só o site da própria origem consegue ler o valor.",
+      "conceitos": [
+        "localStorage",
+        "XSS",
+        "armazenamento de token"
+      ],
+      "trecho": "# o que um XSS executa na origem do app:\nlocalStorage.getItem('jwt')                                       # devolve o token inteiro\nfetch('/api/admin', { headers: { Authorization: 'Bearer ' + jwt } })  # sequestra a sessão",
+      "linguagem": "bash"
+    },
+    {
+      "codigo": "N4-M06-010",
+      "tipo": "MULTIPLA_ESCOLHA",
+      "dificuldade": 4,
+      "boss": true,
+      "enunciado": "O admin baniu a usuária ana@exemplo.com no JavaQuest, mas o access token JWT dela (TTL de 30 minutos) segue sendo aceito em todas as instâncias da API stateless. O que fazer para a revogação valer de verdade?",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "Aceitar a janela: em arquitetura stateless não existe revogação e o token vale até expirar."
+        },
+        {
+          "id": "B",
+          "texto": "Abrir uma sessão HTTP no servidor só para a usuária banida, para o container perder o acesso dela."
+        },
+        {
+          "id": "C",
+          "texto": "Aumentar o TTL para 24 horas, dando tempo de o token ser auditado antes de perder a validade."
+        },
+        {
+          "id": "D",
+          "texto": "Manter a lista negra fora do pedido (blacklist de jti consultada no filtro), reduzir o TTL para encurtar a janela e, se o segredo vazar, rotacioná-lo invalidando também o refresh token da família."
+        }
+      ],
+      "respostaCorreta": "D",
+      "dicas": [],
+      "explicacao": "Stateless não impede estado de segurança: a revogação exige memória consultada a cada requisição — blacklist de identificadores negados no filtro —, TTL curto que limita a janela de abuso e rotação de segredo (ou revogação do refresh token) quando a chave é comprometida. Não fazer nada deixa o banimento sem efeito por 30 minutos, e abrir sessão só para a banida contradiz o estadoless.",
+      "erroComum": "Achar que stateless proíbe blacklist e aceitar a janela de validade do token como irrelevável para banimento.",
+      "conceitos": [
+        "estadoless",
+        "revogação de token",
+        "blacklist"
+      ],
+      "trecho": "String jti = lerClaim(token, \"jti\");\nInstant exp = Instant.ofEpochSecond(lerClaim(token, \"exp\"));\nif (denylist.contains(jti) || Instant.now().isAfter(exp)) {\n    return 401;  // revogado ou expirado: qualquer instância recusa\n}",
+      "linguagem": "java"
+    },
+    {
+      "codigo": "N4-M06-011",
+      "tipo": "MULTIPLA_ESCOLHA",
+      "dificuldade": 4,
+      "boss": true,
+      "enunciado": "O JavaQuest usa sessão em cookie (JSESSIONID) e o POST /api/pedidos aceita forms; um POST vindo de https://falso-site.dev faz o navegador anexar o cookie automaticamente. Por que SameSite e token anti-CSRF são a defesa certa nesse cenário?",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "Porque o navegador manda o cookie mesmo em requisição cross-site: SameSite (Lax/Strict) corta esse envio e o token anti-CSRF exige um valor que o site atacante não conhece — as duas barram o POST."
+        },
+        {
+          "id": "B",
+          "texto": "Porque o CORS, com Allow-Origin restrito, faz o navegador descartar o cookie antes de enviar o POST."
+        },
+        {
+          "id": "C",
+          "texto": "Porque o Spring Security recusa todo POST que não trouxer header Authorization Bearer, dispensando o cookie de sessão."
+        },
+        {
+          "id": "D",
+          "texto": "Porque a senha BCrypt do usuário é conferida de novo no corpo de todo POST enviado."
+        }
+      ],
+      "respostaCorreta": "A",
+      "dicas": [],
+      "explicacao": "Com cookie de sessão, o navegador anexa o cookie mesmo quando a requisição parte de outro site, e o atacante não precisa ler nada — basta o navegador mandar. SameSite=Lax/Strict impede o envio em POST cross-site e o token anti-CSRF exige um valor que só o front legítimo tem, comparado no servidor. O CORS não governa o envio de cookie e, por isso, não resolve o CSRF.",
+      "erroComum": "Achar que restringir o CORS já bloqueia o POST com cookie vindo de outro site.",
+      "conceitos": [
+        "CSRF",
+        "SameSite",
+        "token anti-CSRF"
+      ],
+      "trecho": "server.servlet.session.cookie.same-site=Lax\nserver.servlet.session.cookie.http-only=true\n# + CsrfToken no form, comparado no servidor ao aceitar POST /api/pedidos",
+      "linguagem": "properties"
+    },
+    {
+      "codigo": "N4-M06-012",
+      "tipo": "VERDADEIRO_FALSO",
+      "dificuldade": 5,
+      "boss": true,
+      "enunciado": "Após o pentest, o time do JavaQuest concluiu: 'como já usamos Spring Security com JWT assinado e HTTPS, CSRF, CORS e SQL injection vêm resolvidos por padrão — não precisamos de regra própria nenhuma.' A conclusão do time está correta.",
+      "opcoes": [
+        {
+          "id": "V",
+          "texto": "Verdadeiro"
+        },
+        {
+          "id": "F",
+          "texto": "Falso"
+        }
+      ],
+      "respostaCorreta": "F",
+      "dicas": [],
+      "explicacao": "Spring Security entrega os mecanismos, mas a aplicação decide a configuração: o CSRF é essencial quando há cookie de sessão e é desativado de propósito em API stateless com Bearer, o CORS precisa das origens certas e não impede requisição maliciosa, e SQL injection só morre com consulta parametrizada, fora do alcance do filtro. Defesa em profundidade é combinar camadas ciente dos custos, não depender de uma só.",
+      "erroComum": "Confundir a presença do framework com a configuração correta, achando que instalar o Spring Security já fecha CSRF, CORS e injeção de SQL.",
+      "conceitos": [
+        "Spring Security",
+        "defesa em profundidade",
+        "configuração de segurança"
+      ],
+      "trecho": "http.csrf(withDefaults())     // escolha explícita: ligar com cookie de sessão, dispensar em API stateless com Bearer\n   .cors(withDefaults());     // e a aplicação ainda define as origens permitidas\n// SQL injection: a consulta parametrizada está no repository, não no filtro do Spring Security",
+      "linguagem": "java"
+    }
+  ]
+}
