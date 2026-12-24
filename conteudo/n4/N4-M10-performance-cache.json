@@ -1,0 +1,429 @@
+{
+  "modulo": "N4-M10",
+  "nivel": 4,
+  "titulo": "Performance, cache e qualidade",
+  "descricao": "Big-O aplicado, gargalos de API, Redis, estratégias de cache, perfilamento, Sonar, TDD e revisão de código",
+  "exercicios": [
+    {
+      "codigo": "N4-M10-001",
+      "tipo": "MULTIPLA_ESCOLHA",
+      "dificuldade": 1,
+      "enunciado": "Em javaquest-relatorio, RelatorioService.relatorioVendas() tem duas versões para achar e-mails duplicados: um laço aninhado sobre a lista de pedidos (O(n²)) e outro que usa um HashSet (O(n)). Com 200 pedidos as duas terminam em menos de 10 ms e o time concluiu que são 'do mesmo tamanho'. O que muda quando a entrada cresce para 200.000 pedidos?",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "Nada muda: o que coube em milissegundos com 200 pedidos continua cabendo em milissegundos com 200.000, pois a constante esconde o crescimento."
+        },
+        {
+          "id": "B",
+          "texto": "As duas crescem no mesmo ritmo: se levaram 10 ms com 200 pedidos, levam cerca de 10 s com 200.000, porque toda lista cresce linearmente."
+        },
+        {
+          "id": "C",
+          "texto": "Com 1000 vezes mais elementos o laço aninhado faz cerca de 1.000.000 vezes mais comparações e passa a levar minutos, enquanto o HashSet cresce na proporção dos elementos e segue em segundos."
+        },
+        {
+          "id": "D",
+          "texto": "O HashSet passa a ser mais lento que o laço, porque consultar uma tabela hash custa mais do que percorrer a lista inteira duas vezes."
+        }
+      ],
+      "respostaCorreta": "C",
+      "dicas": [
+        "O resultado medido com 200 itens diz pouco sobre o comportamento com 200.000.",
+        "Quando a entrada cresce 1000 vezes, quantas operações a mais faz cada uma das duas versões?",
+        "Um algoritmo pode estar ótimo em entrada pequena e inviável em entrada grande — compare os fatores de crescimento das duas curvas."
+      ],
+      "explicacao": "O(n²) responde ao quadrado do tamanho: multiplicar a entrada por 1000 multiplica as operações por 1.000.000, enquanto O(n) multiplica apenas por 1000. Por isso, com 200 elementos a diferença cabe em milissegundos e some na medição, mas com 200.000 a versão quadrática explode para minutos e a linear segue em segundos — comparar números pequenos esconde justamente o comportamento que importa.",
+      "erroComum": "Concluir que as duas versões são equivalentes porque, com entrada pequena, a diferença não aparece no relógio.",
+      "conceitos": [
+        "Big-O",
+        "crescimento assintótico",
+        "O(n) x O(n²)"
+      ],
+      "trecho": "// versao 1: O(n^2)\nfor (int i = 0; i < pedidos.size(); i++)\n    for (int j = i + 1; j < pedidos.size(); j++)\n        if (pedidos.get(i).email().equals(pedidos.get(j).email())) ...;\n\n// versao 2: O(n)\nSet<String> vistos = new HashSet<>();\nfor (Pedido p : pedidos) if (!vistos.add(p.email())) ...;",
+      "linguagem": "java"
+    },
+    {
+      "codigo": "N4-M10-002",
+      "tipo": "MULTIPLA_ESCOLHA",
+      "dificuldade": 2,
+      "enunciado": "GET /api/pedidos do javaquest-pedidos está levando 2,4 s para devolver 50 itens. O time quer trocar o laço do controller por streams, aumentar o pool do HikariCP para 100 e remover a paginação — mas ninguém mediu onde o tempo é gasto. Qual é a primeira atitude correta diante dessa API lenta?",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "Instrumentar cada etapa da chamada (leitura do corpo, regra do service, SQL do repository e chamada ao serviço de pagamento) com medição de tempo ou tracing, descobrir onde os 2,4 s se concentram e só então decidir o que mudar."
+        },
+        {
+          "id": "B",
+          "texto": "Aumentar o pool de conexões para 100 logo de cara, porque pool pequeno é a causa mais frequente de API lenta em aplicação Spring."
+        },
+        {
+          "id": "C",
+          "texto": "Reescrever o endpoint com WebFlux, que é mais rápido que Spring MVC em qualquer carga de leitura."
+        },
+        {
+          "id": "D",
+          "texto": "Remover a paginação e devolver todos os registros de uma vez, porque paginação custa latência adicional por consulta."
+        }
+      ],
+      "respostaCorreta": "A",
+      "dicas": [
+        "Sem saber onde os 2,4 s estão, qualquer mudança é chute — inclusive as três já propostas.",
+        "O caminho da requisição tem etapas distintas, e o tempo pode estar concentrado em só uma delas.",
+        "Meça cada etapa antes de escolher a correção: o diagnóstico vem antes do tratamento."
+      ],
+      "explicacao": "Sem medição por etapa, qualquer otimização é chute: os 2,4 s podem estar no SQL, na chamada externa de pagamento ou no próprio controller, e cada caso pede uma correção diferente (índice, cache, timeout externo ou código). Medir primeiro troca opinião por evidência; aumentar pool, reescrever em reativo ou remover paginação sem saber onde está o gargalo pode não mudar nada e ainda introduzir risco.",
+      "erroComum": "Otimizar a parte visível do código (controller, streams) sem medir onde o tempo realmente é gasto.",
+      "conceitos": [
+        "gargalo de API",
+        "medição por etapa",
+        "tracing e latência"
+      ],
+      "trecho": "GET /api/pedidos?page=0&size=50 HTTP/1.1\nHost: javaquest-pedidos\nAccept: application/json\n\n// medir por etapa: controller -> service -> SQL -> pagamento externo\n// 2,4 s no total; qual etapa concentra?",
+      "linguagem": "http"
+    },
+    {
+      "codigo": "N4-M10-003",
+      "tipo": "VERDADEIRO_FALSO",
+      "dificuldade": 3,
+      "enunciado": "Em javaquest-catalogo, CategoriaService.listar() tem @Cacheable(\"categorias\") com TTL de 10 minutos. O admin move o notebook de 'eletrônicos' para 'ofertas' pelo PUT /categorias/{id} e, enquanto o TTL não expira, GET /api/categorias segue devolvendo a lista antiga. O enunciado afirma: o dado guardado pode ficar obsoleto em relação ao banco e a invalidação no caminho da escrita é a parte difícil do cache.",
+      "opcoes": [
+        {
+          "id": "V",
+          "texto": "Verdadeiro"
+        },
+        {
+          "id": "F",
+          "texto": "Falso"
+        }
+      ],
+      "respostaCorreta": "V",
+      "dicas": [
+        "O cache guarda uma cópia; o banco mudou, mas a cópia continua igual até alguém limpá-la.",
+        "Entre o PUT terminar e o TTL expirar, o que GET /api/categorias devolve?",
+        "Veja quem é responsável por fazer a cópia guardada acompanhar a escrita — e o que acontece enquanto isso não ocorre."
+      ],
+      "explicacao": "O cache guarda uma cópia congelada até alguém limpá-la ou ela expirar: depois do PUT, enquanto o TTL vigora, as leituras seguem devolvendo a lista antiga, que é exatamente a obsolescência descrita. Fazer a cópia acompanhar cada escrita — remover a chave certa, coordenado com a transação — é o problema clássico de invalidação, considerado a parte mais difícil do cache; por isso a afirmação descreve o comportamento real do cenário.",
+      "erroComum": "Achar que o TTL sozinho impede o cliente de ver dado antigo, ignorando a janela entre a escrita e a expiração.",
+      "conceitos": [
+        "obsolescência de cache",
+        "invalidação",
+        "TTL"
+      ],
+      "trecho": "@Cacheable(\"categorias\")\npublic List<Categoria> listar() { ... }\n\n// PUT /categorias/{id} move notebook para 'ofertas'\n// enquanto TTL vigora, listar() devolve a lista antiga",
+      "linguagem": "java"
+    },
+    {
+      "codigo": "N4-M10-004",
+      "tipo": "MULTIPLA_ESCOLHA",
+      "dificuldade": 3,
+      "enunciado": "O time do javaquest-loja quer colocar Redis na frente do Postgres. Os dados candidatos são: tokens de sessão dos usuários, histórico completo de pedidos, estoque atual e o resultado do relatório de vendas (agregação que leva 8 s para calcular). O que faz sentido guardar no Redis?",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "O estoque atual e o histórico de pedidos no lugar do Postgres, porque Redis é mais rápido e deve ser a fonte de verdade de tudo."
+        },
+        {
+          "id": "B",
+          "texto": "Apenas o histórico completo de pedidos, pois é o dado que mais é lido e o Postgres não aguenta a carga."
+        },
+        {
+          "id": "C",
+          "texto": "Os tokens de sessão e o resultado do relatório de vendas, mantendo pedidos e estoque no Postgres como fonte de verdade."
+        },
+        {
+          "id": "D",
+          "texto": "Nada: Redis só serve para fila de mensagens e não pode guardar estado de aplicação."
+        }
+      ],
+      "respostaCorreta": "C",
+      "dicas": [
+        "Antes de copiar para o Redis, pergunte: se esse dado se perder, ele existe em algum outro lugar?",
+        "Sessão e resultado de agregação cara são recuperáveis ou recalculáveis; movimento financeiro é registro único.",
+        "Separe 'cara de recalcular' de 'fonte única de verdade' e veja em qual grupo cada dado candidato cai."
+      ],
+      "explicacao": "Redis brilha em dado que é caro de reconstruir ou de recalcular: tokens de sessão (recuperáveis no login) e o resultado do relatório (8 s de agregação) rendem muito cacheando; já histórico de pedidos e estoque são registro único — tirá-los do Postgres cria risco de divergência sem ganho, porque não são o gargalo de leitura. A escolha certa separa o que é caro de recalcular do que é fonte única de verdade.",
+      "erroComum": "Mover para o Redis tudo que é lido com frequência, esquecendo que ele não substitui a fonte de verdade sem custo de coerência.",
+      "conceitos": [
+        "Redis",
+        "fonte única de verdade",
+        "o que cachear"
+      ],
+      "trecho": "spring:\n  data:\n    redis:\n      host: localhost\n      port: 6379\n# guardar: tokens de sessao + resultado do relatorio (8s p/ calcular)\n# nao guardar: pedido e estoque (fonte unica de verdade no Postgres)",
+      "linguagem": "yaml"
+    },
+    {
+      "codigo": "N4-M10-005",
+      "tipo": "MULTIPLA_ESCOLHA",
+      "dificuldade": 4,
+      "enunciado": "Em javaquest-catalogo, GET /api/produtos/{id} usa cache-aside no Redis com a chave produto:{id}. Em um cache miss a chave não existe. Qual é o fluxo correto e quem popula o cache?",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "O Redis percebe a chave ausente, faz o SELECT no Postgres sozinho, grava o resultado e devolve para a aplicação."
+        },
+        {
+          "id": "B",
+          "texto": "A aplicação consulta o Postgres, grava o resultado em Redis (populando a chave) e devolve ao cliente; em um hit o Redis devolve direto, sem tocar no banco."
+        },
+        {
+          "id": "C",
+          "texto": "O Postgres, após o SELECT, publica o resultado para o Redis e a aplicação lê apenas do Redis, tanto em hit quanto em miss."
+        },
+        {
+          "id": "D",
+          "texto": "A aplicação grava a chave com valor vazio antes do SELECT e atualiza depois, de forma que o miss também passa primeiro pelo Redis."
+        }
+      ],
+      "respostaCorreta": "B",
+      "dicas": [
+        "Em um miss o banco é consultado; a pergunta é o que acontece com esse resultado depois do SELECT.",
+        "Em um hit o banco fica de fora — no miss, quem é que grava a chave?",
+        "Percorra o caminho de uma requisição com a chave ausente e veja, em que ordem, cada componente age."
+      ],
+      "explicacao": "No cache-aside a aplicação é dona do fluxo: com a chave ausente ela lê o banco, grava o resultado em Redis e responde — é ela quem popula a cache; com a chave presente o Redis devolve direto e o banco não é consultado. Nenhum outro componente faz isso sozinho: o Redis não consulta o banco e o banco não empurra dados para o Redis.",
+      "erroComum": "Achar que o Redis popula sozinho a cache quando a chave não existe.",
+      "conceitos": [
+        "cache-aside",
+        "hit e miss",
+        "população do cache"
+      ],
+      "trecho": "Optional<Produto> p = redis.get(\"produto:\" + id);   // hit? devolve\nif (p.isEmpty()) {\n    p = produtoRepository.findById(id);               // miss: banco\n    redis.set(\"produto:\" + id, p, 10, MINUTES);       // aplicacao popula\n}\nreturn p;",
+      "linguagem": "java"
+    },
+    {
+      "codigo": "N4-M10-006",
+      "tipo": "VERDADEIRO_FALSO",
+      "dificuldade": 4,
+      "enunciado": "Em javaquest-pagamento, a dupla escreveu primeiro o teste TransferenciaDeveFalharSemSaldo, que falhou (vermelho); depois implementou o mínimo para o teste passar (verde) e só então extraiu a classe ExtratorTaxa, mantendo a suíte verde durante a refatoração. O enunciado afirma: esse ciclo é red-green-refactor e ter escrito o teste antes facilita refatorar com segurança.",
+      "opcoes": [
+        {
+          "id": "V",
+          "texto": "Verdadeiro"
+        },
+        {
+          "id": "F",
+          "texto": "Falso"
+        }
+      ],
+      "respostaCorreta": "V",
+      "dicas": [
+        "O teste nasceu antes da implementação e falhou por não haver código que o atendesse.",
+        "Depois do verde veio a mudança de estrutura, e a suíte continuou verde durante toda ela.",
+        "Pense no que dá segurança para mexer na estrutura sem quebrar o comportamento já coberto."
+      ],
+      "explicacao": "A sequência descrita é exatamente o ciclo red-green-refactor: falhar, fazer passar com o menor código possível e só então melhorar a estrutura. Como o comportamento já está coberto por um teste que nasceu antes da implementação, a refatoração para ExtratorTaxa pode mudar a estrutura livremente — qualquer quebra fica vermelha na hora; sem o teste escrito antes, a mesma refatoração seria feita no escuro.",
+      "erroComum": "Escrever o teste depois da implementação achando que o ganho de segurança do TDD é o mesmo.",
+      "conceitos": [
+        "TDD",
+        "red-green-refactor",
+        "refatoração segura"
+      ],
+      "trecho": "// 1. RED: TransferenciaDeveFalharSemSaldo falha (nada implementado)\n// 2. GREEN: minimo para o teste passar\n// 3. REFACTOR: extrai ExtratorTaxa, suite continua verde\nclass ExtratorTaxa { BigDecimal sobre(BigDecimal v) { ... } }",
+      "linguagem": "java"
+    },
+    {
+      "codigo": "N4-M10-007",
+      "tipo": "MULTIPLA_ESCOLHA",
+      "dificuldade": 5,
+      "enunciado": "Em produção, GET /api/relatorios/mensal do javaquest-relatorio passou de 400 ms para 6 s depois de um deploy. O time propõe três saídas: colocar cache em todos os métodos do RelatorioService, trocar as entidades por records e reescrever o cálculo. Qual é a síntese correta diante desse cenário?",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "Aplicar cache em todos os métodos primeiro e medir depois, porque cache nunca piora a latência de um endpoint."
+        },
+        {
+          "id": "B",
+          "texto": "Capturar um perfil da JVM em produção com JFR ou async-profiler, ver onde os 6 s se concentram e escolher a otimização com base nessa evidência — o que mudou foi o deploy, então o perfil atual é a referência."
+        },
+        {
+          "id": "C",
+          "texto": "Reescrever o módulo inteiro em outra linguagem com melhor desempenho e comparar em staging antes de decidir."
+        },
+        {
+          "id": "D",
+          "texto": "Dobrar o número de instâncias atrás do load balancer, porque a divisão de carga resolve qualquer lentidão."
+        }
+      ],
+      "respostaCorreta": "B",
+      "dicas": [
+        "A regressão começou depois de um deploy: algo que funcionava passou a demorar.",
+        "Sem números de onde o tempo vai, cache, records e rewrite são três apostas.",
+        "A própria JVM sabe gravar onde o tempo é gasto com custo baixo — colete essa evidência antes de escolher."
+      ],
+      "explicacao": "Otimização sem perfil é aposta: JFR e async-profiler rodam em produção com overhead baixo e mostram onde o tempo e a CPU estão — num método, num SQL, em alocação ou em lock. Como a regressão veio de um deploy, o perfil de agora aponta a causa real; só depois da evidência faz sentido escolher entre corrigir o código, adicionar cache ou mexer no banco. Cache às cegas, troca de linguagem e escala horizontal não endereçam a causa enquanto ela não for conhecida.",
+      "erroComum": "Colocar cache em tudo achando que isso resolve qualquer lentidão, sem descobrir onde o tempo é gasto.",
+      "conceitos": [
+        "perfilamento",
+        "JFR e async-profiler",
+        "otimização com evidência"
+      ],
+      "trecho": "# capturar perfil da JVM em producao (overhead baixo)\njfr print --events jdk.ExecutionSample app.jfr\n# ou async-profiler:\n./asprof -d 60 -f perfil.html <pid-da-app>",
+      "linguagem": "bash"
+    },
+    {
+      "codigo": "N4-M10-008",
+      "tipo": "MULTIPLA_ESCOLHA",
+      "dificuldade": 3,
+      "boss": true,
+      "enunciado": "No PR #418 do javaquest-relatorio, RelatorioService.gerar() ficou com 180 linhas, 6 níveis de if aninhado e um bloco de 20 linhas copiado em três métodos; o SonarQube marca o arquivo com code smell de método gigante e duplicação. O revisor tem tempo para um comentário principal. O que apontar primeiro?",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "O método gigante com duplicação: pedir para quebrar gerar() em métodos menores e eliminar o bloco copiado, porque isso é o que torna o arquivo caro de manter e de revisar."
+        },
+        {
+          "id": "B",
+          "texto": "O espaçamento antes dos parênteses, que foge do padrão definido no .editorconfig do projeto."
+        },
+        {
+          "id": "C",
+          "texto": "A falta de comentários detalhando cada um dos 6 níveis de aninhamento do if."
+        },
+        {
+          "id": "D",
+          "texto": "Nada: o método está testado e aprovado, e code smell do Sonar é só opinião de ferramenta."
+        }
+      ],
+      "respostaCorreta": "A",
+      "dicas": [],
+      "explicacao": "Revisão prioriza o que compromete manutenção: um método de 180 linhas com duplicação é difícil de testar, de revisar e de corrigir — e é exatamente o que a ferramenta aponta. Estilo é papel do formatador automático, comentários não consertam aninhamento, e ignorar o code smell porque 'está testado' deixa a dívida crescer justamente no arquivo que mais muda.",
+      "erroComum": "Gastar a revisão inteira em formatação e nomes enquanto o problema estrutural fica de fora.",
+      "conceitos": [
+        "Sonar",
+        "code smell",
+        "revisão de código"
+      ],
+      "trecho": "public Relatorio gerar(Date ini, Date fim) {   // 180 linhas, 6 niveis de if\n    // ... bloco de 20 linhas copiado em montarCabecalho,\n    //     montarRodape e montarResumo\n    if (a) { if (b) { if (c) { if (d) { if (e) { if (f) { ... } } } } } }\n}",
+      "linguagem": "java"
+    },
+    {
+      "codigo": "N4-M10-009",
+      "tipo": "VERDADEIRO_FALSO",
+      "dificuldade": 3,
+      "boss": true,
+      "enunciado": "Em javaquest-notas, o time colocou @Cacheable em NotaRepository.buscarPorId(), listarPorUsuario() e contarEmitidasHoje() — em toda query do repositório — e registrou no PR: 'com cache em toda query a API fica sempre mais rápida, não há cenário em que cache piora o desempenho'.",
+      "opcoes": [
+        {
+          "id": "V",
+          "texto": "Verdadeiro"
+        },
+        {
+          "id": "F",
+          "texto": "Falso"
+        }
+      ],
+      "respostaCorreta": "F",
+      "dicas": [],
+      "explicacao": "Cache nem sempre acelera: em consultas quase nunca repetidas (como buscarPorId de nota de usuário único) a taxa de acerto é baixa e sobra só o custo de manter a chave — busca, memória e invalidação. contarEmitidasHoje muda a cada nova nota emitida, o que obriga a limpar a chave sempre e anula o ganho, e o consumo de RAM cresce com cada chave criada. Por isso a afirmação de que cache em toda query 'sempre' acelera é falsa: o ganho depende de repetição e de custo de recálculo.",
+      "erroComum": "Achar que cache é ganho garantido, ignorando taxa de acerto, custo de invalidação e uso de memória.",
+      "conceitos": [
+        "taxa de acerto",
+        "armadilha do cache global",
+        "custo x ganho"
+      ],
+      "trecho": "@Cacheable(\"nota-por-id\")\nOptional<Nota> buscarPorId(Long id);        // id unico: quase nunca hit\n@Cacheable(\"notas-do-usuario\")\nList<Nota> listarPorUsuario(Long usuario);\n@Cacheable(\"emitidas-hoje\")\nlong contarEmitidasHoje();                  // muda a cada nota: invalida sempre",
+      "linguagem": "java"
+    },
+    {
+      "codigo": "N4-M10-010",
+      "tipo": "MULTIPLA_ESCOLHA",
+      "dificuldade": 4,
+      "boss": true,
+      "enunciado": "GET /api/relatorios/vendas-por-dia do javaquest-relatorio leva 5 s. O perfil mostra 4,6 s dentro de um único SELECT com seq scan sobre a tabela venda (12 milhões de linhas), capturado com pg_stat_statements e EXPLAIN ANALYZE, e a aplicação gasta menos de 200 ms de CPU própria. Qual decisão a evidência sustenta?",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "Cache-aside no endpoint, porque a aplicação é o gargalo e o Redis absorve as leituras repetidas."
+        },
+        {
+          "id": "B",
+          "texto": "Reescrever o método em Java com streams paralelos, pois paralelismo ataca qualquer lentidão de consulta."
+        },
+        {
+          "id": "C",
+          "texto": "Criar índice composto cobrindo as colunas de filtro e agregação daquele SELECT, porque a evidência aponta o banco — sem alterar o código da aplicação."
+        },
+        {
+          "id": "D",
+          "texto": "Aumentar o pool de conexões, porque conexões em falta fazem o seq scan demorar mais."
+        }
+      ],
+      "respostaCorreta": "C",
+      "dicas": [],
+      "explicacao": "A evidência é específica: quase todo o tempo está num seq scan de uma consulta no banco, e a aplicação é praticamente ociosa. Nesse caso a correção barata e local é um índice que cubra as colunas usadas no filtro e na agregação, transformando o seq scan em index scan; cache esconderia o sintoma sem curar a consulta, streams paralelos não encurtam um SELECT único e pool maior não muda o plano de execução.",
+      "erroComum": "Colocar cache ou reescrever o Java quando o perfil mostra que o gargalo está no banco.",
+      "conceitos": [
+        "gargalo no banco",
+        "seq scan x índice",
+        "decisão com evidência"
+      ],
+      "trecho": "EXPLAIN ANALYZE select date(data), sum(valor) from venda\n where data between '2026-01-01' and '2026-12-31' group by 1;\n-- Seq Scan on venda  (cost=0.00..482310.00 rows=...) (actual time=4580..4601)\n-- 4,6 s dos 5 s; app gasta < 200 ms de CPU",
+      "linguagem": "bash"
+    },
+    {
+      "codigo": "N4-M10-011",
+      "tipo": "MULTIPLA_ESCOLHA",
+      "dificuldade": 4,
+      "boss": true,
+      "enunciado": "No PR #512 do javaquest-checkout, o revisor encontrou três coisas: CheckoutService.pagar() devolve null quando o pedido não existe e o controller responde 200 com corpo vazio; dois métodos com espaçamento fora do padrão; e uma variável chamada tmp. O comentário principal do revisor, em ordem de prioridade, deve ser:",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "Primeiro o estilo: alinhar os espaçamentos e renomear tmp para valorTotal, porque revisão de código é principalmente sobre forma."
+        },
+        {
+          "id": "B",
+          "texto": "Primeiro o null que vira 200: apontar o bug de contrato (o esperado é 404 no formato ProblemDetail) e tratar depois os detalhes de estilo, que podem ficar para o formatador."
+        },
+        {
+          "id": "C",
+          "texto": "Aprovar e pedir para corrigir tudo no próximo PR, porque misturar correção de bug com estilo confunde o autor."
+        },
+        {
+          "id": "D",
+          "texto": "Pedir só para o controller tratar o null com orElseThrow, sem comentar o service, e mencionar o espaçamento no mesmo comentário."
+        }
+      ],
+      "respostaCorreta": "B",
+      "dicas": [],
+      "explicacao": "Revisão prioriza comportamento antes de forma: o null respondido como 200 é bug de contrato que chega em produção e engana o consumidor da API — deve ser o assunto principal, com o service devolvendo Optional ou exceção específica e o controller respondendo 404 no formato ProblemDetail. Espaçamento e nomes são resolvidos por formatador ou em comentário menor; deixar o bug para depois arrisca a aprovação do PR com o defeito embutido.",
+      "erroComum": "Diluir a revisão em detalhes de estilo enquanto o bug de contrato passa em silêncio.",
+      "conceitos": [
+        "revisão de código",
+        "prioridade em PR",
+        "bug x estilo"
+      ],
+      "trecho": "@PostMapping(\"/pedidos/{id}/pagar\")\npublic ResponseEntity<PedidoDTO> pagar(@PathVariable Long id) {\n    Pedido p = checkoutService.pagar(id);   // null se nao existe\n    return ResponseEntity.ok(pedidoMapper.toDTO(p));   // 200 com corpo vazio\n}",
+      "linguagem": "java"
+    },
+    {
+      "codigo": "N4-M10-012",
+      "tipo": "VERDADEIRO_FALSO",
+      "dificuldade": 5,
+      "boss": true,
+      "enunciado": "Em javaquest-catalogo, o time adotou cache-aside em GET /api/produtos/{id} com TTL de 5 minutos e registrou na decisão do time: 'como o TTL expira sozinho, não precisamos invalidar nada no PUT /produtos/{id}: o TTL já garante coerência entre banco e cache, e cache-aside não exige cuidado nenhum no caminho da escrita'.",
+      "opcoes": [
+        {
+          "id": "V",
+          "texto": "Verdadeiro"
+        },
+        {
+          "id": "F",
+          "texto": "Falso"
+        }
+      ],
+      "respostaCorreta": "F",
+      "dicas": [],
+      "explicacao": "Cache-aside melhora a leitura, mas a coerência com a escrita continua sendo responsabilidade da aplicação: enquanto o TTL vigora, o PUT deixa o cache servindo dado velho por até 5 minutos — o TTL é rede de segurança para esquecimentos, não estratégia de invalidação. A estratégia é remover a chave alterada no caminho da escrita (por exemplo com @CacheEvict após o UPDATE) e manter o TTL curto como rede de segurança; a decisão registrada ignora essa exigência, então a afirmação é falsa.",
+      "erroComum": "Tratar o TTL como sincronização automática entre banco e cache, esquecendo a janela de dados obsoletos.",
+      "conceitos": [
+        "trade-off de cache",
+        "TTL x invalidação",
+        "cache-aside na escrita"
+      ],
+      "trecho": "@Cacheable(\"produtos\")\npublic Optional<Produto> buscarPorId(Long id) { ... }\n\n@Transactional\n@PutMapping(\"/produtos/{id}\")\npublic void atualizar(Long id, AtualizaProdutoDTO dto) {\n    produtoRepository.update(id, dto);   // falta o @CacheEvict da chave\n}\n// TTL de 5 min: janela de dado velho apos o PUT",
+      "linguagem": "java"
+    }
+  ]
+}
