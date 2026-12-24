@@ -1,0 +1,429 @@
+{
+  "modulo": "N4-M07",
+  "nivel": 4,
+  "titulo": "Persistência avançada",
+  "descricao": "Isolamento de transações, lock otimista e pessimista, paginação, N+1, EXPLAIN, índices e Testcontainers.",
+  "exercicios": [
+    {
+      "codigo": "N4-M07-001",
+      "tipo": "MULTIPLA_ESCOLHA",
+      "dificuldade": 1,
+      "enunciado": "O log do GET /pedidos mostra 1 SELECT na tabela pedido e depois 1 SELECT na tabela cliente para cada uma das 50 linhas devolvidas. O que esse padrão de log indica?",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "Um lock pessimista travou a leitura de clientes e o banco repetiu a consulta a cada linha."
+        },
+        {
+          "id": "B",
+          "texto": "Um problema N+1: uma consulta para trazer a lista e mais uma por item, somando 51 idas ao banco."
+        },
+        {
+          "id": "C",
+          "texto": "O índice em pedido_cliente_id está fragmentado e o banco refaz o plano de execução por linha."
+        },
+        {
+          "id": "D",
+          "texto": "A paginação por OFFSET foi ignorada e a consulta devolveu a tabela pedido inteira."
+        }
+      ],
+      "respostaCorreta": "B",
+      "dicas": [
+        "Conte os SELECTs no log: um vem primeiro e os demais se repetem idênticos.",
+        "O total de consultas cresce na mesma proporção do número de itens devolvidos.",
+        "O custo está na quantidade de idas ao banco, não na duração de cada ida."
+      ],
+      "explicacao": "N+1 é uma consulta para buscar a lista e mais uma consulta por item dela: com 50 pedidos, o endpoint faz 1 SELECT em pedido e 50 em cliente — 51 round-trips. O log mostra exatamente esse padrão de repetição; lock, índice fragmentado e paginação ignorada mudariam o plano ou a quantidade de linhas, não a repetição de uma consulta idêntica por linha.",
+      "erroComum": "Confundir N+1 com uma consulta única muito lenta — o problema é a contagem de consultas, não o tempo de cada uma.",
+      "conceitos": [
+        "N+1",
+        "round-trip",
+        "carregamento lazy"
+      ],
+      "trecho": "SELECT * FROM pedido WHERE ativo = true LIMIT 50;   -- 1 vez\nSELECT * FROM cliente WHERE id = 7;                 -- repete 50x\nSELECT * FROM cliente WHERE id = 12;                -- 51 idas no total",
+      "linguagem": "sql"
+    },
+    {
+      "codigo": "N4-M07-002",
+      "tipo": "MULTIPLA_ESCOLHA",
+      "dificuldade": 2,
+      "enunciado": "A listagem de produtos usa ORDER BY id OFFSET 100000 LIMIT 20. A página 5000 demora muito mais que a página 1, mesmo as duas devolvendo 20 linhas. Por quê?",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "Porque a ordenação por id precisa ser refeita do zero a cada chamada e só a página funda paga essa reordenação."
+        },
+        {
+          "id": "B",
+          "texto": "Porque ORDER BY id não pode combinar com OFFSET, então a tabela produto é ordenada inteira de novo a cada chamada."
+        },
+        {
+          "id": "C",
+          "texto": "Porque as 20 linhas da página 5000 estão em blocos de disco mais distantes e o I/O é sempre maior que o da página 1."
+        },
+        {
+          "id": "D",
+          "texto": "Porque OFFSET obriga o banco a ler e descartar 100.000 linhas antes de emitir as 20 — o trabalho cresce com a profundidade da página."
+        }
+      ],
+      "respostaCorreta": "D",
+      "dicas": [
+        "As duas páginas devolvem 20 linhas; o que muda é o trabalho feito antes de devolvê-las.",
+        "O banco não sabe onde a página 5000 começa — ele chega lá contando linhas desde o início.",
+        "Pense em quantas linhas precisam ser lidas e jogadas fora para encontrar o começo da página."
+      ],
+      "explicacao": "Com OFFSET o banco varre o resultado ordenado descartando linhas até achar o início da página: na página 5000 são 100.000 linhas lidas e jogadas fora antes das 20 devolvidas, e esse trabalho cresce linearmente com a profundidade. Keyset (WHERE id > último_id ORDER BY id LIMIT 20) pula direto para o ponto usando o índice, mantendo custo constante por página — em troca de não permitir pular para um número de página arbitrário. Reordenação e distância de disco não explicam a diferença, porque afetariam também a página 1.",
+      "erroComum": "Achar que OFFSET é barato porque o LIMIT devolve poucas linhas — o custo está nas linhas descartadas, não nas devolvidas.",
+      "conceitos": [
+        "paginação",
+        "OFFSET",
+        "keyset"
+      ],
+      "trecho": "-- caro: desce 100.000 linhas para achar a página 5000\nSELECT * FROM produto ORDER BY id OFFSET 100000 LIMIT 20;\n\n-- keyset: pula direto para o último id lido\nSELECT * FROM produto WHERE id > 99999 ORDER BY id LIMIT 20;",
+      "linguagem": "sql"
+    },
+    {
+      "codigo": "N4-M07-003",
+      "tipo": "VERDADEIRO_FALSO",
+      "dificuldade": 2,
+      "enunciado": "Adicionar o índice idx_cliente_cpf em cliente(cpf) acelera as consultas por CPF, mas faz INSERT, UPDATE e DELETE nessa tabela ficarem um pouco mais lentos, porque o índice precisa ser mantido a cada escrita.",
+      "opcoes": [
+        {
+          "id": "V",
+          "texto": "Verdadeiro"
+        },
+        {
+          "id": "F",
+          "texto": "Falso"
+        }
+      ],
+      "respostaCorreta": "V",
+      "dicas": [
+        "O índice é uma estrutura extra que o banco precisa manter em sincronia com a tabela.",
+        "Quem lê ganha uma busca organizada; quem escreve paga a atualização dessa estrutura.",
+        "Veja o que acontece com idx_cliente_cpf quando o CPF de um registro em cliente é alterado."
+      ],
+      "explicacao": "O índice é uma estrutura ordenada separada que o banco consulta para achar a linha sem varrer a tabela, ganhando tempo de leitura; em troca, cada INSERT, UPDATE e DELETE precisa atualizar também essa estrutura, o que adiciona escrita extra. Por isso índice é criado para colunas de consulta frequentes, não para toda coluna — o trade-off entre leitura e escrita é real e sempre presente.",
+      "erroComum": "Achar que índice só ajuda e criá-lo em todas as colunas, deixando as escritas mais lentas sem necessidade.",
+      "conceitos": [
+        "índice",
+        "leitura x escrita",
+        "custo de manutenção"
+      ],
+      "trecho": "CREATE INDEX idx_cliente_cpf ON cliente (cpf);\n\n-- ganho:  SELECT * FROM cliente WHERE cpf = '12345678900'\n-- custo:  UPDATE cliente SET cpf = '999...' WHERE id = 42  (reindexa a linha)",
+      "linguagem": "sql"
+    },
+    {
+      "codigo": "N4-M07-004",
+      "tipo": "MULTIPLA_ESCOLHA",
+      "dificuldade": 3,
+      "enunciado": "O PedidoRepository tem o método findByAtivoTrue() e a tela de pedidos ativos exibe o nome do cliente de cada pedido, disparando N+1. Qual mudança resolve com uma consulta só?",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "Declarar o fetch da associação já no repositório — com @EntityGraph(attributePaths = \"cliente\") ou com join fetch no JPQL — para pedido e cliente virem no mesmo SELECT."
+        },
+        {
+          "id": "B",
+          "texto": "Tornar o relacionamento Pedido.cliente FetchType.EAGER em todos os mapeamentos, para que nenhuma consulta precise buscar cliente depois."
+        },
+        {
+          "id": "C",
+          "texto": "Criar um índice composto em pedido(cliente_id) — o banco passa a acelerar as N consultas até caberem no tempo da página."
+        },
+        {
+          "id": "D",
+          "texto": "Aumentar o pool de conexões e o fetchSize do driver JDBC para absorver melhor as consultas repetidas."
+        }
+      ],
+      "respostaCorreta": "A",
+      "dicas": [
+        "O log mostra 1 SELECT em pedido e depois um SELECT em cliente a cada linha devolvida.",
+        "A correção acontece na primeira consulta: as duas tabelas entram no mesmo SELECT.",
+        "O Spring Data permite declarar no próprio método quais associações devem vir junto, sem escrever JPQL à mão."
+      ],
+      "explicacao": "O N+1 nasce do acesso lazy dentro do percurso da lista: uma consulta traz os pedidos e cada acesso a pedido.getCliente() abre outra. Declarar o fetch já no repositório — @EntityGraph ou join fetch no JPQL — faz o banco devolver pedido e cliente em um único SELECT, eliminando as N consultas extras. EAGER não garante um SELECT só (o Hibernate pode continuar consultando por linha) e pesa todas as outras consultas; índice e fetchSize não reduzem a contagem de idas ao banco.",
+      "erroComum": "Tornar o relacionamento EAGER achando que resolve — o N+1 pode continuar e todas as outras queries passam a trazer dados a mais.",
+      "conceitos": [
+        "N+1",
+        "@EntityGraph",
+        "join fetch"
+      ],
+      "trecho": "@EntityGraph(attributePaths = \"cliente\")\nList<Pedido> findByAtivoTrue();\n\n// ou em JPQL:\n// select p from Pedido p join fetch p.cliente where p.ativo = true",
+      "linguagem": "java"
+    },
+    {
+      "codigo": "N4-M07-005",
+      "tipo": "VERDADEIRO_FALSO",
+      "dificuldade": 3,
+      "enunciado": "Em sistema com baixa contenção, em que raramente dois usuários editam o mesmo registro, o lock otimista (versionamento com @Version) é a indicação; já em alta contenção, em que a linha é lida para ser atualizada logo em seguida, faz sentido travar a linha de imediato com lock pessimista.",
+      "opcoes": [
+        {
+          "id": "V",
+          "texto": "Verdadeiro"
+        },
+        {
+          "id": "F",
+          "texto": "Falso"
+        }
+      ],
+      "respostaCorreta": "V",
+      "dicas": [
+        "O otimista não trava nada durante a leitura e só descobre a disputa na hora de gravar.",
+        "O pessimista trava a linha já na leitura, impedindo o outro processo de mexer nela.",
+        "Pense em quantas edições simultâneas esse caso de uso realmente espera ter."
+      ],
+      "explicacao": "O lock otimista com @Version não bloqueia ninguém durante a leitura e detecta a disputa só na gravação, quando lança OptimisticLockException se outra transação mexeu — é o indicado para baixa contenção, porque não gera fila de espera. O pessimista trava a linha no momento da leitura (SELECT ... FOR UPDATE), evitando que outro processo altere o dado no meio, e por isso faz sentido em alta contenção quando a leitura é feita para atualizar logo em seguida — ao custo de bloqueio e risco de deadlock.",
+      "erroComum": "Travar a linha por precaução em toda edição e transformar um sistema tranquilo em fila de espera por lock.",
+      "conceitos": [
+        "lock otimista",
+        "lock pessimista",
+        "@Version"
+      ],
+      "trecho": "@Entity\nclass Pedido {\n    @Version\n    private Long versao;   // otimista: conflito descoberto só na escrita\n}\n\n// pessimista, no service de estoque:\n// SELECT quantidade FROM produto WHERE id = 7 FOR UPDATE;",
+      "linguagem": "java"
+    },
+    {
+      "codigo": "N4-M07-006",
+      "tipo": "MULTIPLA_ESCOLHA",
+      "dificuldade": 4,
+      "enunciado": "Na transação A (READ COMMITTED), o total do pedido 42 é lido como R$ 100,00. A transação B soma R$ 50,00 e confirma. Logo em seguida, dentro da mesma transação A, uma segunda leitura devolve R$ 150,00. Que anomalia a segunda leitura sofre?",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "Leitura suja: a transação A enxergou um valor que B ainda não tinha confirmado."
+        },
+        {
+          "id": "B",
+          "texto": "Phantom: a segunda consulta no mesmo conjunto devolveu linhas que não existiam na primeira."
+        },
+        {
+          "id": "C",
+          "texto": "Leitura não repetível: a mesma linha lida duas vezes na transação mudou de valor porque B confirmou entre as leituras."
+        },
+        {
+          "id": "D",
+          "texto": "Escrita perdida: a transação A gravou por cima da alteração de B sem perceber."
+        }
+      ],
+      "respostaCorreta": "C",
+      "dicas": [
+        "Nada de dado não confirmado apareceu: o commit de B já estava valendo quando A leu de novo.",
+        "O conjunto de linhas não ganhou nem perdeu registros; só o valor de uma linha já lida mudou.",
+        "Compare as duas leituras da mesma linha dentro da mesma transação e veja o que cada uma devolveu."
+      ],
+      "explicacao": "Sob READ COMMITTED cada leitura enxerga o último commit válido, então a segunda leitura do pedido 42 devolve R$ 150,00 depois do commit de B: a mesma linha lida duas vezes na mesma transação muda de valor, que é a leitura não repetível. Leitura suja exigiria ler alteração ainda não confirmada por B; phantom envolveria linhas novas aparecendo no conjunto, o que não houve; e escrita perdida seria A gravar por cima de B, também não observado aqui.",
+      "erroComum": "Escolher leitura suja achando que qualquer valor que muda entre leituras significa ler dado não confirmado.",
+      "conceitos": [
+        "isolamento de transações",
+        "leitura não repetível",
+        "READ COMMITTED"
+      ],
+      "trecho": "-- transação A (READ COMMITTED)              -- transação B\nSELECT total FROM pedido WHERE id = 42;   -- 100,00\n                                            UPDATE pedido SET total = 150,00 WHERE id = 42;\n                                            COMMIT;\nSELECT total FROM pedido WHERE id = 42;   -- 150,00: leitura não repetível",
+      "linguagem": "sql"
+    },
+    {
+      "codigo": "N4-M07-007",
+      "tipo": "MULTIPLA_ESCOLHA",
+      "dificuldade": 4,
+      "enunciado": "O EXPLAIN ANALYZE de SELECT * FROM cliente WHERE cpf = '12345678900' na tabela cliente (2 milhões de linhas) retorna Seq Scan on cliente com tempo real de 1.847 ms. O que esse plano indica?",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "Que o plano está saudável: o banco conhece a distribuição dos CPFs e leu só os blocos necessários."
+        },
+        {
+          "id": "B",
+          "texto": "Que o banco varreu a tabela inteira em vez de consultar um índice — provavelmente não há índice em cliente.cpf ou ele não foi aproveitado."
+        },
+        {
+          "id": "C",
+          "texto": "Que falta um FOR UPDATE no SELECT, pois sem ele o Seq Scan não consegue parar na primeira linha encontrada."
+        },
+        {
+          "id": "D",
+          "texto": "Que 2 milhões de linhas é o limite aceitável de Seq Scan e, acima disso, o planner troca sozinho para Index Scan."
+        }
+      ],
+      "respostaCorreta": "B",
+      "dicas": [
+        "O plano diz literalmente qual método de leitura foi escolhido para a tabela cliente.",
+        "1.847 ms para achar um único CPF é tempo de varredura, não de busca pontual.",
+        "Pense no que o banco precisaria ter em mãos para ir direto ao registro do CPF."
+      ],
+      "explicacao": "Seq Scan significa que o planner varreu as 2 milhões de linhas de cliente aplicando o filtro em cada uma, em vez de ir direto ao registro pelo índice. O comportamento esperado para busca por chave é Index Scan ou Index Only Scan em milissegundos; na prática isso indica que não existe índice em cliente.cpf, ou que ele não é usável (tipo da coluna, função aplicada na coluna ou baixa seletividade no plano). LIMIT não muda isso: quem deveria pular a varredura é o filtro.",
+      "erroComum": "Achar que Seq Scan é normal em qualquer consulta e não investigar a ausência ou o não aproveitamento do índice.",
+      "conceitos": [
+        "EXPLAIN",
+        "Seq Scan",
+        "índice"
+      ],
+      "trecho": "EXPLAIN ANALYZE SELECT * FROM cliente WHERE cpf = '12345678900';\n\nSeq Scan on cliente  (cost=0.00..45120.00 rows=1 width=80)\n  (actual time=1847.203..1847.204 rows=1 loops=1)\n  Filter: (cpf = '12345678900'::text)",
+      "linguagem": "sql"
+    },
+    {
+      "codigo": "N4-M07-008",
+      "tipo": "MULTIPLA_ESCOLHA",
+      "dificuldade": 3,
+      "boss": true,
+      "enunciado": "O PedidoRepositoryTest passa com H2 em memória, mas o mesmo código falha em produção contra PostgreSQL. A equipe troca o banco do teste para Testcontainers com PostgreSQL. O que o Testcontainers garante que o H2 em memória não garante?",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "Que o banco do teste roda inteiramente em memória, deixando a suíte mais rápida que qualquer container."
+        },
+        {
+          "id": "B",
+          "texto": "Que o driver JDBC usado no teste é exatamente o de produção, mesmo com o engine sendo outro."
+        },
+        {
+          "id": "C",
+          "texto": "Que nenhuma configuração de conexão é necessária, porque o container nasce com usuário e senha fixos."
+        },
+        {
+          "id": "D",
+          "texto": "Que o teste roda contra um PostgreSQL real, com o mesmo dialeto, restrições e comportamento do banco de produção."
+        }
+      ],
+      "respostaCorreta": "D",
+      "dicas": [],
+      "explicacao": "Testcontainers sobe um PostgreSQL real em container durante os testes, então dialeto, restrições de chave estrangeira, comportamento de tipos e parte do planner são os mesmos da produção — é justamente o que o H2 em memória não simula, apesar de ser rápido. O H2 usa engine e dialeto próprios e não reproduz particularidades do Postgres, fazendo o teste passar e a aplicação quebrar lá fora. O preço do Testcontainers é a suíte mais lenta e a exigência de Docker, mas o que passa no teste é o que passa no banco real.",
+      "erroComum": "Escolher H2 por velocidade e descobrir tarde que o teste validava um banco que não existe em produção.",
+      "conceitos": [
+        "Testcontainers",
+        "H2",
+        "paridade com produção"
+      ],
+      "trecho": "@SpringBootTest\nclass PedidoRepositoryTest {\n    @Container\n    @ServiceConnection\n    static PostgreSQLContainer<?> postgres = new PostgreSQLContainer<>(\"postgres:16\");\n    // o teste roda no mesmo engine do banco de produção\n}",
+      "linguagem": "java"
+    },
+    {
+      "codigo": "N4-M07-009",
+      "tipo": "VERDADEIRO_FALSO",
+      "dificuldade": 3,
+      "boss": true,
+      "enunciado": "Duas transações carregam o mesmo Pedido com versao = 3. A gravação de A incrementa a versão para 4 e confirma; quando B tenta gravar, o UPDATE com WHERE versao = 3 não casa nenhuma linha e o JPA lança OptimisticLockException.",
+      "opcoes": [
+        {
+          "id": "V",
+          "texto": "Verdadeiro"
+        },
+        {
+          "id": "F",
+          "texto": "Falso"
+        }
+      ],
+      "respostaCorreta": "V",
+      "dicas": [],
+      "explicacao": "Com @Version o UPDATE inclui a versão lida na condição (WHERE id = 42 AND versao = 3). Depois do commit de A a linha está com versao = 4, então o UPDATE de B não casa nenhuma linha e o JPA interpreta isso como perda da disputa, lançando OptimisticLockException. É o mecanismo esperado do lock otimista: o tratamento é avisar o usuário para recarregar e tentar de novo, não considerar o versionamento um defeito de infraestrutura.",
+      "erroComum": "Tratar OptimisticLockException como bug do ambiente em vez de disputa legítima entre duas edições simultâneas.",
+      "conceitos": [
+        "@Version",
+        "OptimisticLockException",
+        "lock otimista"
+      ],
+      "trecho": "@Version\nprivate Long versao;\n\n-- A grava:  UPDATE pedido SET ..., versao = 4 WHERE id = 42 AND versao = 3;  -- 1 linha\n-- B grava:  UPDATE pedido SET ..., versao = 4 WHERE id = 42 AND versao = 3;  -- 0 linhas\n--           -> OptimisticLockException",
+      "linguagem": "java"
+    },
+    {
+      "codigo": "N4-M07-010",
+      "tipo": "MULTIPLA_ESCOLHA",
+      "dificuldade": 4,
+      "boss": true,
+      "enunciado": "EstoqueService.reservar() lê a linha de produto e a atualiza logo em seguida; sob alta contenção, dois processos leem o mesmo produto e ambos tentam atualizar, perdendo a atualização. Qual abordagem resolve e que risco ela carrega?",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "Travar a linha na leitura com SELECT ... FOR UPDATE (pessimista): elimina a atualização perdida, mas dois processos travando produtos em ordens diferentes podem entrar em deadlock."
+        },
+        {
+          "id": "B",
+          "texto": "Manter a leitura sem travar usando @Version: em alta contenção quase toda reserva terminaria em OptimisticLockException, sem garantir a reserva."
+        },
+        {
+          "id": "C",
+          "texto": "Ler sem travar, conferir o saldo de novo antes de gravar e gravar de qualquer forma — a conferência dupla já serializa as escritas."
+        },
+        {
+          "id": "D",
+          "texto": "Aumentar o pool de conexões para que os dois processos nunca disputem a mesma linha de produto."
+        }
+      ],
+      "respostaCorreta": "A",
+      "dicas": [],
+      "explicacao": "Quando a leitura é feita para atualizar logo em seguida e a contenção é alta, o lock pessimista é o indicado: SELECT ... FOR UPDATE trava a linha de produto na leitura e nenhum outro processo atualiza até o commit, eliminando a atualização perdida. O preço é o risco de deadlock: se o processo 1 trava o produto 7 e espera o 8, enquanto o 2 trava o 8 e espera o 7, ambos ficam presos — por isso convém travar sempre na mesma ordem e configurar timeout de lock. Conferir duas vezes sem travar continua corrida, e otimista em alta contenção gera falha em quase toda reserva.",
+      "erroComum": "Achar que FOR UPDATE não tem custo: o bloqueio serializa as reservas e a ordem inconsistente de travamento provoca deadlock.",
+      "conceitos": [
+        "lock pessimista",
+        "FOR UPDATE",
+        "deadlock"
+      ],
+      "trecho": "BEGIN;\nSELECT quantidade FROM produto WHERE id = 7 FOR UPDATE;  -- trava a linha\nUPDATE produto SET quantidade = quantidade - 1 WHERE id = 7;\nCOMMIT;\n-- risco: outro processo travou o 8 e espera o 7 -> deadlock",
+      "linguagem": "sql"
+    },
+    {
+      "codigo": "N4-M07-011",
+      "tipo": "MULTIPLA_ESCOLHA",
+      "dificuldade": 4,
+      "boss": true,
+      "enunciado": "Existe o índice idx_pedido (cliente_id, criado_em) na tabela pedido. Quais consultas conseguem aproveitar esse índice para evitar a varredura completa?",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "Só a que filtra por criado_em sozinho, porque é a segunda coluna do índice."
+        },
+        {
+          "id": "B",
+          "texto": "As três igualmente: qualquer combinação das colunas do índice serve, independente da ordem em que aparecem no WHERE."
+        },
+        {
+          "id": "C",
+          "texto": "A que filtra por cliente_id e a que filtra por cliente_id + criado_em — o índice é lido da esquerda para a direita; só criado_em não o aproveita."
+        },
+        {
+          "id": "D",
+          "texto": "Nenhuma: índice composto serve apenas para ORDER BY, nunca para filtros no WHERE."
+        }
+      ],
+      "respostaCorreta": "C",
+      "dicas": [],
+      "explicacao": "Índice composto é lido da esquerda para a direita: o prefixo (cliente_id) pode ser usado sozinho e a combinação completa (cliente_id, criado_em) também — mas filtrar apenas por criado_em não aproveita a estrutura, porque as linhas estão ordenadas primeiro por cliente_id e só depois por criado_em dentro de cada cliente. Por isso a ordem das colunas importa: colunas sempre filtradas sozinhas devem vir primeiro na criação do índice.",
+      "erroComum": "Criar o índice na ordem errada — (criado_em, cliente_id) — e descobrir que a consulta por cliente_id sozinho não o utiliza.",
+      "conceitos": [
+        "índice composto",
+        "ordem de colunas",
+        "prefixo do índice"
+      ],
+      "trecho": "CREATE INDEX idx_pedido ON pedido (cliente_id, criado_em);\n\n-- usa o índice:  WHERE cliente_id = 42\n-- usa o índice:  WHERE cliente_id = 42 AND criado_em >= '2026-01-01'\n-- não usa:       WHERE criado_em >= '2026-01-01'",
+      "linguagem": "sql"
+    },
+    {
+      "codigo": "N4-M07-012",
+      "tipo": "VERDADEIRO_FALSO",
+      "dificuldade": 5,
+      "boss": true,
+      "enunciado": "Na tabela audit_log com 40 milhões de linhas, a paginação por OFFSET faz o banco reler e descartar todas as linhas anteriores a cada página, com custo crescente linearmente; a paginação keyset (WHERE id > último ORDER BY id LIMIT n) mantém custo praticamente constante por página, em troca de não permitir pular para um número de página arbitrário.",
+      "opcoes": [
+        {
+          "id": "V",
+          "texto": "Verdadeiro"
+        },
+        {
+          "id": "F",
+          "texto": "Falso"
+        }
+      ],
+      "respostaCorreta": "V",
+      "dicas": [],
+      "explicacao": "Com OFFSET o banco varre e joga fora tudo que vem antes da página pedida, então uma página no fim de 40 milhões de linhas custa muito mais que a primeira e o custo cresce linearmente com a profundidade. Keyset usa o índice para começar exatamente no último id lido, mantendo o custo praticamente constante por página — e a troca é a estabilidade de navegação: não é possível ir direto para a página 8.000, só seguir a partir do ponto em que parou. O trade-off é real nos dois sentidos.",
+      "erroComum": "Achar que keyset perde em tudo por não aceitar número de página — a perda é de conforto de navegação, não de corretude ou de desempenho.",
+      "conceitos": [
+        "paginação",
+        "keyset",
+        "trade-off"
+      ],
+      "trecho": "-- OFFSET: custo cresce com a profundidade\nSELECT * FROM audit_log ORDER BY id OFFSET 39999960 LIMIT 20;\n\n-- keyset: custo constante, sem pular para página arbitrária\nSELECT * FROM audit_log WHERE id > 39999960 ORDER BY id LIMIT 20;",
+      "linguagem": "sql"
+    }
+  ]
+}
