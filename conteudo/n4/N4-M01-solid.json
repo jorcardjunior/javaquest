@@ -1,0 +1,451 @@
+{
+  "modulo": "N4-M01",
+  "nivel": 4,
+  "titulo": "SOLID",
+  "descricao": "SRP, OCP, LSP, ISP e DIP aplicados em código.",
+  "exercicios": [
+    {
+      "codigo": "N4-M01-001",
+      "tipo": "SAIDA_DO_CODIGO",
+      "dificuldade": 1,
+      "enunciado": "A classe Conta abaixo tem uma única responsabilidade (cuidar do saldo). Qual é a saída do programa?",
+      "codigoFonte": "class Conta {\n    double saldo;\n    Conta(double inicial) { saldo = inicial; }\n    void depositar(double valor) { saldo += valor; }\n    double getSaldo() { return saldo; }\n}\npublic class Main {\n    public static void main(String[] args) {\n        Conta c = new Conta(100);\n        c.depositar(50);\n        System.out.println((int) c.getSaldo());\n    }\n}",
+      "saidaEsperada": "150",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "150"
+        },
+        {
+          "id": "B",
+          "texto": "100"
+        },
+        {
+          "id": "C",
+          "texto": "50"
+        },
+        {
+          "id": "D",
+          "texto": "0"
+        }
+      ],
+      "respostaCorreta": "A",
+      "dicas": [
+        "A conta começa com o valor do construtor.",
+        "O depósito soma ao saldo existente.",
+        "100 + 50 é o estado final impresso."
+      ],
+      "explicacao": "A conta inicia com 100 e recebe mais 50: o saldo final é 150. A classe tem uma única responsabilidade — administrar o saldo — e nada mais, o que é o princípio SRP aplicado em código: cada tipo cuida de uma e só uma coisa.",
+      "erroComum": "Imprimir só o depósito (50) esquecendo o saldo inicial.",
+      "conceitos": [
+        "SRP",
+        "responsabilidade única",
+        "estado do objeto"
+      ]
+    },
+    {
+      "codigo": "N4-M01-002",
+      "tipo": "LACUNA",
+      "dificuldade": 2,
+      "enunciado": "Complete a chamada para que o programa imprima o conteúdo lido pelo arquivo.",
+      "codigoFonte": "interface Leitor {\n    String ler();\n}\ninterface Gravador {\n    void gravar(String dados);\n}\nclass Arquivo implements Leitor, Gravador {\n    @Override\n    public String ler() { return \"conteudo\"; }\n    @Override\n    public void gravar(String dados) { }\n}\npublic class Main {\n    public static void main(String[] args) {\n        Arquivo a = new Arquivo();\n        System.out.println(a.___);\n    }\n}",
+      "saidaEsperada": "conteudo",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "ler()"
+        },
+        {
+          "id": "B",
+          "texto": "gravar()"
+        },
+        {
+          "id": "C",
+          "texto": "ler"
+        },
+        {
+          "id": "D",
+          "texto": "gravar(\"dados\")"
+        }
+      ],
+      "respostaCorreta": "A",
+      "dicas": [
+        "O objeto foi construído com as duas interfaces implementadas.",
+        "Uma das opções devolve String; a outra é void.",
+        "Complete com o método que retorna o texto."
+      ],
+      "explicacao": "a.ler() devolve \"conteudo\", que é impresso. gravar() é void (não pode ir dentro de println) e exige argumento; \"ler\" sem parênteses não é chamada. As interfaces Leitor e Gravador ficam separadas — o princípio ISP — e a classe implementa só o que precisa de cada uma.",
+      "erroComum": "Chamar gravar() dentro de println, esquecendo que ela é void.",
+      "conceitos": [
+        "ISP",
+        "interfaces segregadas",
+        "chamada de método"
+      ]
+    },
+    {
+      "codigo": "N4-M01-003",
+      "tipo": "ACHE_O_BUG",
+      "dificuldade": 3,
+      "enunciado": "O método sacar() deveria sempre diminuir o saldo, mas com ContaLimite o programa devolve um valor inesperado. Qual linha contém o defeito?",
+      "codigoFonte": "class Conta {\n    double saldo;\n    Conta(double inicial) { saldo = inicial; }\n    double sacar(double valor) { saldo -= valor; return saldo; }\n}\nclass ContaLimite extends Conta {\n    ContaLimite(double inicial) { super(inicial); }\n    @Override\n    double sacar(double valor) { saldo += valor; return saldo; }\n}\npublic class Main {\n    public static void main(String[] args) {\n        Conta c = new ContaLimite(100);\n        System.out.println((int) c.sacar(30));\n    }\n}",
+      "codigoCorrigido": "class Conta {\n    double saldo;\n    Conta(double inicial) { saldo = inicial; }\n    double sacar(double valor) { saldo -= valor; return saldo; }\n}\nclass ContaLimite extends Conta {\n    ContaLimite(double inicial) { super(inicial); }\n    @Override\n    double sacar(double valor) { saldo -= valor; return saldo; }\n}\npublic class Main {\n    public static void main(String[] args) {\n        Conta c = new ContaLimite(100);\n        System.out.println((int) c.sacar(30));\n    }\n}",
+      "linhaDoBug": 9,
+      "saidaEsperada": "70",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "Linha 4"
+        },
+        {
+          "id": "B",
+          "texto": "Linha 13"
+        },
+        {
+          "id": "C",
+          "texto": "Linha 14"
+        },
+        {
+          "id": "D",
+          "texto": "Linha 9"
+        }
+      ],
+      "respostaCorreta": "D",
+      "dicas": [
+        "O contrato de sacar() é o mesmo na superclasse e na subclasse.",
+        "Compare o sinal da operação nas duas implementações.",
+        "A subclasse deve poder substituir a superclasse sem mudar o resultado esperado."
+      ],
+      "explicacao": "Na linha 9, sacar() soma ao saldo em vez de subtrair (saldo += valor), violando o princípio de Liskov: a ContaLimite não é substituível pela Conta, porque o mesmo chamado devolve 130 em vez de 70. Corrigido para saldo -= valor, o programa imprime 70.",
+      "erroComum": "Suspeitar do construtor ou da chamada no main, que estão corretos.",
+      "conceitos": [
+        "LSP",
+        "substituição de Liskov",
+        "contrato de método"
+      ]
+    },
+    {
+      "codigo": "N4-M01-004",
+      "tipo": "MULTIPLA_ESCOLHA",
+      "dificuldade": 3,
+      "enunciado": "A classe abaixo consulta o banco, monta o PDF e envia por e-mail — tudo em um método. Qual refactor melhor segue o SRP?",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "Deixar como está: um método só já é uma responsabilidade."
+        },
+        {
+          "id": "B",
+          "texto": "Extrair três classes — consulta, montagem e envio — cada uma com sua tarefa, e coordenar em um orquestrador."
+        },
+        {
+          "id": "C",
+          "texto": "Tornar o método static, pois métodos de instância são mais difíceis de testar."
+        },
+        {
+          "id": "D",
+          "texto": "Adicionar mais comentários explicando cada bloco do método."
+        }
+      ],
+      "respostaCorreta": "B",
+      "dicas": [
+        "A classe cuida de três coisas bem diferentes: dados, documento e notificação.",
+        "Comentar não divide responsabilidade; só torna o acúmulo mais legível.",
+        "O SRP fala em razões para mudar — cada bloco muda por um motivo distinto."
+      ],
+      "explicacao": "O SRP diz que uma classe deve ter uma única responsabilidade — e cada uma tem uma razão de mudar diferente (regra de consulta, layout do PDF, canal de envio). Extrair três classes pequenas com um orquestrador que as coordena deixa cada mudança isolada; static ou comentários não dividem nada.",
+      "erroComum": "Achar que extrair métodos na mesma classe já resolve o SRP — a classe continua mudando pelos três motivos.",
+      "conceitos": [
+        "SRP",
+        "extração de classes",
+        "razões para mudar"
+      ],
+      "trecho": "class RelatorioVendas {\n    void gerar() {\n        var dados = banco.consultar();   // 1: dados\n        var pdf = montarPdf(dados);      // 2: documento\n        email.enviar(pdf);               // 3: notificacao\n    }\n}",
+      "linguagem": "java"
+    },
+    {
+      "codigo": "N4-M01-005",
+      "tipo": "MULTIPLA_ESCOLHA",
+      "dificuldade": 4,
+      "enunciado": "O sistema paga com cartão via um switch em PagamentoService. Vai entrar boleto e Pix. Para seguir o OCP, o que fazer?",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "Adicionar mais dois casos no switch — switch é barato de estender."
+        },
+        {
+          "id": "B",
+          "texto": "Criar uma interface MeioDePagamento com uma classe por meio e o serviço depender da interface: os casos novos entram sem tocar no código existente."
+        },
+        {
+          "id": "C",
+          "texto": "Duplicar PagamentoService em PagamentoServiceBoleto e PagamentoServicePix."
+        },
+        {
+          "id": "D",
+          "texto": "Receber o nome do meio como String e usar if/else em cadeia no serviço."
+        }
+      ],
+      "respostaCorreta": "B",
+      "dicas": [
+        "OCP: aberto para extensão, fechado para modificação.",
+        "Adicionar casos no switch modifica a classe existente — é exatamente o que o princípio evita.",
+        "A extensão deve entrar por código novo, não por alteração do que já está testado."
+      ],
+      "explicacao": "O OCP pede que o comportamento seja estendido sem modificar o código existente: cada meio de pagamento vira uma implementação de uma interface, e PagamentoService só conhece a abstração. Novos meios são classes novas, com teste próprio, sem reabrir o serviço — ao contrário de switch/if duplicados, que mudam e retestam a classe toda.",
+      "erroComum": "Achar que OCP proíbe switch — o problema é precisar editar a classe central a cada meio novo.",
+      "conceitos": [
+        "OCP",
+        "estratégia",
+        "abertura e fechamento"
+      ],
+      "trecho": "interface MeioDePagamento { void pagar(double valor); }\nclass Cartao implements MeioDePagamento { ... }\nclass Boleto implements MeioDePagamento { ... }   // novo, sem tocar no service\ninterface PagamentoService { void pagar(MeioDePagamento meio, double v); }",
+      "linguagem": "java"
+    },
+    {
+      "codigo": "N4-M01-006",
+      "tipo": "MULTIPLA_ESCOLHA",
+      "dificuldade": 4,
+      "enunciado": "PedidoService instancia new JdbcPagamento() direto no construtor. Qual mudança aplica o DIP?",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "Manter o new: criar objeto é barato e evita passar dependência."
+        },
+        {
+          "id": "B",
+          "texto": "Extrair uma fábrica estática que o serviço chama — o new continua no código, só muda de lugar."
+        },
+        {
+          "id": "C",
+          "texto": "Receber a dependência pelo construtor como interface Pagamento, permitindo injetar qualquer implementação."
+        },
+        {
+          "id": "D",
+          "texto": "Tornar JdbcPagamento singleton global, acessível por estático em qualquer lugar."
+        }
+      ],
+      "respostaCorreta": "C",
+      "dicas": [
+        "DIP: módulos de alto nível não devem depender de detalhes — dependem de abstrações.",
+        "Tirar o new de dentro só não basta se a escolha continua presa ao código.",
+        "Quem constrói o objeto deveria escolher a implementação."
+      ],
+      "explicacao": "O DIP pede que PedidoService dependa da interface Pagamento, recebendo-a pelo construtor: quem instancia (o container Spring, o teste) escolhe a implementação. Assim um teste injeta um dublê e a implementação pode mudar sem editar o serviço. Fábrica estática e singleton global continuam acoplando o serviço ao detalhe concreto.",
+      "erroComum": "Achar que DIP é só 'não usar new' — o ponto é depender da abstração e receber de fora.",
+      "conceitos": [
+        "DIP",
+        "injeção de dependência",
+        "abstração"
+      ],
+      "trecho": "class PedidoService {\n    private final Pagamento pagamento;\n    PedidoService(Pagamento pagamento) { this.pagamento = pagamento; }\n}",
+      "linguagem": "java"
+    },
+    {
+      "codigo": "N4-M01-007",
+      "tipo": "VERDADEIRO_FALSO",
+      "dificuldade": 5,
+      "enunciado": "Aplicar todos os princípios SOLID a qualquer código — inclusive scripts de vinte linhas — sempre resulta em menos manutenção a longo prazo.",
+      "opcoes": [
+        {
+          "id": "V",
+          "texto": "Verdadeiro"
+        },
+        {
+          "id": "F",
+          "texto": "Falso"
+        }
+      ],
+      "respostaCorreta": "F",
+      "dicas": [
+        "SOLID é um guia de projetos com custo: mais interfaces e mais classes.",
+        "Em código curto e descartável, a estrutura extra pode superar o benefício.",
+        "Pense em quando a flexibilidade paga o próprio preço."
+      ],
+      "explicacao": "SOLID reduz acoplamento e facilita mudanças em código que vai durar e crescer — mas cada abstração tem custo (mais arquivos, mais indireção). Em scripts pequenos ou código descartável, aplicá-lo integralmente costuma ser over-engineering: o trade-off é escolher onde os princípios pagam a própria manutenção, não aplicá-los como dogma.",
+      "erroComum": "Tratar o princípio como regra absoluta e criar interfaces de uma implementação só em todo lugar.",
+      "conceitos": [
+        "SOLID",
+        "trade-off",
+        "over-engineering"
+      ]
+    },
+    {
+      "codigo": "N4-M01-008",
+      "tipo": "SAIDA_DO_CODIGO",
+      "dificuldade": 3,
+      "boss": true,
+      "enunciado": "Cada forma implementa a interface Forma e é substituída sem surpresa. Qual é a saída do programa?",
+      "codigoFonte": "interface Forma { double area(); }\nclass Circulo implements Forma {\n    double r;\n    Circulo(double r) { this.r = r; }\n    public double area() { return 3 * r * r; }\n}\nclass Retangulo implements Forma {\n    double l, a;\n    Retangulo(double l, double a) { this.l = l; this.a = a; }\n    public double area() { return l * a; }\n}\npublic class Main {\n    public static void main(String[] args) {\n        Forma f1 = new Circulo(2);\n        Forma f2 = new Retangulo(3, 4);\n        System.out.println((int) (f1.area() + f2.area()));\n    }\n}",
+      "saidaEsperada": "24",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "24"
+        },
+        {
+          "id": "B",
+          "texto": "17"
+        },
+        {
+          "id": "C",
+          "texto": "20"
+        },
+        {
+          "id": "D",
+          "texto": "12"
+        }
+      ],
+      "respostaCorreta": "A",
+      "dicas": [],
+      "explicacao": "Circulo(2) devolve 3 × 2 × 2 = 12 e Retangulo(3, 4) devolve 12; a soma impressa é 24. Ambas as classes implementam Forma com o mesmo contrato, então o polimorfismo substitui cada forma com segurança — é o LSP funcionando: qualquer implementação serve onde a interface é esperada.",
+      "erroComum": "Usar π real (3,14) na cabeça e chegar a outro valor; o código fixa 3.",
+      "conceitos": [
+        "LSP",
+        "polimorfismo",
+        "interface"
+      ]
+    },
+    {
+      "codigo": "N4-M01-009",
+      "tipo": "LACUNA",
+      "dificuldade": 3,
+      "boss": true,
+      "enunciado": "Complete a injeção para que o Sistema receba uma implementação de Notificador pelo construtor.",
+      "codigoFonte": "interface Notificador { void enviar(String msg); }\nclass Email implements Notificador {\n    public void enviar(String msg) { }\n}\nclass Sistema {\n    private final Notificador notificador;\n    Sistema(Notificador notificador) { this.notificador = notificador; }\n    void avisar(String msg) { notificador.enviar(msg); }\n}\npublic class Main {\n    public static void main(String[] args) {\n        Sistema s = new Sistema(new ___());\n        s.avisar(\"oi\");\n        System.out.println(\"ok\");\n    }\n}",
+      "saidaEsperada": "ok",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "Notificador"
+        },
+        {
+          "id": "B",
+          "texto": "Email"
+        },
+        {
+          "id": "C",
+          "texto": "Sistema"
+        },
+        {
+          "id": "D",
+          "texto": "msg"
+        }
+      ],
+      "respostaCorreta": "B",
+      "dicas": [],
+      "explicacao": "new Email() cria a implementação concreta que satisfaz Notificador — DIP em ação: o Sistema depende da abstração e quem o monta escolhe o detalhe. new Notificador() não compila (interface), new Sistema() exige outro Notificador e msg não é tipo instanciável; nos três casos o programa nem roda.",
+      "erroComum": "Instanciar a interface achando que ela mesma é a dependência.",
+      "conceitos": [
+        "DIP",
+        "injeção via construtor",
+        "implementação concreta"
+      ]
+    },
+    {
+      "codigo": "N4-M01-010",
+      "tipo": "ACHE_O_BUG",
+      "dificuldade": 4,
+      "boss": true,
+      "enunciado": "A fábrica deve escolher FreteExpresso quando expresso for true, mas o programa imprime o valor do frete econômico. Qual linha contém o defeito?",
+      "codigoFonte": "interface Frete { double calcular(double peso); }\nclass FreteEconomico implements Frete {\n    public double calcular(double p) { return p * 2; }\n}\nclass FreteExpresso implements Frete {\n    public double calcular(double p) { return p * 5; }\n}\nclass CalculadoraFrete {\n    Frete frete;\n    CalculadoraFrete(boolean expresso) {\n        frete = expresso ? new FreteEconomico() : new FreteExpresso();\n    }\n}\npublic class Main {\n    public static void main(String[] args) {\n        CalculadoraFrete c = new CalculadoraFrete(true);\n        System.out.println((int) c.frete.calcular(10));\n    }\n}",
+      "codigoCorrigido": "interface Frete { double calcular(double peso); }\nclass FreteEconomico implements Frete {\n    public double calcular(double p) { return p * 2; }\n}\nclass FreteExpresso implements Frete {\n    public double calcular(double p) { return p * 5; }\n}\nclass CalculadoraFrete {\n    Frete frete;\n    CalculadoraFrete(boolean expresso) {\n        frete = expresso ? new FreteExpresso() : new FreteEconomico();\n    }\n}\npublic class Main {\n    public static void main(String[] args) {\n        CalculadoraFrete c = new CalculadoraFrete(true);\n        System.out.println((int) c.frete.calcular(10));\n    }\n}",
+      "linhaDoBug": 11,
+      "saidaEsperada": "50",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "Linha 3"
+        },
+        {
+          "id": "B",
+          "texto": "Linha 17"
+        },
+        {
+          "id": "C",
+          "texto": "Linha 11"
+        },
+        {
+          "id": "D",
+          "texto": "Linha 6"
+        }
+      ],
+      "respostaCorreta": "C",
+      "dicas": [],
+      "explicacao": "Na linha 11 a escolha está invertida: expresso ? new FreteEconomico() ... faz o modo expresso usar a implementação econômica, e 10 × 2 imprime 20 em vez de 50. Trocando os ramos do ternário, expresso=true seleciona FreteExpresso e o programa devolve 50 — a fábrica passa a escolher a implementação certa.",
+      "erroComum": "Conferir só as classes de frete, que estão corretas, e ignorar a seleção.",
+      "conceitos": [
+        "fábrica",
+        "seleção de implementação",
+        "OCP"
+      ]
+    },
+    {
+      "codigo": "N4-M01-011",
+      "tipo": "MULTIPLA_ESCOLHA",
+      "dificuldade": 4,
+      "boss": true,
+      "enunciado": "Retangulo permite mudar largura e altura separadamente; Quadrado exige os dois iguais e, ao setar a largura, muda a altura junto. Clientes que tratam Quadrado como Retangulo quebram. Como corrigir a violação de LSP?",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "Fazer Quadrado ignorar setAltura, mantendo a herança — o cliente se vira."
+        },
+        {
+          "id": "B",
+          "texto": "Adicionar um método setLado que altera os dois e proibir o resto por comentário."
+        },
+        {
+          "id": "C",
+          "texto": "Manter como está, pois herança entre formas geométricas é natural."
+        },
+        {
+          "id": "D",
+          "texto": "Impedir a herança: Quadrado deixa de estender Retangulo e ambas passam a implementar uma interface Forma, cada uma com suas próprias dimensões."
+        }
+      ],
+      "respostaCorreta": "D",
+      "dicas": [],
+      "explicacao": "LSP exige que a subclasse seja substituível pela superclasse sem mudar o comportamento esperado — e Quadrado não consegue cumprir o contrato de Retangulo (dimensões independentes). Tirar a herança e dar às duas a mesma abstração (interface Forma) cada uma com suas regras internas preserva o contrato: quem usa Forma nunca é surpreendido.",
+      "erroComum": "Tentar consertar com mais métodos dentro da mesma hierarquia errada.",
+      "conceitos": [
+        "LSP",
+        "herança x composição",
+        "contrato"
+      ]
+    },
+    {
+      "codigo": "N4-M01-012",
+      "tipo": "MULTIPLA_ESCOLHA",
+      "dificuldade": 5,
+      "boss": true,
+      "enunciado": "Vai entrar um novo meio de pagamento num sistema já em produção. Qual plano melhor combina SRP, OCP e DIP de uma vez?",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "Adicionar o caso no switch central e criar a classe nova em seguida, mantendo tudo em PagamentoService."
+        },
+        {
+          "id": "B",
+          "texto": "Criar a interface do meio, uma classe nova para o meio, registrar a implementação no ponto de composição e deixar o serviço de pedidos inalterado — cada peça com uma responsabilidade, extensão sem modificação e dependência da abstração."
+        },
+        {
+          "id": "C",
+          "texto": "Duplicar o serviço inteiro para o meio novo e migrar os clientes aos poucos."
+        },
+        {
+          "id": "D",
+          "texto": "Colocar a regra do meio novo dentro do PedidoService, que já conhece o fluxo completo."
+        }
+      ],
+      "respostaCorreta": "B",
+      "dicas": [],
+      "explicacao": "O plano B satisfaz os três: cada classe cuida de uma tarefa (SRP), o meio novo é código novo sem tocar no que já está testado (OCP), e o serviço de pedidos depende da interface recebida de fora (DIP). Adicionar no switch obriga a modificar o central; duplicar serviço cria cópia divergente; e embutir regra no PedidoService mistura as responsabilidades.",
+      "erroComum": "Escolher a alternativa que 'parece mais rápida' e acumular acoplamento para a próxima extensão.",
+      "conceitos": [
+        "SRP",
+        "OCP",
+        "DIP"
+      ]
+    }
+  ]
+}
