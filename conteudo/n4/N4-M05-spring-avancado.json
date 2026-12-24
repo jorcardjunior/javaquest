@@ -1,0 +1,429 @@
+{
+  "modulo": "N4-M05",
+  "nivel": 4,
+  "titulo": "Spring avançado",
+  "descricao": "AOP, @Transactional (armadilhas), cache, eventos, @ConfigurationProperties, Actuator, ciclo de vida dos beans",
+  "exercicios": [
+    {
+      "codigo": "N4-M05-001",
+      "tipo": "MULTIPLA_ESCOLHA",
+      "dificuldade": 1,
+      "enunciado": "Em LojaApplication, os métodos de PedidoService, EstoqueService e PagamentoService repetem try/catch com log.error e medição de tempo em volta da regra de negócio. Qual abordagem elimina essa duplicação?",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "Tirar o try/catch e deixar o log duplicado em cada service, pois log por método é o padrão."
+        },
+        {
+          "id": "B",
+          "texto": "Criar um aspecto com @Around num pointcut que cobre os métodos dos services e centralizar tempo e log nele, sem editar o corpo de cada método."
+        },
+        {
+          "id": "C",
+          "texto": "Criar uma superclasse Logavel da qual os três services herdam e colar o log e o try/catch lá."
+        },
+        {
+          "id": "D",
+          "texto": "Escrever um helper estático Log.medir(...) e continuar chamando-o manualmente em todo método novo."
+        }
+      ],
+      "respostaCorreta": "B",
+      "dicas": [
+        "O que se repete nos três services não é regra de negócio: é marcação de tempo e log.",
+        "Uma superclasse comum troca a duplicação por acoplamento a uma árvore de herança.",
+        "Procure algo que intercepte a chamada automaticamente, sem editar o corpo de cada método."
+      ],
+      "explicacao": "O corte transversal — log, tempo, segurança — é exatamente o problema que a AOP resolve: um único aspecto com @Around e um pointcut cobre os métodos dos services e faz a marcação de tempo e log uma vez só, enquanto as classes continuam só com a regra de negócio. Herança cria acoplamento a uma árvore e o helper estático continua exigindo chamada manual em cada método, mantendo o esquecimento possível.",
+      "erroComum": "Escolher a superclasse comum achando que herança elimina a duplicação — ela só move o código e acopla os services.",
+      "conceitos": [
+        "AOP",
+        "corte transversal",
+        "pointcut e advice"
+      ],
+      "trecho": "@Aspect\nclass AuditoriaAspect {\n    @Around(\"execution(* com.exemplo..*Service.*(..))\")\n    public Object medir(ProceedingJoinPoint pjp) throws Throwable {\n        long t0 = System.currentTimeMillis();\n        try { return pjp.proceed(); }\n        finally { log.info(\"{} ms\", System.currentTimeMillis() - t0); }\n    }\n}",
+      "linguagem": "java"
+    },
+    {
+      "codigo": "N4-M05-002",
+      "tipo": "MULTIPLA_ESCOLHA",
+      "dificuldade": 2,
+      "enunciado": "Em javaquest-pagamentos, o bean TransferenciaService.transferir(Long origem, Long destino, double valor) deve rodar dentro de uma transação gerenciada pelo Spring. O que faz isso acontecer?",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "O nome do método começar com o prefixo \"trans\", que o container reconhece por convenção."
+        },
+        {
+          "id": "B",
+          "texto": "A classe ser marcada com @Service: qualquer método público passa a ser transacional sozinho."
+        },
+        {
+          "id": "C",
+          "texto": "A anotação @Transactional num método público de um bean do Spring chamado de fora: o container envolve a instância num proxy que abre a transação antes e fecha depois."
+        },
+        {
+          "id": "D",
+          "texto": "Declarar Connection.setAutoCommit(false) no início do próprio método e fechar a conexão no final."
+        }
+      ],
+      "respostaCorreta": "C",
+      "dicas": [
+        "O proxy do Spring só entra em cena se a chamada chegar de fora da instância.",
+        "@Service sozinho não abre transação nenhuma.",
+        "A transação nasce de uma marcação lida pelo container no momento de envolver o bean."
+      ],
+      "explicacao": "O @Transactional é lido pelo container: como TransferenciaService é um bean e a chamada chega de fora, o Spring envolve a instância num proxy que inicia a transação antes de executar o método e a encerra depois, com commit ou rollback. Sem a marcação não há transação; @Service sozinho não transaciona nada; e setAutoCommit(false) seria controle manual de conexão, sem rollback automático nem integração com o resto do contexto.",
+      "erroComum": "Achar que todo bean anotado com @Service já é transacional por padrão.",
+      "conceitos": [
+        "@Transactional",
+        "proxy do Spring",
+        "gerenciamento de transação"
+      ],
+      "trecho": "@Service\nclass TransferenciaService {\n    @Transactional\n    public void transferir(Long origem, Long destino, double valor) {\n        contaRepository.debitar(origem, valor);\n        contaRepository.creditar(destino, valor);\n    }\n}\n// chega de fora: transferenciaService.transferir(a, b, 100)",
+      "linguagem": "java"
+    },
+    {
+      "codigo": "N4-M05-003",
+      "tipo": "VERDADEIRO_FALSO",
+      "dificuldade": 2,
+      "enunciado": "Em ProdutoRepository, o método listar() tem @Cacheable(\"produtos\"): na primeira chamada o SELECT roda e a lista é guardada, e nas chamadas seguintes o método devolve a lista guardada sem consultar o banco de novo.",
+      "opcoes": [
+        {
+          "id": "V",
+          "texto": "Verdadeiro"
+        },
+        {
+          "id": "F",
+          "texto": "Falso"
+        }
+      ],
+      "respostaCorreta": "V",
+      "dicas": [
+        "O SELECT de listar() deve rodar menos vezes depois das primeiras chamadas.",
+        "Compare a primeira chamada com as seguintes.",
+        "Conte quantas vezes o corpo do método executa enquanto a lista está guardada."
+      ],
+      "explicacao": "@Cacheable usa a chave do cache (aqui o cache nomeado produtos) para decidir: havendo valor guardado, devolve direto sem executar o corpo; sem valor, executa o método, guarda o resultado e devolve. Por isso o corpo roda uma vez por chave enquanto o cache não for invalidado ou expirar — é o cache-aside aplicado pelo proxy em volta do método.",
+      "erroComum": "Achar que @Cacheable consulta o banco sempre e apenas 'acelera' a resposta sem pular o SELECT.",
+      "conceitos": [
+        "@Cacheable",
+        "cache-aside",
+        "invalidação de cache"
+      ],
+      "trecho": "@Repository\nclass ProdutoRepository {\n    @Cacheable(\"produtos\")\n    public List<Produto> listar() {\n        return jdbcTemplate.query(\"select * from produto\", linhaMapper);\n    }\n}",
+      "linguagem": "java"
+    },
+    {
+      "codigo": "N4-M05-004",
+      "tipo": "MULTIPLA_ESCOLHA",
+      "dificuldade": 3,
+      "enunciado": "Em javaquest-faturamento, FaturaService.emitir() tem @Transactional e chama this.registrar(), que também é público e tem @Transactional na mesma classe. O que acontece com registrar()?",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "registrar() não passa pelo proxy do Spring, então a anotação é ignorada e o método executa sem transação própria."
+        },
+        {
+          "id": "B",
+          "texto": "O Spring detecta a chamada interna e cria automaticamente uma transação filha para registrar()."
+        },
+        {
+          "id": "C",
+          "texto": "A classe é rejeitada na inicialização do contexto porque há duas anotações @Transactional na mesma classe."
+        },
+        {
+          "id": "D",
+          "texto": "registrar() lança IllegalStateException porque @Transactional não pode ser usado dentro de outra transação."
+        }
+      ],
+      "respostaCorreta": "A",
+      "dicas": [
+        "registrar() é chamado pela própria FaturaService.",
+        "O proxy enxerga só o que chega de fora dele.",
+        "Pense em quem faz a chamada: a instância chamando a si mesma ou um cliente externo."
+      ],
+      "explicacao": "A chamada this.registrar() sai da própria instância e não atravessa o proxy do Spring, então a anotação de registrar() é ignorada e o método executa sem transação própria (se emitir() já abriu uma, ele apenas participa dela). Nada é rejeitado na inicialização e não há transação filha automática: a correção é extrair o método para outro bean chamado de fora ou injetar o próprio proxy na classe.",
+      "erroComum": "Esperar que o Spring enxergue a chamada interna e crie uma transação nova automaticamente.",
+      "conceitos": [
+        "self-invocation",
+        "proxy do Spring",
+        "armadilha do @Transactional"
+      ],
+      "trecho": "@Service\nclass FaturaService {\n    @Transactional\n    public void emitir(Long pedidoId) {\n        this.registrar(pedidoId);   // chamada interna: o proxy nao ve\n    }\n\n    @Transactional\n    public void registrar(Long pedidoId) { ... }\n}",
+      "linguagem": "java"
+    },
+    {
+      "codigo": "N4-M05-005",
+      "tipo": "VERDADEIRO_FALSO",
+      "dificuldade": 3,
+      "enunciado": "Em javaquest-mail, a classe AppMailConfig usa @ConfigurationProperties(prefix = \"app.mail\") para agrupar host, porta e remetente; já o valor isolado app.saudacao lido com @Value no EmailSender exigiria uma classe de configuração própria com @ConfigurationProperties para ser lido.",
+      "opcoes": [
+        {
+          "id": "V",
+          "texto": "Verdadeiro"
+        },
+        {
+          "id": "F",
+          "texto": "Falso"
+        }
+      ],
+      "respostaCorreta": "F",
+      "dicas": [
+        "@Value e @ConfigurationProperties leem da mesma origem de propriedades.",
+        "Uma família de configurações virar objeto tipado tem mais ganho que um valor isolado.",
+        "Pergunte se há motivo de estrutura para criar uma classe quando só uma string precisa ser lida."
+      ],
+      "explicacao": "@ConfigurationProperties compensa quando várias propriedades relacionadas viram um objeto tipado, com validação e auto-completamento no IDE — como host, porta e remetente do app.mail. Para um valor isolado como app.saudacao, @Value é mais direto e não exige classe nenhuma: a afirmação inverte o critério de conveniência ao exigir uma classe de configuração para uma única string.",
+      "erroComum": "Achar que toda configuração precisa de uma classe @ConfigurationProperties, mesmo quando é um valor único.",
+      "conceitos": [
+        "@ConfigurationProperties",
+        "@Value",
+        "configuração tipada"
+      ],
+      "trecho": "@ConfigurationProperties(prefix = \"app.mail\")\npublic class AppMailConfig {\n    private String host;\n    private int porta;\n    private String remetente;\n}\n\n@Value(\"${app.saudacao}\")\nprivate String saudacao;   // valor isolado, sem classe de configuracao",
+      "linguagem": "java"
+    },
+    {
+      "codigo": "N4-M05-006",
+      "tipo": "MULTIPLA_ESCOLHA",
+      "dificuldade": 4,
+      "enunciado": "Em javaquest-checkout, CheckoutService.pagar() tem @Transactional e publica PedidoCriadoEvent; EnviaReciboService, com @EventListener no método receber(PedidoCriadoEvent), envia o e-mail logo após publishEvent, na mesma thread. Qual comportamento está correto?",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "publishEvent bloqueia até todos os ouvintes terminarem e, se a transação sofrer rollback depois, os e-mails enviados são desfeitos."
+        },
+        {
+          "id": "B",
+          "texto": "@EventListener sempre executa em thread própria e somente após o commit, mesmo sem nenhuma anotação extra."
+        },
+        {
+          "id": "C",
+          "texto": "Se nenhum ouvinte estiver registrado, publishEvent lança exceção e derruba a transação que chamou o publicador."
+        },
+        {
+          "id": "D",
+          "texto": "Com @EventListener síncrono o ouvinte roda na mesma thread, logo após publicar, dentro da transação do publicador; para disparar só depois do commit, usa-se @TransactionalEventListener com phase = AFTER_COMMIT."
+        }
+      ],
+      "respostaCorreta": "D",
+      "dicas": [
+        "O ouvinte pode disparar antes ou depois do commit, dependendo da anotação usada nele.",
+        "Só existe thread separada se algo pedir isso explicitamente.",
+        "Confira em que momento da transação o corpo do ouvinte roda e o que acontece se o publicador falhar depois."
+      ],
+      "explicacao": "@EventListener síncrono roda na mesma thread imediatamente após publishEvent, dentro da transação aberta por pagar(): se o método falhar depois e sofrer rollback, o e-mail já terá sido enviado. Para disparar somente após o commit usa-se @TransactionalEventListener com phase = AFTER_COMMIT; ouvir não publica, e a ausência de ouvinte não é erro — o evento simplesmente não tem efeito.",
+      "erroComum": "Acreditar que o ouvinte espera o commit por padrão ou que roda em thread separada sem @Async.",
+      "conceitos": [
+        "ApplicationEvent",
+        "@EventListener",
+        "@TransactionalEventListener"
+      ],
+      "trecho": "@Transactional\npublic void pagar(Pedido p) {\n    pedidoRepository.save(p);\n    eventos.publishEvent(new PedidoCriadoEvent(p));\n}\n\n@EventListener\npublic void receber(PedidoCriadoEvent e) { email.enviar(e); }  // dentro da transacao\n// so apos o commit: @TransactionalEventListener(phase = AFTER_COMMIT)",
+      "linguagem": "java"
+    },
+    {
+      "codigo": "N4-M05-007",
+      "tipo": "MULTIPLA_ESCOLHA",
+      "dificuldade": 4,
+      "enunciado": "A API javaquest está exposta na internet e o time quer abrir o Actuator via management.endpoints.web.exposure.include, pensando em saúde e métricas. O que essa configuração deve expor?",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "Expor todos os endpoints (include=*) para ter tudo pronto; a API é pública, mas os dados são só de leitura."
+        },
+        {
+          "id": "B",
+          "texto": "Expor apenas health e, se preciso, metrics; manter env, beans, configprops, httptrace e heapdump fora da rede pública, pois revelam configuração e até permitem derrubar o serviço."
+        },
+        {
+          "id": "C",
+          "texto": "Desativar o Actuator inteiro e vigiar o processo imprimindo uma linha a cada request com System.out.println."
+        },
+        {
+          "id": "D",
+          "texto": "Expor somente env e beans, que são os endpoints mais leves e não alteram nada em execução."
+        }
+      ],
+      "respostaCorreta": "B",
+      "dicas": [
+        "Alguns endpoints do Actuator devolvem variáveis de ambiente e a estrutura interna de beans.",
+        "Health e métricas atendem o monitoramento sem revelar segredos.",
+        "Separe o que o time de operação precisa ver de fora do que é investigação interna."
+      ],
+      "explicacao": "Para monitoramento de fora bastam health (status UP/DOWN) e, com cuidado, metrics (números agregados). env, beans, configprops, httptrace e heapdump expõem variáveis de ambiente, credenciais, estrutura de beans e até memória do processo, e alguns endpoints (como shutdown) podem derrubar a aplicação — por isso ficam fora da rede pública ou atrás de autenticação. Desativar tudo, por outro lado, elimina a observabilidade.",
+      "erroComum": "Expor todos os endpoints achando que é mais prático em produção, sem notar o que cada um revela.",
+      "conceitos": [
+        "Actuator",
+        "health e metrics",
+        "superfície de exposição"
+      ],
+      "trecho": "management:\n  endpoints:\n    web:\n      exposure:\n        include: health,metrics   # nao env, beans, configprops, heapdump",
+      "linguagem": "yaml"
+    },
+    {
+      "codigo": "N4-M05-008",
+      "tipo": "MULTIPLA_ESCOLHA",
+      "dificuldade": 3,
+      "boss": true,
+      "enunciado": "Em javaquest-relatorio, RelatorioLoader é declarado com @Bean(initMethod = \"iniciar\", destroyMethod = \"encerrar\") e a classe possui construtor, @PostConstruct e @PreDestroy. Qual é a ordem correta do ciclo de vida?",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "@PostConstruct antes do construtor, pois a anotação roda na criação da classe; no encerramento, destroyMethod antes de @PreDestroy."
+        },
+        {
+          "id": "B",
+          "texto": "Construtor → initMethod do @Bean → @PostConstruct; no encerramento, destroyMethod do @Bean antes de @PreDestroy."
+        },
+        {
+          "id": "C",
+          "texto": "Construtor → @PostConstruct → initMethod do @Bean; no encerramento do contexto, @PreDestroy → destroyMethod do @Bean."
+        },
+        {
+          "id": "D",
+          "texto": "initMethod roda a cada requisição que usa o bean e destroyMethod roda ao final de cada chamada de método."
+        }
+      ],
+      "respostaCorreta": "C",
+      "dicas": [],
+      "explicacao": "Depois do construtor e da injeção de propriedades vêm @PostConstruct e, em seguida, o initMethod declarado no @Bean. No encerramento do contexto, primeiro @PreDestroy e depois o destroyMethod. Os métodos init/destroy do @Bean complementam — não substituem — as anotações, e o bean é criado uma única vez (escopo singleton), não a cada requisição ou chamada.",
+      "erroComum": "Colocar initMethod antes de @PostConstruct ou inverter destroyMethod e @PreDestroy na hora do shutdown.",
+      "conceitos": [
+        "ciclo de vida do bean",
+        "@PostConstruct",
+        "@Bean(initMethod, destroyMethod)"
+      ],
+      "trecho": "@Bean(initMethod = \"iniciar\", destroyMethod = \"encerrar\")\nRelatorioLoader relatorioLoader() { return new RelatorioLoader(); }\n\n// criacao: construtor -> @PostConstruct -> iniciar()\n// encerramento: @PreDestroy -> encerrar()",
+      "linguagem": "java"
+    },
+    {
+      "codigo": "N4-M05-009",
+      "tipo": "VERDADEIRO_FALSO",
+      "dificuldade": 3,
+      "boss": true,
+      "enunciado": "Em javaquest-relatorio, ExportacaoService.exportar() tem @Transactional e propaga IOException declarada no throws; como o Spring dá rollback automático por padrão só para RuntimeException e Error, as linhas já gravadas no banco permanecem depois do IOException.",
+      "opcoes": [
+        {
+          "id": "V",
+          "texto": "Verdadeiro"
+        },
+        {
+          "id": "F",
+          "texto": "Falso"
+        }
+      ],
+      "respostaCorreta": "V",
+      "dicas": [],
+      "explicacao": "A regra padrão do @Transactional é dar rollback para RuntimeException e Error; checked exceptions como IOException são propagadas sem desfazar a transação, então o que já foi gravado permanece. Para mudar esse comportamento é preciso declarar rollbackFor = IOException.class (ou rollbackFor = Exception.class). O enunciado descreve exatamente esse comportamento padrão.",
+      "erroComum": "Achar que qualquer exceção já desfaz a transação, sem distingir checked de unchecked.",
+      "conceitos": [
+        "rollback em @Transactional",
+        "checked exception",
+        "rollbackFor"
+      ],
+      "trecho": "@Transactional\npublic void exportar(List<Linha> linhas) throws IOException {\n    writer.gravar(linhas);\n    fisco.enviar();   // IOException declarada: nao da rollback automatico\n}",
+      "linguagem": "java"
+    },
+    {
+      "codigo": "N4-M05-010",
+      "tipo": "MULTIPLA_ESCOLHA",
+      "dificuldade": 4,
+      "boss": true,
+      "enunciado": "Em javaquest-catalogo, ProdutoRepository.listar() usa @Cacheable(\"produtos\") com TTL de 5 minutos e PUT /produtos/{id} altera o preço via ProdutoService.atualizar(). O cliente pode ver preço antigo durante a janela do TTL. O que fazer?",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "Ao terminar o UPDATE, remover do cache a chave do produto afetado (por exemplo com @CacheEvict no método atualizar, com key = id) e manter o TTL curto só como rede de segurança."
+        },
+        {
+          "id": "B",
+          "texto": "Não fazer nada: o TTL de 5 minutos garante que o cliente nunca vê um preço antigo."
+        },
+        {
+          "id": "C",
+          "texto": "Aumentar o TTL para 24 horas e invalidar o cache inteiro só na madrugada, para o banco sofrer menos cargas."
+        },
+        {
+          "id": "D",
+          "texto": "Limpar o cache inteiro a cada gravação e recarregar o catálogo completo na próxima leitura, sem guardar chave nenhuma."
+        }
+      ],
+      "respostaCorreta": "A",
+      "dicas": [],
+      "explicacao": "O TTL é rede de segurança, não sincronização: enquanto ele vigora, o cache serve dado velho. A invalidação acontece no caminho da escrita — terminado o UPDATE, remover do cache a chave do produto alterado (cache-aside com evict na chave afetada) — e o TTL curto cobre esquecimentos. Só aumentar o TTL piora a janela de dados obsoletos, e limpar tudo a cada gravação destrói o benefício do cache.",
+      "erroComum": "Confundir TTL com invalidação: achar que expirar sozinho evita servir dado desatualizado durante a janela.",
+      "conceitos": [
+        "invalidação de cache",
+        "@CacheEvict",
+        "TTL x consistência"
+      ],
+      "trecho": "@Cacheable(\"produtos\")\nList<Produto> listar() { ... }\n\n@Transactional\n@CacheEvict(key = \"#id\", cacheNames = \"produtos\")\npublic void atualizar(Long id, AtualizaProdutoDTO dto) { ... }",
+      "linguagem": "java"
+    },
+    {
+      "codigo": "N4-M05-011",
+      "tipo": "MULTIPLA_ESCOLHA",
+      "dificuldade": 4,
+      "boss": true,
+      "enunciado": "Em javaquest-auditoria, LogAspect aplica @Around em execution(* com.exemplo..*Service.*(..)) e AuditarAspect aplica @Before em @annotation(Auditar); FaturamentoService.faturar() tem @Auditar e é chamado por um controller. Sobre ordem e interceptação, o que está correto?",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "A ordem dos aspectos segue a ordem alfabética das classes de aspecto e toda chamada, inclusive this.faturar() dentro do próprio service, passa pelos dois."
+        },
+        {
+          "id": "B",
+          "texto": "O aspecto marcado com @Order(2) fica por fora do @Order(1) e as chamadas this.faturar() da própria classe também são interceptadas."
+        },
+        {
+          "id": "C",
+          "texto": "Só pode haver um aspecto por método: se LogAspect e AuditarAspect apontam para faturar(), o segundo é ignorado na inicialização do contexto."
+        },
+        {
+          "id": "D",
+          "texto": "@Order com número menor fica por fora (executa primeiro na ida) e, sem @Order, a ordem é arbitrária; e só a chamada que entra pelo proxy é interceptada — this.faturar() ou super.faturar() não passam pelo aspecto."
+        }
+      ],
+      "respostaCorreta": "D",
+      "dicas": [],
+      "explicacao": "@Order com número menor fica por fora, executando primeiro na ida e por último na volta; sem @Order, a ordem entre advisors no mesmo ponto é arbitrária, não alfabética. E a interceptação só ocorre quando a chamada entra pelo proxy do Spring: uma chamada interna this.faturar() ou super.faturar() na hierarquia escapa do aspecto — é o mesmo limite do self-invocation, agora valendo para qualquer advice.",
+      "erroComum": "Achar que chamada interna this.x() passa pelos aspectos ou que a ordem segue a ordem alfabética das classes de aspecto.",
+      "conceitos": [
+        "ordem de advisors",
+        "@Order",
+        "proxy x herança"
+      ],
+      "trecho": "@Aspect\n@Order(10)\nclass LogAspect {\n    @Around(\"execution(* com.exemplo..*Service.*(..))\")\n    Object logar(ProceedingJoinPoint pjp) throws Throwable { ... }\n}\n\n@Aspect\nclass AuditarAspect {\n    @Before(\"@annotation(Auditar)\")\n    void auditar(JoinPoint jp) { ... }\n}\n// this.faturar() dentro do service NAO passa pelos aspectos",
+      "linguagem": "java"
+    },
+    {
+      "codigo": "N4-M05-012",
+      "tipo": "VERDADEIRO_FALSO",
+      "dificuldade": 5,
+      "boss": true,
+      "enunciado": "Em javaquest-notas, EmissaoNotaService.emitir() está com @Transactional e publica NotaEmitidaEvent antes do fim do método; o ouvinte EnviaNfeListener, com @EventListener, chama o FiscoClient. Se emitir() lançar exceção depois do publishEvent e a transação sofrer rollback, o envio ao Fisco é desfeito junto com o rollback.",
+      "opcoes": [
+        {
+          "id": "V",
+          "texto": "Verdadeiro"
+        },
+        {
+          "id": "F",
+          "texto": "Falso"
+        }
+      ],
+      "respostaCorreta": "F",
+      "dicas": [],
+      "explicacao": "O ouvinte síncrono já rodou e chamou o Fisco na hora do publishEvent: chamada de rede não participa da transação de banco, então o rollback não desfaz nada do que foi enviado. Por isso evento que dispara efeito externo deve ser tratado depois do commit — por exemplo com @TransactionalEventListener(phase = AFTER_COMMIT) — senão uma falha posterior do método gera envio sem nota.",
+      "erroComum": "Esperar que o rollback desfaça chamadas de rede feitas por ouvintes dentro da transação.",
+      "conceitos": [
+        "evento síncrono na transação",
+        "AFTER_COMMIT",
+        "consistência transacional"
+      ],
+      "trecho": "@Transactional\npublic void emitir(Nota n) {\n    notaRepository.save(n);\n    eventos.publishEvent(new NotaEmitidaEvent(n));\n}\n\n@EventListener\npublic void enviar(NotaEmitidaEvent e) { fisco.enviar(e); }  // antes do commit\n// apos o commit: @TransactionalEventListener(phase = AFTER_COMMIT)",
+      "linguagem": "java"
+    }
+  ]
+}
