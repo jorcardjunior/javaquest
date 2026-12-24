@@ -1,0 +1,429 @@
+{
+  "modulo": "N4-M08",
+  "nivel": 4,
+  "titulo": "Docker e CI/CD",
+  "descricao": "Dockerfile, compose, camadas de imagem, pipelines (GitHub Actions/Jenkins), variáveis de ambiente e ambientes (dev/homolog/prod)",
+  "exercicios": [
+    {
+      "codigo": "N4-M08-001",
+      "tipo": "MULTIPLA_ESCOLHA",
+      "dificuldade": 1,
+      "enunciado": "Jorge roda `docker run -d --name api-dev -p 8080:8080 javaquest-api:1.4` na mesma máquina em que já tem uma VM Ubuntu para o Supabase local. Sobre o isolamento dos dois, qual descrição está correta?",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "Os dois usam hipervisor: o container cria uma VM enxuta, por isso liga em segundos."
+        },
+        {
+          "id": "B",
+          "texto": "O container é um processo isolado no kernel do host, sem hipervisor e sem kernel próprio; a VM emula hardware e roda seu próprio kernel — por isso o container é mais leve e sobe mais rápido."
+        },
+        {
+          "id": "C",
+          "texto": "Container e VM são a mesma coisa com nomes diferentes; só muda o comando de criação."
+        },
+        {
+          "id": "D",
+          "texto": "O container isola mais que a VM porque criptografa o disco por padrão, enquanto a VM deixa o disco em texto puro."
+        }
+      ],
+      "respostaCorreta": "B",
+      "dicas": [
+        "Uma VM completa carrega o que um container não precisa carregar?",
+        "Confira quem fornece o kernel: o host ou a própria VM.",
+        "Pese o tamanho e o tempo de subir os dois para o mesmo serviço."
+      ],
+      "explicacao": "O container roda como processo isolado no kernel do host, usando namespaces e cgroups, sem hipervisor e sem kernel próprio; a VM emula hardware e carrega um sistema operacional completo com kernel próprio. Por isso a imagem do container é pequena e o start leva segundos, e por isso o isolamento dele depende do kernel compartilhado, não de uma fronteira de hardware como na VM.",
+      "erroComum": "Achar que container é uma VM pequena com hipervisor próprio, só porque os dois isolam processos.",
+      "conceitos": [
+        "container x VM",
+        "namespaces e cgroups",
+        "isolamento sem hipervisor"
+      ],
+      "trecho": "docker run -d --name api-dev -p 8080:8080 javaquest-api:1.4\n# mesma maquina: VM Ubuntu com kernel proprio roda o banco em outro processo",
+      "linguagem": "bash"
+    },
+    {
+      "codigo": "N4-M08-002",
+      "tipo": "MULTIPLA_ESCOLHA",
+      "dificuldade": 2,
+      "enunciado": "O Dockerfile do javaquest-api é o abaixo e o time roda `docker build -t javaquest-api:1.4 .`. Sobre o papel de cada instrução na hora do build, o que está correto?",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "FROM herda a imagem base, COPY copia arquivos do contexto de build para dentro da imagem e RUN executa um comando durante o build, gerando uma nova camada."
+        },
+        {
+          "id": "B",
+          "texto": "FROM baixa o código-fonte do repositório Git, COPY compila o projeto com o Maven e RUN copia o jar gerado para a imagem."
+        },
+        {
+          "id": "C",
+          "texto": "RUN roda apenas quando o container é iniciado com docker run, enquanto FROM e COPY valem só durante a construção da imagem."
+        },
+        {
+          "id": "D",
+          "texto": "COPY substitui a imagem base inteira pela cópia dos arquivos e FROM apenas dá um nome ao Dockerfile, sem efeito no build."
+        }
+      ],
+      "respostaCorreta": "A",
+      "dicas": [
+        "Pergunte quando cada instrução executa: na hora do build ou na subida do container.",
+        "Os arquivos do COPY já estão na máquina antes do build — de onde eles vêm?",
+        "Só uma dessas instruções deixa uma camada nova gravada com o resultado de um comando."
+      ],
+      "explicacao": "No `docker build`, FROM declara a imagem da qual a atual herda (camadas, sistema de arquivos e binários base), COPY transfere arquivos do contexto de build — a pasta onde está o Dockerfile — para dentro da imagem e RUN executa um comando durante a construção, gravando o resultado numa camada nova. Nada disso roda na subida do container: quem executa na subida é o ENTRYPOINT declarado no fim do arquivo.",
+      "erroComum": "Confundir RUN com o comando que roda ao iniciar o container — quem executa na subida é o ENTRYPOINT.",
+      "conceitos": [
+        "Dockerfile",
+        "FROM, COPY e RUN",
+        "camadas da imagem"
+      ],
+      "trecho": "FROM eclipse-temurin:21-jre\nWORKDIR /app\nCOPY target/javaquest-api-1.4.jar /app/api.jar\nRUN addgroup -S javaquest && adduser -S javaquest -G javaquest\nUSER javaquest\nENTRYPOINT [\"java\", \"-jar\", \"/app/api.jar\"]",
+      "linguagem": "dockerfile"
+    },
+    {
+      "codigo": "N4-M08-003",
+      "tipo": "VERDADEIRO_FALSO",
+      "dificuldade": 2,
+      "enunciado": "Jorge builda `javaquest-api:1.4`, roda duas vezes com `docker run` em portas diferentes e para os dois containers. A tag 1.4 permanece intacta no disco e cada container mantém suas alterações de arquivo isoladas das demais execuções.",
+      "opcoes": [
+        {
+          "id": "V",
+          "texto": "Verdadeiro"
+        },
+        {
+          "id": "F",
+          "texto": "Falso"
+        }
+      ],
+      "respostaCorreta": "V",
+      "dicas": [
+        "As duas execuções leem e gravam no mesmo lugar?",
+        "O que acontece com a imagem quando todos os containers dela param?",
+        "O molde muda quando a cópia em execução é alterada?"
+      ],
+      "explicacao": "A imagem é o molde imutável: o `docker build` gera as camadas e elas não mudam depois. Cada `docker run` cria um container com uma camada de escrita própria por cima da imagem, por isso as duas execuções não se enxergam e parar os containers não altera a tag 1.4 — só um novo build cria uma imagem nova.",
+      "erroComum": "Achar que gravar dentro do container altera a imagem original, como se fosse uma pasta compartilhada.",
+      "conceitos": [
+        "imagem imutável",
+        "container como instância",
+        "camada de escrita"
+      ],
+      "trecho": "docker build -t javaquest-api:1.4 .\ndocker run -d -p 8080:8080 --name api-a javaquest-api:1.4\ndocker run -d -p 8081:8080 --name api-b javaquest-api:1.4\ndocker stop api-a api-b",
+      "linguagem": "bash"
+    },
+    {
+      "codigo": "N4-M08-004",
+      "tipo": "MULTIPLA_ESCOLHA",
+      "dificuldade": 3,
+      "enunciado": "O Dockerfile do javaquest-api copia o projeto inteiro antes do Maven. Jorge altera apenas um teste em `src/test/java` e roda `docker build -t javaquest-api:1.4 .` de novo: o passo `mvn -q -DskipTests package` executa outra vez. Por quê?",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "Porque o Docker invalida todas as camadas sempre que o Dockerfile muda; como o arquivo não mudou, apenas o FROM seria reaproveitado."
+        },
+        {
+          "id": "B",
+          "texto": "Porque o Maven baixa as dependências da internet a cada build e o cache do Docker não cobre downloads de rede."
+        },
+        {
+          "id": "C",
+          "texto": "Porque o COPY do código vem antes do mvn package: alterar qualquer arquivo muda o hash da camada COPY e invalida as camadas seguintes, obrigando o RUN mvn a rodar de novo."
+        },
+        {
+          "id": "D",
+          "texto": "Porque o cache só vale para imagens oficiais; Dockerfiles de projeto sempre reconstruem tudo do zero."
+        }
+      ],
+      "respostaCorreta": "C",
+      "dicas": [
+        "A ordem das instruções no Dockerfile decide o que é reaproveitado.",
+        "Alterar um arquivo de teste muda o hash de qual camada?",
+        "Repare em qual instrução o projeto inteiro entra na imagem e quem vem logo depois dela."
+      ],
+      "explicacao": "Cada camada guarda o hash dos arquivos e das instruções que a geraram. Com `COPY . .` antes do `RUN mvn`, qualquer alteração de arquivo muda o hash dessa camada e invalida tudo o que veio depois, inclusive o Maven. Colocando primeiro o que muda pouco (dependências, depois o código), o cache do Maven é reaproveitado e só a etapa final refaz.",
+      "erroComum": "Achar que o cache quebra só porque o Dockerfile foi editado, esquecendo que mudar os arquivos copiados também invalida.",
+      "conceitos": [
+        "camadas de imagem",
+        "cache do Docker",
+        "ordem das instruções"
+      ],
+      "trecho": "FROM eclipse-temurin:21-jdk\nWORKDIR /src\nCOPY . .\nRUN mvn -q -DskipTests package\nENTRYPOINT [\"java\", \"-jar\", \"/src/target/javaquest-api.jar\"]",
+      "linguagem": "dockerfile"
+    },
+    {
+      "codigo": "N4-M08-005",
+      "tipo": "VERDADEIRO_FALSO",
+      "dificuldade": 3,
+      "enunciado": "No Dockerfile do javaquest-api, o estágio `build` usa a imagem com JDK e roda o Maven, e o estágio final parte de uma JRE e usa `COPY --from=build` para levar só o jar: ferramentas de compilação ficam fora da imagem que vai para produção.",
+      "opcoes": [
+        {
+          "id": "V",
+          "texto": "Verdadeiro"
+        },
+        {
+          "id": "F",
+          "texto": "Falso"
+        }
+      ],
+      "respostaCorreta": "V",
+      "dicas": [
+        "Compare o tamanho do estágio final com o do estágio de build.",
+        "A JDK viaja junto com o jar para a produção?",
+        "Veja o que sobrevive quando só as camadas do último estágio viram a imagem publicada."
+      ],
+      "explicacao": "O multi-stage build usa mais de um estágio: as instruções do estágio `build` (JDK, Maven, código) servem para gerar o artefato e não entram na imagem final — só o que o último estágio copia via `COPY --from` sobrevive. Por isso a imagem de produção fica menor, com menos superfície de ataque e sem ferramenta de compilação para explorar.",
+      "erroComum": "Achar que todos os estágios viram a imagem final e que o multi-stage só serve para organizar o Dockerfile.",
+      "conceitos": [
+        "multi-stage build",
+        "estágio de build x runtime",
+        "imagem mínima de produção"
+      ],
+      "trecho": "FROM eclipse-temurin:21-jdk AS build\nWORKDIR /src\nCOPY . .\nRUN mvn -q -DskipTests package\n\nFROM eclipse-temurin:21-jre\nCOPY --from=build /src/target/javaquest-api.jar /app/api.jar\nENTRYPOINT [\"java\", \"-jar\", \"/app/api.jar\"]",
+      "linguagem": "dockerfile"
+    },
+    {
+      "codigo": "N4-M08-006",
+      "tipo": "MULTIPLA_ESCOLHA",
+      "dificuldade": 4,
+      "enunciado": "No compose do javaquest-api, o Flyway precisa migrar o banco antes da API responder, mas o serviço `api` sobe antes do postgres aceitar conexões e falha na primeira tentativa. Como garantir a ordem correta de subida?",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "Tirar o postgres do compose e apontar o SPRING_DATASOURCE_URL para o banco gerenciado do Supabase, eliminando a ordem de subida."
+        },
+        {
+          "id": "B",
+          "texto": "Manter `depends_on` com a lista simples de serviços como está: essa lista já espera o Flyway terminar as migrações antes de subir o api."
+        },
+        {
+          "id": "C",
+          "texto": "Subir o api primeiro com `restart: always` e deixar o postgres depois, contando com as tentativas de reconexão do Spring."
+        },
+        {
+          "id": "D",
+          "texto": "Acrescentar healthcheck com `pg_isready` no postgres e trocar o depends_on por `condition: service_healthy`: o api só sobe quando o banco responde pronto."
+        }
+      ],
+      "respostaCorreta": "D",
+      "dicas": [
+        "O Flyway falha se o banco ainda não estiver aceitando conexões, mesmo com o processo no ar.",
+        "`depends_on` sem condição espera apenas o processo do container começar.",
+        "Veja se o Compose aceita ligar a dependência a um serviço saudável."
+      ],
+      "explicacao": "`depends_on` simples garante apenas a ordem de criação dos containers: o banco pode estar criando as tabelas ainda. Com `healthcheck` executando `pg_isready` e `condition: service_healthy` no depends_on, o Compose espera o postgres responder antes de criar o api, eliminando a corrida em que o Flyway tenta migrar num banco que ainda não aceita conexão.",
+      "erroComum": "Achar que a lista simples de depends_on espera o serviço ficar pronto de verdade, aceitando conexões.",
+      "conceitos": [
+        "docker compose",
+        "depends_on com condition",
+        "healthcheck"
+      ],
+      "trecho": "services:\n  postgres:\n    image: postgres:16\n    environment:\n      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}\n  api:\n    build: .\n    depends_on:\n      - postgres\n    environment:\n      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/javaquest",
+      "linguagem": "yaml"
+    },
+    {
+      "codigo": "N4-M08-007",
+      "tipo": "MULTIPLA_ESCOLHA",
+      "dificuldade": 4,
+      "enunciado": "No workflow `.github/workflows/ci.yml` do javaquest-api, o time quer falhar cedo e nunca publicar artefato quebrado. Qual sequência de etapas é a correta para esse pipeline?",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "compilar e rodar os testes (mvn verify) → buildar a imagem → publicar: qualquer falha de teste acontece antes de existir imagem publicada."
+        },
+        {
+          "id": "B",
+          "texto": "buildar e publicar a imagem primeiro → compilar → testar, para que o usuário já tenha o artefato enquanto o CI valida."
+        },
+        {
+          "id": "C",
+          "texto": "testar só na máquina do desenvolvedor → buildar a imagem no CI → publicar, porque o CI serve apenas para confirmar que o repositório está acessível."
+        },
+        {
+          "id": "D",
+          "texto": "buildar a imagem, publicar e promover para produção; os testes rodam depois do deploy, com o usuário cobrindo a validação."
+        }
+      ],
+      "respostaCorreta": "A",
+      "dicas": [
+        "Cada etapa que falha aborta as seguintes — a ordem decide o que chega a rodar.",
+        "Uma imagem publicada antes dos testes já está em circulação quando o teste falha.",
+        "Separe o que valida o código do que distribui o artefato para os outros."
+      ],
+      "explicacao": "O pipeline deve validar antes de distribuir: compilar e testar com `mvn verify` falha logo na etapa e aborta o restante, e só depois a imagem é construída e publicada, garantindo que o artefato circulante passou na verificação — racínio que vale igualmente para GitHub Actions e Jenkins. Publicar antes inverte a proteção, e testar só localmente ou só em produção delega a validação ao desenvolvedor ou ao usuário.",
+      "erroComum": "Publicar a imagem cedo para ganhar tempo e deixar os testes rodarem depois, quando o estrago já está feito.",
+      "conceitos": [
+        "pipeline CI",
+        "GitHub Actions e Jenkins",
+        "ordem das etapas"
+      ],
+      "trecho": "on: [push]\njobs:\n  build:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v4\n      - uses: actions/setup-java@v4\n        with:\n          distribution: temurin\n          java-version: \"21\"\n      - run: mvn -q verify\n      - run: docker build -t javaquest-api:${{ github.sha }} .\n      - run: docker push ghcr.io/javaquest-api:${{ github.sha }}",
+      "linguagem": "yaml"
+    },
+    {
+      "codigo": "N4-M08-008",
+      "tipo": "MULTIPLA_ESCOLHA",
+      "dificuldade": 3,
+      "boss": true,
+      "enunciado": "O time descobriu a senha do banco no `docker history` da imagem javaquest-api:1.4 publicada no GHCR. O Dockerfile hoje declara `ENV SPRING_DATASOURCE_PASSWORD=...` e o pipeline faz build seguido de push. O que deve ser feito?",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "Criptografar a senha com uma chave embutida no próprio Dockerfile, para o docker history mostrar texto ilegível."
+        },
+        {
+          "id": "B",
+          "texto": "Trocar o ENV por `ARG SENHA=...` no build: o valor não fica na imagem final e o container continua lendo a variável na subida."
+        },
+        {
+          "id": "C",
+          "texto": "Remover a senha do Dockerfile e injetá-la em runtime: no Compose o valor vem de um `.env` fora do git (com `.env.example` só com nomes) e no GitHub Actions vem de secret do repositório, disponível só durante o job."
+        },
+        {
+          "id": "D",
+          "texto": "Commitar o `.env` com a senha no repositório para dev, homolog e prod usarem o mesmo arquivo versionado."
+        }
+      ],
+      "respostaCorreta": "C",
+      "dicas": [],
+      "explicacao": "Valor declarado com ENV entra no corpo da camada e continua recuperável via `docker history`, mesmo com chave embutida — a chave estaria na própria imagem. O segredo deve nascer fora do repositório e ser injetado em runtime: `.env` local ignorado pelo git (com `.env.example` só com os nomes) para o Compose e secret do GitHub Actions, que existe só enquanto o job roda, para o pipeline. A imagem circula sem segredo nenhum.",
+      "erroComum": "Achar que criptografar ou trocar ENV por ARG resolve, quando o problema é o segredo estar dentro da imagem.",
+      "conceitos": [
+        "segredo em imagem",
+        "ENV e ARG no Dockerfile",
+        "secret do CI"
+      ],
+      "trecho": "FROM eclipse-temurin:21-jre\nENV SPRING_DATASOURCE_URL=jdbc:postgresql://db:5432/javaquest\nENV SPRING_DATASOURCE_PASSWORD=senha-do-banco   # vira camada da imagem\nCOPY --from=build /src/target/api.jar /app/api.jar",
+      "linguagem": "dockerfile"
+    },
+    {
+      "codigo": "N4-M08-009",
+      "tipo": "VERDADEIRO_FALSO",
+      "dificuldade": 3,
+      "boss": true,
+      "enunciado": "O Dockerfile do javaquest-api declara `EXPOSE 8080` e Jorge roda `docker run --name api javaquest-api:1.4` sem nenhuma flag; em seguida faz `curl localhost:8080/actuator/health` na máquina e recebe connection refused. Como o Dockerfile expõe a porta, o curl deveria funcionar.",
+      "opcoes": [
+        {
+          "id": "V",
+          "texto": "Verdadeiro"
+        },
+        {
+          "id": "F",
+          "texto": "Falso"
+        }
+      ],
+      "respostaCorreta": "F",
+      "dicas": [],
+      "explicacao": "`EXPOSE` é só documentação interna: declara a porta que o processo usa e prepara o mapeamento no container, mas não publica nada no host. Publicar exige `-p 8080:8080` (ou `-P`) na hora do `docker run`; sem isso nada escuta em localhost:8080 na máquina e o connection refused é exatamente o comportamento esperado.",
+      "erroComum": "Tratar EXPOSE como se já abrisse a porta no host, esquecendo o -p do docker run.",
+      "conceitos": [
+        "EXPOSE x -p",
+        "mapeamento de portas",
+        "docker run"
+      ],
+      "trecho": "# Dockerfile da api\nEXPOSE 8080\n\n# execucao na maquina\ndocker run --name api javaquest-api:1.4\ncurl localhost:8080/actuator/health   # connection refused",
+      "linguagem": "bash"
+    },
+    {
+      "codigo": "N4-M08-010",
+      "tipo": "MULTIPLA_ESCOLHA",
+      "dificuldade": 4,
+      "boss": true,
+      "enunciado": "O pipeline do javaquest-api builda a imagem no GitHub Actions e publica no GHCR; o time quer que dev, homolog e prod rodem exatamente o mesmo artefato, mudando só banco, URL da API e segredos por ambiente. Como organizar?",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "Buildar uma imagem por ambiente dentro de cada deploy, com SPRING_PROFILES_ACTIVE e a URL do banco embutidas no Dockerfile de cada ambiente."
+        },
+        {
+          "id": "B",
+          "texto": "Buildar uma única vez com tag imutável (a tag do commit ou o digest) e promover essa mesma imagem entre dev, homolog e prod, variando só as variáveis de ambiente de cada stack."
+        },
+        {
+          "id": "C",
+          "texto": "Rodar `mvn package` dentro do container de produção a cada deploy, lendo as propriedades de cada ambiente na hora da subida."
+        },
+        {
+          "id": "D",
+          "texto": "Usar `latest` em todos os ambientes e assinar o compose de cada um com versões diferentes do jar, deixando o re-tag manual."
+        }
+      ],
+      "respostaCorreta": "B",
+      "dicas": [],
+      "explicacao": "Build único e promoção é o que garante que o que passou em homolog é byte a byte o que vai para produção: a tag do commit (ou o digest) é a mesma em todas as pilhas, e dev, homolog e prod diferem só nas variáveis de ambiente — banco, URL, segredos. Imagem por ambiente recria o binário em cada etapa e pode divergir; embutir config no Dockerfile obriga novo build por ambiente; `latest` não diz qual versão está rodando.",
+      "erroComum": "Buildar de novo por ambiente achando que é a mesma coisa, sem notar que o binário pode mudar entre um build e outro.",
+      "conceitos": [
+        "promoção de artefato",
+        "build único",
+        "configuração por variável de ambiente"
+      ],
+      "trecho": "jobs:\n  build:\n    steps:\n      - run: docker build -t ghcr.io/javaquest/javaquest-api:${{ github.sha }} .\n      - run: docker push ghcr.io/javaquest/javaquest-api:${{ github.sha }}\n  # depois: deploy-dev, deploy-homolog, deploy-prod com a MESMA tag",
+      "linguagem": "yaml"
+    },
+    {
+      "codigo": "N4-M08-011",
+      "tipo": "MULTIPLA_ESCOLHA",
+      "dificuldade": 4,
+      "boss": true,
+      "enunciado": "Na pipeline do javaquest-api, o job `deploy-prod` roda logo após o `build` e a equipe já precisou reverter duas versões com rollback manual. Onde colocar o gate de qualidade para falhar cedo e proteger o usuário?",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "Mover o `mvn verify` para depois do deploy-prod: testar antes e depois desperdiça tempo de pipeline."
+        },
+        {
+          "id": "B",
+          "texto": "Tirar os testes do CI e deixar o gate só no smoke-test pós-deploy, porque o teste unitário já rodou na máquina do desenvolvedor."
+        },
+        {
+          "id": "C",
+          "texto": "Publicar direto em produção a cada commit e acionar rollback somente quando um usuário reclamar do erro."
+        },
+        {
+          "id": "D",
+          "texto": "Encadear `needs` de build (testes) → homolog (smoke-test) → prod: a falha em qualquer etapa anterior barra o deploy seguinte, e uma verificação pós-deploy aciona rollback para a versão anterior antes de o usuário ser afetado."
+        }
+      ],
+      "respostaCorreta": "D",
+      "dicas": [],
+      "explicacao": "O gate funciona quando cada etapa depende da anterior: os testes quebram o build antes de existir artefato promovido, o smoke-test na homolog barra o salto para produção e a verificação depois do deploy, com rollback automático para a versão conhecida boa, cobre o que só aparece em produção — sempre com o usuário protegido. Adiar os testes para depois do deploy inverte a proteção: o estrago acontece antes de qualquer gate.",
+      "erroComum": "Confundir rollback com gate: reverter depois de derrubar o usuário não é falhar cedo.",
+      "conceitos": [
+        "gate de qualidade",
+        "encadeamento de jobs",
+        "rollback"
+      ],
+      "trecho": "jobs:\n  build:\n    steps: [checkout, setup-java, mvn verify, docker build]\n  deploy-homolog:\n    needs: build\n    steps: [deploy na homolog, smoke-test]\n  deploy-prod:\n    needs: deploy-homolog\n    steps: [deploy em producao, verificacao com rollback]",
+      "linguagem": "yaml"
+    },
+    {
+      "codigo": "N4-M08-012",
+      "tipo": "VERDADEIRO_FALSO",
+      "dificuldade": 5,
+      "boss": true,
+      "enunciado": "Na pipeline do javaquest-api, a troca para imagem de estágio final só com JRE, publicada por digest e promovida entre dev, homolog e prod, não tem contrapartida: o cache é invalidado do mesmo jeito de antes, o build de produção fica tão rápido quanto um build local com cache quente e não há mudança nenhuma na forma de trabalhar do time.",
+      "opcoes": [
+        {
+          "id": "V",
+          "texto": "Verdadeiro"
+        },
+        {
+          "id": "F",
+          "texto": "Falso"
+        }
+      ],
+      "respostaCorreta": "F",
+      "dicas": [],
+      "explicacao": "Os ganhos são reais — imagem menor com menos superfície de ataque e bytes idênticos em todos os ambientes, o que elimina o drift — mas a troca tem custo: mais estágios e cache invalidado mais cedo tornam o build de produção mais lento quando as camadas do estágio de build mudam, e o time passa a depender de promoção de artefato em vez de buildar por ambiente. Imutabilidade com digest troca velocidade de reconstrução por segurança e consistência.",
+      "erroComum": "Achar que segurança e consistência vêm de graça: esquecer o custo de cache e de processo na hora de promover a imagem.",
+      "conceitos": [
+        "trade-off de imagem imutável",
+        "digest e promoção",
+        "custo do cache"
+      ],
+      "trecho": "docker build -t javaquest-api:1.4 .\ndocker push ghcr.io/javaquest/javaquest-api:1.4\n# dev, homolog e prod rodam a tag 1.4 promovida, sem novo build por ambiente",
+      "linguagem": "bash"
+    }
+  ]
+}
