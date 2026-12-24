@@ -1,0 +1,467 @@
+{
+  "modulo": "N4-M03",
+  "nivel": 4,
+  "titulo": "Concorrência",
+  "descricao": "Threads, sincronização, race conditions, deadlock e API assíncrona (ExecutorService e CompletableFuture) no Java 21.",
+  "exercicios": [
+    {
+      "codigo": "N4-M03-001",
+      "tipo": "SAIDA_DO_CODIGO",
+      "dificuldade": 1,
+      "enunciado": "A thread abaixo imprime uma mensagem e o main espera por ela com join(). Qual é a saída do programa?",
+      "codigoFonte": "public class Main {\n    public static void main(String[] args) throws InterruptedException {\n        Thread t = new Thread(() -> System.out.println(\"tarefa\"));\n        t.start();\n        t.join();\n        System.out.println(\"fim\");\n    }\n}",
+      "saidaEsperada": "tarefa\nfim",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "fim\ntarefa"
+        },
+        {
+          "id": "B",
+          "texto": "tarefa\nfim"
+        },
+        {
+          "id": "C",
+          "texto": "tarefa"
+        },
+        {
+          "id": "D",
+          "texto": "fim"
+        }
+      ],
+      "respostaCorreta": "B",
+      "dicas": [
+        "O programa tem duas saídas: uma dentro da Runnable da thread, outra no main.",
+        "A Runnable imprime quando a thread roda; o main imprime depois da chamada de espera.",
+        "Pense em qual das duas rotinas a JVM termina primeiro com a espera no lugar."
+      ],
+      "explicacao": "t.start() coloca a thread para rodar e t.join() bloqueia o main até ela terminar; como a única coisa que a thread faz é imprimir 'tarefa', essa linha sai antes de 'fim'. Sem o join(), as duas impressões poderiam chegar em qualquer ordem — é a espera que torna a saída determinística.",
+      "erroComum": "Achar que start() já espera a thread terminar ou que a ordem das impressões é sempre a do arquivo.",
+      "conceitos": [
+        "threads",
+        "start()",
+        "join()",
+        "determinismo"
+      ]
+    },
+    {
+      "codigo": "N4-M03-002",
+      "tipo": "LACUNA",
+      "dificuldade": 2,
+      "enunciado": "Depois de esperar o resultado com tarefa.get(), o pool precisa ser encerrado. Complete a chamada para que o programa imprima a saída esperada e termine sem travar.",
+      "codigoFonte": "import java.util.concurrent.ExecutorService;\nimport java.util.concurrent.Executors;\nimport java.util.concurrent.Future;\n\npublic class Main {\n    public static void main(String[] args) throws Exception {\n        ExecutorService pool = Executors.newFixedThreadPool(2);\n        Future<?> tarefa = pool.submit(() -> System.out.println(\"tarefa\"));\n        tarefa.get();\n        ___;\n        System.out.println(\"fim\");\n    }\n}",
+      "saidaEsperada": "tarefa\nfim",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "pool.awaitTermination()"
+        },
+        {
+          "id": "B",
+          "texto": "pool.stop()"
+        },
+        {
+          "id": "C",
+          "texto": "pool.shutdown()"
+        },
+        {
+          "id": "D",
+          "texto": "pool.terminate()"
+        }
+      ],
+      "respostaCorreta": "C",
+      "dicas": [
+        "Mesmo depois de tarefa.get() devolver o resultado, as threads do pool continuam vivas.",
+        "O ExecutorService tem um método de ciclo de vida exclusivo para encerrar o trabalho.",
+        "Apenas uma dessas chamadas existe de verdade em um ExecutorService."
+      ],
+      "explicacao": "tarefa.get() só devolve depois de a tarefa imprimir 'tarefa', e pool.shutdown() encerra o executor de forma ordenada liberando as threads — por isso a saída é sempre 'tarefa' seguido de 'fim'. awaitTermination() sem tempo e unidade não compila, e stop() e terminate() não existem em ExecutorService.",
+      "erroComum": "Tentar encerrar com um método inexistente ou chamar awaitTermination() sem os argumentos de tempo.",
+      "conceitos": [
+        "ExecutorService",
+        "shutdown()",
+        "Future.get()",
+        "ciclo de vida de thread"
+      ]
+    },
+    {
+      "codigo": "N4-M03-003",
+      "tipo": "ACHE_O_BUG",
+      "dificuldade": 3,
+      "enunciado": "O programa deveria imprimir o resultado de supplyAsync, mas mostra a representação do objeto CompletableFuture. Qual linha contém o defeito?",
+      "codigoFonte": "import java.util.concurrent.CompletableFuture;\n\npublic class Main {\n    public static void main(String[] args) throws Exception {\n        CompletableFuture<Integer> futuro = CompletableFuture.supplyAsync(() -> 40 + 2);\n        System.out.println(futuro);\n    }\n}",
+      "codigoCorrigido": "import java.util.concurrent.CompletableFuture;\n\npublic class Main {\n    public static void main(String[] args) throws Exception {\n        CompletableFuture<Integer> futuro = CompletableFuture.supplyAsync(() -> 40 + 2);\n        System.out.println(futuro.get());\n    }\n}",
+      "linhaDoBug": 6,
+      "saidaEsperada": "42",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "Linha 6"
+        },
+        {
+          "id": "B",
+          "texto": "Linha 3"
+        },
+        {
+          "id": "C",
+          "texto": "Linha 5"
+        },
+        {
+          "id": "D",
+          "texto": "Linha 4"
+        }
+      ],
+      "respostaCorreta": "A",
+      "dicas": [
+        "O valor 42 já está disponível assim que a tarefa termina de executar.",
+        "System.out.println aceita qualquer objeto e usa a representação dele quando o valor não é texto.",
+        "Para imprimir o conteúdo de um Future é preciso extrair o resultado com a chamada de espera."
+      ],
+      "explicacao": "System.out.println(futuro) imprime a representação do próprio objeto CompletableFuture — algo como CompletableFuture@1a2b3c — e nunca o valor 42. Trocando a linha para System.out.println(futuro.get()), o get() bloqueia até a tarefa terminar, devolve 40 + 2 e o programa imprime 42.",
+      "erroComum": "Achar que o valor é impresso sozinho, sem extrair o resultado do Future.",
+      "conceitos": [
+        "CompletableFuture",
+        "get()",
+        "bloqueio de thread",
+        "representação de objeto"
+      ]
+    },
+    {
+      "codigo": "N4-M03-004",
+      "tipo": "MULTIPLA_ESCOLHA",
+      "dificuldade": 3,
+      "enunciado": "No serviço de métricas, dez threads chamam incrementar() ao mesmo tempo sobre o mesmo campo int e o total final às vezes fica menor que o número de chamadas. Por que valor++ perde atualizações?",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "Porque o campo é private: membros privados só podem ser escritos por uma thread de cada vez."
+        },
+        {
+          "id": "B",
+          "texto": "Porque cada thread cria sua própria cópia do objeto Contador dentro do método e o valor nunca é compartilhado."
+        },
+        {
+          "id": "C",
+          "texto": "Porque o incremento depende da velocidade da tela de exibição, que só consegue mostrar um valor por quadro."
+        },
+        {
+          "id": "D",
+          "texto": "Porque valor++ lê, soma e grava em três operações separadas: duas threads podem ler o mesmo valor antes de qualquer uma gravar, e uma das atualizações se sobrescreve."
+        }
+      ],
+      "respostaCorreta": "D",
+      "dicas": [
+        "O campo é único e compartilhado por todas as threads — o objeto não é copiado.",
+        "Private protege contra acesso de fora da classe, não contra execução ao mesmo tempo.",
+        "Duas threads podem ler o mesmo número antes de qualquer uma gravar o resultado."
+      ],
+      "explicacao": "valor++ não é atômico: a thread lê o valor, soma 1 e grava de volta em três passos. Se duas threads leem 5 ao mesmo tempo, as duas gravam 6 e uma unidade some — é a condição de corrida clássica. private não impede concorrência e a correção exige tornar a atualização atômica: synchronized em torno do incremento ou um AtomicInteger no lugar do int.",
+      "erroComum": "Acreditar que o modificador private já torna a variável segura em ambiente multithread.",
+      "conceitos": [
+        "race condition",
+        "atomicidade",
+        "contador++",
+        "estado compartilhado"
+      ],
+      "trecho": "class Contador {\n    private int valor = 0;\n    void incrementar() {\n        valor++;      // chamado por varias threads\n    }\n    int getValor() { return valor; }\n}",
+      "linguagem": "java"
+    },
+    {
+      "codigo": "N4-M03-005",
+      "tipo": "MULTIPLA_ESCOLHA",
+      "dificuldade": 4,
+      "enunciado": "Duas threads de servidor travaram para sempre: Pagamento segura o lock do cliente e depois quer o do pedido; Estoque segura o do pedido e depois quer o do cliente. Qual explicação está correta sobre esse cenário?",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "O problema é que os locks são privados: se fossem públicos, a JVM escolheria a ordem de aquisição automaticamente."
+        },
+        {
+          "id": "B",
+          "texto": "As condições clássicas do deadlock estão presentes — exclusão mútua, espera pelo recurso de outra thread enquanto se segura um, ausência de preempção e espera circular — e a prevenção é impor a mesma ordem de aquisição dos locks em todo o código."
+        },
+        {
+          "id": "C",
+          "texto": "O deadlock é falta de memória: quando o heap enche, a JVM devolve automaticamente todos os locks adquiridos."
+        },
+        {
+          "id": "D",
+          "texto": "Basta chamar run() direto na main em vez de start(), pois assim as threads executam em ordem e nunca colidem."
+        }
+      ],
+      "respostaCorreta": "B",
+      "dicas": [
+        "Cada thread fica com um lock e espera pelo outro, sem pensar em devolver o que já tem.",
+        "A espera fecha um ciclo: cada uma tem o recurso que a outra precisa.",
+        "A prevenção está em padronizar a forma de adquirir os locks, não em dar mais tempo às threads."
+      ],
+      "explicacao": "O travamento nasce das quatro condições — exclusão mútua, hold-and-wait, ausência de preempção e espera circular: Pagamento e Estoque ficam cada um com um lock esperando o outro, para sempre. Impondo a mesma ordem de aquisição (sempre cliente, depois pedido, em qualquer thread) a espera circular se torna impossível; privacidade dos locks, memória ou a forma de iniciar a thread não têm relação com o problema.",
+      "erroComum": "Achar que dar mais tempo ou mais memória às threads resolve o travamento.",
+      "conceitos": [
+        "deadlock",
+        "espera circular",
+        "ordem de lock",
+        "hold-and-wait"
+      ],
+      "trecho": "// Pagamento: synchronized (cliente) { synchronized (pedido) { ... } }\n// Estoque:    synchronized (pedido)   { synchronized (cliente) { ... } }",
+      "linguagem": "java"
+    },
+    {
+      "codigo": "N4-M03-006",
+      "tipo": "MULTIPLA_ESCOLHA",
+      "dificuldade": 4,
+      "enunciado": "No serviço de exportação, a flag pronto é escrita por uma thread de trabalho e lida por outra; a atualização de saldo usa synchronized. O que cada palavra-chave garante nesse cenário?",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "volatile torna qualquer atualização atômica e synchronized serve apenas para impedir que duas threads criem deadlock."
+        },
+        {
+          "id": "B",
+          "texto": "Os dois são sinônimos: volatile pode substituir synchronized em qualquer situação, inclusive em contador++."
+        },
+        {
+          "id": "C",
+          "texto": "volatile garante que a escrita na flag seja visível imediatamente às outras threads e impede reordenações, mas não torna uma atualização composta atômica; synchronized cria exclusão mútua — só uma thread executa o bloco por vez — e também publica as escritas feitas dentro dele."
+        },
+        {
+          "id": "D",
+          "texto": "synchronized só pode ser usado em construtores e volatile só é permitido em campos finais."
+        }
+      ],
+      "respostaCorreta": "C",
+      "dicas": [
+        "A flag recebe uma única escrita simples — é o caso clássico de visibilidade entre threads.",
+        "O crédito faz leitura e escrita em dois momentos: não basta publicar a escrita.",
+        "Pense em quantas operações cada palavra-chave protege: uma variável ou um bloco inteiro."
+      ],
+      "explicacao": "volatile publica imediatamente a escrita de uma única variável e impede reordenações ao redor dela, mas deixa a atualização do saldo separada em leitura e gravação — outra thread pode ler no meio. synchronized delimita uma zona crítica em que só uma thread executa por vez, o que torna o bloco atômico e também garante a visibilidade das escritas. Por isso volatile serve para flags de estado e synchronized para atualizações que dependem do valor anterior.",
+      "erroComum": "Achar que volatile sozinho já deixa contador++ ou qualquer cálculo seguro.",
+      "conceitos": [
+        "volatile",
+        "synchronized",
+        "visibilidade",
+        "exclusão mútua"
+      ],
+      "trecho": "class Exportador {\n    volatile boolean pronto = false;\n    synchronized void creditar(Conta c, double v) {\n        c.saldo = c.saldo + v;   // le-e-grava: precisa de zona critica\n    }\n}",
+      "linguagem": "java"
+    },
+    {
+      "codigo": "N4-M03-007",
+      "tipo": "VERDADEIRO_FALSO",
+      "dificuldade": 5,
+      "enunciado": "Em uma aplicação Java 21, criar dez mil virtual threads para tarefas de consulta a banco e leitura de arquivos deixa o servidor responder melhor do que dez mil platform threads — o custo de cada virtual thread é baixo e elas foram feitas para tarefas bloqueantes de E/S. O ganho de paralelismo em cálculo puro de CPU, porém, não vem delas, pois todas rodam sobre um número fixo de threads de plataforma.",
+      "opcoes": [
+        {
+          "id": "V",
+          "texto": "Verdadeiro"
+        },
+        {
+          "id": "F",
+          "texto": "Falso"
+        }
+      ],
+      "respostaCorreta": "V",
+      "dicas": [
+        "Uma platform thread custa megabytes e é limitada; uma virtual thread custa poucos kilobytes.",
+        "Quando a tarefa bloqueia em E/S, o runtime troca a virtual thread e libera o carrier para outra.",
+        "Compare os objetivos: atender muitas tarefas simultâneas x terminar um cálculo mais rápido."
+      ],
+      "explicacao": "Virtual threads foram criadas para E/S bloqueante: milhares delas cabem na JVM e, quando uma bloqueia, a thread de plataforma que a executa fica livre para rodar outra — ideal para banco e rede. Elas não aumentam o paralelismo de CPU, porque continuam escalonadas sobre um número fixo de platform threads (carriers): cálculo puro não fica mais rápido. A afirmação está correta.",
+      "erroComum": "Achar que virtual threads deixam qualquer programa mais rápido, inclusive em cálculo intenso.",
+      "conceitos": [
+        "virtual threads",
+        "E/S bloqueante",
+        "paralelismo",
+        "carrier threads"
+      ]
+    },
+    {
+      "codigo": "N4-M03-008",
+      "tipo": "SAIDA_DO_CODIGO",
+      "dificuldade": 3,
+      "boss": true,
+      "enunciado": "A cadeia de CompletableFuture abaixo transforma o valor em três estágios. Qual é a saída do programa?",
+      "codigoFonte": "import java.util.concurrent.CompletableFuture;\n\npublic class Main {\n    public static void main(String[] args) throws Exception {\n        CompletableFuture<Integer> r = CompletableFuture\n                .supplyAsync(() -> 20)\n                .thenApply(v -> v * 2 + 1)\n                .thenApply(v -> v + 4);\n        System.out.println(r.get());\n    }\n}",
+      "saidaEsperada": "45",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "45"
+        },
+        {
+          "id": "B",
+          "texto": "40"
+        },
+        {
+          "id": "C",
+          "texto": "41"
+        },
+        {
+          "id": "D",
+          "texto": "20"
+        }
+      ],
+      "respostaCorreta": "A",
+      "dicas": [],
+      "explicacao": "supplyAsync entrega 20, o primeiro thenApply devolve 20 × 2 + 1 = 41 e o segundo soma mais 4; get() bloqueia até a cadeia terminar e devolve 45. Cada estágio recebe exatamente o resultado do anterior, por isso a ordem dos thenApply importa.",
+      "erroComum": "Aplicar os estágios em ordem invertida ou esquecer que thenApply devolve outro CompletableFuture.",
+      "conceitos": [
+        "CompletableFuture",
+        "supplyAsync",
+        "thenApply",
+        "encadeamento"
+      ]
+    },
+    {
+      "codigo": "N4-M03-009",
+      "tipo": "LACUNA",
+      "dificuldade": 3,
+      "boss": true,
+      "enunciado": "Complete a chamada para que o programa imprima o valor guardado no CompletableFuture.",
+      "codigoFonte": "import java.util.concurrent.CompletableFuture;\n\npublic class Main {\n    public static void main(String[] args) {\n        CompletableFuture<String> futuro = CompletableFuture.completedFuture(\"ok\");\n        System.out.println(futuro.___);\n    }\n}",
+      "saidaEsperada": "ok",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "get()"
+        },
+        {
+          "id": "B",
+          "texto": "wait()"
+        },
+        {
+          "id": "C",
+          "texto": "thenApply(v -> v)"
+        },
+        {
+          "id": "D",
+          "texto": "join()"
+        }
+      ],
+      "respostaCorreta": "D",
+      "dicas": [],
+      "explicacao": "join() espera a conclusão e devolve o valor direto, sem lançar exceção verificada — por isso roda sem try/catch e imprime ok. get() exige tratar InterruptedException e ExecutionException e sem isso o programa nem compila; thenApply devolve outro CompletableFuture, cuja impressão mostra o objeto, não o texto.",
+      "erroComum": "Usar get() esquecendo que ele lança exceções checadas e exige throws ou try/catch no main.",
+      "conceitos": [
+        "CompletableFuture",
+        "join()",
+        "get()",
+        "exceções checadas"
+      ]
+    },
+    {
+      "codigo": "N4-M03-010",
+      "tipo": "ACHE_O_BUG",
+      "dificuldade": 4,
+      "boss": true,
+      "enunciado": "O programa deveria imprimir 15 depois de transformar o valor com thenApply, mas continua imprimindo o valor original. Qual linha contém o defeito?",
+      "codigoFonte": "import java.util.concurrent.CompletableFuture;\n\npublic class Main {\n    public static void main(String[] args) throws Exception {\n        CompletableFuture<Integer> f = CompletableFuture.supplyAsync(() -> 10);\n        f.thenApply(v -> v + 5);\n        System.out.println(f.get());\n    }\n}",
+      "codigoCorrigido": "import java.util.concurrent.CompletableFuture;\n\npublic class Main {\n    public static void main(String[] args) throws Exception {\n        CompletableFuture<Integer> f = CompletableFuture.supplyAsync(() -> 10);\n        f = f.thenApply(v -> v + 5);\n        System.out.println(f.get());\n    }\n}",
+      "linhaDoBug": 6,
+      "saidaEsperada": "15",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "Linha 5"
+        },
+        {
+          "id": "B",
+          "texto": "Linha 7"
+        },
+        {
+          "id": "C",
+          "texto": "Linha 6"
+        },
+        {
+          "id": "D",
+          "texto": "Linha 9"
+        }
+      ],
+      "respostaCorreta": "C",
+      "dicas": [],
+      "explicacao": "thenApply devolve um novo CompletableFuture com o valor transformado; chamar sem guardar a referência descarta esse novo estágio e get() continua lendo o original, imprimindo 10. Reatribuindo na mesma linha — f = f.thenApply(...) — a variável passa a apontar para o estágio novo e o programa imprime 15.",
+      "erroComum": "Conferir o get() e o supplyAsync, que estão corretos, e ignorar o resultado jogado fora.",
+      "conceitos": [
+        "CompletableFuture",
+        "thenApply",
+        "referência descartada",
+        "encadeamento"
+      ]
+    },
+    {
+      "codigo": "N4-M03-011",
+      "tipo": "MULTIPLA_ESCOLHA",
+      "dificuldade": 4,
+      "boss": true,
+      "enunciado": "No coletor de métricas, três threads chamam registrar() ao mesmo tempo: o total às vezes perde incrementos e a lista termina com tamanho menor que o número de chamadas. Qual abordagem deixa esse estado compartilhado thread-safe?",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "Guardar o total em um AtomicInteger e a lista em uma estrutura de concorrência (ou envolver cada atualização em synchronized) — a escrita vira atômica e nenhuma thread se sobrescreve."
+        },
+        {
+          "id": "B",
+          "texto": "Manter os campos privados como estão: o modificador private já impede que duas threads acessem o mesmo valor ao mesmo tempo."
+        },
+        {
+          "id": "C",
+          "texto": "Migrar todos os campos para ThreadLocal e, no final, ler o valor que estiver na thread principal."
+        },
+        {
+          "id": "D",
+          "texto": "Aumentar o pool para dez vezes mais threads: com mais threads, a JVM passa a serializar as escritas automaticamente."
+        }
+      ],
+      "respostaCorreta": "A",
+      "dicas": [],
+      "explicacao": "Estado compartilhado só é seguro quando as atualizações são atômicas e visíveis: AtomicInteger faz o incremento inteiro em uma operação, ConcurrentHashMap e coleções sincronizadas protegem a lista, e synchronized coloca a atualização em zona crítica. private não impede concorrência, ThreadLocal isola cada thread (o total nunca seria compartilhado entre elas) e mais threads só ampliam a disputa pelo mesmo campo.",
+      "erroComum": "Achar que encapsulamento (private) ou mais threads resolvem a disputa pelo mesmo campo.",
+      "conceitos": [
+        "thread-safety",
+        "AtomicInteger",
+        "coleções concorrentes",
+        "synchronized"
+      ],
+      "trecho": "class Metricas {\n    private int total = 0;\n    private final List<String> eventos = new ArrayList<>();\n    void registrar(String evento) {\n        total++;              // perdido as vezes\n        eventos.add(evento);  // lista sai com tamanho errado\n    }\n}\n// tres threads chamam registrar() ao mesmo tempo",
+      "linguagem": "java"
+    },
+    {
+      "codigo": "N4-M03-012",
+      "tipo": "MULTIPLA_ESCOLHA",
+      "dificuldade": 5,
+      "boss": true,
+      "enunciado": "O relatório do sistema faz três coisas: (1) disparar 5 mil chamadas de rede que bloqueiam até a resposta, (2) processar 20 milhões de itens com CPU intensiva, (3) rodar uma tarefa única em segundo plano na interface. Qual combinação está correta?",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "Parallel stream para as 5 mil chamadas de rede (é o mais rápido em E/S), virtual threads para o processamento de CPU e um pool fixo de uma thread para a tarefa de segundo plano."
+        },
+        {
+          "id": "B",
+          "texto": "Virtual threads (ou um ExecutorService dedicado) para as chamadas de rede bloqueantes, parallel stream ou pool de tamanho igual ao de núcleos para o cálculo intensivo, e um ExecutorService de thread única para a tarefa em segundo plano."
+        },
+        {
+          "id": "C",
+          "texto": "Um único ExecutorService fixo com duas threads para as três tarefas ao mesmo tempo, porque um pool só simplifica o código e o escalonador cuida do resto."
+        },
+        {
+          "id": "D",
+          "texto": "Virtual threads para as três tarefas: como custam quase nada, elas também substituem o paralelismo de CPU e dispensam qualquer pool."
+        }
+      ],
+      "respostaCorreta": "B",
+      "dicas": [],
+      "explicacao": "Cada tarefa tem uma natureza: chamadas de rede bloqueiam, então virtual threads (ou um pool dedicado) evitam gastar threads de plataforma esperando resposta; processamento puro de CPU ganha com paralelismo real, em parallel stream ou pool com tamanho igual ao número de núcleos; e a tarefa de fundo da UI pede uma thread separada, tipicamente um ExecutorService de thread única. Uma ferramenta só para as três desperdiça o que cada uma faz de melhor.",
+      "erroComum": "Achar que virtual threads resolvem tudo, inclusive acelerar cálculo puro de CPU.",
+      "conceitos": [
+        "ExecutorService",
+        "virtual threads",
+        "parallel stream",
+        "E/S x CPU"
+      ],
+      "trecho": "void relatorio() {\n    rede.enviarTodas();      // (1) 5 mil chamadas bloqueantes\n    processarBase();         // (2) 20 milhoes de itens, CPU\n    agenda.agendar(tarefa);  // (3) tarefa em background na UI\n}",
+      "linguagem": "java"
+    }
+  ]
+}
