@@ -1,0 +1,344 @@
+{
+  "modulo": "N4-BOSS",
+  "nivel": 4,
+  "titulo": "Chefe: Arquiteto de Plantao",
+  "descricao": "Plantão de um arquiteto no JavaQuest durante um incidente de pico de vendas: 10 exercícios boss misturando os 10 módulos do nível 4 — SOLID, padrões, concorrência, collections/streams, Spring avançado, segurança, persistência, Docker/CI, mensageria e performance/cache.",
+  "exercicios": [
+    {
+      "codigo": "N4-BOSS-001",
+      "tipo": "MULTIPLA_ESCOLHA",
+      "dificuldade": 3,
+      "boss": true,
+      "enunciado": "No plantão do pico de vendas, PagamentoService do javaquest-pagamentos decide o meio com `new PagamentoPix()` dentro de pagar(pedido) e o time precisa liberar Boleto ainda hoje. Como desacoplar o service sem reescrever a regra de negócio?",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "Acrescentar um else-if para boleto dentro de pagar(), mantendo o new PagamentoPix() no lugar — é a mudança mais rápida durante o incidente."
+        },
+        {
+          "id": "B",
+          "texto": "Tornar PagamentoPix uma classe com método estático pagar(), chamado como PagamentoPix.pagar(pedido), para eliminar a instanciação."
+        },
+        {
+          "id": "C",
+          "texto": "Declarar a dependência como a interface MeioDePagamento recebida pelo construtor e escolher a implementação (Pix hoje, Boleto amanhã) por um registro/fábrica do Spring: o service passa a depender da abstração e o meio novo entra sem editar PagamentoService."
+        },
+        {
+          "id": "D",
+          "texto": "Guardar uma única PagamentoPix num campo estático de uma classe Aplicacao e chamá-la de qualquer ponto do projeto."
+        }
+      ],
+      "respostaCorreta": "C",
+      "dicas": [],
+      "explicacao": "Instanciar a implementação direto no service acopla o negócio ao código concreto: para trocar ou adicionar meio é preciso editar pagar(). Receber a interface MeioDePagamento pelo construtor (DIP) e escolher a implementação numa fábrica ou registro (Strategy) faz o service depender da abstração, permitindo Pix e Boleto sem tocar na regra; o else-if mantém o acoplamento, o método estático só troca o new por outra forma de dependência fixa e o campo estático globaliza ainda mais o problema.",
+      "erroComum": "Achar que remover o new já resolve, quando o else-if encadeado continua acoplando o service a cada meio novo.",
+      "conceitos": [
+        "DIP",
+        "Strategy",
+        "injeção de dependência"
+      ],
+      "trecho": "interface MeioDePagamento {\n    void pagar(Pedido pedido);\n}\n\n@Service\nclass PagamentoService {\n    private final MeioDePagamento meio;\n\n    PagamentoService(Map<String, MeioDePagamento> registro) {\n        this.meio = registro.get(\"pix\");   // boleto entra sem editar a classe\n    }\n}",
+      "linguagem": "java"
+    },
+    {
+      "codigo": "N4-BOSS-002",
+      "tipo": "MULTIPLA_ESCOLHA",
+      "dificuldade": 3,
+      "boss": true,
+      "enunciado": "Durante o pico, dois workers do javaquest-estoque chamam ao mesmo tempo o método ajustar() de ContaEstoque, que faz `valor += delta` num campo int; o painel fecha o plantão com 1.987 unidades em vez das 2.000 apuradas. Como corrigir a perda de atualizações?",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "Trocar o campo por AtomicInteger e aplicar o delta com addAndGet(delta), que executa a leitura-modificação-escrita de forma atômica."
+        },
+        {
+          "id": "B",
+          "texto": "Marcar o campo com volatile, que garante a visibilidade entre as threads e também torna valor += delta atômico."
+        },
+        {
+          "id": "C",
+          "texto": "Aplicar synchronized só na leitura do valor, deixando a escrita sem trava para o pico não ficar lento."
+        },
+        {
+          "id": "D",
+          "texto": "Trocar int por Integer e confiar na imutabilidade das caixinhas de valor para as threads não se atrapalharem."
+        }
+      ],
+      "respostaCorreta": "A",
+      "dicas": [],
+      "explicacao": "volatile resolve visibilidade, mas não torna atômica a leitura-modificação-escrita: duas threads podem ler o mesmo valor e uma sobrescreve a outra, perdendo unidades. O AtomicInteger executa o ajuste como um só passo atômico, então 2.000 reservas terminam exatamente em 2.000 — travar só a leitura não protege a escrita, e Integer é imutável mas a referência do campo continua sendo trocada normalmente.",
+      "erroComum": "Achar que volatile sozinho dá atomicidade ao incremento concorrente.",
+      "conceitos": [
+        "AtomicInteger",
+        "atomicidade",
+        "corrida de dados"
+      ],
+      "trecho": "class ContaEstoque {\n    private final AtomicInteger valor = new AtomicInteger(0);\n\n    void ajustar(int delta) {\n        valor.addAndGet(delta);   // nenhuma atualizacao se perde no pico\n    }\n}",
+      "linguagem": "java"
+    },
+    {
+      "codigo": "N4-BOSS-003",
+      "tipo": "VERDADEIRO_FALSO",
+      "dificuldade": 3,
+      "boss": true,
+      "enunciado": "No pico, EstoqueService do javaquest-estoque tem reservar() com @Transactional; ao falhar a reserva, reservar() chama this.liberarReserva(), que é público e também tem @Transactional na mesma classe. Como a chamada interna não atravessa o proxy do Spring, liberarReserva() executa sem transação própria.",
+      "opcoes": [
+        {
+          "id": "V",
+          "texto": "Verdadeiro"
+        },
+        {
+          "id": "F",
+          "texto": "Falso"
+        }
+      ],
+      "respostaCorreta": "V",
+      "dicas": [],
+      "explicacao": "A chamada this.liberarReserva() sai da própria instância e não passa pelo proxy, então a anotação dela é ignorada: o método participa da transação já aberta por reservar() (ou roda sem nenhuma, se não houver), sem abrir outra. Para a marcação valer, o método precisa sair para outro bean chamado de fora ou a classe deve injetar o próprio proxy — é o self-invocation clássico, e nada aqui cria transação filha automática.",
+      "erroComum": "Esperar que o Spring enxergue a chamada interna e abra uma transação nova para liberarReserva().",
+      "conceitos": [
+        "self-invocation",
+        "proxy do Spring",
+        "@Transactional"
+      ],
+      "trecho": "@Service\nclass EstoqueService {\n    @Transactional\n    public void reservar(Pedido p) {\n        ...\n        this.liberarReserva(p);   // interna: o proxy nao ve\n    }\n\n    @Transactional\n    public void liberarReserva(Pedido p) { ... }\n}",
+      "linguagem": "java"
+    },
+    {
+      "codigo": "N4-BOSS-004",
+      "tipo": "MULTIPLA_ESCOLHA",
+      "dificuldade": 4,
+      "boss": true,
+      "enunciado": "O GET /pedidos do javaquest-pedidos está com 501 SELECTs por chamada no pico (1 da lista + 500 de getCliente() dentro do laço) e, na mesma janela, EstoqueService e FaturamentoService perderam uma atualização do mesmo pedido por lock perdido. O que o arquiteto ataca primeiro?",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "Aplicar lock otimista (@Version) em todos os services primeiro, porque perda de lock é o problema mais grave num pico de vendas."
+        },
+        {
+          "id": "B",
+          "texto": "Aumentar o pool de conexões para 64, para absorver as 501 consultas que cada GET /pedidos faz."
+        },
+        {
+          "id": "C",
+          "texto": "Corrigir primeiro a leitura do GET /pedidos com fetch join ou @EntityGraph (um SELECT no lugar de 501) e, em seguida, tratar a perda de atualização entre os dois services com lock otimista (@Version)."
+        },
+        {
+          "id": "D",
+          "texto": "Trocar todos os repositories por JDBC escrito à mão, eliminando de uma vez só o N+1 e a perda de lock."
+        }
+      ],
+      "respostaCorreta": "C",
+      "dicas": [],
+      "explicacao": "As 501 consultas explodem o tempo de resposta de toda leitura durante o pico: um fetch join ou @EntityGraph devolve pedido e cliente num SELECT só e derruba a carga imediatamente. A perda de atualização é problema de escrita entre transações e se resolve com lock otimista (@Version) e retry. Aumentar o pool só esconde o sintoma, e JDBC puro em laço continua fazendo uma consulta por item nem impede duas transações de sobrescrever o mesmo registro.",
+      "erroComum": "Aumentar o pool ou trocar de tecnologia em vez de eliminar a consulta por item.",
+      "conceitos": [
+        "N+1",
+        "fetch join",
+        "lock otimista"
+      ],
+      "trecho": "@EntityGraph(attributePaths = \"cliente\")\nList<Pedido> findAllBy();   // 1 SELECT, nao 501\n\n@Entity\nclass Pedido {\n    @Version private Long versao;   // perda de atualizacao vira retry\n}",
+      "linguagem": "java"
+    },
+    {
+      "codigo": "N4-BOSS-005",
+      "tipo": "MULTIPLA_ESCOLHA",
+      "dificuldade": 4,
+      "boss": true,
+      "enunciado": "O deploy de quinta-feira do javaquest-api derrubou produção: a imagem reconstruída em homolog não era a mesma que subiu em prod, e o rollback precisou de rebuild às pressas. Como organizar a promoção para o plantão terminar com um caminho seguro?",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "Reconstruir a imagem em cada ambiente com as variáveis locais, para que homolog fique idêntica à produção."
+        },
+        {
+          "id": "B",
+          "texto": "Buildar uma única imagem por commit, identificá-la pelo SHA ou digest e promover essa mesma imagem de dev para homolog e prod, mudando só as configurações; para voltar, o deploy reaponta para a tag anterior, sem rebuild."
+        },
+        {
+          "id": "C",
+          "texto": "Manter a tag latest sempre atualizada e, no rollback, reverter o repositório e rebuildar a imagem, comparando o jar gerado com o anterior."
+        },
+        {
+          "id": "D",
+          "texto": "Rodar o build direto no servidor de produção a cada release, garantindo que o código é o do último commit do repositório."
+        }
+      ],
+      "respostaCorreta": "B",
+      "dicas": [],
+      "explicacao": "Imagem imutável significa buildar uma vez e transportar o mesmo artefato: o build roda uma vez, a imagem recebe tag com o SHA e é promovida por digest entre dev, homolog e prod, com banco e URLs mudando só nas configurações de cada ambiente. Rollback é reapontar o deploy para a tag anterior, sem rebuild — o que elimina a diferença de código entre ambientes; reconstruir por ambiente, depender de latest e buildar no servidor recriam exatamente o problema que derrubou a produção.",
+      "erroComum": "Reconstruir a imagem em cada ambiente achando que o mesmo Dockerfile gera o mesmo binário.",
+      "conceitos": [
+        "imagem imutável",
+        "promoção entre ambientes",
+        "rollback por tag"
+      ],
+      "trecho": "docker build -t ghcr.io/javaquest/javaquest-api:${SHA} .\ndocker push ghcr.io/javaquest/javaquest-api:${SHA}\n# dev -> homolog -> prod: mesma tag/digest, so mudam variaveis\n# rollback: deploy reaponta para a tag anterior, sem rebuild",
+      "linguagem": "bash"
+    },
+    {
+      "codigo": "N4-BOSS-006",
+      "tipo": "VERDADEIRO_FALSO",
+      "dificuldade": 4,
+      "boss": true,
+      "enunciado": "No pico, o pod do javaquest-pagamentos caiu depois de aplicar o estorno de R$ 89,90 do pedido 74312 e antes do ack; o broker reentregou a mensagem para fila-estorno e EstornoListener, que não guarda chave de idempotência, processou outra vez — o cliente viu dois estornos na fatura.",
+      "opcoes": [
+        {
+          "id": "V",
+          "texto": "Verdadeiro"
+        },
+        {
+          "id": "F",
+          "texto": "Falso"
+        }
+      ],
+      "respostaCorreta": "V",
+      "dicas": [],
+      "explicacao": "Entrega ao menos uma vez é o contrato de fila: depois do crash a mensagem volta e o consumidor não sabe que já executou. Sem chave de idempotência guardada antes do efeito externo, o estorno roda duas vezes e o dinheiro sai duas vezes. A correção é registrar o identificador do evento, pular a reprocessada se ele já existir e só então chamar o provedor — ack automático não impede a reentrega.",
+      "erroComum": "Achar que o ack automático do consumidor evita a reentrega depois de um crash.",
+      "conceitos": [
+        "entrega ao menos uma vez",
+        "idempotência",
+        "redelivery"
+      ],
+      "trecho": "// mensagem: {\"eventoId\":\"e-74312\",\"valor\":89.90}\nif (registroJaContem(eventoId)) { ack(); return; }   // idempotencia\nestorno.aplicar(pedidoId, valor);\nregistro.marcar(eventoId);                          // antes do ACK",
+      "linguagem": "java"
+    },
+    {
+      "codigo": "N4-BOSS-007",
+      "tipo": "MULTIPLA_ESCOLHA",
+      "dificuldade": 4,
+      "boss": true,
+      "enunciado": "No plantão, GET /api/relatorios/vendas do javaquest-relatorio subiu de 400 ms para 6 s e o time está dividido entre colocar cache, aumentar o pool e refazer a consulta. Qual é a ordem de decisão correta?",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "Colocar @Cacheable em relatorioVendas() imediatamente e, se não melhorar, aumentar o pool de conexões."
+        },
+        {
+          "id": "B",
+          "texto": "Medir primeiro: rodar perfilamento (JFR ou async-profiler) e o EXPLAIN da consulta para descobrir onde os 6 s são gastos; só então escolher a correção e medir de novo para confirmar o ganho."
+        },
+        {
+          "id": "C",
+          "texto": "Aumentar o timeout do gateway para 30 s e avisar o usuário que o relatório está lento neste pico."
+        },
+        {
+          "id": "D",
+          "texto": "Mover o cálculo do relatório para o front em JavaScript, liberando o servidor Java durante o pico de vendas."
+        }
+      ],
+      "respostaCorreta": "B",
+      "dicas": [],
+      "explicacao": "Otimizar sem medir é chute: o perfilamento mostra se o tempo está no seq scan do banco, no laço de rede ou na serialização, e o EXPLAIN confirma o plano da consulta — só então a correção (índice, fetch join ou cache) ataca a causa real e a nova medição prova o ganho. Cache antes do diagnóstico pode servir dado parcial e esconder o gargalo, timeout só adia a falha e mandar o cálculo para o front repassa o mesmo custo ao usuário.",
+      "erroComum": "Colocar cache ou aumentar o pool antes de descobrir onde o tempo é gasto.",
+      "conceitos": [
+        "perfilamento",
+        "EXPLAIN",
+        "otimização guiada por dados"
+      ],
+      "trecho": "jcmd <pid> JFR.start name=plantao settings=profile\nEXPLAIN ANALYZE SELECT ... FROM pedido p JOIN cliente c ON c.id = p.cliente_id;\n# decisao de correcao so depois do perfil",
+      "linguagem": "bash"
+    },
+    {
+      "codigo": "N4-BOSS-008",
+      "tipo": "VERDADEIRO_FALSO",
+      "dificuldade": 5,
+      "boss": true,
+      "enunciado": "No relatório do plantão, o código faz vendas.parallelStream().forEach(p -> { total[0] += p.getValor(); ordem.add(p); }) sobre um ArrayList compartilhado, e o total fechou em R$ 487.312,00 contra os R$ 512.940,00 apurados na planilha, sem nenhuma exceção no log.",
+      "opcoes": [
+        {
+          "id": "V",
+          "texto": "Verdadeiro"
+        },
+        {
+          "id": "F",
+          "texto": "Falso"
+        }
+      ],
+      "respostaCorreta": "V",
+      "dicas": [],
+      "explicacao": "parallelStream reparte a lista entre várias threads e ArrayList não é thread-safe: as escritas concorrentes em total[0] e em ordem.add() se sobrescrevem e perdem elementos, gerando número errado sem erro visível — corrida de dados clássica. O correto é usar a stream sequencial com soma imutável ou reduce, ou estruturas thread-safe (ConcurrentHashMap, ConcurrentLinkedQueue), e só paralelizar depois de medir que o ganho compensa.",
+      "erroComum": "Achar que parallelStream acelera qualquer laço, ignorando que a lista mutável compartilhada não é segura.",
+      "conceitos": [
+        "parallelStream",
+        "thread-safety",
+        "corrida de dados"
+      ],
+      "trecho": "// bug: lista mutavel compartilhada entre as threads\nBigDecimal[] total = { BigDecimal.ZERO };\nvendas.parallelStream().forEach(v -> {\n    total[0] = total[0].add(v.getValor());   // perde atualizacoes\n    ordem.add(v);                            // ArrayList nao e thread-safe\n});",
+      "linguagem": "java"
+    },
+    {
+      "codigo": "N4-BOSS-009",
+      "tipo": "MULTIPLA_ESCOLHA",
+      "dificuldade": 5,
+      "boss": true,
+      "enunciado": "No fim do plantão, o time do JavaQuest precisa publicar a API v2 (novos campos em /api/v2) e corrigir o pipeline do javaquest-api, que hoje grava as senhas do provedor de pagamento direto no workflow. Qual conjunto de decisões mantém compatibilidade e segurança?",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "Exigir que todos os clientes migrem para /api/v2 no mesmo dia, apagando os campos v1, e versionar um arquivo secrets.env com as senhas para o pipeline clonar."
+        },
+        {
+          "id": "B",
+          "texto": "Criar /api/v2 sem avisar os consumidores do v1 e imprimir echo $SENHA no passo de build para confirmar que o segredo chegou ao runner."
+        },
+        {
+          "id": "C",
+          "texto": "Renomear os campos do v1 em vez de criar uma versão nova e declarar as senhas com ARG no Dockerfile para ficarem explícitas em qualquer ambiente."
+        },
+        {
+          "id": "D",
+          "texto": "Manter /api/v1 respondendo os campos antigos enquanto /api/v2 acrescenta os novos, comunicando a depreciação; e injetar os secrets por variáveis de ambiente ou secrets do GitHub por ambiente, sem imprimir em log, publicando a imagem imutável por digest."
+        }
+      ],
+      "respostaCorreta": "D",
+      "dicas": [],
+      "explicacao": "Contrato público não pode quebrar: manter o v1 com os campos antigos e acrescentar o v2 dá tempo de migração com depreciação comunicada aos consumidores. Do lado da segurança, segredo em repositório (secrets.env versionado), em log (echo) ou embutido em camada de imagem (ARG) vaza para qualquer um com acesso — o correto é secret por ambiente injetado em runtime, com permissão mínima, e artefato publicado por digest sem segredo nenhum dentro dele.",
+      "erroComum": "Achar que versionar secrets.env no repositório é seguro porque o arquivo está escondido numa pasta do projeto.",
+      "conceitos": [
+        "compatibilidade de contrato",
+        "depreciação de API",
+        "segredos em pipeline"
+      ],
+      "trecho": "# .github/workflows/ci.yml\n- name: build\n  run: docker build -t ghcr.io/javaquest/javaquest-api:${{ github.sha }} .\n  env:\n    PAGAMENTO_TOKEN: ${{ secrets.PAGAMENTO_TOKEN }}   # por ambiente, sem echo",
+      "linguagem": "yaml"
+    },
+    {
+      "codigo": "N4-BOSS-010",
+      "tipo": "MULTIPLA_ESCOLHA",
+      "dificuldade": 5,
+      "boss": true,
+      "enunciado": "Com o pico ainda ativo, o arquiteto do JavaQuest precisa fechar o plano de estabilização do javaquest-api em quatro frentes: medir o gargalo, corrigir a causa, proteger dados e contrato, publicar com pipeline seguro. Em que ordem ele monta o plano?",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "Medir com perfilamento para achar o gargalo, corrigir a causa (fetch join, concorrência ou índice), proteger dados sensíveis e o contrato da API, e só então publicar a correção pela pipeline com imagem imutável e secrets injetados, validando em homolog antes de prod."
+        },
+        {
+          "id": "B",
+          "texto": "Publicar primeiro a correção pela pipeline para já ter o que reverter, depois medir o gargalo e, por último, proteger os dados."
+        },
+        {
+          "id": "C",
+          "texto": "Proteger os dados bloqueando a escrita no meio do pico, depois publicar em prod e medir o gargalo só quando o fogo baixar."
+        },
+        {
+          "id": "D",
+          "texto": "Reescrever o módulo de pedidos inteiro durante o plantão e publicar direto em produção no fim do plantão."
+        }
+      ],
+      "respostaCorreta": "A",
+      "dicas": [],
+      "explicacao": "Sem medição não há como saber qual frente (leitura, concorrência ou banco) está consumindo os 6 s da API; corrigir a causa evita que uma otimização esconda o gargalo; proteger dados e contrato impede o incidente de virar vazamento ou ruptura de versão; e a publicação vem por último porque depende de pipeline com imagem imutável, secrets por ambiente e validação em homolog. Publicar antes de medir ou bloquear escrita sem diagnóstico inverte a ordem e recria o incidente.",
+      "erroComum": "Publicar a correção antes de medir, achando que deploy rápido resolve o incidente sozinho.",
+      "conceitos": [
+        "diagnóstico antes da otimização",
+        "proteção de dados",
+        "pipeline segura"
+      ],
+      "trecho": "# 1. perfil: JFR + EXPLAIN ANALYZE\n# 2. correcao: fetch join / @Version / indice\n# 3. dados e contrato: dado mascarado, v2 compativel com v1\n# 4. deploy: imagem por digest + secrets por ambiente -> homolog -> prod",
+      "linguagem": "bash"
+    }
+  ]
+}
