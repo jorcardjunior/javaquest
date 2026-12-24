@@ -1,0 +1,429 @@
+{
+  "modulo": "N4-M09",
+  "nivel": 4,
+  "titulo": "Mensageria e integracoes",
+  "descricao": "filas, RabbitMQ/Kafka (conceitos), idempotência, retry, REST clients, contratos",
+  "exercicios": [
+    {
+      "codigo": "N4-M09-001",
+      "tipo": "MULTIPLA_ESCOLHA",
+      "dificuldade": 1,
+      "enunciado": "Em javaquest-pedidos, o evento PedidoCriado é publicado no tópico pedidos.criados do Kafka, assinado por FinanceiroService e EstoqueService; já o reembolso vai para a fila fila-reembolso do RabbitMQ, consumida por duas instâncias de ReembolsoListener. Como as mensagens chegam aos consumidores nesses dois modelos?",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "Cada assinante de pedidos.criados recebe a sua cópia do evento, e cada reembolso é entregue a uma única instância de ReembolsoListener — as duas instâncias dividem a carga."
+        },
+        {
+          "id": "B",
+          "texto": "Todos os consumidores registrados recebem todas as mensagens, então FinanceiroService, EstoqueService e as duas instâncias de ReembolsoListener processam o mesmo evento."
+        },
+        {
+          "id": "C",
+          "texto": "O tópico pedidos.criados entrega somente ao primeiro assinante registrado e a fila fila-reembolso entrega a todas as instâncias de ReembolsoListener ao mesmo tempo."
+        },
+        {
+          "id": "D",
+          "texto": "Tópico e fila têm o mesmo comportamento: em ambos, apenas um consumidor sorteado recebe a mensagem e os demais ficam sem nada."
+        }
+      ],
+      "respostaCorreta": "A",
+      "dicas": [
+        "O cenário tem dois serviços diferentes lendo o tópico e duas instâncias do mesmo listener lendo a fila.",
+        "Pense em quantas cópias da mesma mensagem cada modelo pretende entregar.",
+        "Nada indica que os dois modelos se comportam igual: repare em quem disputa a mesma caixa de entrada."
+      ],
+      "explicacao": "O tópico pedidos.criados segue pub-sub: cada assinante recebe a sua própria cópia, então FinanceiroService e EstoqueService processam o PedidoCriado por completo, cada um do seu jeito. A fila fila-reembolso é disputa (competing consumers): cada reembolso é entregue a uma única instância de ReembolsoListener, que o broker distribui de forma round-robin — por isso as duas dividem a carga em vez de processarem o mesmo reembolso duas vezes.",
+      "erroComum": "Achar que tópico e fila entregam para todos os consumidores, ou que o tópico escolhe um único assinante.",
+      "conceitos": [
+        "fila x tópico",
+        "pub-sub",
+        "competing consumers"
+      ],
+      "trecho": "// topico: cada assinante recebe a propria copia\nkafkaTemplate.send(\"pedidos.criados\", evento);\n\n// fila: uma unica instancia recebe cada mensagem\nrabbitTemplate.convertAndSend(\"fila-reembolso\", reembolso);",
+      "linguagem": "java"
+    },
+    {
+      "codigo": "N4-M09-002",
+      "tipo": "MULTIPLA_ESCOLHA",
+      "dificuldade": 2,
+      "enunciado": "Em javaquest-blackfriday, o POST /pedidos chega a 5 mil req/s, mas PagamentoGateway.processar() suporta 200/s e leva 400 ms por chamada; o time passa a publicar em fila-pagamento e PagamentoGateway consome via @RabbitListener. Qual é o principal ganho dessa fila?",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "O gateway passa a processar mais rápido, porque o broker acelera a chamada quando há mensagens acumuladas em fila-pagamento."
+        },
+        {
+          "id": "B",
+          "texto": "PedidoService publica e segue atendendo: a fila absorve o pico enquanto PagamentoGateway consome no seu ritmo, sem derrubar o POST /pedidos nem sobrecarregar o gateway."
+        },
+        {
+          "id": "C",
+          "texto": "O POST /pedidos passa a responder somente depois que o pagamento é confirmado, entregando ao cliente o status final da cobrança na própria resposta."
+        },
+        {
+          "id": "D",
+          "texto": "A fila elimina o banco de dados do fluxo: o pedido fica guardado só na memória do broker até o pagamento acontecer."
+        }
+      ],
+      "respostaCorreta": "B",
+      "dicas": [
+        "Compare o que o cliente do POST /pedidos sente durante o pico com o que o gateway sente.",
+        "Alguém precisa segurar as 5 mil requisições enquanto os 200/s do gateway trabalham.",
+        "O cenário não diz que processar ficou mais rápido: muda quem espera por quem."
+      ],
+      "explicacao": "Com producer e consumer desacoplados, PedidoService publica em fila-pagamento e devolve na hora; o broker vira o buffer que segura o pico, e PagamentoGateway consome no ritmo que suporta, sem levar a falha para o endpoint. A fila não deixa o gateway mais rápido nem elimina o banco: ela separa a taxa de entrada da taxa de processamento, que é exatamente o ganho clássico do padrão producer-consumer.",
+      "erroComum": "Achar que a fila deixa o consumidor mais rápido, quando ela na verdade isola o produtor da lentidão do consumidor.",
+      "conceitos": [
+        "producer-consumer",
+        "desacoplamento",
+        "absorção de pico"
+      ],
+      "trecho": "@Service\nclass PagamentoConsumer {\n    @RabbitListener(queues = \"fila-pagamento\")\n    public void pagar(PedidoCmd cmd) {\n        gateway.processar(cmd);   // 200/s, no ritmo do gateway\n    }\n}",
+      "linguagem": "java"
+    },
+    {
+      "codigo": "N4-M09-003",
+      "tipo": "VERDADEIRO_FALSO",
+      "dificuldade": 2,
+      "enunciado": "Em javaquest-fila, ReembolsoListener consome fila-reembolso com acknowledge-mode auto: se a instância cair entre receber a mensagem e terminar de gravar o estorno, o broker não recebeu o ack e entrega a mensagem de novo para outra instância. Com as configurações atuais, a fila garante entrega ao menos uma vez, mas não exatamente uma vez, porque a mesma mensagem pode chegar mais de uma vez ao consumidor.",
+      "opcoes": [
+        {
+          "id": "V",
+          "texto": "Verdadeiro"
+        },
+        {
+          "id": "F",
+          "texto": "Falso"
+        }
+      ],
+      "respostaCorreta": "V",
+      "dicas": [
+        "Considere a instância morrendo no meio do processamento, antes de confirmar.",
+        "O broker só sabe que ninguém confirmou; ele não sabe se o estorno terminou.",
+        "A pergunta é se repetição de entrega é possível com ack automático — compare \"ao menos uma vez\" com \"exatamente uma vez\"."
+      ],
+      "explicacao": "Com ack automático, a confirmação só acontece depois do processamento; se a conexão cair antes disso, o broker reentrega a mensagem para garantir que ninguém a perca — isso é entrega ao menos uma vez. Exatamente uma vez exigiria que broker e consumidor coordenassem para nunca perder e nunca repetir, o que não é o comportamento padrão da fila: a repetição é possível e a afirmação descreve corretamente o que a configuração garante.",
+      "erroComum": "Achar que o broker descarta a mensagem assim que ela sai da fila, sem reentrega possível.",
+      "conceitos": [
+        "entrega ao menos uma vez",
+        "ack e redelivery",
+        "idempotência do consumidor"
+      ],
+      "trecho": "spring:\n  rabbitmq:\n    listener:\n      simple:\n        acknowledge-mode: auto   # confirma ao final; crash => redelivery",
+      "linguagem": "yaml"
+    },
+    {
+      "codigo": "N4-M09-004",
+      "tipo": "MULTIPLA_ESCOLHA",
+      "dificuldade": 3,
+      "enunciado": "Em javaquest-estoque, EstoqueListener recebe EstoqueReservado com reservaId (uuid gerado pelo produtor) e o broker reentrega a mesma mensagem três vezes após timeout de ack. Qual tratamento torna o processamento idempotente?",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "Aplicar a reserva direto e confiar que o timeout de ack já evitou a reentrega, sem guardar nenhum registro sobre a mensagem recebida."
+        },
+        {
+          "id": "B",
+          "texto": "Aumentar o prefetch e reduzir o prazo de ack para que a reentrega deixe de acontecer no cenário de queda da instância consumidora."
+        },
+        {
+          "id": "C",
+          "texto": "Gravar o reservaId na tabela mensagem_processada com chave única e, ao receber a mensagem de novo, verificar a chave e descartar sem reservar estoque (upsert)."
+        },
+        {
+          "id": "D",
+          "texto": "Comparar o horário da mensagem com o relógio do servidor e descartar o que tiver mais de 1 minuto, pois reentrega sempre chega com atraso."
+        }
+      ],
+      "respostaCorreta": "C",
+      "dicas": [
+        "As três entregas trazem exatamente a mesma reservaId e o mesmo conteúdo.",
+        "Idempotência quer dizer que repetir o efeito não muda o estado final.",
+        "Procure uma marcação única por mensagem, checada antes de mexer no estoque."
+      ],
+      "explicacao": "Idempotência se materializa numa chave única por mensagem: gravando o reservaId em mensagem_processada com constraint primária, a primeira entrega processa e as reentregas são detectadas na checagem e descartadas antes de reservar — o estoque muda uma vez só. Subir prefetch ou reduzir o ack ataca o sintoma da reentrega, não a repetição em si, e o relógio não serve de chave porque horário não identifica mensagem e atraso não garante nada.",
+      "erroComum": "Achar que evitar a reentrega (prefetch/ack) é o mesmo que tornar o processamento idempotente.",
+      "conceitos": [
+        "idempotência",
+        "chave de idempotência",
+        "redelivery"
+      ],
+      "trecho": "@Transactional\npublic void aoReceber(EstoqueReservado cmd) {\n    if (processadas.existsById(cmd.reservaId())) {\n        log.info(\"reentrega ignorada {}\", cmd.reservaId());\n        return;\n    }\n    processadas.save(new MensagemProcessada(cmd.reservaId()));\n    estoque.reservar(cmd);\n}",
+      "linguagem": "java"
+    },
+    {
+      "codigo": "N4-M09-005",
+      "tipo": "VERDADEIRO_FALSO",
+      "dificuldade": 3,
+      "enunciado": "Em javaquest-pagamentos, CobrancaConsumer.consultar() falha com TimeoutException porque o provedor ExternoPay está sobrecarregado; o código atual entra em while (falha) chamando externoPay.cobrar() de novo imediatamente, sem esperar nenhum tempo entre as tentativas, e essa é a forma recomendada de retry para falha transitória.",
+      "opcoes": [
+        {
+          "id": "V",
+          "texto": "Verdadeiro"
+        },
+        {
+          "id": "F",
+          "texto": "Falso"
+        }
+      ],
+      "respostaCorreta": "F",
+      "dicas": [
+        "Na primeira falha, o provedor já está no limite de carga.",
+        "A nova tentativa imediata devolve a mesma carga para quem acabou de falhar.",
+        "Pergunte quanto tempo deve separar uma tentativa da outra quando a falha indica fila de espera."
+      ],
+      "explicacao": "Repetir sem espera amplifica a sobrecarga: cada consumidor em loop devolve requisições no mesmo instante em que falhou, aumentando a fila no provedor e fazendo as próximas tentativas falharem também. A prática correta para falha transitória é backoff exponencial com jitter — esperar 1 s, depois 2 s, 4 s, mais um sorteio — para espaçar as tentativas e evitar que todos os consumidores repitam juntos; por isso a afirmação está errada.",
+      "erroComum": "Tratar timeout repetindo em loop imediatamente, achando que insistir resolve sobrecarga.",
+      "conceitos": [
+        "retry",
+        "backoff exponencial",
+        "falha transitória"
+      ],
+      "trecho": "try {\n    return externoPay.cobrar(cmd);\n} catch (TimeoutException e) {\n    long esperaMs = (long) (1000L * Math.pow(2, tentativa)) + sorteio.nextInt(250);\n    agendarNovaTentativa(cmd, esperaMs);   // 1s, 2s, 4s ... + jitter\n}",
+      "linguagem": "java"
+    },
+    {
+      "codigo": "N4-M09-006",
+      "tipo": "MULTIPLA_ESCOLHA",
+      "dificuldade": 4,
+      "enunciado": "Em javaquest-integracoes, AuditoriaService precisa ler auditoria.eventos reprocessando as últimas 24 h e mantendo a ordem por contaId, enquanto NotificacaoService só distribui alertas.envio entre várias instâncias sem guardar histórico; o time montou RabbitMQ para auditoria.eventos e Kafka para alertas.envio. O que está correto sobre os dois modelos?",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "A escolha está certa: no RabbitMQ o exchange com routing key auditoria.eventos guarda o histórico para reprocessar, e no Kafka a partição serve só para distribuir carga, sem ordem garantida."
+        },
+        {
+          "id": "B",
+          "texto": "A escolha está certa: Kafka e RabbitMQ têm o mesmo modelo — exchange e partição são sinônimos — então qualquer um dos dois atende os dois casos."
+        },
+        {
+          "id": "C",
+          "texto": "A escolha está trocada porque o Kafka não mantém ordem nenhuma entre mensagens e o RabbitMQ é que permite reler o histórico; basta trocar os nomes dos tópicos."
+        },
+        {
+          "id": "D",
+          "texto": "A escolha está trocada: ordem por contaId e releitura de 24 h pedem Kafka (a partição por contaId mantém a ordem dentro dela e o offset permite reler) e alertas.envio, que só espalha alertas, encaixa no RabbitMQ, cujo exchange com routing key entrega na fila assinante sem log para reler."
+        }
+      ],
+      "respostaCorreta": "D",
+      "dicas": [
+        "Reprocessar 24 h exige que as mensagens fiquem guardadas depois de consumidas.",
+        "No Kafka a ordem vale dentro de uma partição; no RabbitMQ o exchange só decide qual fila recebe.",
+        "Veja qual serviço precisa do passado e qual só quer espalhar um alerta agora."
+      ],
+      "explicacao": "Kafka é um log persistido: gravar auditoria.eventos por partição de contaId garante a ordem dentro da conta e o consumidor relê as últimas 24 h mexendo no offset — exatamente o que AuditoriaService precisa. RabbitMQ não guarda histórico: o exchange com routing key apenas encaminha a mensagem para a fila assinante, o suficiente para alertas.envio, que só distribui entre instâncias. Como o cenário deixou ordem e releitura com o RabbitMQ, os dois serviços estão trocados.",
+      "erroComum": "Achar que exchange do RabbitMQ e partição do Kafka fazem a mesma coisa (balancear carga) e que nenhum dos dois guarda histórico.",
+      "conceitos": [
+        "RabbitMQ exchange e routing",
+        "Kafka partição e offset",
+        "ordem de mensagens"
+      ],
+      "trecho": "// Kafka: particao por contaId mantem a ordem dentro da conta; offset permite reler 24h\nkafkaTemplate.send(\"auditoria.eventos\", contaId, evento);\n\n// RabbitMQ: exchange com routing key entrega na fila assinante; sem log para reler\nrabbitTemplate.convertAndSend(\"alertas.envio\", \"alerta.criado\", alerta);",
+      "linguagem": "java"
+    },
+    {
+      "codigo": "N4-M09-007",
+      "tipo": "MULTIPLA_ESCOLHA",
+      "dificuldade": 4,
+      "enunciado": "Em javaquest-web, GET /api/v1/pedidos/42 devolve {\"id\": 42, \"valorTotal\": 199.9} e existem consumidores antigos já em produção; o time quer passar a devolve-lo como {\"id\": 42, \"total\": {\"centavos\": 19990}} sem quebrar esses consumidores. Que mudança preserva o contrato?",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "Manter /api/v1 com valorTotal como está e publicar /api/v2 com o novo formato total, deixando cada consumidor migrar no seu ritmo."
+        },
+        {
+          "id": "B",
+          "texto": "Renomear valorTotal para total dentro de /api/v1 agora, porque JSON é flexível e o consumidor se ajusta na próxima release."
+        },
+        {
+          "id": "C",
+          "texto": "Remover valorTotal de /api/v1 e avisar no changelog; o consumidor que quebrar é problema dele atualizar."
+        },
+        {
+          "id": "D",
+          "texto": "Mudar valorTotal de número para string decimal em /api/v1, já que aceitar os dois tipos é compatível na prática para quem consome."
+        }
+      ],
+      "respostaCorreta": "A",
+      "dicas": [
+        "Os consumidores em produção já aprendem valorTotal como número no caminho /api/v1.",
+        "Compatibilidade de contrato se mede pelo que o consumidor existente espera, não pela intenção de quem publica.",
+        "Renomear, remover ou trocar o tipo muda o que o consumidor encontra exatamente onde ele sempre olhou."
+      ],
+      "explicacao": "Versionar em rota nova (/api/v2) mantém o contrato v1 intocado: os consumidores antigos continuam lendo valorTotal como número e migram quando quiserem, enquanto o formato aninhado total.centavos vive em v2. Renomear ou remover campo em /api/v1 quebra o consumidor no mesmo instante, e trocar o tipo de número para string também — parser tipado falha. O critério de compatibilidade é o que já está em produção, não a elegância da mudança.",
+      "erroComum": "Achar que mudar o JSON no lugar é de boa, porque \"é só JSON\": o contrato é lido por código que já está em produção.",
+      "conceitos": [
+        "contrato REST",
+        "versionamento de API",
+        "compatibilidade retroativa"
+      ],
+      "trecho": "GET /api/v1/pedidos/42 HTTP/1.1\nHost: javaquest.example\n\n{ \"id\": 42, \"valorTotal\": 199.9 }\n\nGET /api/v2/pedidos/42 HTTP/1.1\nHost: javaquest.example\n\n{ \"id\": 42, \"total\": { \"centavos\": 19990 } }",
+      "linguagem": "http"
+    },
+    {
+      "codigo": "N4-M09-008",
+      "tipo": "MULTIPLA_ESCOLHA",
+      "dificuldade": 3,
+      "boss": true,
+      "enunciado": "Em javaquest-relatorio, RelatorioClient usa RestClient para chamar GET http://catalogo-api/produtos/{id} dentro de GET /relatorios; hoje nenhum timeout está configurado e, com o catálogo-api fora do ar, o endpoint fica pendurado até o cliente desistir. O que configurar para evitar que o chamador fique preso?",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "Manter o padrão do RestClient: a conexão fica aberta indefinidamente até o catálogo-api responder, e /relatorios devolve assim que puder."
+        },
+        {
+          "id": "B",
+          "texto": "Configurar connectTimeout de 2 s e readTimeout de 5 s no RestClient e tratar ResourceAccessException e erros HTTP com ProblemDetail, devolvendo 504 (ou 503) em vez de esperar para sempre."
+        },
+        {
+          "id": "C",
+          "texto": "Chamar o catálogo-api em loop até obter resposta, sem limite de tentativas, para o relatório nunca sair incompleto."
+        },
+        {
+          "id": "D",
+          "texto": "Subir uma thread nova por chamada num ExecutorService sem limite e deixar a requisição rodando em background para sempre, sem tocar em timeout nenhum."
+        }
+      ],
+      "respostaCorreta": "B",
+      "dicas": [],
+      "explicacao": "Um RestClient sem limite herda espera indefinida: se catalogo-api não abrir conexão nem responder, GET /relatorios segura a requisição do usuário até estourar o tempo do proxy ou do cliente. Com connectTimeout e readTimeout curtos a chamada falha rápido, e o tratamento converte ResourceAccessException e erros HTTP em ProblemDetail com status adequado (504 Gateway Timeout ou 503), deixando o restante do relatório seguir ou avisar o cliente — o ponto é que o chamador nunca fique pendurado esperando um serviço externo.",
+      "erroComum": "Deixar o timeout infinito padrão do RestClient e achar que o problema se resolve reiniciando o serviço externo.",
+      "conceitos": [
+        "REST client",
+        "connectTimeout e readTimeout",
+        "ProblemDetail em cliente"
+      ],
+      "trecho": "HttpClient http = HttpClient.newBuilder()\n        .connectTimeout(Duration.ofSeconds(2))\n        .build();\nJdkClientHttpRequestFactory factory =\n        new JdkClientHttpRequestFactory(http, Duration.ofSeconds(5));\nRestClient catalogo = RestClient.builder()\n        .baseUrl(\"http://catalogo-api\")\n        .requestFactory(factory)\n        .build();",
+      "linguagem": "java"
+    },
+    {
+      "codigo": "N4-M09-009",
+      "tipo": "VERDADEIRO_FALSO",
+      "dificuldade": 3,
+      "boss": true,
+      "enunciado": "Em javaquest-pagamentos, PagamentoListener consome fila-pagamento com default-requeue-rejected: true e, quando ProcessarPagamentoException é lançada, a mensagem é requeueada imediatamente; não existe fila de erro nem dead-letter configurado. Nesse cenário, uma mensagem que falha sempre (payload com cartão inválido) entra em loop infinito de reprocessamento, ocupando o consumidor e impedindo as mensagens boas de avançarem.",
+      "opcoes": [
+        {
+          "id": "V",
+          "texto": "Verdadeiro"
+        },
+        {
+          "id": "F",
+          "texto": "Falso"
+        }
+      ],
+      "respostaCorreta": "V",
+      "dicas": [],
+      "explicacao": "Com requeue automático e nenhum limite de tentativas, a mensagem envenenada volta para a fila na hora e o listener falha de novo, em ciclo infinito: o consumidor fica preso nela enquanto as boas esperam atrás. Por isso se configura dead-letter (um DLX apontando para fila-pagamento.dlq) somado a um limite de tentativas — quando esgotam, a mensagem sai do caminho principal e vira investigação manual. Sem isso, o loop é exatamente o descrito no enunciado.",
+      "erroComum": "Achar que requeue é um retry com limite, quando na verdade ele repete para sempre até a mensagem dar certo.",
+      "conceitos": [
+        "dead-letter queue",
+        "requeue",
+        "mensagem envenenada"
+      ],
+      "trecho": "spring:\n  rabbitmq:\n    listener:\n      simple:\n        default-requeue-rejected: true   # volta imediatamente: loop p/ mensagem ruim\n# solucao: dead-letter -> fila-pagamento.dlq apos limite de tentativas",
+      "linguagem": "yaml"
+    },
+    {
+      "codigo": "N4-M09-010",
+      "tipo": "MULTIPLA_ESCOLHA",
+      "dificuldade": 4,
+      "boss": true,
+      "enunciado": "Em javaquest-pedidos, PedidoService.salvar() é @Transactional e chama kafkaTemplate.send(\"pedidos.criados\", evento) logo após pedidoRepository.save(p), na mesma thread; se o commit falhar depois do send, o Kafka já recebeu o evento e o pedido não existe. Como garantir que o evento só exista junto com o pedido?",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "Envolver o send em @Transactional(propagation = REQUIRES_NEW) dentro de salvar(): a transação separada garante que o evento só persista se o pedido persistir."
+        },
+        {
+          "id": "B",
+          "texto": "Publicar o evento com @EventListener síncrono logo após save(), porque gravar no repositório já deixa o pedido visível para o broker enxergar."
+        },
+        {
+          "id": "C",
+          "texto": "Gravar o evento na tabela outbox dentro da mesma transação do pedido e, depois do commit, um relay publicar o registro pendente no Kafka — enquanto isso, nada foi anunciado ao broker."
+        },
+        {
+          "id": "D",
+          "texto": "Trocar para @TransactionalEventListener(phase = AFTER_COMMIT): além de publicar só após o commit, o Kafka retém a mensagem se a publicação falhar, então nada se perde."
+        }
+      ],
+      "respostaCorreta": "C",
+      "dicas": [],
+      "explicacao": "Gravar no repositório ainda não é commit: qualquer publicação feita antes do commit pode sobrar um evento cujo pedido foi desfeito — e REQUIRES_NEW piora, porque a transação interna commita de forma independente. AFTER_COMMIT resolve o antes-depois, mas o evento vive só em memória: se a JVM morrer logo após o commit, a publicação se perde, e o Kafka não retém o que nunca foi enviado. Por isso o outbox grava o evento na mesma transação do pedido (tudo ou nada) e um relay, após o commit, publica e marca como enviado — a atomicidade passa a existir do lado do banco.",
+      "erroComum": "Achar que publicar depois do commit com @TransactionalEventListener já garante entrega, esquecendo que o evento em memória morre com o processo.",
+      "conceitos": [
+        "pattern outbox",
+        "consistência entre banco e broker",
+        "publicar após o commit"
+      ],
+      "trecho": "@Transactional\npublic void salvar(Pedido p) {\n    pedidoRepository.save(p);\n    outbox.save(new OutboxEvent(\"pedidos.criados\", serializar(p)));  // mesma transacao\n}\n// apos o commit: relay publica o pendente no Kafka e marca como enviado",
+      "linguagem": "java"
+    },
+    {
+      "codigo": "N4-M09-011",
+      "tipo": "MULTIPLA_ESCOLHA",
+      "dificuldade": 4,
+      "boss": true,
+      "enunciado": "Em javaquest-pagamentos, CobrancaClient.cobrar() chama o provedor ExternoPay, que cobra taxa por transação aprovada; falhas de timeout são transitórias, o consumidor já grava cobrancaId como chave única antes de chamar o provedor, e várias instâncias do serviço falham e repetem ao mesmo tempo. Qual política de retry combina com esse cenário?",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "Repetir 10 vezes em loop imediato até passar, porque timeout costuma sumir já na segunda tentativa."
+        },
+        {
+          "id": "B",
+          "texto": "Nunca repetir: todo timeout vira erro definitivo e o cliente tenta de novo manualmente pela interface."
+        },
+        {
+          "id": "C",
+          "texto": "Repetir 5 vezes com espera fixa de 1 s entre elas, sempre igual, sem qualquer aleatorização."
+        },
+        {
+          "id": "D",
+          "texto": "Limitar a 4 tentativas com backoff exponencial (1 s, 2 s, 4 s...) somado a jitter aleatório, valendo-se do cobrancaId como chave: a repetição não cobra duas vezes e o jitter evita que todas as instâncias repitam juntas."
+        }
+      ],
+      "respostaCorreta": "D",
+      "dicas": [],
+      "explicacao": "Timeout é falha transitória, então desistir na primeira perde a recuperação fácil — mas repetir em loop ou com espera fixa sem aleatorização faz todas as instâncias falharem e voltarem no mesmo instante, criando nova onda de carga no ExternoPay. Backoff exponencial espaça as tentativas e o jitter embaralha os consumidores; como o cobrancaId já é chave única gravada antes da chamada, qualquer repetição que acabe aprovando é reconhecida como a mesma cobrança e não debita duas vezes — retry, portanto, só é seguro junto com idempotência.",
+      "erroComum": "Configurar retry com espera fixa e sem jitter, achando que o backoff sozinho já evita a tempestade de repetições.",
+      "conceitos": [
+        "backoff exponencial",
+        "jitter",
+        "retry idempotente"
+      ],
+      "trecho": "for (int t = 0; t < 4; t++) {\n    try { return externoPay.cobrar(cmd); }\n    catch (TimeoutException e) {\n        long espera = (1000L << t) + sorteio.nextInt(250);  // 1s, 2s, 4s + jitter\n        dormir(espera);\n    }\n}\n// cobrancaId unico gravado antes: repetir nao cobra duas vezes",
+      "linguagem": "java"
+    },
+    {
+      "codigo": "N4-M09-012",
+      "tipo": "VERDADEIRO_FALSO",
+      "dificuldade": 5,
+      "boss": true,
+      "enunciado": "Em javaquest-pedidos, o Kafka está com acks=all e publisher confirms e EventoProcessadoListener grava o eventoId em tabela com chave única antes de aplicar o efeito; com isso, apesar de a entrega ser ao menos uma vez e a mensagem poder chegar repetida, o comportamento de ponta a ponta fica muito próximo de exatamente uma vez — e é muito mais barato do que garantir exatamente-uma-vez no broker, o que exigiria coordenar produtor, broker e consumidor.",
+      "opcoes": [
+        {
+          "id": "V",
+          "texto": "Verdadeiro"
+        },
+        {
+          "id": "F",
+          "texto": "Falso"
+        }
+      ],
+      "respostaCorreta": "V",
+      "dicas": [],
+      "explicacao": "Exatamente-uma-vez ponta a ponta exigiria que produtor, broker e consumidor concordassem sobre o que já foi feito, o que implica coordenação e custo altos. Na prática, entregar ao menos uma vez com consumidor idempotente cobre os dois lados do problema: nenhuma mensagem se perde e as repetições são descartadas pela chave única, então o efeito final acontece uma vez só — muito perto de exatamente uma vez, por uma fração do custo. O enunciado descreve exatamente esse trade-off, por isso está correto.",
+      "erroComum": "Exigir exatamente-uma-vez no broker como se fosse grátis, sem ver que o consumidor idempotente já resolve a repetição.",
+      "conceitos": [
+        "entrega exatamente uma vez",
+        "trade-off de consistência",
+        "consumidor idempotente"
+      ],
+      "trecho": "spring:\n  kafka:\n    producer:\n      acks: all\n      properties:\n        enable.idempotence: true\n# consumidor: grava eventoId (chave unica) antes de aplicar o efeito",
+      "linguagem": "yaml"
+    }
+  ]
+}
