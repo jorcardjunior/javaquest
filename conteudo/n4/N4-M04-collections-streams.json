@@ -1,0 +1,444 @@
+{
+  "modulo": "N4-M04",
+  "nivel": 4,
+  "titulo": "Collections e Streams avançados",
+  "descricao": "Complexidade das coleções, ConcurrentHashMap, coleções imutáveis, collectors e armadilhas de streams.",
+  "exercicios": [
+    {
+      "codigo": "N4-M04-001",
+      "tipo": "SAIDA_DO_CODIGO",
+      "dificuldade": 1,
+      "enunciado": "A lista de palavras é agrupada com groupingBy e counting. Qual é a saída do programa?",
+      "codigoFonte": "import java.util.List;\nimport java.util.Map;\nimport java.util.stream.Collectors;\n\npublic class Main {\n    public static void main(String[] args) {\n        List<String> palavras = List.of(\"java\", \"map\", \"java\", \"stream\", \"map\", \"java\");\n        Map<String, Long> contagem = palavras.stream()\n                .collect(Collectors.groupingBy(p -> p, Collectors.counting()));\n        System.out.println(contagem.get(\"java\"));\n    }\n}",
+      "saidaEsperada": "3",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "3"
+        },
+        {
+          "id": "B",
+          "texto": "2"
+        },
+        {
+          "id": "C",
+          "texto": "1"
+        },
+        {
+          "id": "D",
+          "texto": "6"
+        }
+      ],
+      "respostaCorreta": "A",
+      "dicas": [
+        "O agrupador monta um mapa em que cada valor vem do coletor do segundo parâmetro.",
+        "counting devolve quantas vezes a chave apareceu na sequência.",
+        "Percorra as seis palavras da lista e conte quantas delas são \"java\"."
+      ],
+      "explicacao": "groupingBy usa cada palavra como chave e o coletor counting define o valor: a quantidade de ocorrências dela. \"java\" aparece três vezes na lista, então o programa imprime 3. O tipo guardado é Long, mas na impressão ele aparece como 3 — as demais chaves têm seu próprio valor e não entram no println.",
+      "erroComum": "Imprimir o total de palavras da lista (6) esquecendo que a consulta é por uma chave específica.",
+      "conceitos": [
+        "Collectors.groupingBy",
+        "Collectors.counting",
+        "Map de contagem"
+      ]
+    },
+    {
+      "codigo": "N4-M04-002",
+      "tipo": "LACUNA",
+      "dificuldade": 2,
+      "enunciado": "Complete a etapa faltante da stream para que o programa imprima o maior dos números que passam no filtro.",
+      "codigoFonte": "import java.util.List;\n\npublic class Main {\n    public static void main(String[] args) {\n        List<Integer> nums = List.of(5, 12, 7, 3, 8);\n        int maior = nums.stream()\n                .filter(n -> n > 5)\n                .___\n                .orElse(0);\n        System.out.println(maior);\n    }\n}",
+      "saidaEsperada": "12",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "min(Integer::compareTo)"
+        },
+        {
+          "id": "B",
+          "texto": "max(Integer::compareTo)"
+        },
+        {
+          "id": "C",
+          "texto": "count()"
+        },
+        {
+          "id": "D",
+          "texto": "sorted()"
+        }
+      ],
+      "respostaCorreta": "B",
+      "dicas": [
+        "Depois do filtro restam apenas 12, 7 e 8 na sequência.",
+        "orElse(0) só existe em quem devolve um Optional: o tipo da etapa anterior tem de casar com ele.",
+        "Duas das opções quebram a compilação — confira o tipo que cada uma devolve."
+      ],
+      "explicacao": "O filtro deixa 12, 7 e 8; max(Integer::compareTo) devolve um Optional com o maior deles e orElse(0) desembola esse valor, resultando em 12. min devolveria o 7, já que compila mas dá outro resultado; count devolve long e sorted devolve outra stream, e nessas duas a chamada seguinte nem compila — o que já elimina as outras possibilidades.",
+      "erroComum": "Escolher a operação que compila mas devolve o extremo oposto do esperado.",
+      "conceitos": [
+        "Stream",
+        "operações intermediárias e terminais",
+        "Optional"
+      ]
+    },
+    {
+      "codigo": "N4-M04-003",
+      "tipo": "ACHE_O_BUG",
+      "dificuldade": 3,
+      "enunciado": "O laço deveria contar quantas vezes cada item apareceu em vendas, mas o programa imprime 1 1 em vez de 3 2. Qual linha contém o defeito?",
+      "codigoFonte": "import java.util.LinkedHashMap;\nimport java.util.Map;\n\npublic class Main {\n    public static void main(String[] args) {\n        String[] vendas = {\"cafe\", \"cha\", \"cafe\", \"cafe\", \"cha\"};\n        Map<String, Integer> contagem = new LinkedHashMap<>();\n        for (String item : vendas) {\n            Integer atual = contagem.get(item);\n            if (atual == null) {\n                contagem.put(item, 1);\n            } else {\n                contagem.put(item, atual);\n            }\n        }\n        System.out.println(contagem.get(\"cafe\") + \" \" + contagem.get(\"cha\"));\n    }\n}",
+      "codigoCorrigido": "import java.util.LinkedHashMap;\nimport java.util.Map;\n\npublic class Main {\n    public static void main(String[] args) {\n        String[] vendas = {\"cafe\", \"cha\", \"cafe\", \"cafe\", \"cha\"};\n        Map<String, Integer> contagem = new LinkedHashMap<>();\n        for (String item : vendas) {\n            Integer atual = contagem.get(item);\n            if (atual == null) {\n                contagem.put(item, 1);\n            } else {\n                contagem.put(item, atual + 1);\n            }\n        }\n        System.out.println(contagem.get(\"cafe\") + \" \" + contagem.get(\"cha\"));\n    }\n}",
+      "linhaDoBug": 13,
+      "saidaEsperada": "3 2",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "Linha 9"
+        },
+        {
+          "id": "B",
+          "texto": "Linha 11"
+        },
+        {
+          "id": "C",
+          "texto": "Linha 13"
+        },
+        {
+          "id": "D",
+          "texto": "Linha 16"
+        }
+      ],
+      "respostaCorreta": "C",
+      "dicas": [
+        "O primeiro encontro de um item cria a entrada do mapa com o valor 1.",
+        "Os encontros seguintes entram no ramo que já conhece o valor anterior daquele item.",
+        "Compare o valor gravado nesse ramo com o que deveria ser depois de mais uma ocorrência."
+      ],
+      "explicacao": "Na linha 13 o ramo else grava o valor anterior sem incrementar: cada item que já existe fica preso em 1, por isso a saída é 1 1. Trocando para atual + 1 o cafe alcança 3 e o cha, 2, imprimindo 3 2 — o put sobrescreve a chave, então quem já existe precisa receber o novo total, não o antigo.",
+      "erroComum": "Suspeitar da linha que cria a entrada com 1, que está correta no primeiro encontro do item.",
+      "conceitos": [
+        "Map",
+        "contagem com acumulador",
+        "put sobrescreve o valor"
+      ]
+    },
+    {
+      "codigo": "N4-M04-004",
+      "tipo": "ORDENAR_LINHAS",
+      "dificuldade": 3,
+      "enunciado": "Coloque as linhas na ordem certa para o programa imprimir 24.",
+      "codigoFonte": "import java.util.List;\nimport java.util.stream.Collectors;\npublic class Main {\n    public static void main(String[] args) {\n        //__LINHAS__\n    }\n}",
+      "linhas": [
+        "        System.out.println(soma);",
+        "        List<Integer> dobro = filtrados.stream().map(n -> n * 2).collect(Collectors.toList());",
+        "        List<Integer> nums = List.of(4, 9, 2, 7, 6);",
+        "        int soma = dobro.stream().mapToInt(Integer::intValue).sum();",
+        "        List<Integer> filtrados = nums.stream().filter(n -> n % 2 == 0).toList();"
+      ],
+      "ordemCorreta": [
+        2,
+        4,
+        1,
+        3,
+        0
+      ],
+      "saidaEsperada": "24",
+      "dicas": [
+        "Repare em qual variável cada linha declara e quais variáveis ela lê.",
+        "A lista original não depende de nada; filtrados lê nums; dobro lê filtrados.",
+        "A impressão de soma só faz sentido depois que a variável existe e recebeu o valor."
+      ],
+      "explicacao": "nums vale [4, 9, 2, 7, 6]; o filtro deixa os pares [4, 2, 6]; o map dobra para [8, 4, 12]; e a soma dá 24, que é impresso por último. Qualquer par de vizinhas trocado quebra o programa: uma variável seria lida antes de ser declarada, e o compilador acusa o erro — as dependências entre as linhas tornam a ordem única.",
+      "erroComum": "Colocar a impressão logo após o mapa, antes de a soma existir.",
+      "conceitos": [
+        "pipeline de stream",
+        "dependência entre linhas",
+        "filter, map e collect"
+      ]
+    },
+    {
+      "codigo": "N4-M04-005",
+      "tipo": "MULTIPLA_ESCOLHA",
+      "dificuldade": 4,
+      "enunciado": "O catálogo guarda 50.000 produtos e o endpoint de busca por código atende 500.000 consultas por dia, sempre na forma buscar(codigo). Qual estrutura dá a melhor complexidade média para esse acesso?",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "Um HashMap<String, Produto> indexado pelo código: acesso médio O(1), custo que não cresce com o tamanho da base."
+        },
+        {
+          "id": "B",
+          "texto": "Uma List<Produto> percorrida com laço até achar o código: código simples, mas O(n) a cada consulta."
+        },
+        {
+          "id": "C",
+          "texto": "Um TreeSet<Produto> ordenado por código: busca em O(log n), pagando ainda o custo de manter a árvore ordenada."
+        },
+        {
+          "id": "D",
+          "texto": "Uma LinkedList<Produto>: por ser duplamente ligada, o acesso ao meio é mais rápido do que em qualquer lista indexada."
+        }
+      ],
+      "respostaCorreta": "A",
+      "dicas": [
+        "São centenas de milhares de consultas por dia contra dezenas de milhares de itens guardados.",
+        "Percorrer a lista inteira faz o custo de cada consulta crescer junto com o tamanho da base.",
+        "Escolha a estrutura cujo custo de busca não acompanha o número de itens guardados."
+      ],
+      "explicacao": "HashMap indexa pelo hashCode da chave e resolve colisões internamente, mantendo o acesso médio O(1): o custo não sobe com os 50.000 produtos, o que importa diante de 500.000 consultas diárias. A lista simples percorre n elementos em média; a ligada também é O(n), já que não tem índice direto; e o TreeSet paga O(log n) mais a manutenção da árvore balanceada a cada inserção.",
+      "erroComum": "Escolher a LinkedList achando que \"lista ligada\" significa acesso rápido a qualquer posição.",
+      "conceitos": [
+        "complexidade",
+        "HashMap O(1)",
+        "acesso por chave"
+      ],
+      "trecho": "List<Produto> base = carregarCatalogo();   // 50.000 itens\n\nProduto buscar(String codigo) {\n    for (Produto p : base) {                 // O(n) por consulta\n        if (p.getCodigo().equals(codigo)) return p;\n    }\n    return null;\n}",
+      "linguagem": "java"
+    },
+    {
+      "codigo": "N4-M04-006",
+      "tipo": "MULTIPLA_ESCOLHA",
+      "dificuldade": 4,
+      "enunciado": "Ana guardou a pipeline numa variável e imprimiu logo em seguida, esperando ver só os itens com valor acima de 100. O que o programa mostra na tela?",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "Só os itens com valor acima de 100, porque o filter executa assim que é chamado."
+        },
+        {
+          "id": "B",
+          "texto": "A lista inteira, porque o filtro só passa a valer dentro de um laço for convencional."
+        },
+        {
+          "id": "C",
+          "texto": "Uma exceção em tempo de execução, porque a stream já teria sido consumida antes de ser impressa."
+        },
+        {
+          "id": "D",
+          "texto": "Algo como java.util.stream.ReferencePipeline@..., porque o filter é intermediária: sem operação terminal nada foi percorrido ainda."
+        }
+      ],
+      "respostaCorreta": "D",
+      "dicas": [
+        "filter é uma operação intermediária: ela apenas descreve o critério a aplicar.",
+        "Toda pipeline precisa de uma operação terminal para percorrer os elementos de verdade.",
+        "Confira se o exemplo chama alguma operação que devolva o resultado processado."
+      ],
+      "explicacao": "Operações intermediárias (filter, map, sorted) montam o plano e devolvem a própria stream; a execução só acontece quando chega uma terminal (collect, forEach, count, toList). Como o exemplo cria a pipeline e imprime o objeto guardado, aparece a referência do pipeline, algo como ReferencePipeline@..., e nenhum item é avaliado. A exceção citada só ocorreria ao consumir a mesma stream duas vezes.",
+      "erroComum": "Achar que filter percorre a lista na hora, como se fosse um laço.",
+      "conceitos": [
+        "lazy evaluation",
+        "operação terminal",
+        "armadilha de stream"
+      ],
+      "trecho": "Stream<Item> alta = itens.stream().filter(i -> i.valor() > 100);\nSystem.out.println(alta);   // esperava ver so os itens filtrados",
+      "linguagem": "java"
+    },
+    {
+      "codigo": "N4-M04-007",
+      "tipo": "VERDADEIRO_FALSO",
+      "dificuldade": 5,
+      "enunciado": "No faturamento, um laço curto com if dentro foi reescrito como pipeline com filter, map e collect, e o tech lead afirmou: \"transformar em stream sempre deixa o código mais rápido, porque streams exploram melhor a CPU\". Avalie a afirmação.",
+      "opcoes": [
+        {
+          "id": "V",
+          "texto": "Verdadeiro"
+        },
+        {
+          "id": "F",
+          "texto": "Falso"
+        }
+      ],
+      "respostaCorreta": "F",
+      "dicas": [
+        "Streams trazem legibilidade e composição; velocidade não vem como promessa automática.",
+        "Em laço pequeno, montar a pipeline e criar objetos extras pode custar mais do que o ganho.",
+        "Compare o custo de criar stream, filtros e collector com o benefício em três iterações."
+      ],
+      "explicacao": "A afirmação é falsa: performance não é garantia de stream. Nesse laço de poucas iterações, o custo de instanciar a stream, os lambdas e o collector pode empatar ou até superar um for simples, e a JVM nem sempre consegue otimizar toda a pipeline. O ganho de stream aparece em clareza, composição e paralelização quando há volume real — \"sempre mais rápido\" é justamente o trecho que não se sustenta.",
+      "erroComum": "Tratar stream como sinônimo de performance e marcar a afirmação como verdadeira.",
+      "conceitos": [
+        "trade-off",
+        "performance de streams",
+        "lazy evaluation"
+      ],
+      "trecho": "// antes\nfor (Item i : itens) {\n    if (i.valor() > 100) soma += i.valor();\n}\n\n// depois\nlong soma = itens.stream()\n        .filter(i -> i.valor() > 100)\n        .mapToLong(Item::valor)\n        .sum();",
+      "linguagem": "java"
+    },
+    {
+      "codigo": "N4-M04-008",
+      "tipo": "SAIDA_DO_CODIGO",
+      "dificuldade": 3,
+      "boss": true,
+      "enunciado": "As compras são agrupadas por cliente e, dentro de cada grupo, os valores são somados. Qual é a saída do programa?",
+      "codigoFonte": "import java.util.List;\nimport java.util.Map;\nimport java.util.stream.Collectors;\n\npublic class Main {\n    public static void main(String[] args) {\n        record Compra(String cliente, int valor) { }\n        List<Compra> compras = List.of(\n                new Compra(\"ana\", 50), new Compra(\"bia\", 30),\n                new Compra(\"ana\", 70), new Compra(\"cao\", 20),\n                new Compra(\"bia\", 10));\n        Map<String, Integer> total = compras.stream().collect(\n                Collectors.groupingBy(Compra::cliente, Collectors.summingInt(Compra::valor)));\n        System.out.println(total.get(\"ana\") + \" \" + total.get(\"bia\"));\n    }\n}",
+      "saidaEsperada": "120 40",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "80 40"
+        },
+        {
+          "id": "B",
+          "texto": "120 40"
+        },
+        {
+          "id": "C",
+          "texto": "120 50"
+        },
+        {
+          "id": "D",
+          "texto": "70 30"
+        }
+      ],
+      "respostaCorreta": "B",
+      "dicas": [],
+      "explicacao": "groupingBy usa cliente() como chave e summingInt acumula os valores de cada grupo: ana tem 50 + 70 = 120 e bia tem 30 + 10 = 40, então o programa imprime 120 40. O cliente cao também entra no mapa com 20, mas não é consultado no println e por isso não aparece na saída.",
+      "erroComum": "Somar todos os valores da lista (180) ou contar ocorrências em vez de somar o campo valor.",
+      "conceitos": [
+        "Collectors.groupingBy",
+        "Collectors.summingInt",
+        "agregação por chave"
+      ]
+    },
+    {
+      "codigo": "N4-M04-009",
+      "tipo": "ACHE_O_BUG",
+      "dificuldade": 3,
+      "boss": true,
+      "enunciado": "O estoque usa o mapa imutável Map.of e o programa deveria imprimir a soma dos itens de pao e leite, mas imprime 5. Qual linha contém o defeito?",
+      "codigoFonte": "import java.util.Map;\n\npublic class Main {\n    public static void main(String[] args) {\n        Map<String, Integer> estoque = Map.of(\"pao\", 10, \"leite\", 5, \"cafe\", 3);\n        int pao = estoque.getOrDefault(\"Pao\", 0);\n        int leite = estoque.getOrDefault(\"leite\", 0);\n        int total = pao + leite;\n        System.out.println(total);\n    }\n}",
+      "codigoCorrigido": "import java.util.Map;\n\npublic class Main {\n    public static void main(String[] args) {\n        Map<String, Integer> estoque = Map.of(\"pao\", 10, \"leite\", 5, \"cafe\", 3);\n        int pao = estoque.getOrDefault(\"pao\", 0);\n        int leite = estoque.getOrDefault(\"leite\", 0);\n        int total = pao + leite;\n        System.out.println(total);\n    }\n}",
+      "linhaDoBug": 6,
+      "saidaEsperada": "15",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "Linha 5"
+        },
+        {
+          "id": "B",
+          "texto": "Linha 9"
+        },
+        {
+          "id": "C",
+          "texto": "Linha 6"
+        },
+        {
+          "id": "D",
+          "texto": "Linha 8"
+        }
+      ],
+      "respostaCorreta": "C",
+      "dicas": [],
+      "explicacao": "getOrDefault compara a chave exatamente como ela foi escrita: \"Pao\" não existe no mapa — as chaves são sensíveis a maiúsculas e minúsculas — então devolve o padrão 0 e o total fica 0 + 5 = 5. Trocando para \"pao\" a chave casa com a entrada de valor 10 e o programa imprime 15; o padrão só cobre chave realmente ausente, não chave escrita de outro jeito.",
+      "erroComum": "Conferir o valor padrão 0 achando que ele está errado, quando o problema está na chave consultada.",
+      "conceitos": [
+        "coleção imutável Map.of",
+        "getOrDefault",
+        "chave sensível a maiúsculas"
+      ]
+    },
+    {
+      "codigo": "N4-M04-010",
+      "tipo": "MULTIPLA_ESCOLHA",
+      "dificuldade": 4,
+      "boss": true,
+      "enunciado": "Otimizadores atualizam contadores numa estrutura que oito threads escrevem ao mesmo tempo. O mapa é Collections.synchronizedMap(new HashMap<>()) e a iteração sobre entrySet() fora do synchronized às vezes falha com ConcurrentModificationException. Qual mudança resolve melhor?",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "Substituir por ConcurrentHashMap: as operações individuais são atômicas e a iteração pode ser feita sem envolver o mapa em lock, sem lançar a exceção."
+        },
+        {
+          "id": "B",
+          "texto": "Manter o synchronizedMap e apenas aumentar o número de threads do executor: com mais threads o lock é liberado com frequência e a exceção deixa de aparecer."
+        },
+        {
+          "id": "C",
+          "texto": "Envolver o mapa em Collections.unmodifiableMap: como ele fica imutável para quem recebe a referência, nenhuma modificação concorrente é possível."
+        },
+        {
+          "id": "D",
+          "texto": "Trocar por TreeMap: a árvore reordena as chaves a cada escrita e isso acaba bloqueando a modificação durante a iteração."
+        }
+      ],
+      "respostaCorreta": "A",
+      "dicas": [],
+      "explicacao": "synchronizedMap protege cada operação isolada, mas a iteração precisa do mesmo lock durante todo o percurso — feita fora do synchronized, ela falha com ConcurrentModificationException. ConcurrentHashMap usa bloqueios por faixa da tabela: put, get e remove são atômicos e a iteração é fracamente consistente, permitindo percorrer sem lock externo. unmodifiableMap só proíbe escrita naquela referência e não protege o mapa subjacente; TreeMap não tem qualquer garantia de concorrência.",
+      "erroComum": "Achar que unmodifiableMap resolve concorrência: ele apenas recusa escrita em quem tem a referência da cópia.",
+      "conceitos": [
+        "ConcurrentHashMap",
+        "Collections.synchronizedMap",
+        "thread-safety"
+      ],
+      "trecho": "Map<String, Long> contadores = Collections.synchronizedMap(new HashMap<>());\n\nfor (var e : contadores.entrySet()) {   // fora do synchronized\n    total += e.getValue();             // ConcurrentModificationException\n}",
+      "linguagem": "java"
+    },
+    {
+      "codigo": "N4-M04-011",
+      "tipo": "MULTIPLA_ESCOLHA",
+      "dificuldade": 4,
+      "boss": true,
+      "enunciado": "O relatório monta Map<String, Colaborador> com Collectors.toMap(Colaborador::login, c -> c), mas dois colaboradores compartilham o mesmo login e o stream falha com IllegalStateException por colisão de chave. Qual correção mantém o tipo Map<String, Colaborador> e define qual registro vence?",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "Trocar o terceiro argumento por um supplier que cria um TreeMap: a árvore aceita chaves repetidas sem falhar."
+        },
+        {
+          "id": "B",
+          "texto": "Aplicar distinct() por nome na lista antes do toMap, o que garante logins únicos no resultado."
+        },
+        {
+          "id": "C",
+          "texto": "Usar groupingBy(login) no lugar de toMap: ele nunca falha em colisão e devolve exatamente um Colaborador por chave."
+        },
+        {
+          "id": "D",
+          "texto": "Manter toMap e passar a função merge (a, b) -> a como terceiro parâmetro: em colisão ela escolhe um dos registros e o mapa continua sendo Map<String, Colaborador>."
+        }
+      ],
+      "respostaCorreta": "D",
+      "dicas": [],
+      "explicacao": "Collectors.toMap lança IllegalStateException quando duas entradas produzem a mesma chave, a menos que se informe uma função merge que diga o que fazer: com toMap(chave, valor, mergeFunction) e (a, b) -> a a colisão é resolvida escolhendo um dos registros, e o tipo devolvido segue Map<String, Colaborador>. Trocar só o supplier muda a implementação do mapa e não a política de colisão; distinct por nome não garante login único; e groupingBy devolve Map<String, List<Colaborador>>, mudando o contrato do resultado.",
+      "erroComum": "Tentar consertar trocando o supplier, que só define qual mapa será usado por baixo.",
+      "conceitos": [
+        "Collectors.toMap",
+        "função merge",
+        "colisão de chaves"
+      ],
+      "trecho": "Map<String, Colaborador> porLogin = colaboradores.stream()\n        .collect(Collectors.toMap(Colaborador::login, c -> c));\n// java.lang.IllegalStateException: Duplicate key Colaborador{...}",
+      "linguagem": "java"
+    },
+    {
+      "codigo": "N4-M04-012",
+      "tipo": "VERDADEIRO_FALSO",
+      "dificuldade": 5,
+      "boss": true,
+      "enunciado": "Num serviço de pedidos, um parallelStream chama forEach(p -> { externa.add(p); total += p.valor(); }), onde externa é uma ArrayList da classe e total é um long da classe. Depois, a listagem externa sai incompleta e o total, errado. Avalie: \"Modificar coleção e contador externos dentro do lambda é inseguro, sobretudo em paralelo, porque várias threads escrevem ao mesmo tempo sem sincronização\".",
+      "opcoes": [
+        {
+          "id": "V",
+          "texto": "Verdadeiro"
+        },
+        {
+          "id": "F",
+          "texto": "Falso"
+        }
+      ],
+      "respostaCorreta": "V",
+      "dicas": [],
+      "explicacao": "Verdadeiro: o lambda fecha sobre o ArrayList externo, que não é thread-safe, e sobre um long mutável. Em paralelo várias threads executam o corpo ao mesmo tempo, então elementos podem ser perdidos no add concorrente (a estrutura pode até corromper) e o total sofre corrida, já que a leitura e a escrita do long não são atômicas. Mesmo em sequencial o efeito colateral fragiliza ordem e testes; o caminho correto é deixar o estado de volta na operação terminal, como toList ou summingLong.",
+      "erroComum": "Achar que forEach é sempre seguro porque \"só está adicionando em uma lista\".",
+      "conceitos": [
+        "efeito colateral",
+        "thread-safety",
+        "armadilha de stream"
+      ],
+      "trecho": "List<Pedido> externa = new ArrayList<>();\nlong total = 0;\n\npedidos.parallelStream().forEach(p -> {\n    externa.add(p);      // ArrayList nao e thread-safe\n    total += p.valor();  // race condition\n});",
+      "linguagem": "java"
+    }
+  ]
+}
