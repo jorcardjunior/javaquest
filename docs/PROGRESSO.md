@@ -39,6 +39,33 @@
    (11 módulos × 10 = 5 regulares + 5 boss + boss de nível 10).
 3. Depois: F12 (opcional, Judge0) e F13 (polimento/deploy).
 
+## Plano da sessão (F11 — conteúdo Nível 5)
+
+1. Criar `conteudo/n5/` com 12 arquivos (11 módulos × 10 + `N5-BOSS-comite-de-arquitetura.json`,
+   10 boss) e plano por módulo em `docs/plano-modulos/N5-M01..M11` + `N5-BOSS` (protocolo doc 07);
+   um commit por módulo (plano + JSON).
+2. Escada dos 55 regulares (doc 03 N5): d1 0% · d2 15% · d3 35% · d4 35% · d5 15% ±10 p.p.
+   → alvo `[d1 0, d2 8, d3 22, d4 14, d5 11]` = 0 / 14,5 / 40 / 25,5 / 20%.
+   - M01–M02 (Java puro, mistura 20/10/15/5/35/15): regs `[d2 1, d3 2, d4 1, d5 1]`, boss `[3,3,4,4,5]`.
+   - Padrão A (M03, M06, M07, M09, M10, M11): regs `[d2 1, d3 2, d4 1, d5 1]`.
+   - Padrão B (M04, M05, M08): regs `[d2 0, d3 2, d4 2, d5 1]`.
+   - Boss de módulo (11): difs `[3,3,4,4,5]`; N5-BOSS: difs `[3,3,3,4,4,4,4,5,5,5]`.
+   - Nível total: `[0,8,47,40,25]/120` = 0 / 6,7 / 39,2 / 33,3 / 20,8% (todas ±10 p.p.).
+3. Mistura por módulo: M01–M02 = SAIDA 2 · LACUNA 1 · ACHE 1 · ORDENAR 1 · MULT 3 · VF 2
+   (20/10/10/10/30/20 — dentro de ±10 p.p. de 20/10/15/5/35/15); M03–M11 e N5-BOSS =
+   MULT 7 · VF 3 (70/30 exato; código só em `trecho`, sem `codigoFonte`).
+4. Lições da auditoria F10 aplicadas desde a geração: `trecho` só com comentário de contexto
+   (nunca conclusivo), 3ª dica = critério decisivo sem concluir e sem casar literalmente com a
+   opção certa, razão de tamanho das opções ≤ 1,3×, enunciado em pergunta, distratores plausíveis,
+   d5 = síntese/trade-off de verdade, VF com V e F misturados (sem marcador absoluto óbvio),
+   pares de exercícios sem sobreposição de ângulo, letras ≤ 45% por arquivo, sequências de
+   gabarito distintas entre arquivos.
+5. Validação: `python ferramentas/validar_conteudo.py conteudo/n5/` → APROVADO (0 erros, 0 avisos)
+   + checagem de escada/boss/letras/sequências (script próprio).
+6. Auditoria doc 06 §4 (`docs/auditorias/N5.md`) e correção de todo CRÍTICO/IMPORTANTE/MENOR.
+7. Reiniciar backend (`Conteudo importado ... | arquivos: 56 | exercicios: 711`), conferir API;
+   atualizar `PROGRESSO` (F11 [x], contagem N5=120) e `DECISOES`; relatório final (doc AGENTS §6).
+
 ## Plano da sessão (F10 — conteúdo Nível 4)
 
 Protocolo do doc 07, um módulo por vez na ordem do catálogo:
