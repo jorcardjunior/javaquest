@@ -33,7 +33,7 @@
       "dicas": [
         "O agrupador monta um mapa em que cada valor vem do coletor do segundo parâmetro.",
         "counting devolve quantas vezes a chave apareceu na sequência.",
-        "Percorra as seis palavras da lista e conte quantas delas são \"java\"."
+        "Cada chave do mapa guarda a contagem do próprio grupo; o `println` referencia uma delas."
       ],
       "explicacao": "groupingBy usa cada palavra como chave e o coletor counting define o valor: a quantidade de ocorrências dela. \"java\" aparece três vezes na lista, então o programa imprime 3. O tipo guardado é Long, mas na impressão ele aparece como 3 — as demais chaves têm seu próprio valor e não entram no println.",
       "erroComum": "Imprimir o total de palavras da lista (6) esquecendo que a consulta é por uma chave específica.",
@@ -47,7 +47,7 @@
       "codigo": "N4-M04-002",
       "tipo": "LACUNA",
       "dificuldade": 2,
-      "enunciado": "Complete a etapa faltante da stream para que o programa imprima o maior dos números que passam no filtro.",
+      "enunciado": "Qual etapa preenche o espaço vazio da stream para que o programa imprima o maior dos números que passam no filtro?",
       "codigoFonte": "import java.util.List;\n\npublic class Main {\n    public static void main(String[] args) {\n        List<Integer> nums = List.of(5, 12, 7, 3, 8);\n        int maior = nums.stream()\n                .filter(n -> n > 5)\n                .___\n                .orElse(0);\n        System.out.println(maior);\n    }\n}",
       "saidaEsperada": "12",
       "opcoes": [
@@ -127,7 +127,7 @@
       "codigo": "N4-M04-004",
       "tipo": "ORDENAR_LINHAS",
       "dificuldade": 3,
-      "enunciado": "Coloque as linhas na ordem certa para o programa imprimir 24.",
+      "enunciado": "Em que ordem as linhas devem ficar para o programa imprimir 24?",
       "codigoFonte": "import java.util.List;\nimport java.util.stream.Collectors;\npublic class Main {\n    public static void main(String[] args) {\n        //__LINHAS__\n    }\n}",
       "linhas": [
         "        System.out.println(soma);",
@@ -161,7 +161,7 @@
       "codigo": "N4-M04-005",
       "tipo": "MULTIPLA_ESCOLHA",
       "dificuldade": 4,
-      "enunciado": "O catálogo guarda 50.000 produtos e o endpoint de busca por código atende 500.000 consultas por dia, sempre na forma buscar(codigo). Qual estrutura dá a melhor complexidade média para esse acesso?",
+      "enunciado": "O catálogo guarda 50.000 produtos e o endpoint buscar(codigo) atende 500.000 consultas por dia, sempre na forma buscar(codigo); descontinuados saem do catálogo algumas vezes por dia e nenhum caso pede faixa de códigos. Uma sugestão em code review foi trocar por TreeSet, \"por ser mais versátil\". Qual estrutura dá a melhor complexidade média para esse acesso?",
       "opcoes": [
         {
           "id": "A",
@@ -173,7 +173,7 @@
         },
         {
           "id": "C",
-          "texto": "Um TreeSet<Produto> ordenado por código: busca em O(log n), pagando ainda o custo de manter a árvore ordenada."
+          "texto": "Um TreeSet<Produto> ordenado por código: busca em O(log n), pagando ainda o custo de manter a árvore ordenada a cada inserção e remoção."
         },
         {
           "id": "D",
@@ -184,9 +184,9 @@
       "dicas": [
         "São centenas de milhares de consultas por dia contra dezenas de milhares de itens guardados.",
         "Percorrer a lista inteira faz o custo de cada consulta crescer junto com o tamanho da base.",
-        "Escolha a estrutura cujo custo de busca não acompanha o número de itens guardados."
+        "Pese a busca que domina o dia contra o custo que cada estrutura paga para se manter ordenada."
       ],
-      "explicacao": "HashMap indexa pelo hashCode da chave e resolve colisões internamente, mantendo o acesso médio O(1): o custo não sobe com os 50.000 produtos, o que importa diante de 500.000 consultas diárias. A lista simples percorre n elementos em média; a ligada também é O(n), já que não tem índice direto; e o TreeSet paga O(log n) mais a manutenção da árvore balanceada a cada inserção.",
+      "explicacao": "HashMap indexa pelo hashCode da chave e resolve colisões internamente, mantendo o acesso médio O(1): o custo não sobe com os 50.000 produtos, o que importa diante de 500.000 consultas diárias, mesmo com remoções ocasionais. A sugestão de TreeSet pagaria O(log n) mais a manutenção da árvore a cada escrita, sem ganho num cenário que não pede busca por faixa; a lista simples e a ligada percorrem n elementos em média, já que nenhuma das duas tem índice direto.",
       "erroComum": "Escolher a LinkedList achando que \"lista ligada\" significa acesso rápido a qualquer posição.",
       "conceitos": [
         "complexidade",
@@ -204,19 +204,19 @@
       "opcoes": [
         {
           "id": "A",
-          "texto": "Só os itens com valor acima de 100, porque o filter executa assim que é chamado."
+          "texto": "Só os itens com valor acima de 100, porque o filter executa assim que é chamado e a lista filtrada sai na hora."
         },
         {
           "id": "B",
-          "texto": "A lista inteira, porque o filtro só passa a valer dentro de um laço for convencional."
+          "texto": "A lista inteira, porque o filtro só passa a valer dentro de um laço for convencional escrito à mão."
         },
         {
           "id": "C",
-          "texto": "Uma exceção em tempo de execução, porque a stream já teria sido consumida antes de ser impressa."
+          "texto": "Uma exceção em tempo de execução, porque a stream já teria sido consumida antes de o programa imprimi-la."
         },
         {
           "id": "D",
-          "texto": "Algo como java.util.stream.ReferencePipeline@..., porque o filter é intermediária: sem operação terminal nada foi percorrido ainda."
+          "texto": "Um objeto como java.util.stream.ReferencePipeline@..., pois filter é intermediária: sem operação terminal nada foi percorrido."
         }
       ],
       "respostaCorreta": "D",
@@ -239,7 +239,7 @@
       "codigo": "N4-M04-007",
       "tipo": "VERDADEIRO_FALSO",
       "dificuldade": 5,
-      "enunciado": "No faturamento, um laço curto com if dentro foi reescrito como pipeline com filter, map e collect, e o tech lead afirmou: \"transformar em stream sempre deixa o código mais rápido, porque streams exploram melhor a CPU\". Avalie a afirmação.",
+      "enunciado": "No faturamento, um laço com if dentro foi reescrito como pipeline com filter, map e collect, e o tech lead afirmou: \"o ganho de desempenho da stream sobre o laço não é automático: ele depende do volume de itens e de a iteração ser sequencial ou paralela\". Avalie a afirmação: ela é verdadeira?",
       "opcoes": [
         {
           "id": "V",
@@ -250,14 +250,14 @@
           "texto": "Falso"
         }
       ],
-      "respostaCorreta": "F",
+      "respostaCorreta": "V",
       "dicas": [
-        "Streams trazem legibilidade e composição; velocidade não vem como promessa automática.",
-        "Em laço pequeno, montar a pipeline e criar objetos extras pode custar mais do que o ganho.",
-        "Compare o custo de criar stream, filtros e collector com o benefício em três iterações."
+        "Desempenho e legibilidade são ganhos separados: um não garante o outro.",
+        "Em poucas iterações, montar a pipeline cobra custo próprio antes de qualquer ganho.",
+        "Leia a afirmação procurando as condições que ela mesma declara para o ganho."
       ],
-      "explicacao": "A afirmação é falsa: performance não é garantia de stream. Nesse laço de poucas iterações, o custo de instanciar a stream, os lambdas e o collector pode empatar ou até superar um for simples, e a JVM nem sempre consegue otimizar toda a pipeline. O ganho de stream aparece em clareza, composição e paralelização quando há volume real — \"sempre mais rápido\" é justamente o trecho que não se sustenta.",
-      "erroComum": "Tratar stream como sinônimo de performance e marcar a afirmação como verdadeira.",
+      "explicacao": "A afirmação é verdadeira: o ganho não vem automaticamente por ser stream — ele depende do volume e da forma de iteração. Em laço de poucas iterações, o custo de instanciar a pipeline, os lambdas e o collector pode empatar ou até superar o for simples; em volume alto, sobretudo com iteração paralela, esse custo se dilui por item e a pipeline passa a vantagem. Ao condicionar o ganho em vez de prometê-lo sempre, a frase descreve corretamente o trade-off.",
+      "erroComum": "Responder falsa só porque streams nem sempre vencem, sem notar que a frase já condiciona o ganho ao volume e à iteração.",
       "conceitos": [
         "trade-off",
         "performance de streams",
@@ -385,11 +385,11 @@
       "opcoes": [
         {
           "id": "A",
-          "texto": "Trocar o terceiro argumento por um supplier que cria um TreeMap: a árvore aceita chaves repetidas sem falhar."
+          "texto": "Trocar o terceiro argumento (supplier) por um que cria um TreeMap: a árvore aceita chaves repetidas sem falhar na colisão."
         },
         {
           "id": "B",
-          "texto": "Aplicar distinct() por nome na lista antes do toMap, o que garante logins únicos no resultado."
+          "texto": "Aplicar distinct() por nome na lista antes do toMap, o que garante logins únicos no resultado e evita a exceção."
         },
         {
           "id": "C",
@@ -397,7 +397,7 @@
         },
         {
           "id": "D",
-          "texto": "Manter toMap e passar a função merge (a, b) -> a como terceiro parâmetro: em colisão ela escolhe um dos registros e o mapa continua sendo Map<String, Colaborador>."
+          "texto": "Manter toMap e passar a função merge (a, b) -> a como terceiro parâmetro: na colisão ela escolhe um dos registros e o tipo do mapa continua o mesmo."
         }
       ],
       "respostaCorreta": "D",
@@ -417,7 +417,7 @@
       "tipo": "VERDADEIRO_FALSO",
       "dificuldade": 5,
       "boss": true,
-      "enunciado": "Num serviço de pedidos, um parallelStream chama forEach(p -> { externa.add(p); total += p.valor(); }), onde externa é uma ArrayList da classe e total é um long da classe. Depois, a listagem externa sai incompleta e o total, errado. Avalie: \"Modificar coleção e contador externos dentro do lambda é inseguro, sobretudo em paralelo, porque várias threads escrevem ao mesmo tempo sem sincronização\".",
+      "enunciado": "Num serviço de pedidos, um parallelStream chama forEach(p -> { externa.add(p); total += p.valor(); }), onde externa é uma ArrayList da classe e total é um long da classe. Depois, a listagem externa sai incompleta e o total, errado. Avalie: \"Modificar coleção e contador externos dentro do lambda é inseguro, sobretudo em paralelo, porque várias threads escrevem ao mesmo tempo sem sincronização\". A afirmação é verdadeira?",
       "opcoes": [
         {
           "id": "V",

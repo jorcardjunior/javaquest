@@ -48,7 +48,7 @@
       "codigo": "N4-M03-002",
       "tipo": "LACUNA",
       "dificuldade": 2,
-      "enunciado": "Depois de esperar o resultado com tarefa.get(), o pool precisa ser encerrado. Complete a chamada para que o programa imprima a saída esperada e termine sem travar.",
+      "enunciado": "Depois de esperar o resultado com tarefa.get(), o pool precisa ser encerrado. Complete a chamada para que o programa imprima a saída esperada e termine sem travar — qual método deve entrar na lacuna?",
       "codigoFonte": "import java.util.concurrent.ExecutorService;\nimport java.util.concurrent.Executors;\nimport java.util.concurrent.Future;\n\npublic class Main {\n    public static void main(String[] args) throws Exception {\n        ExecutorService pool = Executors.newFixedThreadPool(2);\n        Future<?> tarefa = pool.submit(() -> System.out.println(\"tarefa\"));\n        tarefa.get();\n        ___;\n        System.out.println(\"fim\");\n    }\n}",
       "saidaEsperada": "tarefa\nfim",
       "opcoes": [
@@ -134,19 +134,19 @@
       "opcoes": [
         {
           "id": "A",
-          "texto": "Porque o campo é private: membros privados só podem ser escritos por uma thread de cada vez."
+          "texto": "Porque o campo é private: membros privados só podem ser escritos por uma thread de cada vez, enquanto as outras esperam."
         },
         {
           "id": "B",
-          "texto": "Porque cada thread cria sua própria cópia do objeto Contador dentro do método e o valor nunca é compartilhado."
+          "texto": "Porque cada thread cria sua própria cópia do objeto Contador dentro do método, então o valor nunca chega a ser compartilhado."
         },
         {
           "id": "C",
-          "texto": "Porque o incremento depende da velocidade da tela de exibição, que só consegue mostrar um valor por quadro."
+          "texto": "Porque valor++ é atômico na JVM: é uma instrução só de CPU e nenhuma thread consegue interrompê-la no meio da operação, então as escritas nunca se atropelam."
         },
         {
           "id": "D",
-          "texto": "Porque valor++ lê, soma e grava em três operações separadas: duas threads podem ler o mesmo valor antes de qualquer uma gravar, e uma das atualizações se sobrescreve."
+          "texto": "Porque valor++ não é uma operação única: a leitura, a soma e a gravação acontecem em passos separados, e a escrita de uma thread pode sobrescrever a de outra."
         }
       ],
       "respostaCorreta": "D",
@@ -174,19 +174,19 @@
       "opcoes": [
         {
           "id": "A",
-          "texto": "O problema é que os locks são privados: se fossem públicos, a JVM escolheria a ordem de aquisição automaticamente."
+          "texto": "O problema é que os locks são privados: se fossem públicos, a JVM escolheria a ordem de aquisição automaticamente em tempo de execução."
         },
         {
           "id": "B",
-          "texto": "As condições clássicas do deadlock estão presentes — exclusão mútua, espera pelo recurso de outra thread enquanto se segura um, ausência de preempção e espera circular — e a prevenção é impor a mesma ordem de aquisição dos locks em todo o código."
+          "texto": "Estão presentes exclusão mútua, espera com um lock na mão, ausência de preempção e espera circular — e a prevenção é impor a mesma sequência de locks em todo o código."
         },
         {
           "id": "C",
-          "texto": "O deadlock é falta de memória: quando o heap enche, a JVM devolve automaticamente todos os locks adquiridos."
+          "texto": "O deadlock se resolve sozinho depois de um timeout nas threads: quando a espera expira, a JVM devolve os locks adquiridos automaticamente."
         },
         {
           "id": "D",
-          "texto": "Basta chamar run() direto na main em vez de start(), pois assim as threads executam em ordem e nunca colidem."
+          "texto": "Basta chamar run() direto na main em vez de start(): assim as threads executam em ordem, uma de cada vez, e nunca colidem entre si."
         }
       ],
       "respostaCorreta": "B",
@@ -195,8 +195,8 @@
         "A espera fecha um ciclo: cada uma tem o recurso que a outra precisa.",
         "A prevenção está em padronizar a forma de adquirir os locks, não em dar mais tempo às threads."
       ],
-      "explicacao": "O travamento nasce das quatro condições — exclusão mútua, hold-and-wait, ausência de preempção e espera circular: Pagamento e Estoque ficam cada um com um lock esperando o outro, para sempre. Impondo a mesma ordem de aquisição (sempre cliente, depois pedido, em qualquer thread) a espera circular se torna impossível; privacidade dos locks, memória ou a forma de iniciar a thread não têm relação com o problema.",
-      "erroComum": "Achar que dar mais tempo ou mais memória às threads resolve o travamento.",
+      "explicacao": "O travamento nasce das quatro condições — exclusão mútua, hold-and-wait, ausência de preempção e espera circular: Pagamento e Estoque ficam cada um com um lock esperando o outro, para sempre. Impondo a mesma ordem de aquisição (sempre cliente, depois pedido, em qualquer thread) a espera circular se torna impossível; privacidade dos locks, esperar um timeout ou a forma de iniciar a thread não têm relação com o problema.",
+      "erroComum": "Achar que um timeout ou mais memória resolve o travamento das threads.",
       "conceitos": [
         "deadlock",
         "espera circular",
@@ -214,19 +214,19 @@
       "opcoes": [
         {
           "id": "A",
-          "texto": "volatile torna qualquer atualização atômica e synchronized serve apenas para impedir que duas threads criem deadlock."
+          "texto": "volatile torna qualquer atualização atômica e serve para contador++, enquanto synchronized só existe para impedir deadlock entre threads."
         },
         {
           "id": "B",
-          "texto": "Os dois são sinônimos: volatile pode substituir synchronized em qualquer situação, inclusive em contador++."
+          "texto": "Os dois são sinônimos: volatile pode substituir synchronized em qualquer situação — inclusive em contador++ e em coleções compartilhadas."
         },
         {
           "id": "C",
-          "texto": "volatile garante que a escrita na flag seja visível imediatamente às outras threads e impede reordenações, mas não torna uma atualização composta atômica; synchronized cria exclusão mútua — só uma thread executa o bloco por vez — e também publica as escritas feitas dentro dele."
+          "texto": "volatile publica a escrita da flag para as outras threads sem tornar atômica uma atualização composta; synchronized dá exclusão mútua e publica o que foi escrito no bloco."
         },
         {
           "id": "D",
-          "texto": "synchronized só pode ser usado em construtores e volatile só é permitido em campos finais."
+          "texto": "synchronized só pode ser usado em construtores e em métodos estáticos, e volatile só é permitido em campos finais de objetos."
         }
       ],
       "respostaCorreta": "C",
@@ -250,7 +250,7 @@
       "codigo": "N4-M03-007",
       "tipo": "VERDADEIRO_FALSO",
       "dificuldade": 5,
-      "enunciado": "Em uma aplicação Java 21, criar dez mil virtual threads para tarefas de consulta a banco e leitura de arquivos deixa o servidor responder melhor do que dez mil platform threads — o custo de cada virtual thread é baixo e elas foram feitas para tarefas bloqueantes de E/S. O ganho de paralelismo em cálculo puro de CPU, porém, não vem delas, pois todas rodam sobre um número fixo de threads de plataforma.",
+      "enunciado": "Em uma aplicação Java 21, criar dez mil virtual threads para tarefas de consulta a banco e leitura de arquivos deixa o servidor responder melhor do que dez mil platform threads — o custo de cada virtual thread é baixo e elas foram feitas para tarefas bloqueantes de E/S. O ganho de paralelismo em cálculo puro de CPU, porém, não vem delas, pois todas rodam sobre um número fixo de threads de plataforma. Essa descrição está correta?",
       "opcoes": [
         {
           "id": "V",
@@ -318,7 +318,7 @@
       "tipo": "LACUNA",
       "dificuldade": 3,
       "boss": true,
-      "enunciado": "Complete a chamada para que o programa imprima o valor guardado no CompletableFuture.",
+      "enunciado": "Complete a chamada para que o programa imprima o valor guardado no CompletableFuture — qual método deve entrar na lacuna?",
       "codigoFonte": "import java.util.concurrent.CompletableFuture;\n\npublic class Main {\n    public static void main(String[] args) {\n        CompletableFuture<String> futuro = CompletableFuture.completedFuture(\"ok\");\n        System.out.println(futuro.___);\n    }\n}",
       "saidaEsperada": "ok",
       "opcoes": [
@@ -394,36 +394,36 @@
       "tipo": "MULTIPLA_ESCOLHA",
       "dificuldade": 4,
       "boss": true,
-      "enunciado": "No coletor de métricas, três threads chamam registrar() ao mesmo tempo: o total às vezes perde incrementos e a lista termina com tamanho menor que o número de chamadas. Qual abordagem deixa esse estado compartilhado thread-safe?",
+      "enunciado": "No coletor de métricas, três threads chamam registrar() ao mesmo tempo e adicionam eventos na mesma ArrayList: a lista termina com tamanho menor que o número de chamadas. Qual abordagem deixa essa coleção thread-safe?",
       "opcoes": [
         {
           "id": "A",
-          "texto": "Guardar o total em um AtomicInteger e a lista em uma estrutura de concorrência (ou envolver cada atualização em synchronized) — a escrita vira atômica e nenhuma thread se sobrescreve."
+          "texto": "Trocar a ArrayList por uma coleção de concorrência (ou envolver cada adição em synchronized) — a escrita passa a ser serializada e nenhuma adição se perde."
         },
         {
           "id": "B",
-          "texto": "Manter os campos privados como estão: o modificador private já impede que duas threads acessem o mesmo valor ao mesmo tempo."
+          "texto": "Manter a lista como está: o campo é private e final, então nenhuma thread consegue mexer no mesmo elemento ao mesmo tempo."
         },
         {
           "id": "C",
-          "texto": "Migrar todos os campos para ThreadLocal e, no final, ler o valor que estiver na thread principal."
+          "texto": "Migrar a lista para ThreadLocal e, no final, ler na thread principal o tamanho que cada thread guardou."
         },
         {
           "id": "D",
-          "texto": "Aumentar o pool para dez vezes mais threads: com mais threads, a JVM passa a serializar as escritas automaticamente."
+          "texto": "Aumentar o pool para dez vezes mais threads: com mais threads disputando, a JVM passa a serializar as escritas automaticamente."
         }
       ],
       "respostaCorreta": "A",
       "dicas": [],
-      "explicacao": "Estado compartilhado só é seguro quando as atualizações são atômicas e visíveis: AtomicInteger faz o incremento inteiro em uma operação, ConcurrentHashMap e coleções sincronizadas protegem a lista, e synchronized coloca a atualização em zona crítica. private não impede concorrência, ThreadLocal isola cada thread (o total nunca seria compartilhado entre elas) e mais threads só ampliam a disputa pelo mesmo campo.",
-      "erroComum": "Achar que encapsulamento (private) ou mais threads resolvem a disputa pelo mesmo campo.",
+      "explicacao": "ArrayList não é thread-safe: em adições simultâneas, duas threads leem o mesmo índice e escrevem na mesma posição, e uma adição some — por isso a lista termina menor que o número de chamadas. Trocar por uma coleção de concorrência (ou envolver cada adição em synchronized) serializa a escrita e nenhuma adição se perde; private não impede concorrência, ThreadLocal isola cada thread (o resultado nunca seria compartilhado) e mais threads só ampliam a disputa pela mesma lista.",
+      "erroComum": "Achar que encapsulamento (private) ou mais threads resolvem a disputa pela mesma lista.",
       "conceitos": [
         "thread-safety",
-        "AtomicInteger",
-        "coleções concorrentes",
+        "coleção não concorrente",
+        "ArrayList",
         "synchronized"
       ],
-      "trecho": "class Metricas {\n    private int total = 0;\n    private final List<String> eventos = new ArrayList<>();\n    void registrar(String evento) {\n        total++;              // perdido as vezes\n        eventos.add(evento);  // lista sai com tamanho errado\n    }\n}\n// tres threads chamam registrar() ao mesmo tempo",
+      "trecho": "class Metricas {\n    private final List<String> eventos = new ArrayList<>();\n    void registrar(String evento) {\n        eventos.add(evento);  // lista sai com tamanho errado\n    }\n}\n// tres threads chamam registrar() ao mesmo tempo",
       "linguagem": "java"
     },
     {
@@ -439,15 +439,15 @@
         },
         {
           "id": "B",
-          "texto": "Virtual threads (ou um ExecutorService dedicado) para as chamadas de rede bloqueantes, parallel stream ou pool de tamanho igual ao de núcleos para o cálculo intensivo, e um ExecutorService de thread única para a tarefa em segundo plano."
+          "texto": "Virtual threads (ou um pool dedicado) para as chamadas de rede bloqueantes, parallel stream ou pool do tamanho dos núcleos para o cálculo, e um ExecutorService de thread única para a tarefa em segundo plano."
         },
         {
           "id": "C",
-          "texto": "Um único ExecutorService fixo com duas threads para as três tarefas ao mesmo tempo, porque um pool só simplifica o código e o escalonador cuida do resto."
+          "texto": "Um único ExecutorService fixo com duas threads para as três tarefas ao mesmo tempo, porque um pool só simplifica o código e o escalonador cuida do resto sem intervenção nenhuma."
         },
         {
           "id": "D",
-          "texto": "Virtual threads para as três tarefas: como custam quase nada, elas também substituem o paralelismo de CPU e dispensam qualquer pool."
+          "texto": "Virtual threads para as três tarefas: como custam quase nada, elas também substituem o paralelismo de CPU e dispensam qualquer pool porque criar mais uma é gratuito."
         }
       ],
       "respostaCorreta": "B",

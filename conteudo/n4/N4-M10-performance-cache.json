@@ -20,7 +20,7 @@
         },
         {
           "id": "C",
-          "texto": "Com 1000 vezes mais elementos o laço aninhado faz cerca de 1.000.000 vezes mais comparações e passa a levar minutos, enquanto o HashSet cresce na proporção dos elementos e segue em segundos."
+          "texto": "Com 1000 vezes mais elementos o laço aninhado faz 1.000.000 vezes mais comparações e leva minutos, enquanto o HashSet cresce na proporção dos elementos e segue em segundos."
         },
         {
           "id": "D",
@@ -51,7 +51,7 @@
       "opcoes": [
         {
           "id": "A",
-          "texto": "Instrumentar cada etapa da chamada (leitura do corpo, regra do service, SQL do repository e chamada ao serviço de pagamento) com medição de tempo ou tracing, descobrir onde os 2,4 s se concentram e só então decidir o que mudar."
+          "texto": "Medir cada etapa (corpo, service, SQL e pagamento externo) com timing ou tracing, descobrir onde os 2,4 s se concentram e só então decidir o que mudar."
         },
         {
           "id": "B",
@@ -59,7 +59,7 @@
         },
         {
           "id": "C",
-          "texto": "Reescrever o endpoint com WebFlux, que é mais rápido que Spring MVC em qualquer carga de leitura."
+          "texto": "Reescrever o endpoint com WebFlux, que é mais rápido que Spring MVC em qualquer carga de leitura e suporta mais conexões simultâneas."
         },
         {
           "id": "D",
@@ -86,7 +86,7 @@
       "codigo": "N4-M10-003",
       "tipo": "VERDADEIRO_FALSO",
       "dificuldade": 3,
-      "enunciado": "Em javaquest-catalogo, CategoriaService.listar() tem @Cacheable(\"categorias\") com TTL de 10 minutos. O admin move o notebook de 'eletrônicos' para 'ofertas' pelo PUT /categorias/{id} e, enquanto o TTL não expira, GET /api/categorias segue devolvendo a lista antiga. O enunciado afirma: o dado guardado pode ficar obsoleto em relação ao banco e a invalidação no caminho da escrita é a parte difícil do cache.",
+      "enunciado": "Em javaquest-catalogo, CategoriaService.listar() tem @Cacheable(\"categorias\") com TTL de 10 minutos. O admin move o notebook de 'eletrônicos' para 'ofertas' pelo PUT /categorias/{id} e, enquanto o TTL não expira, GET /api/categorias segue devolvendo a lista antiga. O enunciado afirma: o dado guardado pode ficar obsoleto em relação ao banco e a invalidação no caminho da escrita é a parte difícil do cache. Essa afirmação está correta?",
       "opcoes": [
         {
           "id": "V",
@@ -195,7 +195,7 @@
       "codigo": "N4-M10-006",
       "tipo": "VERDADEIRO_FALSO",
       "dificuldade": 4,
-      "enunciado": "Em javaquest-pagamento, a dupla escreveu primeiro o teste TransferenciaDeveFalharSemSaldo, que falhou (vermelho); depois implementou o mínimo para o teste passar (verde) e só então extraiu a classe ExtratorTaxa, mantendo a suíte verde durante a refatoração. O enunciado afirma: esse ciclo é red-green-refactor e ter escrito o teste antes facilita refatorar com segurança.",
+      "enunciado": "Em javaquest-pagamento, a dupla mandou para revisão um único PR que junta a extração da classe ExtratorTaxa (melhoria de estrutura) e a mudança do cálculo da taxa do Pix (nova regra); a suíte ficou verde do começo ao fim. O revisor pediu para separar as duas mudanças em PRs distintos e a dupla respondeu que, com a suíte verde, os dois commits poderiam ficar juntos. O pedido do revisor se justifica?",
       "opcoes": [
         {
           "id": "V",
@@ -208,18 +208,18 @@
       ],
       "respostaCorreta": "V",
       "dicas": [
-        "O teste nasceu antes da implementação e falhou por não haver código que o atendesse.",
-        "Depois do verde veio a mudança de estrutura, e a suíte continuou verde durante toda ela.",
-        "Pense no que dá segurança para mexer na estrutura sem quebrar o comportamento já coberto."
+        "A suíte verde garante que o comportamento não quebrou, mas não diz nada sobre como a mudança será revista ou revertida.",
+        "Um commit que altera estrutura e regra ao mesmo tempo não permite dizer qual das duas partes causou uma regressão.",
+        "Se a produção piorar depois do merge, será possível reverter só a estrutura sem levar a regra junto?"
       ],
-      "explicacao": "A sequência descrita é exatamente o ciclo red-green-refactor: falhar, fazer passar com o menor código possível e só então melhorar a estrutura. Como o comportamento já está coberto por um teste que nasceu antes da implementação, a refatoração para ExtratorTaxa pode mudar a estrutura livremente — qualquer quebra fica vermelha na hora; sem o teste escrito antes, a mesma refatoração seria feita no escuro.",
-      "erroComum": "Escrever o teste depois da implementação achando que o ganho de segurança do TDD é o mesmo.",
+      "explicacao": "A suíte verde protege contra quebra de comportamento, mas não elimina o custo de revisão e de reversão: um PR que mistura extração de classe e mudança de regra obriga o revisor a julgar duas coisas no mesmo diff e impede reverter uma sem levar a outra junto. Separar os commits mantém a cobertura de testes nas duas partes e deixa a bisseção simples; por isso o pedido do revisor se justifica mesmo com a suíte passando.",
+      "erroComum": "Achar que suíte verde torna desnecessário separar refatoração de mudança de comportamento no mesmo PR.",
       "conceitos": [
         "TDD",
-        "red-green-refactor",
-        "refatoração segura"
+        "refatoração separada de mudança",
+        "revisão de PR"
       ],
-      "trecho": "// 1. RED: TransferenciaDeveFalharSemSaldo falha (nada implementado)\n// 2. GREEN: minimo para o teste passar\n// 3. REFACTOR: extrai ExtratorTaxa, suite continua verde\nclass ExtratorTaxa { BigDecimal sobre(BigDecimal v) { ... } }",
+      "trecho": "git log --oneline -2\na1b2c3 extrai ExtratorTaxa (estrutura)\nd4e5f6 nova regra de taxa do Pix (comportamento)\n# os dois commits estao no mesmo PR em revisao",
       "linguagem": "java"
     },
     {
@@ -230,28 +230,28 @@
       "opcoes": [
         {
           "id": "A",
-          "texto": "Aplicar cache em todos os métodos primeiro e medir depois, porque cache nunca piora a latência de um endpoint."
+          "texto": "Aplicar cache em todos os métodos do RelatorioService primeiro e medir depois, porque cache em leitura nunca piora a latência e resolve a maioria dos casos lentos."
         },
         {
           "id": "B",
-          "texto": "Capturar um perfil da JVM em produção com JFR ou async-profiler, ver onde os 6 s se concentram e escolher a otimização com base nessa evidência — o que mudou foi o deploy, então o perfil atual é a referência."
+          "texto": "Medir primeiro: capturar um perfil da JVM com JFR ou async-profiler e ver onde os 6 s se concentram, porque o que mudou foi o deploy e só a evidência atual escolhe a correção."
         },
         {
           "id": "C",
-          "texto": "Reescrever o módulo inteiro em outra linguagem com melhor desempenho e comparar em staging antes de decidir."
+          "texto": "Subir o pool de conexões do banco, porque a causa mais comum de lentidão depois de um deploy é fila de conexão esperando no HikariCP."
         },
         {
           "id": "D",
-          "texto": "Dobrar o número de instâncias atrás do load balancer, porque a divisão de carga resolve qualquer lentidão."
+          "texto": "Voltar para a versão anterior do deploy até o time investigar com calma, para o usuário não ficar esperando 6 s enquanto a causa é procurada."
         }
       ],
       "respostaCorreta": "B",
       "dicas": [
         "A regressão começou depois de um deploy: algo que funcionava passou a demorar.",
-        "Sem números de onde o tempo vai, cache, records e rewrite são três apostas.",
+        "Sem números de onde o tempo vai, cache, pool e rollback são apostas.",
         "A própria JVM sabe gravar onde o tempo é gasto com custo baixo — colete essa evidência antes de escolher."
       ],
-      "explicacao": "Otimização sem perfil é aposta: JFR e async-profiler rodam em produção com overhead baixo e mostram onde o tempo e a CPU estão — num método, num SQL, em alocação ou em lock. Como a regressão veio de um deploy, o perfil de agora aponta a causa real; só depois da evidência faz sentido escolher entre corrigir o código, adicionar cache ou mexer no banco. Cache às cegas, troca de linguagem e escala horizontal não endereçam a causa enquanto ela não for conhecida.",
+      "explicacao": "Otimização sem perfil é aposta: JFR e async-profiler rodam em produção com overhead baixo e mostram onde o tempo e a CPU estão — num método, num SQL, em alocação ou em lock. Como a regressão veio de um deploy, o perfil de agora aponta a causa real; só depois da evidência faz sentido escolher entre corrigir o código, adicionar cache ou mexer no banco. Cache às cegas, subir o pool às cegas e voltar o deploy não endereçam a causa enquanto ela não for conhecida.",
       "erroComum": "Colocar cache em tudo achando que isso resolve qualquer lentidão, sem descobrir onde o tempo é gasto.",
       "conceitos": [
         "perfilamento",
@@ -270,19 +270,19 @@
       "opcoes": [
         {
           "id": "A",
-          "texto": "O método gigante com duplicação: pedir para quebrar gerar() em métodos menores e eliminar o bloco copiado, porque isso é o que torna o arquivo caro de manter e de revisar."
+          "texto": "O método gigante com duplicação: pedir quebrar gerar() em métodos menores e eliminar o bloco copiado, porque é o que torna o arquivo caro de manter e de revisar."
         },
         {
           "id": "B",
-          "texto": "O espaçamento antes dos parênteses, que foge do padrão definido no .editorconfig do projeto."
+          "texto": "O espaçamento antes dos parênteses, que foge do padrão definido no .editorconfig do projeto e polui o diff de cada revisão."
         },
         {
           "id": "C",
-          "texto": "A falta de comentários detalhando cada um dos 6 níveis de aninhamento do if."
+          "texto": "A falta de comentários detalhando cada um dos 6 níveis de aninhamento do if, para o próximo leitor entender o caminho percorrido."
         },
         {
           "id": "D",
-          "texto": "Nada: o método está testado e aprovado, e code smell do Sonar é só opinião de ferramenta."
+          "texto": "Nada: o método está testado e aprovado no PR anterior, e code smell do Sonar é só opinião de ferramenta que não muda o comportamento."
         }
       ],
       "respostaCorreta": "A",
@@ -302,7 +302,7 @@
       "tipo": "VERDADEIRO_FALSO",
       "dificuldade": 3,
       "boss": true,
-      "enunciado": "Em javaquest-notas, o time colocou @Cacheable em NotaRepository.buscarPorId(), listarPorUsuario() e contarEmitidasHoje() — em toda query do repositório — e registrou no PR: 'com cache em toda query a API fica sempre mais rápida, não há cenário em que cache piora o desempenho'.",
+      "enunciado": "Em javaquest-notas, o time aplicou @Cacheable em NotaRepository.buscarPorId(), listarPorUsuario() e contarEmitidasHoje() e registrou no PR: 'com cache nessas queries o ganho de leitura supera o custo de manter as chaves'. Essa premissa se sustenta para contarEmitidasHoje(), cujo resultado muda a cada nova nota emitida no dia?",
       "opcoes": [
         {
           "id": "V",
@@ -315,14 +315,14 @@
       ],
       "respostaCorreta": "F",
       "dicas": [],
-      "explicacao": "Cache nem sempre acelera: em consultas quase nunca repetidas (como buscarPorId de nota de usuário único) a taxa de acerto é baixa e sobra só o custo de manter a chave — busca, memória e invalidação. contarEmitidasHoje muda a cada nova nota emitida, o que obriga a limpar a chave sempre e anula o ganho, e o consumo de RAM cresce com cada chave criada. Por isso a afirmação de que cache em toda query 'sempre' acelera é falsa: o ganho depende de repetição e de custo de recálculo.",
-      "erroComum": "Achar que cache é ganho garantido, ignorando taxa de acerto, custo de invalidação e uso de memória.",
+      "explicacao": "contarEmitidasHoje muda a cada nota emitida: sem invalidação a resposta fica desatualizada e, com invalidação, a chave é limpa tão seguido que o ganho de leitura não compensa o custo de manter o cache. buscarPorId de nota de usuário único também quase não repete, o que sobra só o custo da chave. Como pelo menos uma das três queries não rende o ganho prometido, a premissa de que o cache nessas queries compensa não se sustenta.",
+      "erroComum": "Achar que aplicar @Cacheable em qualquer query traz ganho garantido, sem olhar taxa de acerto e custo de invalidação.",
       "conceitos": [
         "taxa de acerto",
         "armadilha do cache global",
         "custo x ganho"
       ],
-      "trecho": "@Cacheable(\"nota-por-id\")\nOptional<Nota> buscarPorId(Long id);        // id unico: quase nunca hit\n@Cacheable(\"notas-do-usuario\")\nList<Nota> listarPorUsuario(Long usuario);\n@Cacheable(\"emitidas-hoje\")\nlong contarEmitidasHoje();                  // muda a cada nota: invalida sempre",
+      "trecho": "@Cacheable(\"nota-por-id\")\nOptional<Nota> buscarPorId(Long id);\n@Cacheable(\"notas-do-usuario\")\nList<Nota> listarPorUsuario(Long usuario);\n@Cacheable(\"emitidas-hoje\")\nlong contarEmitidasHoje();   // agregado do dia",
       "linguagem": "java"
     },
     {
@@ -334,11 +334,11 @@
       "opcoes": [
         {
           "id": "A",
-          "texto": "Cache-aside no endpoint, porque a aplicação é o gargalo e o Redis absorve as leituras repetidas."
+          "texto": "Cache-aside no endpoint, porque a aplicação é o gargalo e o Redis absorve as leituras repetidas do relatório a cada pico."
         },
         {
           "id": "B",
-          "texto": "Reescrever o método em Java com streams paralelos, pois paralelismo ataca qualquer lentidão de consulta."
+          "texto": "Reescrever o método em Java com streams paralelos, pois o paralelismo ataca qualquer lentidão vinda de consulta ao banco."
         },
         {
           "id": "C",
@@ -346,7 +346,7 @@
         },
         {
           "id": "D",
-          "texto": "Aumentar o pool de conexões, porque conexões em falta fazem o seq scan demorar mais."
+          "texto": "Aumentar o pool de conexões, porque conexões em falta fazem qualquer consulta, inclusive o seq scan, demorar mais."
         }
       ],
       "respostaCorreta": "C",
@@ -366,7 +366,7 @@
       "tipo": "MULTIPLA_ESCOLHA",
       "dificuldade": 4,
       "boss": true,
-      "enunciado": "No PR #512 do javaquest-checkout, o revisor encontrou três coisas: CheckoutService.pagar() devolve null quando o pedido não existe e o controller responde 200 com corpo vazio; dois métodos com espaçamento fora do padrão; e uma variável chamada tmp. O comentário principal do revisor, em ordem de prioridade, deve ser:",
+      "enunciado": "No PR #512 do javaquest-checkout, o revisor encontrou três coisas: CheckoutService.pagar() devolve null quando o pedido não existe e o controller responde 200 com corpo vazio; dois métodos com espaçamento fora do padrão; e uma variável chamada tmp. Qual deve ser o comentário principal do revisor, em ordem de prioridade?",
       "opcoes": [
         {
           "id": "A",
@@ -374,11 +374,11 @@
         },
         {
           "id": "B",
-          "texto": "Primeiro o null que vira 200: apontar o bug de contrato (o esperado é 404 no formato ProblemDetail) e tratar depois os detalhes de estilo, que podem ficar para o formatador."
+          "texto": "Primeiro o null que vira 200: apontar o bug de contrato (o esperado é 404 no ProblemDetail) e tratar depois o estilo, que pode ficar para o formatador."
         },
         {
           "id": "C",
-          "texto": "Aprovar e pedir para corrigir tudo no próximo PR, porque misturar correção de bug com estilo confunde o autor."
+          "texto": "Aprovar e pedir para corrigir tudo no próximo PR, porque misturar correção de bug com estilo confunde o autor do PR."
         },
         {
           "id": "D",
@@ -402,7 +402,7 @@
       "tipo": "VERDADEIRO_FALSO",
       "dificuldade": 5,
       "boss": true,
-      "enunciado": "Em javaquest-catalogo, o time adotou cache-aside em GET /api/produtos/{id} com TTL de 5 minutos e registrou na decisão do time: 'como o TTL expira sozinho, não precisamos invalidar nada no PUT /produtos/{id}: o TTL já garante coerência entre banco e cache, e cache-aside não exige cuidado nenhum no caminho da escrita'.",
+      "enunciado": "Em javaquest-catalogo, GET /api/produtos/{id} usa cache-aside no Redis com TTL de 5 minutos e o PUT /produtos/{id} não remove a chave. O time registrou: 'a janela de até 5 minutos de dado velho é aceitável para o catálogo, porque preço e descrição não mudam a cada segundo; se algum dia a escrita exigir que a leitura enxergue na hora, aí vale acrescentar @CacheEvict'. Essa avaliação está correta?",
       "opcoes": [
         {
           "id": "V",
@@ -413,16 +413,16 @@
           "texto": "Falso"
         }
       ],
-      "respostaCorreta": "F",
+      "respostaCorreta": "V",
       "dicas": [],
-      "explicacao": "Cache-aside melhora a leitura, mas a coerência com a escrita continua sendo responsabilidade da aplicação: enquanto o TTL vigora, o PUT deixa o cache servindo dado velho por até 5 minutos — o TTL é rede de segurança para esquecimentos, não estratégia de invalidação. A estratégia é remover a chave alterada no caminho da escrita (por exemplo com @CacheEvict após o UPDATE) e manter o TTL curto como rede de segurança; a decisão registrada ignora essa exigência, então a afirmação é falsa.",
-      "erroComum": "Tratar o TTL como sincronização automática entre banco e cache, esquecendo a janela de dados obsoletos.",
+      "explicacao": "Trata-se de trade-off assumido, não de negligência: sem @CacheEvict o PUT deixa o cache servindo dado velho por até 5 minutos, e essa janela só é aceitável enquanto o negócio tolera, como acontece num catálogo cujo preço não muda a cada segundo. Se a escrita passar a exigir que a leitura enxergue na hora, a invalidação no caminho da escrita vira obrigatória e o TTL passa a ser só rede de segurança — a avaliação do time está correta ao condicionar a decisão ao requisito de coerência.",
+      "erroComum": "Tratar o TTL como sincronização automática entre banco e cache, ou achar que qualquer janela de dado velho é inaceitável.",
       "conceitos": [
         "trade-off de cache",
         "TTL x invalidação",
-        "cache-aside na escrita"
+        "janela de coerência"
       ],
-      "trecho": "@Cacheable(\"produtos\")\npublic Optional<Produto> buscarPorId(Long id) { ... }\n\n@Transactional\n@PutMapping(\"/produtos/{id}\")\npublic void atualizar(Long id, AtualizaProdutoDTO dto) {\n    produtoRepository.update(id, dto);   // falta o @CacheEvict da chave\n}\n// TTL de 5 min: janela de dado velho apos o PUT",
+      "trecho": "@Cacheable(\"produtos\")\npublic Optional<Produto> buscarPorId(Long id) { ... }\n\n@Transactional\n@PutMapping(\"/produtos/{id}\")\npublic void atualizar(Long id, AtualizaProdutoDTO dto) {\n    produtoRepository.update(id, dto);   // escrita nao remove a chave\n}\n// TTL de 5 min: janela de dado velho apos o PUT",
       "linguagem": "java"
     }
   ]

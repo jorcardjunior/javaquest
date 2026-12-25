@@ -47,7 +47,7 @@
       "codigo": "N4-M02-002",
       "tipo": "LACUNA",
       "dificuldade": 2,
-      "enunciado": "Complete a última chamada do fluxo do PedidoBuilder para que o programa imprima o resumo do pedido montado.",
+      "enunciado": "Complete a última chamada do fluxo do PedidoBuilder para que o programa imprima o resumo do pedido montado — qual método fecha a cadeia?",
       "codigoFonte": "class Pedido {\n    String item;\n    int qtd;\n    Pedido(String item, int qtd) { this.item = item; this.qtd = qtd; }\n    String resumo() { return item + \" x\" + qtd; }\n}\nclass PedidoBuilder {\n    private String item = \"generico\";\n    private int qtd = 1;\n    PedidoBuilder comItem(String i) { this.item = i; return this; }\n    PedidoBuilder comQtd(int q) { this.qtd = q; return this; }\n    Pedido build() { return new Pedido(item, qtd); }\n}\npublic class Main {\n    public static void main(String[] args) {\n        Pedido p = new PedidoBuilder().comItem(\"cafe\").comQtd(2)___;\n        System.out.println(p.resumo());\n    }\n}",
       "saidaEsperada": "cafe x2",
       "opcoes": [
@@ -131,19 +131,19 @@
       "opcoes": [
         {
           "id": "A",
-          "texto": "Enquanto houver apenas duas condições: com duas, um if é sempre mais barato que duas classes."
+          "texto": "Enquanto houver apenas duas condições: com duas, um if é mais barato de escrever, de ler e de testar do que duas classes pequenas."
         },
         {
           "id": "B",
-          "texto": "Nunca: em Java, if/else é sempre mais rápido que despachar a chamada para um objeto."
+          "texto": "Nunca: em Java, if/else é sempre mais rápido e mais direto do que despachar a chamada para um objeto, em qualquer volume de regras."
         },
         {
           "id": "C",
-          "texto": "Só quando as regras forem idênticas entre si — se elas podem mudar, a estratégia não serve."
+          "texto": "Só quando as regras forem idênticas entre si — se elas podem mudar ou ser escolhidas em runtime, a estratégia não serve para nada."
         },
         {
           "id": "D",
-          "texto": "Quando as regras crescem, podem ser escolhidas em tempo de execução e cada uma muda por um motivo próprio: virar classes isola o teste de cada regra e permite trocar sem tocar no serviço."
+          "texto": "Quando as regras crescem, variam em tempo de execução e cada uma muda por motivo próprio: extrair cada uma para uma classe isola o teste e troca sem reabrir o serviço."
         }
       ],
       "respostaCorreta": "D",
@@ -166,32 +166,32 @@
       "codigo": "N4-M02-005",
       "tipo": "MULTIPLA_ESCOLHA",
       "dificuldade": 4,
-      "enunciado": "Na NotificacaoFactory do módulo de alertas, um cliente envia a chave \"email\", \"sms\" ou \"push\" e recebe um Notificador. Quem escolhe a implementação concreta e o que isso desacopla?",
+      "enunciado": "Na NotificacaoFactory do módulo de alertas, um cliente envia a chave \"email\", \"sms\" ou \"push\" e recebe um Notificador. Vai entrar o canal \"whatsapp\". O que muda no cliente, na fábrica e no teste?",
       "opcoes": [
         {
           "id": "A",
-          "texto": "A fábrica decide a partir da chave recebida; o cliente passa a depender só da interface Notificador, desacoplando-o das classes concretas e de como elas são construídas."
+          "texto": "Nada no cliente: ele segue chamando factory.criar(chave) e recebendo Notificador; só a fábrica ganha o ramo novo, e o teste cobre a chave nova na fábrica."
         },
         {
           "id": "B",
-          "texto": "O cliente escolhe, instanciando new Email() direto no seu código — assim ele controla tudo e a fábrica fica só registrando log."
+          "texto": "O cliente ganha um ramo próprio para a chave nova e instancia a implementação concreta enquanto a fábrica não a conhece."
         },
         {
           "id": "C",
-          "texto": "Cada implementação se escolhe no próprio construtor, e a fábrica apenas chama o log depois da criação."
+          "texto": "A fábrica troca a assinatura de criar para receber a chave nova em parâmetro separado, e todos os clientes que a chamam são recompilados."
         },
         {
           "id": "D",
-          "texto": "Ninguém escolhe: a JVM sorteia uma implementação a cada chamada para garantir cobertura de todos os canais."
+          "texto": "O teste do cliente muda também: ele passa a instanciar as implementações direto para cobrir o canal novo."
         }
       ],
       "respostaCorreta": "A",
       "dicas": [
-        "Hoje o new da classe concreta aparece espalhado por vários pontos do cliente.",
+        "O cliente já chama a fábrica e recebe só a interface — o new mora atrás dela.",
         "A chave chega de fora; quem conhece os detalhes de construção é a peça central da fábrica.",
         "O cliente passa a conhecer só a abstração — o detalhe concreto fica isolado atrás da fábrica."
       ],
-      "explicacao": "A fábrica recebe a chave e centraliza a escolha da implementação; o cliente, antes preso a instanciar Email(), passa a depender apenas da interface Notificador. Isso desacopla o cliente das classes concretas e de como elas são construídas: trocar ou acrescentar um canal vira mudança só na fábrica, sem reabrir o cliente nem seus testes.",
+      "explicacao": "O cliente não muda: ele já depende só da interface e continua chamando factory.criar(chave), que devolve Notificador para qualquer canal. O canal novo entra como ramo novo na fábrica, e o teste cobre a chave nova na fábrica — o cliente e os testes dele seguem intactos. Instanciar a classe concreta no cliente, mudar a assinatura do método ou reescrever o teste antigo trazem de volta o acoplamento que a fábrica existe para evitar.",
       "erroComum": "Achar que a fábrica existe para registrar log e que quem decide a implementação continua sendo o cliente.",
       "conceitos": [
         "Factory",
@@ -209,26 +209,26 @@
       "opcoes": [
         {
           "id": "A",
-          "texto": "Criar mais uma subclasse NotificadorEmailComLogECacheComRateLimit para cada combinação nova que surgir."
+          "texto": "Criar uma subclasse para cada combinação nova que surgir — NotificadorEmailComLogECacheComRateLimit, e as próximas que a ideia pedir."
         },
         {
           "id": "B",
-          "texto": "Embrulhar: LogDecorator recebe um Notificador, delega a chamada e acrescenta o log; CacheDecorator embrulha o anterior — as camadas se combinam em runtime, sem uma subclasse por combinação."
+          "texto": "Embrulhar: LogDecorator recebe um Notificador, faz o log e passa a chamada adiante; CacheDecorator embrulha o anterior — as camadas se combinam em runtime."
         },
         {
           "id": "C",
-          "texto": "Guardar log e cache como flags booleanas dentro de NotificadorEmail e checar as duas no início do método enviar."
+          "texto": "Guardar log e cache como flags booleanas dentro de NotificadorEmail e checar as duas no início do método enviar antes de qualquer chamada."
         },
         {
           "id": "D",
-          "texto": "Usar herança dupla em camadas: NotificadorEmailComLog extends NotificadorEmail e NotificadorComCache extends LogDecorator."
+          "texto": "Usar herança dupla em camadas: NotificadorEmailComLog extends NotificadorEmail e NotificadorComCache extends LogDecorator, uma por comportamento."
         }
       ],
       "respostaCorreta": "B",
       "dicas": [
         "Com três comportamentos, a herança geraria uma subclasse para cada combinação possível.",
-        "O decorator envolve o objeto e delega, somando o comportamento antes ou depois da chamada.",
-        "A combinação passa a ser montada em tempo de execução, na ordem que a necessidade pedir."
+        "O decorator envolve o objeto e delega a chamada, somando o comportamento antes ou depois dela.",
+        "Compare quantas classes cada caminho gera e quem decide a montagem: o compilador ou o runtime?"
       ],
       "explicacao": "Cada combinação de comportamento viraria uma subclasse nova, e a ordem ficaria presa em tempo de compilação. O decorator resolve embrulhando: LogDecorator recebe um Notificador, delega a chamada e soma o log; CacheDecorator embrulha o anterior — as camadas se combinam em runtime, na ordem desejada, sem criar uma classe por combinação.",
       "erroComum": "Confundir decorator com herança: embrulhar é compor em tempo de execução, não derivar.",
@@ -244,7 +244,7 @@
       "codigo": "N4-M02-007",
       "tipo": "VERDADEIRO_FALSO",
       "dificuldade": 5,
-      "enunciado": "No projeto Aurora, o ConfigSingleton guarda um Map de propriedades em campo estático e é chamado por estático em 14 classes; testes de integração que rodam na mesma JVM herdam as propriedades gravadas por outro teste. Isso dificulta testes isolados.",
+      "enunciado": "No projeto Aurora, o ConfigSingleton guarda um Map de propriedades em campo estático e é chamado por estático em 14 classes; testes de integração que rodam na mesma JVM herdam as propriedades gravadas por outro teste. Isso dificulta testes isolados?",
       "opcoes": [
         {
           "id": "V",
@@ -312,7 +312,7 @@
       "tipo": "LACUNA",
       "dificuldade": 3,
       "boss": true,
-      "enunciado": "Complete a notificação dentro do laço do Painel para que o disparo alcance todos os ouvintes registrados.",
+      "enunciado": "Complete a notificação dentro do laço do Painel para que o disparo alcance todos os ouvintes registrados — qual método deve ser chamado?",
       "codigoFonte": "import java.util.ArrayList;\nimport java.util.List;\ninterface Ouvinte { void atualizar(String evento); }\nclass Botao implements Ouvinte {\n    public void atualizar(String evento) { System.out.println(\"botao:\" + evento); }\n}\nclass Teclado implements Ouvinte {\n    public void atualizar(String evento) { System.out.println(\"teclado:\" + evento); }\n}\nclass Painel {\n    private final List<Ouvinte> ouvintes = new ArrayList<>();\n    void adicionar(Ouvinte o) { ouvintes.add(o); }\n    void disparar(String evento) {\n        for (Ouvinte o : ouvintes) {\n            o.___(evento);\n        }\n    }\n}\npublic class Main {\n    public static void main(String[] args) {\n        Painel p = new Painel();\n        p.adicionar(new Botao());\n        p.adicionar(new Teclado());\n        p.disparar(\"clique\");\n        System.out.println(\"fim\");\n    }\n}",
       "saidaEsperada": "botao:clique\nteclado:clique\nfim",
       "opcoes": [
@@ -386,33 +386,34 @@
       "tipo": "MULTIPLA_ESCOLHA",
       "dificuldade": 4,
       "boss": true,
-      "enunciado": "No projeto Aurora, o RegistroAuditoriaSingleton é um singleton com Map estático acessado por getInstance() em 14 classes. Qual a leitura correta sobre os problemas desse uso?",
+      "enunciado": "No projeto Aurora, ConfigSistema é um singleton serializado para um cache remoto; ao desserializar, a aplicação passa a ter duas instâncias concorrentes gravando configuração. Qual a leitura correta sobre o problema e a correção?",
       "opcoes": [
         {
           "id": "A",
-          "texto": "Singleton resolve qualquer problema de estado: com uma instância só, não há o que compartilhar errado."
+          "texto": "A serialização é mais rápida que o construtor: duas instâncias no cache são esperadas e a primeira escrita sincroniza a divergência entre elas."
         },
         {
           "id": "B",
-          "texto": "O estado global compartilhado amarra os testes entre si (um deixa resíduo para o outro), o acesso estático esconde ciclos de dependência e as 14 classes ficam presas ao tipo concreto — em teste, o ideal é receber a instância (ou uma interface) por injeção."
+          "texto": "Desserializar reconstrói o objeto e quebra a unicidade; use readResolve (ou não serialize a instância) para devolver a única."
         },
         {
           "id": "C",
-          "texto": "O único problema é performance: getInstance() trava a JVM a cada chamada e deixa a auditoria lenta."
+          "texto": "O problema é só o tamanho do cache: serializar apenas campos primitivos evita a cópia nova e mantém a instância única sem mudar a classe."
         },
         {
           "id": "D",
-          "texto": "Basta tornar o campo final; com ele, os testes voltam a ficar isolados automaticamente."
+          "texto": "Basta declarar a classe transient: a desserialização passa a reusar a instância já existente na JVM em vez de criar a segunda."
         }
       ],
       "respostaCorreta": "B",
       "dicas": [],
-      "explicacao": "Ter uma instância só não é o problema: o problema é o Map estático mutável visível a todos, que faz um teste herdar o resíduo do anterior, e o acesso direto por getInstance() em 14 classes, que esconde ciclos de dependência e prende cada classe ao tipo concreto. Em teste, receba a instância (ou melhor, uma interface) por injeção, mantendo uma única instância só onde ela for realmente necessária.",
-      "erroComum": "Escolher a leitura que trata o singleton como solução pronta para estado compartilhado.",
+      "explicacao": "A desserialização não chama o construtor nem procura a instância existente: ela reconstrói o objeto a partir dos bytes e cria uma segunda cópia. readResolve devolve a instância única depois que o desserializador monta a cópia, restaurando a unicidade; guardar o estado à parte evita o mesmo efeito.",
+      "erroComum": "Achar que campo final ou estático protege contra serialização — o fluxo de desserialização ignora esses detalhes e monta o objeto mesmo assim.",
       "conceitos": [
         "Singleton",
-        "acoplamento",
-        "teste de unidade"
+        "serializacao",
+        "readResolve",
+        "unicidade de instancia"
       ],
       "trecho": "class RegistroAuditoria {\n    private static final RegistroAuditoria UNICA = new RegistroAuditoria();\n    private final Map<String, String> eventos = new HashMap<>();\n    static RegistroAuditoria getInstance() { return UNICA; }\n    void registrar(String e) { eventos.put(e, ...); }\n}\n// 14 classes chamam RegistroAuditoria.getInstance().registrar(...)",
       "linguagem": "java"
@@ -426,7 +427,7 @@
       "opcoes": [
         {
           "id": "A",
-          "texto": "Um único AlertaService com um if/else gigante que decide a regra, instancia a notificação e chama os destinatários."
+          "texto": "Um único AlertaService com um if/else gigante que decide a regra, instancia a notificação e chama os destinatários — tudo num lugar só."
         },
         {
           "id": "B",
@@ -434,11 +435,11 @@
         },
         {
           "id": "C",
-          "texto": "Strategy modela cada regra de gatilho em sua própria classe, Factory escolhe a regra a partir do tipo de ativo e Observer mantém os inscritos que recebem o alerta — trocar regra, critério de escolha ou destinatários não toca nas demais peças."
+          "texto": "Strategy modela cada regra de gatilho em sua própria classe, Factory escolhe a regra por tipo de ativo e Observer mantém os inscritos que recebem o alerta."
         },
         {
           "id": "D",
-          "texto": "Duplicar o motor em três versões do AlertaService, uma por regra, e migrar os clientes aos poucos."
+          "texto": "Duplicar o motor em três versões do AlertaService — uma por regra — e migrar os clientes aos poucos, mantendo as três vivas."
         }
       ],
       "respostaCorreta": "C",

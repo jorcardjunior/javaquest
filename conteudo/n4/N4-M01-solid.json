@@ -33,7 +33,7 @@
       "dicas": [
         "A conta começa com o valor do construtor.",
         "O depósito soma ao saldo existente.",
-        "100 + 50 é o estado final impresso."
+        "O construtor fixa o saldo inicial; o depósito entra depois. O que o `println` recebe no fim?"
       ],
       "explicacao": "A conta inicia com 100 e recebe mais 50: o saldo final é 150. A classe tem uma única responsabilidade — administrar o saldo — e nada mais, o que é o princípio SRP aplicado em código: cada tipo cuida de uma e só uma coisa.",
       "erroComum": "Imprimir só o depósito (50) esquecendo o saldo inicial.",
@@ -47,7 +47,7 @@
       "codigo": "N4-M01-002",
       "tipo": "LACUNA",
       "dificuldade": 2,
-      "enunciado": "Complete a chamada para que o programa imprima o conteúdo lido pelo arquivo.",
+      "enunciado": "Complete a chamada para que o programa imprima o conteúdo lido pelo arquivo — qual método deve entrar na lacuna?",
       "codigoFonte": "interface Leitor {\n    String ler();\n}\ninterface Gravador {\n    void gravar(String dados);\n}\nclass Arquivo implements Leitor, Gravador {\n    @Override\n    public String ler() { return \"conteudo\"; }\n    @Override\n    public void gravar(String dados) { }\n}\npublic class Main {\n    public static void main(String[] args) {\n        Arquivo a = new Arquivo();\n        System.out.println(a.___);\n    }\n}",
       "saidaEsperada": "conteudo",
       "opcoes": [
@@ -139,21 +139,21 @@
         },
         {
           "id": "C",
-          "texto": "Tornar o método static, pois métodos de instância são mais difíceis de testar."
+          "texto": "Extrair os três blocos para métodos privados da mesma classe, deixando o método principal só com a coordenação."
         },
         {
           "id": "D",
-          "texto": "Adicionar mais comentários explicando cada bloco do método."
+          "texto": "Mover os três blocos para uma classe util com métodos estáticos e chamá-los de onde o relatório é gerado."
         }
       ],
       "respostaCorreta": "B",
       "dicas": [
         "A classe cuida de três coisas bem diferentes: dados, documento e notificação.",
-        "Comentar não divide responsabilidade; só torna o acúmulo mais legível.",
+        "Mover o código de lugar — para métodos da mesma classe ou para outra classe — não muda quantas razões de mudança a classe tem.",
         "O SRP fala em razões para mudar — cada bloco muda por um motivo distinto."
       ],
-      "explicacao": "O SRP diz que uma classe deve ter uma única responsabilidade — e cada uma tem uma razão de mudar diferente (regra de consulta, layout do PDF, canal de envio). Extrair três classes pequenas com um orquestrador que as coordena deixa cada mudança isolada; static ou comentários não dividem nada.",
-      "erroComum": "Achar que extrair métodos na mesma classe já resolve o SRP — a classe continua mudando pelos três motivos.",
+      "explicacao": "O SRP diz que uma classe deve ter uma única responsabilidade — e cada uma tem uma razão de mudar diferente (regra de consulta, layout do PDF, canal de envio). Extrair três classes pequenas com um orquestrador que as coordena deixa cada mudança isolada; métodos privados na mesma classe ou uma classe util estática só movem o código — a classe continua mudando pelos três motivos.",
+      "erroComum": "Achar que extrair métodos na mesma classe ou criar uma classe util estática já resolve o SRP — a classe continua mudando pelos três motivos.",
       "conceitos": [
         "SRP",
         "extração de classes",
@@ -170,19 +170,19 @@
       "opcoes": [
         {
           "id": "A",
-          "texto": "Adicionar mais dois casos no switch — switch é barato de estender."
+          "texto": "Adicionar mais dois casos no switch: switch é barato de estender e mantém toda a escolha de meio num lugar só."
         },
         {
           "id": "B",
-          "texto": "Criar uma interface MeioDePagamento com uma classe por meio e o serviço depender da interface: os casos novos entram sem tocar no código existente."
+          "texto": "Criar a interface MeioDePagamento, uma classe por meio, e o serviço depender dela — o caso novo entra sem editar o serviço."
         },
         {
           "id": "C",
-          "texto": "Duplicar PagamentoService em PagamentoServiceBoleto e PagamentoServicePix."
+          "texto": "Duplicar PagamentoService em PagamentoServiceBoleto e PagamentoServicePix, uma versão para cada meio novo."
         },
         {
           "id": "D",
-          "texto": "Receber o nome do meio como String e usar if/else em cadeia no serviço."
+          "texto": "Receber o nome do meio como String e encadear if/else no serviço, decidindo qual classe instanciar em runtime."
         }
       ],
       "respostaCorreta": "B",
@@ -209,7 +209,7 @@
       "opcoes": [
         {
           "id": "A",
-          "texto": "Manter o new: criar objeto é barato e evita passar dependência."
+          "texto": "Manter o new: criar objeto é barato e mantém o serviço autossuficiente, sem depender de quem o monta."
         },
         {
           "id": "B",
@@ -221,7 +221,7 @@
         },
         {
           "id": "D",
-          "texto": "Tornar JdbcPagamento singleton global, acessível por estático em qualquer lugar."
+          "texto": "Tornar JdbcPagamento singleton global, acessível por estático de qualquer ponto do sistema."
         }
       ],
       "respostaCorreta": "C",
@@ -244,7 +244,7 @@
       "codigo": "N4-M01-007",
       "tipo": "VERDADEIRO_FALSO",
       "dificuldade": 5,
-      "enunciado": "Aplicar todos os princípios SOLID a qualquer código — inclusive scripts de vinte linhas — sempre resulta em menos manutenção a longo prazo.",
+      "enunciado": "No JavaQuest, aplicar SRP, OCP e DIP nos módulos de conteúdo — que crescem toda semana — pagou o próprio custo de manutenção, enquanto a mesma estrutura num script de vinte linhas que gera um relatório descartável seria over-engineering. Decidir caso a caso onde os princípios valem, em vez de aplicá-los como regra absoluta, é a postura correta?",
       "opcoes": [
         {
           "id": "V",
@@ -255,13 +255,13 @@
           "texto": "Falso"
         }
       ],
-      "respostaCorreta": "F",
+      "respostaCorreta": "V",
       "dicas": [
         "SOLID é um guia de projetos com custo: mais interfaces e mais classes.",
         "Em código curto e descartável, a estrutura extra pode superar o benefício.",
         "Pense em quando a flexibilidade paga o próprio preço."
       ],
-      "explicacao": "SOLID reduz acoplamento e facilita mudanças em código que vai durar e crescer — mas cada abstração tem custo (mais arquivos, mais indireção). Em scripts pequenos ou código descartável, aplicá-lo integralmente costuma ser over-engineering: o trade-off é escolher onde os princípios pagam a própria manutenção, não aplicá-los como dogma.",
+      "explicacao": "O cenário está correto: nos módulos que crescem toda semana, as abstrações do SOLID pagam a própria manutenção; num script descartável de vinte linhas, a mesma estrutura seria over-engineering. Como cada abstração tem custo (mais arquivos, mais indireção), onde aplicar os princípios é decisão de caso a caso — e não a aplicação automática em todo código.",
       "erroComum": "Tratar o princípio como regra absoluta e criar interfaces de uma implementação só em todo lugar.",
       "conceitos": [
         "SOLID",
@@ -310,7 +310,7 @@
       "tipo": "LACUNA",
       "dificuldade": 3,
       "boss": true,
-      "enunciado": "Complete a injeção para que o Sistema receba uma implementação de Notificador pelo construtor.",
+      "enunciado": "Complete a injeção para que o Sistema receba uma implementação de Notificador pelo construtor: o que deve entrar na lacuna?",
       "codigoFonte": "interface Notificador { void enviar(String msg); }\nclass Email implements Notificador {\n    public void enviar(String msg) { }\n}\nclass Sistema {\n    private final Notificador notificador;\n    Sistema(Notificador notificador) { this.notificador = notificador; }\n    void avisar(String msg) { notificador.enviar(msg); }\n}\npublic class Main {\n    public static void main(String[] args) {\n        Sistema s = new Sistema(new ___());\n        s.avisar(\"oi\");\n        System.out.println(\"ok\");\n    }\n}",
       "saidaEsperada": "ok",
       "opcoes": [
@@ -388,19 +388,19 @@
       "opcoes": [
         {
           "id": "A",
-          "texto": "Fazer Quadrado ignorar setAltura, mantendo a herança — o cliente se vira."
+          "texto": "Fazer Quadrado ignorar setAltura, mantendo a herança — o cliente se vira com o comportamento suprimido."
         },
         {
           "id": "B",
-          "texto": "Adicionar um método setLado que altera os dois e proibir o resto por comentário."
+          "texto": "Adicionar um método setLado que altera os dois lados e proibir o resto por comentário na própria classe."
         },
         {
           "id": "C",
-          "texto": "Manter como está, pois herança entre formas geométricas é natural."
+          "texto": "Manter como está, pois herança entre formas geométricas é natural e evita duplicar a lógica de dimensão."
         },
         {
           "id": "D",
-          "texto": "Impedir a herança: Quadrado deixa de estender Retangulo e ambas passam a implementar uma interface Forma, cada uma com suas próprias dimensões."
+          "texto": "Impedir a herança: Quadrado deixa de estender Retangulo e as duas implementam a interface Forma, cada uma com suas regras."
         }
       ],
       "respostaCorreta": "D",
@@ -422,24 +422,24 @@
       "opcoes": [
         {
           "id": "A",
-          "texto": "Adicionar o caso no switch central e criar a classe nova em seguida, mantendo tudo em PagamentoService."
+          "texto": "Adicionar o caso no switch central e criar a classe nova em seguida, mantendo tudo em PagamentoService — mais rápido agora."
         },
         {
           "id": "B",
-          "texto": "Criar a interface do meio, uma classe nova para o meio, registrar a implementação no ponto de composição e deixar o serviço de pedidos inalterado — cada peça com uma responsabilidade, extensão sem modificação e dependência da abstração."
+          "texto": "Criar a interface do meio, uma classe nova para o meio, registrá-la no ponto de composição e deixar o serviço de pedidos inalterado."
         },
         {
           "id": "C",
-          "texto": "Duplicar o serviço inteiro para o meio novo e migrar os clientes aos poucos."
+          "texto": "Duplicar o serviço inteiro para o meio novo e migrar os clientes aos poucos, mantendo a versão antiga de reserva."
         },
         {
           "id": "D",
-          "texto": "Colocar a regra do meio novo dentro do PedidoService, que já conhece o fluxo completo."
+          "texto": "Colocar a regra do meio novo dentro do PedidoService, que já conhece o fluxo completo e evita criar peça nova."
         }
       ],
       "respostaCorreta": "B",
       "dicas": [],
-      "explicacao": "O plano B satisfaz os três: cada classe cuida de uma tarefa (SRP), o meio novo é código novo sem tocar no que já está testado (OCP), e o serviço de pedidos depende da interface recebida de fora (DIP). Adicionar no switch obriga a modificar o central; duplicar serviço cria cópia divergente; e embutir regra no PedidoService mistura as responsabilidades.",
+      "explicacao": "O plano escolhido satisfaz os três: cada classe cuida de uma tarefa (SRP), o meio novo é código novo sem tocar no que já está testado (OCP), e o serviço de pedidos depende da interface recebida de fora (DIP). Adicionar no switch obriga a modificar o central; duplicar serviço cria cópia divergente; e embutir regra no PedidoService mistura as responsabilidades.",
       "erroComum": "Escolher a alternativa que 'parece mais rápida' e acumular acoplamento para a próxima extensão.",
       "conceitos": [
         "SRP",
