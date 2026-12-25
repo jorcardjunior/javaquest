@@ -320,3 +320,30 @@
   frame "OLHE AQUI" do M10-008, distratores "óbvios" pontuais) ficam como pendência
   opcional registrada em `docs/auditorias/N3.md`: o doc 06 §4 só exige CRÍTICO e
   IMPORTANTE e nenhuma pendência afeta gabarito, validador, escada ou cobertura.
+
+- 2026-12-23 — F10 — Auditoria do doc 06 §4 executada com subagente sem contexto
+  (`docs/auditorias/N4.md`, nota 6.5/10): 3 CRÍTICO, 20 IMPORTANTE e 7 MENOR —
+  **todos corrigidos, zero pendências** (diferente de F7–F9, que adiaram MENORs
+  estruturais). Correções: (a) 3 dicas que executavam o exercício no lugar do aluno
+  (M01-001 somava 150, M04-001 pedia a contagem, M04-007 refutava a proposição);
+  (b) `trecho` com comentário conclusivo em 54 dos 82 exercícios de framework
+  reescrito como contexto — o trecho aparece antes da resposta e comentário que
+  nomeia a alternativa vira leitura literal; (c) 10 dicas que repetiam literalmente
+  a opção correta viraram critério decisivo sem concluir; (d) 56 dos 74 MC com a
+  correta > 1,3× a mediana dos distratores equalizados até ≤ 1,3 (doc 03 §5 pede
+  tamanhos parecidos); (e) 14 distratores absurdos → enganos plausíveis; (f) 5 itens
+  com conteúdo abaixo do rótulo reescritos mantendo `dificuldade` (M01-007 d5,
+  M02-005 d4, M04-005 d4, M10-006 d4, e os 3 boss d5 M06-012/M08-012/M10-012);
+  (g) 40 enunciados fechados com pergunta; (h) padrão "marcador absoluto → F" (8 VF)
+  quebrado com 5 trocas F→V (M01-007, M04-007, M06-012, M08-009, M10-012) e 3
+  reescritas sem absoluto mantendo F; (i) 8 pares de exercícios sobrepostos com o
+  ângulo de um dos lados variado; (j) `httptrace` → `httpexchanges` (renomeado já no
+  Boot 3; o projeto roda em Boot 4.2) e mojibake em M06-010A. Nenhuma correção mudou
+  gabarito de MC, `tipo`, `dificuldade`, `boss` nem a estrutura — escada e mistura
+  preservadas (revalidação: 130 ex, 0 erros, APROVADO; escada regulares inalterada).
+- 2026-12-23 — F10 — Mistura do N4 seguiu o doc 03 §3 por grupo: N4-M01 a M04 (Java
+  puro) com SAIDA 20/LACUNA 10/ACHE 15/ORDENAR 5/MULT 35/VF 15 — regs [1S,1L,1A,3M,1V]
+  (M04: [1S,1L,1A,1O,2M,1V]) e boss [1S,1L,1A,2M] (M04: [1S,1A,2M,1V]); M05 a M10 e N4-BOSS
+  (framework) MULT 70/VF 30 com código só em `trecho`. Escada dos regulares por módulo:
+  M01–M04+M10 = [d1 1, d2 1, d3 2, d4 2, d5 1]; M05–M09 = [d1 1, d2 2, d3 2, d4 2, d5 0];
+  boss [3,3,4,4,5]; N4-BOSS d3–d5 = [3,3,3,4,4,4,4,5,5,5].
