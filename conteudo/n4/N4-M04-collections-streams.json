@@ -349,11 +349,11 @@
       "opcoes": [
         {
           "id": "A",
-          "texto": "Substituir por ConcurrentHashMap: as operações individuais são atômicas e a iteração pode ser feita sem envolver o mapa em lock, sem lançar a exceção."
+          "texto": "Manter o synchronizedMap e apenas aumentar o número de threads do executor: com mais threads o lock é liberado com frequência e a exceção deixa de aparecer."
         },
         {
           "id": "B",
-          "texto": "Manter o synchronizedMap e apenas aumentar o número de threads do executor: com mais threads o lock é liberado com frequência e a exceção deixa de aparecer."
+          "texto": "Substituir por ConcurrentHashMap: as operações individuais são atômicas e a iteração pode ser feita sem envolver o mapa em lock, sem lançar a exceção."
         },
         {
           "id": "C",
@@ -364,7 +364,7 @@
           "texto": "Trocar por TreeMap: a árvore reordena as chaves a cada escrita e isso acaba bloqueando a modificação durante a iteração."
         }
       ],
-      "respostaCorreta": "A",
+      "respostaCorreta": "B",
       "dicas": [],
       "explicacao": "synchronizedMap protege cada operação isolada, mas a iteração precisa do mesmo lock durante todo o percurso — feita fora do synchronized, ela falha com ConcurrentModificationException. ConcurrentHashMap usa bloqueios por faixa da tabela: put, get e remove são atômicos e a iteração é fracamente consistente, permitindo percorrer sem lock externo. unmodifiableMap só proíbe escrita naquela referência e não protege o mapa subjacente; TreeMap não tem qualquer garantia de concorrência.",
       "erroComum": "Achar que unmodifiableMap resolve concorrência: ele apenas recusa escrita em quem tem a referência da cópia.",
@@ -393,14 +393,14 @@
         },
         {
           "id": "C",
-          "texto": "Usar groupingBy(login) no lugar de toMap: ele nunca falha em colisão e devolve exatamente um Colaborador por chave."
+          "texto": "Manter toMap e passar a função merge (a, b) -> a como terceiro parâmetro: na colisão ela escolhe um dos registros e o tipo do mapa continua o mesmo."
         },
         {
           "id": "D",
-          "texto": "Manter toMap e passar a função merge (a, b) -> a como terceiro parâmetro: na colisão ela escolhe um dos registros e o tipo do mapa continua o mesmo."
+          "texto": "Usar groupingBy(login) no lugar de toMap: ele nunca falha em colisão e devolve exatamente um Colaborador por chave."
         }
       ],
-      "respostaCorreta": "D",
+      "respostaCorreta": "C",
       "dicas": [],
       "explicacao": "Collectors.toMap lança IllegalStateException quando duas entradas produzem a mesma chave, a menos que se informe uma função merge que diga o que fazer: com toMap(chave, valor, mergeFunction) e (a, b) -> a a colisão é resolvida escolhendo um dos registros, e o tipo devolvido segue Map<String, Colaborador>. Trocar só o supplier muda a implementação do mapa e não a política de colisão; distinct por nome não garante login único; e groupingBy devolve Map<String, List<Colaborador>>, mudando o contrato do resultado.",
       "erroComum": "Tentar consertar trocando o supplier, que só define qual mapa será usado por baixo.",

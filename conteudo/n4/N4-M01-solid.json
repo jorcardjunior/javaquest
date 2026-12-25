@@ -131,11 +131,11 @@
       "opcoes": [
         {
           "id": "A",
-          "texto": "Deixar como está: um método só já é uma responsabilidade."
+          "texto": "Extrair três classes — consulta, montagem e envio — cada uma com sua tarefa, e coordenar em um orquestrador."
         },
         {
           "id": "B",
-          "texto": "Extrair três classes — consulta, montagem e envio — cada uma com sua tarefa, e coordenar em um orquestrador."
+          "texto": "Deixar como está: um método só já é uma responsabilidade."
         },
         {
           "id": "C",
@@ -146,7 +146,7 @@
           "texto": "Mover os três blocos para uma classe util com métodos estáticos e chamá-los de onde o relatório é gerado."
         }
       ],
-      "respostaCorreta": "B",
+      "respostaCorreta": "A",
       "dicas": [
         "A classe cuida de três coisas bem diferentes: dados, documento e notificação.",
         "Mover o código de lugar — para métodos da mesma classe ou para outra classe — não muda quantas razões de mudança a classe tem.",
