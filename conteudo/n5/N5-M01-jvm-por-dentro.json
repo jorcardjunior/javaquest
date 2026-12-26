@@ -1,0 +1,212 @@
+{
+  "modulo": "N5-M01",
+  "nivel": 5,
+  "titulo": "JVM por dentro",
+  "descricao": "heap/stack/metaspace, GC (G1, ZGC), classloading, JIT, vazamento de memória, flags básicas",
+  "exercicios": [
+    {
+      "codigo": "N5-M01-001",
+      "tipo": "SAIDA_DO_CODIGO",
+      "dificuldade": 2,
+      "enunciado": "O programa abaixo compara pares de Integer com o operador ==. Qual é a saída?",
+      "codigoFonte": "public class Main {\n    public static void main(String[] args) {\n        Integer a = 100;\n        Integer b = 100;\n        Integer c = 128;\n        Integer d = 128;\n        System.out.println((a == b) + \" \" + (c == d));\n    }\n}",
+      "saidaEsperada": "true false",
+      "opcoes": [
+        { "id": "A", "texto": "true true" },
+        { "id": "B", "texto": "false false" },
+        { "id": "C", "texto": "false true" },
+        { "id": "D", "texto": "true false" }
+      ],
+      "respostaCorreta": "D",
+      "dicas": [
+        "O autoboxing cria os Integer por meio de um método de fábrica, não necessariamente com new.",
+        "Existe uma faixa pequena de inteiros que a JVM reaproveita como objetos compartilhados.",
+        "Na configuração padrão essa faixa vai de -128 a 127; fora dela cada valor vira objeto novo."
+      ],
+      "explicacao": "Integer a = 100 e Integer b = 100 passam pelo cache padrão da JVM (-128 a 127) e apontam para o mesmo objeto, então a == b vale true. Já 128 fica fora da faixa: c e d ganham objetos distintos e c == d vale false. A saída é 'true false'.",
+      "erroComum": "Tratar == como comparação de conteúdo também para Integer, ou achar que toda caixa de Integer é cacheada.",
+      "conceitos": ["autoboxing", "cache de Integer", "== com objetos"]
+    },
+    {
+      "codigo": "N5-M01-002",
+      "tipo": "ACHE_O_BUG",
+      "dificuldade": 3,
+      "enunciado": "O programa deveria imprimir true ao comparar a string criada com new com a que está no pool, mas imprime false. Qual linha contém o defeito?",
+      "codigoFonte": "public class Main {\n    public static void main(String[] args) {\n        String a = new String(\"quest\");\n        String b = \"quest\";\n        System.out.println(a == b);\n    }\n}",
+      "codigoCorrigido": "public class Main {\n    public static void main(String[] args) {\n        String a = new String(\"quest\");\n        String b = \"quest\";\n        System.out.println(a.intern() == b);\n    }\n}",
+      "linhaDoBug": 5,
+      "saidaEsperada": "true",
+      "opcoes": [
+        { "id": "A", "texto": "Linha 5" },
+        { "id": "B", "texto": "Linha 3" },
+        { "id": "C", "texto": "Linha 4" },
+        { "id": "D", "texto": "Linha 2" }
+      ],
+      "respostaCorreta": "A",
+      "dicas": [
+        "O construtor new String cria um objeto novo, sempre fora do pool de constantes.",
+        "O == aplicado a objetos testa se as duas variáveis apontam para a mesma referência em memória.",
+        "A palavra-chave intern devolve a cópia que já existe no pool para aquele texto."
+      ],
+      "explicacao": "new String(\"quest\") cria um objeto novo no heap enquanto o literal \"quest\" vai direto para o pool de constantes, então a == b compara referências diferentes e imprime false. Trocando a linha para a.intern() == b, o intern devolve a referência já existente no pool — a mesma de b — e o programa imprime true.",
+      "erroComum": "Achar que == compara o conteúdo das strings e que o defeito está na linha da declaração de b.",
+      "conceitos": ["pool de strings", "referência vs conteúdo", "intern()"]
+    },
+    {
+      "codigo": "N5-M01-003",
+      "tipo": "MULTIPLA_ESCOLHA",
+      "dificuldade": 3,
+      "enunciado": "O que mudou na JVM quando a PermGen foi substituída pela Metaspace?",
+      "opcoes": [
+        { "id": "A", "texto": "Os metadados de classes passaram a morar fora do heap, no espaço nativo, com limite configurável." },
+        { "id": "B", "texto": "A área passou a guardar apenas objetos de instância e deixou de referenciar classes carregadas." },
+        { "id": "C", "texto": "O coletor de lixo deixou de varrer essa área, que agora só é liberada quando a JVM encerra." },
+        { "id": "D", "texto": "A stack dos frames em execução foi movida para lá para reduzir o custo das chamadas de método." }
+      ],
+      "respostaCorreta": "A",
+      "dicas": [
+        "Estourar essa área era um dos erros clássicos de aplicações que carregavam classes em loop.",
+        "Os metadados de classes não são objetos Java: ocupam memória fora do heap gerenciado.",
+        "A área nova é alocada junto com a memória nativa do processo e o limite dela é dado por flag."
+      ],
+      "explicacao": "A Metaspace guarda os metadados das classes carregadas no espaço nativo do processo, fora do heap gerenciado, e cresce até o limite configurado por flag — diferente da PermGen, que morava dentro do heap e tinha tamanho fixo. Por isso estourar Metaspace não tem relação com falta de heap.",
+      "erroComum": "Confundir Metaspace com heap e achar que aumentar -Xmx resolve OutOfMemoryError: Metaspace.",
+      "conceitos": ["Metaspace", "espaço nativo", "metadados de classes"]
+    },
+    {
+      "codigo": "N5-M01-004",
+      "tipo": "MULTIPLA_ESCOLHA",
+      "dificuldade": 4,
+      "enunciado": "Uma aplicação de longa duração falha com OutOfMemoryError: Metaspace mesmo com o heap livre. Qual é a causa mais provável?",
+      "opcoes": [
+        { "id": "A", "texto": "O heap foi configurado pequeno demais e o GC não devolveu memória ao sistema operacional a tempo." },
+        { "id": "B", "texto": "Classes criadas em loop por um gerador dinâmico nunca são descartadas e a área de metadados cresce sem limite." },
+        { "id": "C", "texto": "O número máximo de processos do sistema foi atingido, porque cada thread criada reserva memória nativa." },
+        { "id": "D", "texto": "O disco que guarda o heap encheu e a JVM não conseguiu expandir a área de metadados." }
+      ],
+      "respostaCorreta": "B",
+      "dicas": [
+        "O erro nomeia a área que estourou, e ela guarda metadados de classes, não objetos.",
+        "O heap livre já descarta a hipótese de falta de memória gerenciada; sobra a memória nativa.",
+        "Um gerador de classes em loop carrega classe nova atrás de classe nova sem liberar as antigas."
+      ],
+      "explicacao": "OutOfMemoryError: Metaspace significa que os metadados das classes carregadas esgotaram a área nativa. O heap livre mostra que objetos não são o problema; a causa clássica é carregamento dinâmico de classes em loop — como geradores de bibliotecas sem cache — que nunca descarta as classes antigas. Aumentar -Xmx ou o disco não ataca o crescimento de metadados.",
+      "erroComum": "Aumentar -Xmx na tentativa de resolver, tratando qualquer OutOfMemoryError como falta de heap.",
+      "conceitos": ["Metaspace", "carregamento dinâmico de classes", "OutOfMemoryError"]
+    },
+    {
+      "codigo": "N5-M01-005",
+      "tipo": "VERDADEIRO_FALSO",
+      "dificuldade": 5,
+      "enunciado": "Aumentar -Xmx reduz a frequência de coletas do G1, mas pode aumentar a duração de cada pausa. Essa afirmação é correta?",
+      "opcoes": [
+        { "id": "V", "texto": "Verdadeiro" },
+        { "id": "F", "texto": "Falso" }
+      ],
+      "respostaCorreta": "V",
+      "dicas": [
+        "Frequência e duração são dois eixos diferentes do custo de um coletor.",
+        "Heap maior significa mais área viva que pode precisar ser examinada durante a parada.",
+        "O que muda com mais espaço é o intervalo entre as coletas e o tamanho do que cada uma percorre."
+      ],
+      "explicacao": "Com mais heap, o G1 tem mais regiões disponíveis e enche com menos frequência — menos coletas. Em compensação, cada coleta pode envolver mais regiões e mais trabalho de recolocação, o que tende a alongar a pausa. É o trade-off clássico entre frequência e latência: um eixo melhora e o outro pode piorar.",
+      "erroComum": "Achar que heap maior melhora todos os aspectos do GC ao mesmo tempo.",
+      "conceitos": ["G1", "pausa de GC", "-Xmx"]
+    },
+    {
+      "codigo": "N5-M01-006",
+      "tipo": "SAIDA_DO_CODIGO",
+      "dificuldade": 3,
+      "boss": true,
+      "enunciado": "Qual é a saída exata do programa abaixo?",
+      "codigoFonte": "public class Main {\n    static {\n        System.out.println(\"classe carregada\");\n    }\n\n    static int total = 10;\n\n    public static void main(String[] args) {\n        System.out.println(\"main iniciada\");\n        System.out.println(total);\n    }\n}",
+      "saidaEsperada": "classe carregada\nmain iniciada\n10",
+      "opcoes": [
+        { "id": "A", "texto": "main iniciada\nclasse carregada\n10" },
+        { "id": "B", "texto": "classe carregada\nmain iniciada\n10" },
+        { "id": "C", "texto": "classe carregada\n10\nmain iniciada" },
+        { "id": "D", "texto": "main iniciada\n10\nclasse carregada" }
+      ],
+      "respostaCorreta": "B",
+      "dicas": [],
+      "explicacao": "A JVM inicializa a classe antes de executar o main: o bloco static roda primeiro e imprime 'classe carregada'; em seguida o main inicia e imprime 'main iniciada'; por último imprime total, que já vale 10 desde a inicialização. A ordem é garantida pela especificação, não pela posição das linhas no arquivo.",
+      "erroComum": "Achar que o main é sempre o primeiro código a executar, antes dos blocos static.",
+      "conceitos": ["inicialização de classe", "bloco static", "ordem de execução"]
+    },
+    {
+      "codigo": "N5-M01-007",
+      "tipo": "LACUNA",
+      "dificuldade": 3,
+      "boss": true,
+      "enunciado": "Os dois Integer representam 200 e o programa precisa imprimir true. Qual palavra completa o código?",
+      "codigoFonte": "public class Main {\n    public static void main(String[] args) {\n        Integer a = 200;\n        Integer b = 200;\n        System.out.println(a.___(b));\n    }\n}",
+      "saidaEsperada": "true",
+      "opcoes": [
+        { "id": "A", "texto": "hashCode" },
+        { "id": "B", "texto": "toString" },
+        { "id": "C", "texto": "equals" },
+        { "id": "D", "texto": "compareTo" }
+      ],
+      "respostaCorreta": "C",
+      "dicas": [],
+      "explicacao": "Integer.equals compara o valor numérico dos dois objetos e, como ambos representam 200, devolve true. hashCode e toString não aceitam argumento e não compilam nessa chamada, enquanto compareTo devolve a diferença entre os valores (0), que não é o booleano pedido.",
+      "erroComum": "Escolher == pensando em comparação de referência, já que 200 está fora do cache padrão.",
+      "conceitos": ["Integer.equals", "comparação de valor", "fora do cache"]
+    },
+    {
+      "codigo": "N5-M01-008",
+      "tipo": "ORDENAR_LINHAS",
+      "dificuldade": 4,
+      "boss": true,
+      "enunciado": "Qual ordem das linhas faz o programa imprimir true?",
+      "codigoFonte": "public class Main {\n    public static void main(String[] args) {\n        //__LINHAS__\n    }\n}",
+      "linhas": [
+        "        boolean mesmo = copia.intern() == original;",
+        "        String original = \"jvm\";",
+        "        System.out.println(verificacao);",
+        "        String copia = new String(original);",
+        "        String verificacao = String.valueOf(mesmo);"
+      ],
+      "ordemCorreta": [1, 3, 0, 4, 2],
+      "saidaEsperada": "true",
+      "dicas": [],
+      "explicacao": "original declara a string do pool; copia nasce de new a partir dela; mesmo compara a referência devolvida por intern com original e vale true; verificacao transforma o booleano em texto; e a impressão sai por último. Qualquer vizinha trocada lê uma variável antes de ela existir e o compilador recusa — a cadeia de dependências torna a ordem única.",
+      "erroComum": "Colocar a impressão logo após a comparação, antes de a string de verificação existir.",
+      "conceitos": ["intern()", "dependência entre linhas", "String.valueOf"]
+    },
+    {
+      "codigo": "N5-M01-009",
+      "tipo": "MULTIPLA_ESCOLHA",
+      "dificuldade": 4,
+      "boss": true,
+      "enunciado": "Um serviço usa virtual threads para chamadas de rede longas. Qual afirmação descreve melhor o comportamento esperado?",
+      "opcoes": [
+        { "id": "A", "texto": "Cada virtual thread ocupa um núcleo de CPU enquanto executa, então o limite passa a ser o número de núcleos." },
+        { "id": "B", "texto": "As virtual threads substituem os pools de threads: todo bloqueio de I/O deixa de consumir qualquer thread de plataforma." },
+        { "id": "C", "texto": "Milhares de virtual threads rodam sobre poucas de plataforma, mas um bloqueio em código sincronizado pode prender a que a hospeda." },
+        { "id": "D", "texto": "O agendador de virtual threads distribui o trabalho de CPU entre os núcleos automaticamente, dispensando qualquer pool." }
+      ],
+      "respostaCorreta": "C",
+      "dicas": [],
+      "explicacao": "Virtual threads são leves e cabem aos milhares sobre um punhado de threads de plataforma, liberando-as quando o código espera por E/S — é esse o ganho. A exceção é o código sincronizado: ele pode prender a plataforma que hospeda a virtual thread. Ela não ocupa núcleo dedicado nem distribui CPU entre núcleos, e pools continuam úteis para CPU intensiva.",
+      "erroComum": "Achar que virtual threads eliminam pools e que o agendador faz paralelismo de CPU automático.",
+      "conceitos": ["virtual threads", "thread de plataforma", "sincronizado"]
+    },
+    {
+      "codigo": "N5-M01-010",
+      "tipo": "VERDADEIRO_FALSO",
+      "dificuldade": 5,
+      "boss": true,
+      "enunciado": "Virtual threads são a escolha certa para tarefas de CPU intensiva longas, porque o agendador distribui o trabalho entre os núcleos automaticamente. Essa afirmação é correta?",
+      "opcoes": [
+        { "id": "V", "texto": "Verdadeiro" },
+        { "id": "F", "texto": "Falso" }
+      ],
+      "respostaCorreta": "F",
+      "dicas": [],
+      "explicacao": "Virtual threads foram desenhadas para tarefas bloqueadas de E/S: elas liberam a plataforma enquanto o código espera, então milhares cabem em poucas threads. Em CPU intensiva não há espera para esconder — o trabalho segue ocupando núcleo e o agendador não distribui nada entre núcleos. Para esse caso, pools de threads de plataforma continuam sendo a escolha.",
+      "erroComum": "Achar que virtual threads são apenas threads mais leves que também aceleram processamento de CPU.",
+      "conceitos": ["virtual threads", "CPU-bound", "agendamento"]
+    }
+  ]
+}
