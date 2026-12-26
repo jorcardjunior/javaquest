@@ -1,0 +1,369 @@
+{
+  "modulo": "N5-M10",
+  "nivel": 5,
+  "titulo": "System design",
+  "descricao": "encurtador de URL, rate limiter, fila de pedidos, feed, notificações: decisões e trade-offs",
+  "exercicios": [
+    {
+      "codigo": "N5-M10-001",
+      "tipo": "MULTIPLA_ESCOLHA",
+      "dificuldade": 2,
+      "enunciado": "O encurtador do javaquest gera a chave curta convertendo um contador sequencial em base 62 (0-9, a-z e A-Z) e grava o par chave e URL de destino. Com cinco posições nessa chave, quantas URLs distintas o serviço nomeia antes de o espaço se esgotar?",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "Cerca de 916 milhões, porque 62 elevado a 5 é o total de combinações possíveis."
+        },
+        {
+          "id": "B",
+          "texto": "Cerca de 310, porque multiplica-se a base 62 pela quantidade de posições da chave."
+        },
+        {
+          "id": "C",
+          "texto": "Cerca de 100 mil, porque cada posição comporta um dígito decimal de 0 a 9."
+        },
+        {
+          "id": "D",
+          "texto": "Cerca de 12 milhões, porque só as letras minúsculas entram na composição."
+        }
+      ],
+      "respostaCorreta": "A",
+      "dicas": [
+        "Cada uma das cinco posições é preenchida de forma independente das demais.",
+        "O conjunto informado vale para qualquer posição, não apenas para a primeira.",
+        "O que decide é elevar a base ao número de posições da chave para achar o total."
+      ],
+      "explicacao": "Com cinco posições e 62 símbolos possíveis em cada uma, o total é 62 elevado a 5, cerca de 916 milhões de URLs distintas antes de o espaço se esgotar; multiplicar a base pela quantidade de posições produz 310, limitar cada posição a dígito decimal chega a 100 mil e restringir o conjunto a letras minúsculas chega a cerca de 12 milhões, porque nenhuma dessas leituras usa todos os símbolos informados.",
+      "erroComum": "Multiplicar a base pelo tamanho da chave ou trocar o conjunto informado por um subconjunto menor.",
+      "conceitos": [
+        "geração de chave curta",
+        "espaço de chaves",
+        "base 62",
+        "encurtador de URL"
+      ],
+      "trecho": "// gerador de chave do encurtador: contador convertido em base 62\nString chave = Base62.converter(contador);\ncontador++;\n// o par (chave, urlDestino) e gravado antes da resposta ao cliente",
+      "linguagem": "java"
+    },
+    {
+      "codigo": "N5-M10-002",
+      "tipo": "MULTIPLA_ESCOLHA",
+      "dificuldade": 3,
+      "enunciado": "O javaquest-api aplica limite de 100 requisições por minuto com janela deslizante de registros; um cliente envia 100 requisições às 10:59:58 e outras 100 às 11:00:01. Como o limiter se comporta diante dessa segunda leva?",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "Aceita as 100 novas, porque a contagem zera na virada do minuto e a nova janela recomeça do zero."
+        },
+        {
+          "id": "B",
+          "texto": "Aceita as 200, porque a janela deslizante mede a média do minuto e três segundos de rajada não alteram a média."
+        },
+        {
+          "id": "C",
+          "texto": "Não aceita nenhuma nova, porque as 100 de três segundos atrás ainda contam nos últimos 60 segundos."
+        },
+        {
+          "id": "D",
+          "texto": "Aceita metade das novas, porque a janela deslizante divide o limite entre as duas levas mais próximas."
+        }
+      ],
+      "respostaCorreta": "C",
+      "dicas": [
+        "A janela deslizante olha para os últimos 60 segundos a cada nova chegada, não para o minuto do relógio.",
+        "As 100 primeiras foram enviadas três segundos antes da segunda leva.",
+        "O que decide é a idade das requisições já contadas na hora em que a nova leva chega."
+      ],
+      "explicacao": "Na janela deslizante, cada chegada é confrontada com os registros dos últimos 60 segundos: como as 100 de 10:59:58 foram feitas três segundos antes, elas seguem contando às 11:00:01 e nenhuma das novas é aceita até que saiam da janela; zerar a contagem na virada do minuto é o comportamento da janela fixa, contar por média em vez de registros confunde o algoritmo com um cálculo de taxa e repartir o limite entre as levas não corresponde a nenhum dos dois desenhos.",
+      "erroComum": "Aplicar ao limiter de janela deslizante o comportamento da janela fixa, que zera na virada do minuto.",
+      "conceitos": [
+        "rate limiter",
+        "janela deslizante",
+        "janela fixa",
+        "limite por cliente"
+      ],
+      "trecho": "# limite por cliente no gateway do javaquest-api\nrate-limit:\n  algoritmo: janela-deslizante\n  limite: 100\n  periodo: 60s\n# cada chegada confronta os registros dos ultimos 60 segundos",
+      "linguagem": "yaml"
+    },
+    {
+      "codigo": "N5-M10-003",
+      "tipo": "MULTIPLA_ESCOLHA",
+      "dificuldade": 3,
+      "enunciado": "No javaquest-pedidos, a fila reentrega `pedido-1042` após timeout do consumidor e, na mesma partição, entrega em seguida `pedido-1043`. Como o consumidor deve tratar as entregas para debitar uma vez só e preservar a ordem?",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "Confirmar o offset assim que a mensagem chegar, porque a ordem da partição impede que a mesma entrega volte."
+        },
+        {
+          "id": "B",
+          "texto": "Marcar a chave num conjunto antes do processamento e descartar repetições, mesmo que o débito anterior tenha falhado."
+        },
+        {
+          "id": "C",
+          "texto": "Deduzir a duplicidade pela ordem de chegada, porque o reenvio só chega depois das mensagens novas da partição."
+        },
+        {
+          "id": "D",
+          "texto": "Gravar o débito e a chave de `pedido-1042` na mesma transação e só então confirmar o offset, na ordem da partição."
+        }
+      ],
+      "respostaCorreta": "D",
+      "dicas": [
+        "A ordem entre 1042 e 1043 vem da partição, não da escolha do consumidor.",
+        "A marca só evita o segundo débito se existir junto com o primeiro.",
+        "O que decide é o que acontece com débito e offset quando a gravação falha no meio."
+      ],
+      "explicacao": "A idempotência precisa viver na mesma gravação do efeito: gravar o débito e a chave de `pedido-1042` na mesma transação e confirmar o offset só depois do commit faz a reentrega encontrar a chave e não debitar de novo, e a leitura na mesma partição mantém `pedido-1043` atrás de `pedido-1042`; confirmar o offset na chegada troca a duplicidade por perda do débito se o processamento falhar depois, marcar a chave antes do efeito descarta a repetição mesmo sem débito gravado e deduzir duplicidade pela ordem de chegada não cobre o reenvio que a fila faz.",
+      "erroComum": "Marcar a chave antes do efeito ou confirmar o offset cedo demais, achando que a ordem da partição já resolve a duplicidade.",
+      "conceitos": [
+        "idempotência do consumidor",
+        "ordem por partição",
+        "confirmação de offset",
+        "fila de pedidos"
+      ],
+      "trecho": "# fila de pedidos do javaquest: visao da particao 3\n- chave: pedido-1042\n  offset: 8810\n  situacao: reentrega-apos-timeout\n- chave: pedido-1043\n  offset: 8811\n  situacao: nova-entrega\n# a entrega seguinte segue o offset da particao",
+      "linguagem": "yaml"
+    },
+    {
+      "codigo": "N5-M10-004",
+      "tipo": "MULTIPLA_ESCOLHA",
+      "dificuldade": 4,
+      "enunciado": "No javaquest-feed, três contas concentram 80% dos seguidores e uma publicação delas dispara 2 milhões de gravações na fila de timelines; as demais contas têm alcance pequeno. Qual abordagem responde melhor a esse perfil?",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "Manter o fan-out on write para todas as contas, porque gravar no momento do post deixa a leitura sempre simples."
+        },
+        {
+          "id": "B",
+          "texto": "Reduzir o fan-out das contas de alcance enorme e montar a timeline na leitura para os seguidores delas."
+        },
+        {
+          "id": "C",
+          "texto": "Trocar a timeline por leitura pura de todos os seguidores, porque gravar deixa de ser necessário em qualquer caso."
+        },
+        {
+          "id": "D",
+          "texto": "Manter o fan-out e aumentar a fila de gravação, porque atrasar a propagação mantém o mesmo total de escritas."
+        }
+      ],
+      "respostaCorreta": "B",
+      "dicas": [
+        "O custo aparece em lugares diferentes: em quem publica ou em quem abre a timeline.",
+        "As três contas de alcance enorme seguem um volume bem diferente das demais.",
+        "O que decide é aplicar a mesma estratégia para todo mundo ou separar por alcance."
+      ],
+      "explicacao": "Com 2 milhões de gravações por publicação, o fan-out on write para as três contas de alcance enorme concentra o custo no instante do post; reduzir esse fan-out e montar a timeline na leitura para os seguidores dessas contas paga o custo só quando a timeline é aberta, enquanto as contas de alcance pequeno seguem gravando de forma barata. Manter o fan-out universal ignora a amplificação de escrita, trocar tudo por leitura pura desloca o custo para todas as consultas e aumentar a fila apenas adia a mesma quantidade de gravações.",
+      "erroComum": "Manter o fan-out on write para todo mundo achando que gravar no post deixa a leitura sempre barata.",
+      "conceitos": [
+        "feed",
+        "fan-out on write",
+        "fan-out on read",
+        "amplificação de escrita"
+      ],
+      "trecho": "# perfil medido no feed nos ultimos 30 dias\ncontas-alcance-maior: 3        # 80% dos seguidores\npublicacao-comum: 40 seguidores\npublicacao-celebridade: 2000000 gravacoes\nestrategia-atual: fan-out-on-write",
+      "linguagem": "yaml"
+    },
+    {
+      "codigo": "N5-M10-005",
+      "tipo": "VERDADEIRO_FALSO",
+      "dificuldade": 5,
+      "enunciado": "No javaquest-notificacoes, cada aviso sai com chave única, é reenviado até o canal confirmar e o estado da entrega fica registrado para reprocessar as falhas; com isso o time declara que a entrega segue sendo tentativa, mas a confiabilidade passa a ser medida e recuperável. Essa avaliação está correta?",
+      "opcoes": [
+        {
+          "id": "V",
+          "texto": "Verdadeiro"
+        },
+        {
+          "id": "F",
+          "texto": "Falso"
+        }
+      ],
+      "respostaCorreta": "V",
+      "dicas": [
+        "Reenviar até o canal confirmar mantém cada envio como tentativa, que pode falhar de novo.",
+        "O estado registrado é o que permite saber depois o que ficou pendente.",
+        "Pergunte o que a política cobre: o envio repetido, o registro do resultado ou os dois juntos."
+      ],
+      "explicacao": "Reenviar até o canal confirmar mantém cada envio como tentativa, porque pode falhar de novo, e é a chave única que evita duplicar o aviso na repetição; o estado registrado permite medir o que ficou pendente e reprocessar as falhas. É justamente essa combinação de tentativa repetida, chave que impede duplicidade e estado que torna a falha visível e recuperável que faz a avaliação de que a entrega segue sendo tentativa e a confiabilidade passa a ser medida e recuperável estar correta.",
+      "erroComum": "Achar que o reenvio automático transforma a entrega em garantia, como se nenhuma tentativa pudesse falhar.",
+      "conceitos": [
+        "entrega tentativa",
+        "chave única",
+        "estado de entrega",
+        "reprocessamento"
+      ],
+      "trecho": "# politica de envio do javaquest-notificacoes\nchave-unica: true\ntentativas: 5\nreenvio-ate-confirmacao: true\nestados: [pendente, enviado, falhou]\n# falhas voltam para a fila de reprocessamento",
+      "linguagem": "yaml"
+    },
+    {
+      "codigo": "N5-M10-006",
+      "tipo": "MULTIPLA_ESCOLHA",
+      "dificuldade": 3,
+      "boss": true,
+      "enunciado": "O time do javaquest-encurtador vai escolher entre gerar a chave curta pelo hash da URL longa ou por um contador sequencial, e as duas rotas cobram custos diferentes. Qual é o trade-off real entre elas?",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "O hash reutiliza a chave da mesma URL sem consulta prévia, mas exige resolver colisão; o contador não colide, porém é previsível e precisa de estado."
+        },
+        {
+          "id": "B",
+          "texto": "O hash praticamente não colide e dispensa verificação, enquanto o contador gera chave aleatória por consumir um estado novo a cada chamada."
+        },
+        {
+          "id": "C",
+          "texto": "Os dois correm o mesmo risco de colisão entre URLs distintas, e a diferença entre eles fica apenas no tamanho da chave gerada."
+        },
+        {
+          "id": "D",
+          "texto": "O contador dispensa estado porque a chave deriva do próprio endereço, e o hash precisa de sequência numerada para não repetir a chave."
+        }
+      ],
+      "respostaCorreta": "A",
+      "dicas": [],
+      "explicacao": "O hash da URL longa permite reutilizar a mesma chave para o mesmo endereço sem consulta prévia, mas convive com a chance de duas URLs diferentes produzirem a mesma chave, que precisa ser resolvida; o contador sequencial não sofre colisão porque cada número é único, porém gera chave previsível e exige manter o estado do próximo número. Por isso o trade-off real é reuso com colisão a resolver diante de ausência de colisão com chave previsível e estado a manter: o hash dispensa o estado de sequência e o contador dispensa a consulta de deduplicação.",
+      "erroComum": "Achar que o hash não colide na prática e que o contador dispensa estado, invertendo o custo de cada rota.",
+      "conceitos": [
+        "encurtador de URL",
+        "colisão de hash",
+        "contador sequencial",
+        "trade-off"
+      ],
+      "trecho": "// duas rotas de geracao da chave curta no encurtador\nString porHash = Base62.doHash(urlLonga);\nString porContador = Base62.doContador(proximoNumero());\n// o par (chave, urlDestino) e gravado antes de responder",
+      "linguagem": "java"
+    },
+    {
+      "codigo": "N5-M10-007",
+      "tipo": "VERDADEIRO_FALSO",
+      "dificuldade": 3,
+      "boss": true,
+      "enunciado": "O time do javaquest-api removeu o limite de taxa do gateway e manteve o rate limiting apenas no serviço de busca, argumentando que os dois pontos cobrem o mesmo tráfego e que a proteção do serviço bastaria. Essa avaliação está correta?",
+      "opcoes": [
+        {
+          "id": "V",
+          "texto": "Verdadeiro"
+        },
+        {
+          "id": "F",
+          "texto": "Falso"
+        }
+      ],
+      "respostaCorreta": "F",
+      "dicas": [],
+      "explicacao": "O gateway enxerga todos os pedidos que entram na API — busca, pedidos, contas e autenticação — e recusa o excedente antes de qualquer processamento, enquanto o serviço de busca só vê a parcela que chega até ele, depois de ocupar rede, autenticação e roteamento; manter o limite só no serviço deixa os demais endpoints sem cota e devolve ao serviço o trabalho que o gateway absorveria. Por isso a avaliação de que os dois pontos cobrem o mesmo tráfego não se sustenta.",
+      "erroComum": "Achar que aplicar o limite no serviço já cobre o caminho inteiro, esquecendo o que seria recusado antes de chegar lá.",
+      "conceitos": [
+        "rate limiter",
+        "gateway",
+        "ponto de aplicação",
+        "proteção de recurso"
+      ],
+      "trecho": "# pontos de limite de taxa do javaquest-api\ngateway:\n  limite: \"100/s\"\n  escopo: todos-os-endpoints\nservico-busca:\n  limite: \"40/s\"\n  escopo: somente-busca\n# o gateway recusa antes de autenticar e rotear",
+      "linguagem": "yaml"
+    },
+    {
+      "codigo": "N5-M10-008",
+      "tipo": "MULTIPLA_ESCOLHA",
+      "dificuldade": 4,
+      "boss": true,
+      "enunciado": "No javaquest-pedidos, o consumidor confere a chave de `pedido-2077` antes de debitar e roda com 20 workers; no pico, dois workers recebem a mesma mensagem no intervalo entre a conferência e o débito, e o valor sai duas vezes. Qual correção resolve a causa?",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "Serializar o consumo da fila inteira, porque a duplicidade desaparece quando apenas um worker processa uma mensagem por vez."
+        },
+        {
+          "id": "B",
+          "texto": "Ampliar o número de workers, porque a janela entre conferir e debitar fica menor com mais concorrência sobre a chave."
+        },
+        {
+          "id": "C",
+          "texto": "Conferir a chave em cache local antes do débito e atualizar a entrada depois, porque a leitura em memória é mais rápida."
+        },
+        {
+          "id": "D",
+          "texto": "Gravar a chave com constraint única na mesma transação do débito, de modo que a segunda tentativa caia na gravação da chave."
+        }
+      ],
+      "respostaCorreta": "D",
+      "dicas": [],
+      "explicacao": "Com a conferência separada do débito, dois workers passam pela mesma leitura vazia antes de qualquer gravação e ambos executam o efeito; gravar a chave com constraint única na mesma transação do débito faz a segunda tentativa falhar na gravação da chave, que já existe, e o débito não se repete. Serializar a fila inteira muda o custo de todo o consumo sem fechar a janela entre conferir e gravar, ampliar workers aumenta a coincidência de leituras e conferir em cache local continua permitindo que dois workers leiam a mesma entrada vazia ao mesmo tempo.",
+      "erroComum": "Achar que mais workers ou leitura em cache reduzem a duplicidade, quando a janela entre conferir e gravar é que gera o problema.",
+      "conceitos": [
+        "idempotência",
+        "corrida entre workers",
+        "constraint única",
+        "fila de pedidos"
+      ],
+      "trecho": "// consumidor da fila de pedidos com 20 workers\nif (!deduplicado.contem(msg.id())) {    // conferencia antes do efeito\n    transacao(() -> debitar(msg.id()));\n    deduplicado.registrar(msg.id());    // marca gravada apos o debito\n}",
+      "linguagem": "java"
+    },
+    {
+      "codigo": "N5-M10-009",
+      "tipo": "MULTIPLA_ESCOLHA",
+      "dificuldade": 4,
+      "boss": true,
+      "enunciado": "O javaquest-feed montou todas as timelines na abertura para evitar gravação, mas a página inicial passou a consultar 300 seguidores por visita e o tempo de resposta triplicou, mantendo três contas de alcance enorme. Qual desenho corrige o custo sem devolver a amplificação de escrita?",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "Manter a montagem na abertura e consultar menos seguidores por página, porque o tempo cai sem trocar a estratégia."
+        },
+        {
+          "id": "B",
+          "texto": "Voltar ao fan-out on write para todos os seguidores, porque gravar por destinatário deixa a abertura sem consulta nenhuma."
+        },
+        {
+          "id": "C",
+          "texto": "Gravar nas timelines das contas de alcance pequeno e montar na leitura só o recorte das contas de alcance enorme."
+        },
+        {
+          "id": "D",
+          "texto": "Aumentar o cache de timeline por usuário, porque a lista pronta elimina a consulta sem mudar o custo de gravação."
+        }
+      ],
+      "respostaCorreta": "C",
+      "dicas": [],
+      "explicacao": "Montar tudo na leitura trocou a amplificação de escrita por 300 consultas em cada abertura; gravar nas timelines das contas de alcance pequeno é barato, porque cada post alcança poucos seguidores, e montar na leitura só o recorte das contas de alcance enorme mantém a abertura enxuta sem gerar 2 milhões de gravações. Consultar menos seguidores por página deixa posts de fora do feed, voltar ao fan-out universal devolve a amplificação do pico das celebridades e aumentar o cache exige construir e invalidar justamente a lista mais cara.",
+      "erroComum": "Resolver a lentidão da leitura voltando ao fan-out on write para todos, esquecendo o pico de gravação das contas de alcance enorme.",
+      "conceitos": [
+        "feed",
+        "fan-out on read",
+        "fan-out on write",
+        "estratégia híbrida"
+      ],
+      "trecho": "# medicao da abertura do feed nos ultimos 14 dias\nestrategia-atual: fan-out-on-read\nseguidores-consultados: 300\ntempo-abertura: 1200ms\ncontas-alcance-maior: 3\n# uma publicacao dessas contas alcanca 2000000 de seguidores",
+      "linguagem": "yaml"
+    },
+    {
+      "codigo": "N5-M10-010",
+      "tipo": "VERDADEIRO_FALSO",
+      "dificuldade": 5,
+      "boss": true,
+      "enunciado": "O time do javaquest-notificacoes registrou em ADR que, como a fila entrega ao menos uma vez e o reenvio segue até o canal aceitar o aviso, o registro de estado é redundante porque a confirmação do canal já responde pela entrega ao usuário. Essa conclusão está correta?",
+      "opcoes": [
+        {
+          "id": "V",
+          "texto": "Verdadeiro"
+        },
+        {
+          "id": "F",
+          "texto": "Falso"
+        }
+      ],
+      "respostaCorreta": "F",
+      "dicas": [],
+      "explicacao": "A confirmação do canal atesta que o provedor aceitou a mensagem, não que ela chegou ao usuário — caixa cheia, filtro e endereço inválido podem falhar depois do aceite — e sem o registro de estado não resta como medir o que ficou pendente nem reprocessar. A fila ao menos uma vez e o reenvio até o aceite cobrem a tentativa, mas a confiabilidade da entrega final depende justamente do estado que a ADR declara redundante, de modo que a conclusão não se sustenta.",
+      "erroComum": "Tratar a confirmação do canal como entrega ao usuário e achar que o reenvio até o aceite dispensa o registro de estado.",
+      "conceitos": [
+        "entrega tentativa",
+        "confiabilidade",
+        "estado de entrega",
+        "ao menos uma vez"
+      ],
+      "trecho": "# ADR 014 - reenvio de notificacoes do javaquest\nfila: ao-menos-uma-vez\nreenvio: ate-o-canal-aceitar\nestados: [pendente, enviado, falhou]\n# o aceite do canal encerra o reenvio da mensagem",
+      "linguagem": "yaml"
+    }
+  ]
+}
