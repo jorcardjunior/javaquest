@@ -1,0 +1,359 @@
+{
+  "modulo": "N5-M03",
+  "nivel": 5,
+  "titulo": "Arquitetura",
+  "descricao": "Clean/Hexagonal, DDD (agregados, contextos), monólito modular x microsserviços, trade-offs, ADRs",
+  "exercicios": [
+    {
+      "codigo": "N5-M03-001",
+      "tipo": "MULTIPLA_ESCOLHA",
+      "dificuldade": 2,
+      "enunciado": "Em javaquest-ranking, a classe RegistrarPontuacao da camada de aplicação lê e grava pontuações de um jogador. Em arquitetura hexagonal, quando a aplicação pode chamar o repositório diretamente?",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "Quando o repositório for uma porta definida pela própria aplicação e a chamada não expor detalhe da tecnologia de persistência."
+        },
+        {
+          "id": "B",
+          "texto": "Quando o controller injetar o repositório JPA no construtor e a aplicação não declarar interface nenhuma entre os dois lados."
+        },
+        {
+          "id": "C",
+          "texto": "Quando repositório e service morarem no mesmo pacote, porque a proximidade no projeto dispensa contrato entre as camadas."
+        },
+        {
+          "id": "D",
+          "texto": "Quando a classe de repositório estiver anotada com @Entity, pois a aplicação precisa ler essas anotações para montar o objeto."
+        }
+      ],
+      "respostaCorreta": "A",
+      "dicas": [
+        "A aplicação precisa conhecer o que ela mesma declara, não a marcação usada pela infraestrutura.",
+        "Em hexagonal a dependência aponta para dentro: quem define o contrato é a aplicação.",
+        "O que decide é se a persistência pode mudar de tecnologia sem tocar na camada de aplicação."
+      ],
+      "explicacao": "Em hexagonal, a aplicação declara as portas de que precisa — interfaces de repositório definidas por ela — e a infraestrutura fornece as implementações; por isso a aplicação pode chamar o repositório diretamente quando essa chamada passa por uma porta definida pela própria aplicação e não expõe detalhe da tecnologia de persistência. Injetar o repositório JPA direto na camada, contar com a proximidade de pacotes ou depender das anotações da entidade amarra a aplicação ao framework e ao desenho de pastas.",
+      "erroComum": "Achar que hexagonal proíbe a aplicação de tocar no repositório, quando o que se evita é depender da tecnologia de persistência.",
+      "conceitos": [
+        "arquitetura hexagonal",
+        "portas e adaptadores",
+        "camada de aplicação"
+      ],
+      "trecho": "// portas que a aplicação declara; a infraestrutura fornece as implementações\ninterface PontuacaoRepository {\n    Optional<Pontuacao> buscarPorJogador(String jogador);\n    void salvar(Pontuacao pontuacao);\n}\n\n@Service\nclass RegistrarPontuacao {\n    private final PontuacaoRepository repositorio;\n    void executar(String jogador, int pontos) { ... }\n}",
+      "linguagem": "java"
+    },
+    {
+      "codigo": "N5-M03-002",
+      "tipo": "MULTIPLA_ESCOLHA",
+      "dificuldade": 3,
+      "enunciado": "No javaquest-pedidos, o objeto Pedido guarda a lista de itens e expõe adicionarItem e aplicarDesconto; ItemPedido não muda sem ele. O que caracteriza esse agregado e sua fronteira de consistência?",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "Cada objeto do agregado pode ser carregado e salvo em uma transação diferente, porque a fronteira acompanha cada entidade isoladamente."
+        },
+        {
+          "id": "B",
+          "texto": "Pedido é a raiz única de entrada: toda mudança passa por ele e uma única transação valida o estado do conjunto antes de confirmar."
+        },
+        {
+          "id": "C",
+          "texto": "A fronteira é o pacote onde as classes moram: qualquer objeto do pacote pedido pertence ao mesmo agregado e à mesma gravação."
+        },
+        {
+          "id": "D",
+          "texto": "O agregado é o conjunto de tabelas que uma consulta JOIN une, e sua consistência fica por conta das constraints do banco."
+        }
+      ],
+      "respostaCorreta": "B",
+      "dicas": [
+        "Os itens não têm ciclo próprio fora do dono do pedido.",
+        "Uma gravação deve cobrir o estado inteiro, não uma linha de cada vez.",
+        "O que decide é quem autoriza cada mudança e em quantas transações o ciclo do pedido é confirmado."
+      ],
+      "explicacao": "Um agregado é um grupo de objetos tratado como unidade de mudança, com uma raiz — aqui Pedido — por meio da qual entram as referências e as alterações, e uma única transação que valida o estado do conjunto inteiro antes do commit. Por isso ItemPedido não é atualizado por caminho próprio: a fronteira de consistência é o ciclo do pedido como um todo, não a tabela nem o pacote onde as classes estão.",
+      "erroComum": "Tratar item e pagamento em transações separadas achando que pertencer ao mesmo agregado garante a consistência.",
+      "conceitos": [
+        "agregado",
+        "raiz do agregado",
+        "fronteira de consistência"
+      ],
+      "trecho": "@Entity\nclass Pedido {\n    @Id Long id;\n    @OneToMany(cascade = CascadeType.ALL, orphanRemoval = true)\n    List<ItemPedido> itens;\n\n    void adicionarItem(Produto produto, int quantidade) { ... }\n    void aplicarDesconto(BigDecimal percentual) { ... }\n}\n// PedidoService.gravar(pedido) chama pedidoRepository.save(pedido) em uma transação",
+      "linguagem": "java"
+    },
+    {
+      "codigo": "N5-M03-003",
+      "tipo": "MULTIPLA_ESCOLHA",
+      "dificuldade": 3,
+      "enunciado": "Antes do primeiro lançamento, a equipe de três pessoas do javaquest decide dividir o sistema em cinco serviços: contas, catálogo, carrinho, notificações e relatórios. Por que essa divisão precoce costuma custar caro?",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "Porque o time teria de adotar um orquestrador de contêineres e adaptar os cinco serviços para rodarem nele, atrasando o primeiro lançamento."
+        },
+        {
+          "id": "B",
+          "texto": "Porque cada serviço precisaria manter cópia das tabelas dos outros quatro, e sincronizar essas cópias ocuparia quase todo o desenvolvimento."
+        },
+        {
+          "id": "C",
+          "texto": "Porque os custos fixos de rede, contrato, pipeline e operação das cinco aplicações já valem no dia um, sem escala nem equipe que os justifique."
+        },
+        {
+          "id": "D",
+          "texto": "Porque as classes do domínio deixam de ser compartilhadas e a mesma regra de negócio teria de ser reescrita em cada um dos serviços."
+        }
+      ],
+      "respostaCorreta": "C",
+      "dicas": [
+        "Pergunte o que passa a existir já na segunda semana e o que só se paga com muito tráfego.",
+        "Nenhuma ferramenta nova é obrigatória para rodar cinco processos separados.",
+        "O que decide é quando o benefício da divisão aparece diante do custo que ela cobra já no dia um."
+      ],
+      "explicacao": "Dividir antes de existir escala troca custo variável por custo fixo: o que seriam chamadas de método vira rede, e contrato, pipeline, observabilidade e coordenação de deploy das cinco aplicações passam a valer desde o dia um — enquanto o ganho, como escala independente e times autônomos, só aparece depois. Orquestrador não é obrigatório para separar serviços, os serviços não copiam tabelas dos demais e a regra de negócio não é reescrita por serviço: esses enganos confundem a causa real do custo precoce.",
+      "erroComum": "Culpar a ferramenta ou a duplicação de dados em vez do custo fixo de operar várias aplicações desde o início.",
+      "conceitos": [
+        "microsserviços",
+        "custo fixo de operação",
+        "trade-off de arquitetura"
+      ],
+      "trecho": "# desenho aprovado antes do primeiro lançamento\nservicos:\n  - contas\n  - catalogo\n  - carrinho\n  - notificacoes\n  - relatorios\n# cada um com build, deploy, healthcheck e logs próprios",
+      "linguagem": "yaml"
+    },
+    {
+      "codigo": "N5-M03-004",
+      "tipo": "MULTIPLA_ESCOLHA",
+      "dificuldade": 4,
+      "enunciado": "Em duas semanas o time javaquest gravou 14 decisões em ADRs, quase todas sobre nomes de variáveis, e parou de ler o registro. Qual é o critério para decidir quando vale escrever uma ADR?",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "Registrar quando a decisão for difícil de reverter, afetar mais de uma pessoa e o contexto que a motivou não for óbvio para quem chegar depois."
+        },
+        {
+          "id": "B",
+          "texto": "Registrar tudo o que foi discutido em reunião, porque qualquer decisão esquecida pode ser reaberta por alguém que discordou do resultado."
+        },
+        {
+          "id": "C",
+          "texto": "Registrar somente depois da decisão funcionando em produção por um mês, para documentar apenas o que se mostrou útil na prática."
+        },
+        {
+          "id": "D",
+          "texto": "Registrar apenas quando houver desacordo formal no time, pois decisões aceitas por unanimidade não merecem página no repositório."
+        }
+      ],
+      "respostaCorreta": "A",
+      "dicas": [
+        "O sintoma do time foi excesso de registro, não falta dele.",
+        "Uma escolha que qualquer um desfaz amanhã não precisa de página própria.",
+        "O que decide é quanto custa desfazer a escolha agora e quantas pessoas o desfecho alcança."
+      ],
+      "explicacao": "Uma ADR vale a escrita quando a decisão é difícil de reverter, afeta mais de uma pessoa e o contexto que a motivou não será óbvio para quem chegar depois — nesse caso registrar é mais barato do que reexplicar. Gravar toda discussão, esperar um mês de produção ou só registrar conflito inverte o critério: nome de variável não justifica página, e a decisão precisa ficar registrada enquanto o contexto está fresco, independente de haver consenso.",
+      "erroComum": "Registrar demais, tudo o que foi conversado, ou de menos, só o que gerou conflito, confundindo volume de ADRs com memória do time.",
+      "conceitos": [
+        "ADR",
+        "reversibilidade",
+        "decisão de arquitetura"
+      ],
+      "trecho": "# ADR 012 — banco unico por contexto\ncontexto: time de 3 pessoas; produto antes do primeiro lançamento\ndecisao: um servidor PostgreSQL com esquema por contexto limitante\nconsequencias: separação por contrato de código, não por processo",
+      "linguagem": "yaml"
+    },
+    {
+      "codigo": "N5-M03-005",
+      "tipo": "VERDADEIRO_FALSO",
+      "dificuldade": 5,
+      "enunciado": "Um time de três pessoas mantém um monólito modular — módulos internos com fronteiras claras e banco único — antes do primeiro lançamento; separar já em cinco serviços traria deploy independente, mas também o custo de rede, contrato e operação das cinco aplicações sem escala que os amortize. Essa avaliação de trade-off está correta?",
+      "opcoes": [
+        {
+          "id": "V",
+          "texto": "Verdadeiro"
+        },
+        {
+          "id": "F",
+          "texto": "Falso"
+        }
+      ],
+      "respostaCorreta": "V",
+      "dicas": [
+        "Compare o que passa a ser coberto todo mês com o que só se recebe quando existe tráfego.",
+        "Deploy independente é ganho real, mas só vale alguma coisa quando há releases e escala para separar.",
+        "O que decide é qual lado do trade-off já está sendo pago hoje."
+      ],
+      "explicacao": "O trade-off é assimétrico: o monólito modular cobra separação de módulos, um custo baixo, e devolve deploy único e transação local; os cinco serviços cobram desde o dia um rede no lugar de chamadas de método, contrato, pipeline e operação, e só devolvem escala independente quando há tráfego e equipe para aproveitá-las. Antes do primeiro lançamento pesa mais o custo fixo já presente do que o ganho futuro, e por isso a avaliação está correta.",
+      "erroComum": "Achar que microsserviços desde o início deixam o time mais ágeis, ignorando que o custo operacional é fixo e começa cedo.",
+      "conceitos": [
+        "monólito modular",
+        "trade-off",
+        "custo fixo x ganho de escala"
+      ],
+      "trecho": "# desenho mantido até o primeiro produto em produção\nmonolito:\n  modulos: [contas, catalogo, carrinho, notificacoes, relatorios]\n  banco: postgres-unico\n  deploy: unico\n# registro da escolha em docs/adr/007.md",
+      "linguagem": "yaml"
+    },
+    {
+      "codigo": "N5-M03-006",
+      "tipo": "MULTIPLA_ESCOLHA",
+      "dificuldade": 3,
+      "boss": true,
+      "enunciado": "No javaquest-varejo, Cliente no cadastro tem CPF, endereço e e-mail, enquanto Cliente no crédito tem limite e score. O que distingue um contexto limitante de um módulo interno do mesmo modelo?",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "O contexto limitante reúne mais entidades e tabelas que o módulo, porque domínio maior significa modelo maior e mais classes para manter."
+        },
+        {
+          "id": "B",
+          "texto": "Cada contexto mantém seu próprio modelo e significado para o mesmo termo, enquanto módulos internos dividem um modelo único e se separam por organização."
+        },
+        {
+          "id": "C",
+          "texto": "O contexto limitante mora em outro repositório e o módulo interno na mesma pasta, porque a fronteira é dada pela localização do código no projeto."
+        },
+        {
+          "id": "D",
+          "texto": "Contextos limitantes conversam por REST e módulos internos por eventos, sem relação com o significado que cada parte dá aos termos."
+        }
+      ],
+      "respostaCorreta": "B",
+      "dicas": [],
+      "explicacao": "Contexto limitante é uma fronteira de modelo: dentro dele, Cliente tem significado, regras e linguagem próprios, e o modelo não se mistura com o de outro contexto. Módulos internos, por sua vez, dividem o mesmo modelo e se separam apenas por organização de código. Por isso a distinção não está no tamanho, na pasta nem no protocolo de conversa, e sim em cada fronteira manter ou não seu próprio modelo para a mesma palavra.",
+      "erroComum": "Confundir a fronteira com a pasta ou o repositório, achando que separar código já separa modelo.",
+      "conceitos": [
+        "contexto limitante",
+        "linguagem ubíqua",
+        "módulo interno"
+      ],
+      "trecho": "// contexto de cadastro\nclass Cliente { String cpf; String email; Endereco endereco; }\n\n// contexto de credito\nclass Cliente { String cpf; BigDecimal limite; int score; }",
+      "linguagem": "java"
+    },
+    {
+      "codigo": "N5-M03-007",
+      "tipo": "VERDADEIRO_FALSO",
+      "dificuldade": 3,
+      "boss": true,
+      "enunciado": "Em javaquest-pedidos, PedidoService grava ItemPedido por ItemPedidoRepository.save(item) numa transação e o Pagamento em outra transação, porque os dois objetos vivem sob a mesma raiz do agregado e o banco garante a consistência entre as gravações. Essa conduta está correta?",
+      "opcoes": [
+        {
+          "id": "V",
+          "texto": "Verdadeiro"
+        },
+        {
+          "id": "F",
+          "texto": "Falso"
+        }
+      ],
+      "respostaCorreta": "F",
+      "dicas": [],
+      "explicacao": "A fronteira de consistência do agregado existe para garantir o estado do conjunto inteiro: as mudanças entram pela raiz e uma única transação cobre o ciclo do pedido, validando itens e pagamento juntos antes do commit. Gravar item e pagamento em transações separadas transfere a garantia ao banco, que conhece linhas e constraints, não as regras de negócio do pedido — por isso a conduta descrita não corresponde ao comportamento esperado.",
+      "erroComum": "Achar que pertencer ao mesmo agregado garante consistência mesmo com gravações em transações separadas.",
+      "conceitos": [
+        "agregado",
+        "transação única",
+        "fronteira de consistência"
+      ],
+      "trecho": "@Transactional\nvoid adicionarItem(Long pedidoId, ItemPedido item) {\n    Pedido pedido = pedidoRepository.buscar(pedidoId);\n    pedido.adicionarItem(item);\n    pedidoRepository.save(pedido);\n}\n\n@Transactional\nvoid registrarPagamento(Long pedidoId, Pagamento pagamento) {\n    pagamentoRepository.save(pagamento);   // transação própria\n}",
+      "linguagem": "java"
+    },
+    {
+      "codigo": "N5-M03-008",
+      "tipo": "MULTIPLA_ESCOLHA",
+      "dificuldade": 4,
+      "boss": true,
+      "enunciado": "No javaquest-vendas, 95% do tráfego é leitura de catálogo e 5% é o relatório mensal que satura o banco por 20 minutos; o time tem 4 pessoas e produto com usuários reais. Qual é a decisão de arquitetura mais adequada a esse cenário?",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "Separar os cinco módulos em microsserviços agora, cada um com seu banco, para que a falha do relatório não atinja mais o catálogo."
+        },
+        {
+          "id": "B",
+          "texto": "Manter o monólito exatamente como está e não mexer em nada, porque produto com usuários reais não tolera refatoração até o time dobrar."
+        },
+        {
+          "id": "C",
+          "texto": "Extrair só o módulo de relatórios para um processo separado, mantendo catálogo, contas e os demais módulos no monólito com banco único."
+        },
+        {
+          "id": "D",
+          "texto": "Extrair o relatório e migrar o catálogo para NoSQL, já que cada módulo separado passa a escolher a tecnologia de dados que preferir."
+        }
+      ],
+      "respostaCorreta": "C",
+      "dicas": [],
+      "explicacao": "O problema tem endereço conhecido: só o relatório satura o banco, e o restante do sistema convive bem no monólito. Extrair o módulo afetado — ou tirá-lo do pico — resolve a contenção sem cobrar rede, contrato e operação dos cinco serviços, que continuariam pagando o custo fixo sem ganho extra. Separar tudo reage a um sintoma pontual com reestruturação completa, não mexer em nada mantém o mês que derruba o banco, e migrar o catálogo para NoSQL troca de tecnologia sem atacar a causa.",
+      "erroComum": "Reagir ao problema de um módulo separando o sistema inteiro, pagando o custo fixo dos serviços onde não há problema.",
+      "conceitos": [
+        "monólito modular",
+        "extração de módulo",
+        "trade-off de escala"
+      ],
+      "trecho": "# perfil medido nos últimos 30 dias\nleitura_catalogo: 95%      # pico no meio-dia\nrelatorio_mensal: 5%       # 20 minutos, domingo de madrugada\ntime: 4 pessoas\n# modulos: contas, catalogo, carrinho, notificacoes, relatorios",
+      "linguagem": "yaml"
+    },
+    {
+      "codigo": "N5-M03-009",
+      "tipo": "MULTIPLA_ESCOLHA",
+      "dificuldade": 4,
+      "boss": true,
+      "enunciado": "Em javaquest-onboarding, o fluxo ValidarCpf consulta a API da Receita e, diante de resposta inválida, grava a rejeição. Pela regra de dependência da arquitetura hexagonal, onde ficam a porta, a chamada HTTP e a gravação?",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "A porta fica no pacote de infraestrutura, a chamada HTTP dentro do use case ValidarCpf e a gravação com JdbcTemplate no mesmo fluxo."
+        },
+        {
+          "id": "B",
+          "texto": "A porta fica no domínio, a chamada HTTP no controller que recebe o request e a gravação direto na entidade usando um cliente REST."
+        },
+        {
+          "id": "C",
+          "texto": "A porta fica no domínio, a chamada HTTP num bean de infraestrutura que o domínio importa e a gravação no repositório JPA desse pacote."
+        },
+        {
+          "id": "D",
+          "texto": "A porta fica no domínio, a chamada HTTP no adaptador de saída que a implementa e a gravação da rejeição por outra porta do domínio."
+        }
+      ],
+      "respostaCorreta": "D",
+      "dicas": [],
+      "explicacao": "Na hexagonal, o domínio declara as portas de que precisa e os adaptadores de saída as implementam: a consulta à API da Receita acontece no adaptador que implementa a porta, e a rejeição é gravada por outra porta implementada pelo adaptador de repositório — o use case referencia apenas contratos. Colocar o cliente HTTP no domínio ou no controller, que é adaptador de entrada, contamina a dependência: quem recebe o request não deveria buscar dado externo, e o domínio não deveria conhecer HTTP nem JdbcTemplate.",
+      "erroComum": "Deixar a chamada HTTP no controller ou no use case, esquecendo que o domínio só pode depender de contratos que ele mesmo declara.",
+      "conceitos": [
+        "portas e adaptadores",
+        "regra de dependência",
+        "adaptador de saída"
+      ],
+      "trecho": "// portas declaradas pelo dominio\ninterface ValidadorCpf { Resultado validar(String cpf); }\ninterface RejeicaoRepository { void salvar(Rejeicao r); }\n\nclass ValidarCpf {\n    private final ValidadorCpf validador;\n    private final RejeicaoRepository rejeicoes;\n    void executar(String cpf) { ... }\n}",
+      "linguagem": "java"
+    },
+    {
+      "codigo": "N5-M03-010",
+      "tipo": "VERDADEIRO_FALSO",
+      "dificuldade": 5,
+      "boss": true,
+      "enunciado": "A ADR 007 registrou a escolha de monólito modular com o contexto de um time de quatro pessoas e produto antes do lançamento; dois anos depois, com dez pessoas e tráfego alto, o time reabre a discussão e extrai serviços. Reabrir a decisão não invalida a ADR, porque o registro descreve o contexto em que a escolha fez sentido e não uma regra permanente. Essa interpretação do papel de uma ADR está correta?",
+      "opcoes": [
+        {
+          "id": "V",
+          "texto": "Verdadeiro"
+        },
+        {
+          "id": "F",
+          "texto": "Falso"
+        }
+      ],
+      "respostaCorreta": "V",
+      "dicas": [],
+      "explicacao": "Uma ADR é imutável e contextual: ela guarda o contexto, a decisão e as consequências daquele momento, e continua válida como registro mesmo quando as condições mudam — o que ocorre agora é uma nova decisão que pode substituir a anterior, não a invalidação do documento. Reabrir a discussão e extrair serviços não apaga nem desqualifica o registro original, e por isso a interpretação descrita corresponde ao papel de uma ADR.",
+      "erroComum": "Tratar a ADR como regra permanente: achar que mudar de ideia anos depois significa que o registro estava errado.",
+      "conceitos": [
+        "ADR",
+        "decisão contextual",
+        "reversibilidade"
+      ],
+      "trecho": "# ADR 007 — monolito modular no primeiro ano\ncontexto: time de 4 pessoas; produto antes do primeiro lançamento; sem métrica de escala\ndecisao: um único deploy com módulos internos e fronteiras de dependência verificadas\nestado: aceita; revisão prevista na próxima revisão de arquitetura",
+      "linguagem": "yaml"
+    }
+  ]
+}
