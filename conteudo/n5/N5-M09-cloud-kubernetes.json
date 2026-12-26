@@ -1,0 +1,362 @@
+{
+  "modulo": "N5-M09",
+  "nivel": 5,
+  "titulo": "Cloud e Kubernetes",
+  "descricao": "AWS essencial (EC2, S3, RDS, IAM, Lambda, API Gateway), contêineres, Kubernetes básico, IaC",
+  "exercicios": [
+    {
+      "codigo": "N5-M09-001",
+      "tipo": "MULTIPLA_ESCOLHA",
+      "dificuldade": 2,
+      "enunciado": "O javaquest passa a guardar fotos de perfil dos jogadores, de 500 KB a 5 MB, com leitura frequente e escrita esporádica, sem manter servidor dedicado para isso. Qual serviço da AWS deve receber esses arquivos?",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "EC2 com disco EBS anexado: o arquivo fica no volume da instância que atende a API, com custo enquanto ela estiver ligada."
+        },
+        {
+          "id": "B",
+          "texto": "RDS com uma tabela de arquivos: o binário vira coluna de bytes e um índice sobre o nome localiza cada foto."
+        },
+        {
+          "id": "C",
+          "texto": "DynamoDB com o caminho do arquivo em cada registro: a tabela guarda o caminho e a foto fica no disco da instância."
+        },
+        {
+          "id": "D",
+          "texto": "S3 com um bucket para as fotos: o arquivo vira objeto com endereço próprio, sem servidor para manter e cobrança pelo armazenado."
+        }
+      ],
+      "respostaCorreta": "D",
+      "dicas": [
+        "Antes de olhar os serviços, classifique o dado: ele é consultado por linha ou aberto como arquivo?",
+        "Pergunte o que precisa ficar no ar só para entregar o arquivo na leitura.",
+        "O critério decisivo é a natureza do dado: arquivo puro dispensa tabela, consulta por linha e processo sempre ativo."
+      ],
+      "explicacao": "Fotos de perfil são arquivos puros, sem consulta por linha: no S3 o arquivo vira objeto de um bucket, com endereço próprio, sem servidor para manter e cobrança pelo armazenado. Colocar o binário numa coluna do RDS, num disco anexado à EC2 ou guardar só o caminho no DynamoDB obriga a manter instância no ar e trata dado de arquivo como dado tabular.",
+      "erroComum": "Tratar arquivo como dado tabular e mandar tudo para o banco gerenciado, porque banco gerenciado soa mais completo.",
+      "conceitos": [
+        "S3",
+        "armazenamento de objetos",
+        "natureza do dado"
+      ],
+      "trecho": "# perfil dos arquivos de foto de jogador\n# 500 KB a 5 MB | 2,3 milhoes de arquivos | leitura frequente, escrita esporadica\n# nenhuma consulta por linha sobre esses arquivos",
+      "linguagem": "bash"
+    },
+    {
+      "codigo": "N5-M09-002",
+      "tipo": "MULTIPLA_ESCOLHA",
+      "dificuldade": 3,
+      "enunciado": "O job de release do CI do javaquest só lê arquivos do prefixo releases/ de um bucket e só envia uma mensagem para a fila releases. Qual política de permissão descreve exatamente o que esse job precisa?",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "Somente s3:GetObject no prefixo releases/ do bucket e sqs:SendMessage na fila de releases, sem nenhuma outra ação em outro recurso."
+        },
+        {
+          "id": "B",
+          "texto": "As políticas de acesso total do S3 e do SQS anexadas ao papel, para o job nunca parar por falta de permissão."
+        },
+        {
+          "id": "C",
+          "texto": "Permissão de administrador na conta inteira, com uma chave de acesso própria do job para se identificar no CI."
+        },
+        {
+          "id": "D",
+          "texto": "GetObject em todo o bucket e SendMessage em qualquer fila da conta, porque o mesmo papel vai servir a outros jobs."
+        }
+      ],
+      "respostaCorreta": "A",
+      "dicas": [
+        "Antes de olhar as políticas, liste cada ação que o fluxo do job executa de verdade.",
+        "Acesso total evita erro de permissão, mas permite ações que o job nunca usa.",
+        "O critério decisivo é a permissão mínima: só as ações do fluxo, só nos recursos que ele toca, sem sobra."
+      ],
+      "explicacao": "Permissão mínima é restringir ação e recurso ao que o fluxo usa: como o job só lê no prefixo releases/ e só envia para a fila releases, a política adequada permite somente s3:GetObject naquele prefixo e sqs:SendMessage naquela fila, sem nenhuma outra ação em outro recurso. Acesso total, administrador ou papel compartilhado funcionam até a primeira mudança e ampliam o estrago possível se a credencial do CI vazar.",
+      "erroComum": "Conceder acesso amplo para o job nunca falhar por permissão, esquecendo que a credencial vale o máximo que ela permite.",
+      "conceitos": [
+        "IAM",
+        "permissão mínima",
+        "política de identidade"
+      ],
+      "trecho": "# fluxo do job de release no CI do javaquest\naws s3 cp s3://javaquest-backups/releases/v1.4.jar ./v1.4.jar\naws sqs send-message --queue-url https://sqs.us-east-1.amazonaws.com/123456789012/javaquest-releases --message-body v1.4",
+      "linguagem": "bash"
+    },
+    {
+      "codigo": "N5-M09-003",
+      "tipo": "MULTIPLA_ESCOLHA",
+      "dificuldade": 3,
+      "enunciado": "A API do javaquest recebe 20 requisições por segundo na maior parte do mês e 5.000 por segundo durante duas horas de promoção; ela é stateless, sem sessão gravada na instância. Qual arranjo atende bem esse cenário?",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "Cluster de EC2 dimensionado para as 5.000 requisições por segundo e ligado o mês todo, com Auto Scaling reduzindo réplicas depois."
+        },
+        {
+          "id": "B",
+          "texto": "API Gateway na frente de funções Lambda, que escalam por invocação durante as duas horas e param de consumir quando o pico passa."
+        },
+        {
+          "id": "C",
+          "texto": "Uma EC2 bem maior com cache de respostas em Redis, para absorver o pico na própria instância sem mudar o restante da pilha."
+        },
+        {
+          "id": "D",
+          "texto": "Fila SQS entre a API e um grupo de EC2 que processa as requisições em lote, entregando a resposta depois do evento."
+        }
+      ],
+      "respostaCorreta": "B",
+      "dicas": [
+        "O patamar de tráfego muda por poucas horas e volta ao normal por semanas.",
+        "Como a API não tem estado na instância, nada precisa sobreviver de uma chamada para a outra.",
+        "O que decide é quem continua sendo cobrado quando não há chamada: a instância mantida no ar ou o serviço invocado."
+      ],
+      "explicacao": "Com tráfego que salta de 20 para 5.000 requisições por segundo durante duas horas e volta ao normal por semanas, o custo que acompanha o pico é o da invocação: API Gateway na frente de funções Lambda, que escalam por invocação durante as duas horas e param de consumir quando o pico passa. Dimensionar EC2 para o pico paga máquina ociosa o mês inteiro, e fila entre a API e um grupo de EC2 troca resposta imediata por lote.",
+      "erroComum": "Dimensionar a infraestrutura para o pico e mantê-la ligada o mês inteiro, transformando custo variável em fixo.",
+      "conceitos": [
+        "Lambda",
+        "API Gateway",
+        "escala por invocação",
+        "pico de tráfego"
+      ],
+      "trecho": "# trafego medido nos ultimos 12 meses\n# dia comum: 20 req/s | promocao: 5.000 req/s durante 2 horas\n# api stateless: nenhuma sessao gravada na instancia",
+      "linguagem": "bash"
+    },
+    {
+      "codigo": "N5-M09-004",
+      "tipo": "MULTIPLA_ESCOLHA",
+      "dificuldade": 4,
+      "enunciado": "O time do javaquest, com três pessoas e nenhuma dedicada a banco, leva o banco do jogo para produção: consultas com JOIN, transações e backup diário. Qual serviço deve hospedar esse dado?",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "EC2 com PostgreSQL instalado à mão, porque o time controla versão e patch e o custo da instância é previsível."
+        },
+        {
+          "id": "B",
+          "texto": "DynamoDB, que é serverless, escala sozinho e dispensa planejar esquema para as consultas com JOIN do jogo."
+        },
+        {
+          "id": "C",
+          "texto": "S3 exportando as tabelas em arquivos por dia, com as consultas lendo o arquivo mais recente, pelo custo baixo por GB."
+        },
+        {
+          "id": "D",
+          "texto": "RDS para PostgreSQL, com backup, réplica de leitura e patch gerenciado, porque o dado é relacional e não há operador no time."
+        }
+      ],
+      "respostaCorreta": "D",
+      "dicas": [
+        "Liste o que a equipe teria de fazer sozinha se o servidor do banco fosse responsabilidade dela.",
+        "JOIN e transação são exigências de modelo relacional, não de formato de arquivo.",
+        "O que decide é quem executa a rotina do banco no fim de semana: o serviço gerenciado ou a própria equipe."
+      ],
+      "explicacao": "JOIN e transação pedem modelo relacional operado com rotina de backup e recuperação: RDS para PostgreSQL, com backup, réplica de leitura e patch gerenciado, porque o dado é relacional e não há operador no time, delega essa rotina ao provedor. Instalar o PostgreSQL numa EC2 devolve ao time de três o patch, o backup e a recuperação como tarefas próprias; DynamoDB e exportação para S3 não atendem JOIN nem transação sobre linhas relacionadas.",
+      "erroComum": "Escolher a instância mais barata ou o serviço mais moderno e descobrir depois que a rotina do banco virou tarefa da equipe.",
+      "conceitos": [
+        "RDS",
+        "banco gerenciado",
+        "modelo relacional"
+      ],
+      "trecho": "# requisitos do banco do jogo, reunidos com o time de produto\nconsultas: joins entre jogadores, partidas e ranking\ntransacoes: compra de itens e resultado de partida\nrotina: backup diario com restauracao testada e patch mensal\nequipe: 3 pessoas, nenhuma dedicada a banco",
+      "linguagem": "yaml"
+    },
+    {
+      "codigo": "N5-M09-005",
+      "tipo": "VERDADEIRO_FALSO",
+      "dificuldade": 5,
+      "enunciado": "O time do javaquest montou a infraestrutura inteira clicando no console e usa o histórico de eventos da conta como registro das mudanças; como esse histórico guarda quem alterou o quê, dev e prod não divergem e não vale a pena adotar infraestrutura como código. Essa avaliação está correta?",
+      "opcoes": [
+        {
+          "id": "V",
+          "texto": "Verdadeiro"
+        },
+        {
+          "id": "F",
+          "texto": "Falso"
+        }
+      ],
+      "respostaCorreta": "F",
+      "dicas": [
+        "O histórico de eventos conta o que aconteceu; pergunte se ele recria o ambiente em outro lugar.",
+        "Toda alteração manual fica fora do fluxo de revisão de quem mantém o projeto.",
+        "O que decide é se a configuração desejada pode ser recriada, revisada e reaplicada sem montar nada de novo à mão."
+      ],
+      "explicacao": "O histórico de eventos da conta é auditoria do passado: guarda quem alterou o quê, mas não descreve a configuração desejada nem recria o ambiente em outro lugar. Sem infraestrutura como código, uma alteração manual num console não vira revisão nem plano de mudança, e dev e prod divergem sem sinal — por isso a avaliação de que dev e prod não divergem e de que não vale a pena adotar infraestrutura como código não corresponde ao que se observa.",
+      "erroComum": "Confundir auditoria com reprodutibilidade: achar que registrar quem mudou já mantém os ambientes iguais.",
+      "conceitos": [
+        "infraestrutura como código",
+        "divergência de infraestrutura",
+        "reprodutibilidade"
+      ],
+      "trecho": "# rotina atual de infraestrutura da conta do javaquest\ncriacao: cliques no console\nregistro: historico de eventos da conta\nambientes:\n  dev: montado em maio\n  prod: montado em julho, a partir da memoria de quem montou o dev",
+      "linguagem": "yaml"
+    },
+    {
+      "codigo": "N5-M09-006",
+      "tipo": "MULTIPLA_ESCOLHA",
+      "dificuldade": 3,
+      "boss": true,
+      "enunciado": "A equipe publica a imagem javaquest-api:1.5 e o cluster Kubernetes sobe os pods declarados nela. Como imagem, contêiner e pod se relacionam nesse fluxo?",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "A imagem é o processo em execução, o contêiner é o arquivo de configuração lido na subida e o pod é a versão da imagem publicada no registro."
+        },
+        {
+          "id": "B",
+          "texto": "O contêiner é o molde versionado, a imagem é cada instância em execução desse molde e o pod reúne imagens distintas para rodar no mesmo nó."
+        },
+        {
+          "id": "C",
+          "texto": "Imagem é o molde imutável, contêiner é uma instância em execução dela e pod é a unidade que o Kubernetes agenda, reunindo um ou mais contêineres na mesma rede."
+        },
+        {
+          "id": "D",
+          "texto": "O pod é uma máquina virtual leve do cluster, o contêiner é o processo isolado que roda dentro dela e a imagem é o sistema de arquivos que a VM carrega na inicialização."
+        }
+      ],
+      "respostaCorreta": "C",
+      "dicas": [],
+      "explicacao": "A imagem é o molde imutável gerado no build, o contêiner é uma instância em execução dessa imagem e o pod é a unidade que o Kubernetes agenda, reunindo um ou mais contêineres na mesma rede e nos mesmos volumes — imagem vira contêiner na execução e contêiner vira pod quando o cluster o agenda. Tratar a imagem como processo, inverter contêiner e imagem ou enxergar o pod como VM leve herda o modelo de virtualização e não descreve o que o Kubernetes orquestra.",
+      "erroComum": "Inverter imagem e contêiner, achando que a imagem é o que está em execução e o contêiner é o arquivo de configuração.",
+      "conceitos": [
+        "imagem",
+        "contêiner",
+        "pod",
+        "orquestração"
+      ],
+      "trecho": "# fluxo de publicacao da api no cluster\ndocker build -t ghcr.io/javaquest/javaquest-api:1.5 .\ndocker push ghcr.io/javaquest/javaquest-api:1.5\nkubectl apply -f deploy-api.yaml\nkubectl get pods -l app=javaquest-api",
+      "linguagem": "bash"
+    },
+    {
+      "codigo": "N5-M09-007",
+      "tipo": "VERDADEIRO_FALSO",
+      "dificuldade": 3,
+      "boss": true,
+      "enunciado": "No javaquest-painel, o pod da aplicação traz o contêiner da API e um sidecar que coleta os logs do primeiro; os dois compartilham o mesmo endereço de rede e os mesmos volumes, e o Kubernetes agenda o pod inteiro num mesmo nó. Essa descrição está correta?",
+      "opcoes": [
+        {
+          "id": "V",
+          "texto": "Verdadeiro"
+        },
+        {
+          "id": "F",
+          "texto": "Falso"
+        }
+      ],
+      "respostaCorreta": "V",
+      "dicas": [],
+      "explicacao": "O pod é a unidade de agenda do Kubernetes: ele pode reunir mais de um contêiner e esses compartilham a rede — mesmo endereço IP e portas — e os volumes declarados. Por isso o sidecar lê os arquivos da API no mesmo nó em que a API roda e o cluster distribui o conjunto inteiro, o que faz a descrição corresponder ao comportamento esperado.",
+      "erroComum": "Achar que cada contêiner do pod tem rede própria ou que o cluster pode separar os dois em nós diferentes.",
+      "conceitos": [
+        "pod",
+        "sidecar",
+        "unidade de agenda"
+      ],
+      "trecho": "apiVersion: v1\nkind: Pod\nmetadata:\n  name: javaquest-painel\nspec:\n  containers:\n    - name: api\n      image: ghcr.io/javaquest/javaquest-api:1.5\n      volumeMounts:\n        - name: logs\n          mountPath: /var/log/api\n    - name: coletor\n      image: javaquest/coletor-logs:1.0\n      volumeMounts:\n        - name: logs\n          mountPath: /var/log/api\n          readOnly: true\n  volumes:\n    - name: logs\n      emptyDir: {}",
+      "linguagem": "yaml"
+    },
+    {
+      "codigo": "N5-M09-008",
+      "tipo": "MULTIPLA_ESCOLHA",
+      "dificuldade": 4,
+      "boss": true,
+      "enunciado": "A API do javaquest roda em três pods e o painel em dois; ambos precisam ser alcançados de fora do cluster pelo mesmo nome, em caminhos /api e /painel, e o IP dos pods muda a cada reposição. Como organizar os objetos do Kubernetes?",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "Deployment mantém as réplicas de cada aplicação, Service dá endereço estável no cluster para o conjunto de pods e Ingress roteia /api e /painel vindos de fora."
+        },
+        {
+          "id": "B",
+          "texto": "Service LoadBalancer expõe cada pod com um IP público próprio e o Ingress apenas documenta os caminhos, sem encaminhar tráfego."
+        },
+        {
+          "id": "C",
+          "texto": "Ingress mantém três réplicas da API e duas do painel, e o Service só entra quando o IP do pod muda entre uma reposição e outra."
+        },
+        {
+          "id": "D",
+          "texto": "Deployment expõe a aplicação diretamente no tráfego externo da porta do nó e o Service faz o roteamento por caminho entre as aplicações."
+        }
+      ],
+      "respostaCorreta": "A",
+      "dicas": [],
+      "explicacao": "Como o IP dos pods muda a cada reposição, quem os alcança é um Service com endereço estável por seletor, e o roteamento externo por caminho fica com o Ingress: Deployment mantém as réplicas de cada aplicação, Service dá endereço estável no cluster para o conjunto de pods e Ingress roteia /api e /painel vindos de fora. LoadBalancer por pod multiplica IPs públicos, Ingress não mantém réplicas e Service não roteia por caminho.",
+      "erroComum": "Creditar ao Ingress a manutenção das réplicas ou ao Service o roteamento por caminho externo.",
+      "conceitos": [
+        "Deployment",
+        "Service",
+        "Ingress",
+        "roteamento por caminho"
+      ],
+      "trecho": "# requisitos de exposicao da api e do painel do javaquest\nexterno:\n  nome: app.javaquest.dev\n  caminhos: [/api, /painel]\npods:\n  api: 3 copias\n  painel: 2 copias\n  ip: muda a cada reposicao",
+      "linguagem": "yaml"
+    },
+    {
+      "codigo": "N5-M09-009",
+      "tipo": "MULTIPLA_ESCOLHA",
+      "dificuldade": 4,
+      "boss": true,
+      "enunciado": "Na segunda-feira, dev e prod do javaquest estão diferentes: alguém alterou uma regra de segurança direto no console na sexta e ninguém registrou o que mudou. O que deve passar a valer para a infraestrutura do projeto?",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "Manter o console como ferramenta única e pedir que toda alteração seja anunciada no chat, já que a conta registra autor e horário."
+        },
+        {
+          "id": "B",
+          "texto": "Um script em shell na máquina de cada pessoa, com as etapas na ordem em que elas aprenderam a montar a conta."
+        },
+        {
+          "id": "C",
+          "texto": "Versionar a infraestrutura como código, importar o estado do que já existe e aplicar mudanças por plano revisado antes de executar."
+        },
+        {
+          "id": "D",
+          "texto": "Congelar a conta até o fim do trimestre e refazer tudo manualmente numa sessão, guardando os passos em um documento."
+        }
+      ],
+      "respostaCorreta": "C",
+      "dicas": [],
+      "explicacao": "Conta montada à mão não guarda o desejado nem permite recriar o ambiente: sem configuração versionada, ninguém compara o que existe com o que deveria existir nem aplica a mesma mudança em dev e prod. Por isso vale versionar a infraestrutura como código, importar o estado do que já existe e aplicar mudanças por plano revisado antes de executar — o plano mostra a divergência antes da mudança. Anunciar no chat, script por pessoa ou refazer tudo numa sessão não produz essa comparação reprodutível.",
+      "erroComum": "Confundir script de shell ou anotação no chat com infraestrutura como código: registram etapas, não o estado desejado.",
+      "conceitos": [
+        "infraestrutura como código",
+        "estado da infraestrutura",
+        "plano de mudança"
+      ],
+      "trecho": "# levantamento de segunda-feira\naws ec2 describe-security-groups --group-ids sg-0a91   # regra nova, sem autor registrado\naws config list-discovered-config-rules                # regras de conformidade desativadas\ngit log --oneline --all -- infra/                       # nenhuma alteracao versionada",
+      "linguagem": "bash"
+    },
+    {
+      "codigo": "N5-M09-010",
+      "tipo": "VERDADEIRO_FALSO",
+      "dificuldade": 5,
+      "boss": true,
+      "enunciado": "O time do javaquest — uma pessoa de infraestrutura e dois serviços em produção — afirma que, como o Kubernetes recria pods que caem e distribui carga entre réplicas, a operação agora dispensa monitoramento, planejamento de capacidade e cuidado com releases. Essa afirmação está correta?",
+      "opcoes": [
+        {
+          "id": "V",
+          "texto": "Verdadeiro"
+        },
+        {
+          "id": "F",
+          "texto": "Falso"
+        }
+      ],
+      "respostaCorreta": "F",
+      "dicas": [],
+      "explicacao": "O que o cluster automatiza é a execução: recriar pod que cai, distribuir carga e manter a especificação declarada. Isso não substitui monitoramento, planejamento de capacidade nem cuidado com releases — operar o próprio cluster cobra aprendizado, alertas e processo de publicação — e por isso a afirmação de que a operação passa a dispensar essas práticas não corresponde ao que se observa em produção.",
+      "erroComum": "Achar que adotar orquestrador elimina responsabilidades de operação, quando ele troca a ferramenta e não a necessidade.",
+      "conceitos": [
+        "Kubernetes",
+        "operação em produção",
+        "trade-off de adoção"
+      ],
+      "trecho": "# spec declarada do servico javaquest-api no cluster\napiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: javaquest-api\nspec:\n  replicas: 3\n  template:\n    spec:\n      containers:\n        - name: api\n          image: ghcr.io/javaquest/javaquest-api:1.5",
+      "linguagem": "yaml"
+    }
+  ]
+}
