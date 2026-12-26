@@ -1,0 +1,363 @@
+{
+  "modulo": "N5-M08",
+  "nivel": 5,
+  "titulo": "Dados em escala",
+  "descricao": "índices avançados, particionamento, replicação, estratégias de cache, SQL x NoSQL, migrações sem downtime",
+  "exercicios": [
+    {
+      "codigo": "N5-M08-001",
+      "tipo": "MULTIPLA_ESCOLHA",
+      "dificuldade": 3,
+      "enunciado": "Na tabela pontuacao do javaquest-ranking, a consulta do ranking filtra por jogador_id e ordena por pontos; o plano de execução varre a tabela inteira porque só existe índice na chave primária. Em que ordem declarar o índice composto que atende essa consulta?",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "pontos antes de jogador_id, porque a coluna da ordenação costuma render mais quando abre o índice composto."
+        },
+        {
+          "id": "B",
+          "texto": "nas duas ordens, porque o banco reordena sozinho as colunas de um índice conforme a consulta aparecer."
+        },
+        {
+          "id": "C",
+          "texto": "jogador_id antes de pontos, porque a coluna com igualdade estreita o índice primeiro e a de ordenação organiza o resto."
+        },
+        {
+          "id": "D",
+          "texto": "somente pontos no índice, deixando o filtro por jogador_id ser aplicado depois sobre a leitura dele."
+        }
+      ],
+      "respostaCorreta": "C",
+      "dicas": [
+        "Pense em quantas linhas do índice a consulta consegue saltar antes de precisar da ordenação.",
+        "A coluna com igualdade fixa reduz o índice a uma faixa; a de ordenação só ajuda dentro dessa faixa.",
+        "O que decide é a coluna que reduz o intervalo de busca ocupando a primeira posição do índice."
+      ],
+      "explicacao": "Com jogador_id antes de pontos, a consulta resolve a igualdade sobre uma faixa pequena do índice e a ordenação por pontos sai da própria varredura, sem voltar à tabela — por isso a escolha certa é jogador_id antes de pontos, porque a coluna com igualdade estreita o índice primeiro e a de ordenação organiza o resto. Pôr pontos na frente obriga a percorrer todo o índice e filtrar depois, e a crença de que o banco reordena sozinho as colunas esquece que a ordem é fixada no momento da criação.",
+      "erroComum": "Achar que a coluna da ordenação deve abrir o índice, ou que o banco reorganiza as colunas depois de criado.",
+      "conceitos": [
+        "índice composto",
+        "ordem de colunas",
+        "igualdade x ordenação"
+      ],
+      "trecho": "-- consulta da tela de ranking\nEXPLAIN SELECT pontos FROM pontuacao\n WHERE jogador_id = 42\n ORDER BY pontos DESC;\n-- plano atual: varredura na chave primaria\n-- tabela pontuacao(id pk, jogador_id, pontos, atualizado_em)",
+      "linguagem": "sql"
+    },
+    {
+      "codigo": "N5-M08-002",
+      "tipo": "VERDADEIRO_FALSO",
+      "dificuldade": 3,
+      "enunciado": "O time do javaquest-partidas escolheu jogador_id como chave de partição da fila de eventos com o argumento de que a escolha da chave já garante distribuição uniforme do tráfego entre as partições. Essa avaliação está correta?",
+      "opcoes": [
+        {
+          "id": "V",
+          "texto": "Verdadeiro"
+        },
+        {
+          "id": "F",
+          "texto": "Falso"
+        }
+      ],
+      "respostaCorreta": "F",
+      "dicas": [
+        "A uniformidade não vem da escolha da chave, e sim de como o volume se espalha pelos valores dela.",
+        "Imagine um jogador que responde por metade de todos os eventos do sistema.",
+        "O que decide é o volume por chave: concentrado num valor, ele concentra o tráfego na partição daquele valor."
+      ],
+      "explicacao": "Particionar por chave não garante distribuição uniforme: a repartição depende de como o volume se espalha pelos valores da chave, e um jogador que emite muito mais que os demais concentra o tráfego na partição dele enquanto as outras ficam ociosas — é o chamado skew. Por isso o argumento de que a escolha da chave já garante distribuição uniforme do tráfego entre as partições não se sustenta; a chave é apenas o endereço do dado, não a garantia de equilíbrio do volume.",
+      "erroComum": "Confundir a escolha da chave de partição com a uniformidade do volume, achando que qualquer chave bem escolhida já equilibra as partições.",
+      "conceitos": [
+        "particionamento",
+        "chave de partição",
+        "skew"
+      ],
+      "trecho": "# eventos do javaquest-partidas nas ultimas 24h\nchave: jogador_id\nparticoes: 8\nvolume_por_chave:\n  jogador-7: 51%        # um unico valor na chave\n  demais-jogadores: 49%\n# o consumidor avanca por particao",
+      "linguagem": "yaml"
+    },
+    {
+      "codigo": "N5-M08-003",
+      "tipo": "MULTIPLA_ESCOLHA",
+      "dificuldade": 4,
+      "enunciado": "No javaquest-estoque, o líder aceita as vendas e replica sem espera para três seguidores; às 16h o líder cai e o seguidor com menor atraso é promovido, e logo depois uma venda confirmada às 15h59 não aparece na consulta. O que explica melhor esse comportamento?",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "A consulta continua sendo atendida por um seguidor atrasado, porque as leituras seguem espalhadas entre as réplicas mesmo depois da troca de líder."
+        },
+        {
+          "id": "B",
+          "texto": "A replicação assíncrona não envia gravação nenhuma para as réplicas, então a venda existia só enquanto o antigo líder continuava de pé."
+        },
+        {
+          "id": "C",
+          "texto": "A venda ficou registrada apenas no antigo líder, porque cada réplica grava de forma independente e não há envio de dados entre elas."
+        },
+        {
+          "id": "D",
+          "texto": "A venda confirmada no antigo líder pode não estar no seguidor promovido, porque a replicação assíncrona não garante que a réplica recebeu tudo antes da troca."
+        }
+      ],
+      "respostaCorreta": "D",
+      "dicas": [
+        "Depois da troca, quem atende a leitura é o papel que passou a aceitar a escrita, não o conjunto inteiro de réplicas.",
+        "Confirmar no líder significa que o dado entrou ali; não significa que todas as cópias já o receberam.",
+        "O que decide é o que a réplica promovida tinha em mãos no instante da troca, e não o que o antigo líder confirmou."
+      ],
+      "explicacao": "A replicação assíncrona confirma a escrita sem esperar as cópias chegarem, então, no failover, o seguidor promovido passa a responder com o que tinha recebido até aquele instante — daí a venda confirmada no antigo líder pode não estar no seguidor promovido, porque a replicação assíncrona não garante que a réplica recebeu tudo antes da troca. Depois da troca a consulta já vai para o novo líder, então o atraso não está em um seguidor de leitura; a replicação assíncrona envia os dados, só não espera por eles; e as réplicas recebem do líder, não gravam de forma independente.",
+      "erroComum": "Culpar a leitura em seguidor atrasado, esquecendo que depois do failover a consulta já vai para o líder promovido — o atraso está nele.",
+      "conceitos": [
+        "replicação assíncrona",
+        "failover",
+        "leitura atrasada",
+        "seguidor promovido"
+      ],
+      "trecho": "# topologia do javaquest-estoque\npapel-atual:\n  lider: estoque-a\n  seguidores: [estoque-b, estoque-c, estoque-d]\nreplicacao: assincrona        # o lider nao espera as copias\n# 15:59:12 venda 8821 confirmada no lider\n# 16:00:04 estoque-a cai; estoque-b promovido\n# 16:00:06 consulta da venda 8821",
+      "linguagem": "yaml"
+    },
+    {
+      "codigo": "N5-M08-004",
+      "tipo": "MULTIPLA_ESCOLHA",
+      "dificuldade": 4,
+      "enunciado": "No javaquest-perfis, o perfil do jogador junta conquistas, preferências e histórico em um único documento lido inteiro a cada visita, o modelo muda a cada sprint e nenhuma consulta cruza perfis com outras entidades. Qual é o argumento decisivo para usar banco documental nesse caso?",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "O acesso é ao documento inteiro, o modelo muda com frequência e não há consulta que cruze entidades, então o formato documental dispensa join e migração de esquema a cada mudança."
+        },
+        {
+          "id": "B",
+          "texto": "O modelo relacional não aceita coluna ausente nem valor aninhado, e por isso todo perfil com listas dentro de listas exige banco documental para ser guardado."
+        },
+        {
+          "id": "C",
+          "texto": "O banco documental mantém transação ACID entre coleções e dispensa índice, porque a consulta devolve o documento completo sem nenhum filtro sobre as linhas."
+        },
+        {
+          "id": "D",
+          "texto": "A leitura exige cruzar perfil, histórico e preferências, e o banco documental faz esse cruzamento entre coleções com menos idas ao disco do que o relacional."
+        }
+      ],
+      "respostaCorreta": "A",
+      "dicas": [
+        "O formato do dado e o caminho de leitura é que escolhem o banco, não o contrário.",
+        "Embutir tudo em um documento evita justamente o cruzamento entre entidades, que é o ponto forte do relacional.",
+        "O que decide é o acesso dominante — conjunto inteiro, sem cruzamento — somado à frequência de mudança do modelo."
+      ],
+      "explicacao": "O banco documental ganha aqui porque o acesso é ao documento inteiro, o modelo muda com frequência e não há consulta que cruze entidades, então o formato documental dispensa join e migração de esquema a cada mudança; é o formato servindo ao caminho de leitura. O relacional aceita coluna ausente e valor aninhado, o documental não dispensa índice para filtro e o cruzamento entre entidades continua sendo ponto forte do relacional — a leitura que embute tudo no documento justamente não faz esse cruzamento.",
+      "erroComum": "Achar que relacional não comporta coluna ausente ou dado aninhado, quando o que pesa é o caminho de leitura e a mudança do modelo.",
+      "conceitos": [
+        "SQL x NoSQL",
+        "modelagem documental",
+        "padrão de acesso",
+        "join"
+      ],
+      "trecho": "# perfil do jogador no javaquest-perfis\nconsulta-dominante: documento-inteiro   # uma ida por visita\ncruza-entidades: nao                    # conquistas e preferencias vao juntas\nmodelo: muda-a-cada-sprint              # campos novos sem aviso\nhistorico: embutido-no-perfil",
+      "linguagem": "yaml"
+    },
+    {
+      "codigo": "N5-M08-005",
+      "tipo": "MULTIPLA_ESCOLHA",
+      "dificuldade": 5,
+      "enunciado": "A equipe do javaquest-contas precisa trocar a coluna nome da tabela usuario por nome_completo, com a API v1 e a v2 rodando em produção durante o deploy e sem janela de manutenção. Qual plano mantém as duas versões funcionando até a troca terminar?",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "Renomear a coluna e corrigir o código novo no mesmo deploy, apostando que as instâncias da v1 param de rodar no mesmo instante da troca."
+        },
+        {
+          "id": "B",
+          "texto": "Adicionar a coluna nova, gravar nas duas, copiar os dados e trocar as leituras por etapas, deixando a coluna velha para depois de não haver mais v1 em execução."
+        },
+        {
+          "id": "C",
+          "texto": "Criar uma tabela usuario_novo, copiar os dados em lote de madrugada e trocar a referência da aplicação de uma vez na janela de manutenção."
+        },
+        {
+          "id": "D",
+          "texto": "Copiar os dados para a coluna nova, trocar as leituras e passar a gravar só nela em uma única implantação, sem fase de gravação dupla."
+        }
+      ],
+      "respostaCorreta": "B",
+      "dicas": [
+        "Durante o deploy, v1 e v2 rodam ao mesmo tempo e gravam no mesmo banco.",
+        "Renomear, apagar ou trocar de coluna de uma vez deixa de atender quem ainda usa o nome antigo.",
+        "O que decide é a ordem: alargar o esquema, conviver com as duas formas de ler e gravar, e só encolher quando ninguém mais depender da coluna velha."
+      ],
+      "explicacao": "Adicionar a coluna nova, gravar nas duas, copiar os dados e trocar as leituras por etapas, deixando a coluna velha para depois de não haver mais v1 em execução é o ciclo expand/contract: cada versão lê e grava o que conhece enquanto convivem, a cópia cobre o dado histórico e a remoção vem por último. Renomear de uma vez quebra a v1 que ainda lê o nome antigo, a janela de manutenção contradiz o requisito de nenhum tempo fora do ar, e a cópia única sem gravação dupla perde o que for gravado durante a própria cópia.",
+      "erroComum": "Trocar tudo em uma única implantação, esquecendo que a cópia de dados deixa de fora o que for gravado durante ela e que a v1 ainda usa a coluna antiga.",
+      "conceitos": [
+        "migração expand/contract",
+        "backfill",
+        "compatibilidade de versões",
+        "rolling deploy"
+      ],
+      "trecho": "-- esquema em producao com v1 e v2 rodando juntas\nCREATE TABLE usuario (\n  id bigint primary key,\n  nome varchar(120) not null,     -- lido e gravado pela v1\n  atualizado_em timestamp\n);\n-- a v2 precisa passar a ler e gravar nome_completo\n-- requisito: nenhum periodo com o servico fora do ar",
+      "linguagem": "sql"
+    },
+    {
+      "codigo": "N5-M08-006",
+      "tipo": "MULTIPLA_ESCOLHA",
+      "dificuldade": 3,
+      "boss": true,
+      "enunciado": "No javaquest-ranking, o EXPLAIN da consulta de resumo mostra Index Scan em idx_temporada e, mesmo assim, o banco volta à tabela para buscar a coluna pontos; com a tabela grande, essa volta domina o tempo. O que faria a consulta ser respondida só pelo índice?",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "Aumentar o tamanho do índice para caber mais linhas, porque índice pequeno demais obriga o banco a buscar na tabela."
+        },
+        {
+          "id": "B",
+          "texto": "Acrescentar ORDER BY na consulta, porque a ordenação feita pelo índice dispensa o acesso às linhas da tabela."
+        },
+        {
+          "id": "C",
+          "texto": "Declarar o índice com as colunas que a consulta devolve e filtrar só por essas colunas, para responder sem voltar à tabela."
+        },
+        {
+          "id": "D",
+          "texto": "Trocar o filtro por igualdade em temporada por um filtro em intervalo, porque o intervalo percorre o índice sem tocar na tabela."
+        }
+      ],
+      "respostaCorreta": "C",
+      "dicas": [],
+      "explicacao": "Quando o índice declara as colunas que a consulta devolve e o filtro usa só essas colunas, tudo o que a resposta precisa está dentro do índice e o banco não volta à tabela — é o índice coberto, que é o que descreve declarar o índice com as colunas que a consulta devolve e filtrar só por essas colunas, para responder sem voltar à tabela. Aumentar o tamanho do índice não muda o caminho de leitura, acrescentar ORDER BY só organiza o resultado e um filtro em intervalo percorre mais faixas do índice do que a igualdade, continuando sem dispensar a volta quando a coluna falta no índice.",
+      "erroComum": "Achar que ordenar pelo índice ou aumentar seu tamanho evita a volta à tabela; o que evita é o índice conter as colunas usadas pela consulta.",
+      "conceitos": [
+        "índice coberto",
+        "index only scan",
+        "colunas do índice"
+      ],
+      "trecho": "-- consulta de resumo do ranking\nEXPLAIN SELECT jogador_id, pontos\n  FROM pontuacao WHERE temporada = '2026';\n-- Index Scan using idx_pontuacao_temporada\n-- a coluna pontos nao esta declarada no indice",
+      "linguagem": "sql"
+    },
+    {
+      "codigo": "N5-M08-007",
+      "tipo": "VERDADEIRO_FALSO",
+      "dificuldade": 3,
+      "boss": true,
+      "enunciado": "No javaquest-sessoes, a sessão é gravada no líder e replicada sem espera para os seguidores; uma leitura logo após a confirmação pode devolver a sessão anterior quando atendida por um seguidor, e por isso o fluxo que precisa confirmar o que acabou de gravar consulta o líder. Essa descrição corresponde ao comportamento da replicação assíncrona?",
+      "opcoes": [
+        {
+          "id": "V",
+          "texto": "Verdadeiro"
+        },
+        {
+          "id": "F",
+          "texto": "Falso"
+        }
+      ],
+      "respostaCorreta": "V",
+      "dicas": [],
+      "explicacao": "Na replicação assíncrona o líder confirma sem esperar as cópias, então o seguidor pode estar atrás e uma leitura logo após a confirmação pode devolver a sessão anterior quando atendida por um seguidor; reler no líder é justamente o caminho para enxergar a própria gravação. Por isso a descrição de que a sessão é gravada no líder, replicada sem espera e lida no líder quando é preciso confirmar o que acabou de ser gravado corresponde ao comportamento esperado desse esquema.",
+      "erroComum": "Achar que confirmar a gravação no líder significa que todas as réplicas já refletem a escrita naquele instante.",
+      "conceitos": [
+        "replicação líder-seguidor",
+        "leitura atrasada",
+        "consistência de leitura"
+      ],
+      "trecho": "# esquema de sessoes do javaquest\nescritas: somente-no-lider\nreplicacao: assincrona\n# 10:02:11 sessao 551 gravada e confirmada\n# 10:02:12 consulta da sessao 551",
+      "linguagem": "yaml"
+    },
+    {
+      "codigo": "N5-M08-008",
+      "tipo": "MULTIPLA_ESCOLHA",
+      "dificuldade": 4,
+      "boss": true,
+      "enunciado": "Na fila do javaquest-mensagens, a partição é definida por jogador_id e um jogador famoso responde por 40% das mensagens; o consumidor dessa partição acumula atraso enquanto as outras ficam ociosas. Qual medida ataca a causa desse desequilíbrio?",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "Aumentar o número de partições, porque a redistribuição automática espalha o volume do jogador famoso por todas elas."
+        },
+        {
+          "id": "B",
+          "texto": "Reduzir o número de partições, porque menos partições significam menos concorrência de consumidores sobre a mesma chave."
+        },
+        {
+          "id": "C",
+          "texto": "Trocar o consumidor por uma instância maior, porque o atraso vem da capacidade de processamento e não da chave escolhida."
+        },
+        {
+          "id": "D",
+          "texto": "Mudar a função de partição para espalhar as mensagens daquele jogador entre várias partições, em vez de usar o jogador_id puro."
+        }
+      ],
+      "respostaCorreta": "D",
+      "dicas": [],
+      "explicacao": "A causa é a distribuição: enquanto a chave for o jogador_id puro, todo o volume de um único jogador cai na mesma partição, e mudar a função de partição para espalhar as mensagens daquele jogador entre várias partições, em vez de usar o jogador_id puro, redistribui o tráfego entre os consumidores. Aumentar o número de partições não divide uma chave — ela continua mapeando para uma única partição —, reduzi-las agrupa ainda mais volume por partição e uma instância maior alivia o processamento sem mudar o endereço para onde as mensagens do jogador chegam.",
+      "erroComum": "Achar que aumentar o número de partições redistribui sozinho o volume de uma chave quente.",
+      "conceitos": [
+        "particionamento",
+        "skew",
+        "chave quente",
+        "distribuição de carga"
+      ],
+      "trecho": "# ultimas 24h da fila de mensagens\nparticoes: 12\nvolume-por-chave:\n  jogador-77: 40%\n  demais: 60%\nconsumidor:\n  atraso-max: 8 min        # concentrado na particao do jogador-77",
+      "linguagem": "yaml"
+    },
+    {
+      "codigo": "N5-M08-009",
+      "tipo": "MULTIPLA_ESCOLHA",
+      "dificuldade": 4,
+      "boss": true,
+      "enunciado": "No javaquest-loja, o preço do produto fica em cache com TTL de 10 minutos; depois de alterar o preço, alguns clientes ainda veem o valor antigo por até 10 minutos. Como manter o cache e refletir a alteração logo após a gravação?",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "Invalidar a entrada do cache no momento da gravação do novo preço e manter TTL curto como rede de segurança caso a invalidação não aconteça."
+        },
+        {
+          "id": "B",
+          "texto": "Alongar o TTL para uma hora, porque entrada que expira menos vezes reduz as idas ao banco e some com o valor antigo antes do usuário notar."
+        },
+        {
+          "id": "C",
+          "texto": "Deixar de guardar preço no cache, porque dado que muda é fonte de erro e ler sempre do banco é a única forma de servir o valor atual."
+        },
+        {
+          "id": "D",
+          "texto": "Gravar o preço novo só no cache e atualizar o banco em segundo plano, porque é o cache que o usuário lê na hora da compra."
+        }
+      ],
+      "respostaCorreta": "A",
+      "dicas": [],
+      "explicacao": "Invalidar a entrada do cache no momento da gravação do novo preço e manter TTL curto como rede de segurança caso a invalidação não aconteça cobre os dois caminhos do problema: a entrada velha sai do cache assim que o preço muda e, se a invalidação falhar, o TTL curto limita a janela em que o valor antigo continua sendo servido. Alongar o TTL para uma hora aumenta justamente essa janela, abrir mão do cache devolve toda a carga ao banco sem necessidade e gravar primeiro no cache inverte a fonte da verdade, deixando o banco, que é a referência, desatualizado.",
+      "erroComum": "Achar que só o TTL resolve: alongar o TTL reduz idas ao banco e aumenta a janela em que o preço antigo é servido.",
+      "conceitos": [
+        "invalidação de cache",
+        "cache-aside",
+        "TTL"
+      ],
+      "trecho": "// cache-aside do preco: a leitura preenche a entrada quando nao ha valor guardado\nBigDecimal preco(String produto) {\n    String chave = \"preco:\" + produto;\n    BigDecimal guardado = cache.get(chave);\n    if (guardado != null) return guardado;\n    BigDecimal atual = banco.buscarPreco(produto);   // fonte do dado\n    cache.put(chave, atual, 10, MINUTOS);            // entrada temporizada\n    return atual;\n}\n// a alteracao do preco grava no banco antes de atualizar a tela",
+      "linguagem": "java"
+    },
+    {
+      "codigo": "N5-M08-010",
+      "tipo": "VERDADEIRO_FALSO",
+      "dificuldade": 5,
+      "boss": true,
+      "enunciado": "O time do javaquest-vendas adotou banco documental para o catálogo e manteve o relacional para pedidos e pagamentos; a divisão seguiu o padrão de acesso de cada parte e o custo de operar dois bancos — cópia, monitoramento e consistência entre eles — foi aceito de propósito. Essa avaliação da decisão está correta?",
+      "opcoes": [
+        {
+          "id": "V",
+          "texto": "Verdadeiro"
+        },
+        {
+          "id": "F",
+          "texto": "Falso"
+        }
+      ],
+      "respostaCorreta": "V",
+      "dicas": [],
+      "explicacao": "Cada parte do sistema escolheu o banco pelo próprio acesso — o catálogo lido como documento inteiro sem cruzamento e os pedidos com transação e consulta entre entidades —, que é o critério certo para persistência poliglota, e a decisão também reconheceu o custo de operar dois bancos em cópia, monitoramento e consistência, em vez de tratá-lo como de graça. Aceitar esse custo de propósito é parte da avaliação: por isso a descrição da divisão seguida pelo padrão de acesso e do custo aceito conscientemente está correta.",
+      "erroComum": "Escolher o segundo banco pela novidade da ferramenta, sem pesar o custo de manter dois bancos em operação.",
+      "conceitos": [
+        "persistência poliglota",
+        "SQL x NoSQL",
+        "trade-off de operação"
+      ],
+      "trecho": "# divisao de dados do javaquest-vendas\ncatalogo:\n  banco: documental        # leitura do conjunto inteiro, sem cruzamento\npedidos:\n  banco: relacional        # transacao e consulta entre entidades\noperacao:\n  dois-bancos: sim         # copia, monitoramento e consistencia por conta do time",
+      "linguagem": "yaml"
+    }
+  ]
+}
