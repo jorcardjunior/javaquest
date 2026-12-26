@@ -1,0 +1,344 @@
+{
+  "modulo": "N5-BOSS",
+  "nivel": 5,
+  "titulo": "Chefe: Comitê de Arquitetura",
+  "descricao": "10 exercícios sem dicas. Passe com 7 acertos para concluir o nível.",
+  "exercicios": [
+    {
+      "codigo": "N5-BOSS-001",
+      "tipo": "MULTIPLA_ESCOLHA",
+      "dificuldade": 3,
+      "boss": true,
+      "enunciado": "Durante o pico de acesso ao javaquest-api, o log registra OutOfMemoryError: Metaspace com a heap em 45% e o G1 recuperando espaço normalmente; cada requisição carrega classes novas por inquilino. Como o comitê deve encarar o estouro?",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "Os metadados de classes moram fora da heap, na Metaspace, então aumentar -Xmx não mexe no limite atingido: o caminho é revisar o carregamento dinâmico e descartar os classloaders que não servem mais."
+        },
+        {
+          "id": "B",
+          "texto": "A heap em 45% mostra que a área de objetos é pequena demais para o pico e que as classes novas disputam espaço com ela, então aumentar -Xmx libera memória para o metadado crescer."
+        },
+        {
+          "id": "C",
+          "texto": "O estouro vem do coletor não devolver as classes já usadas, então trocar o G1 por ZGC resolve, porque o ZGC recicla o metadado junto com os objetos a cada ciclo de coleta."
+        },
+        {
+          "id": "D",
+          "texto": "Reduzir -Xmx devolve memória ao sistema e o espaço nativo livre passa a acomodar as classes novas, porque heap e Metaspace disputam a mesma reserva de memória do processo."
+        }
+      ],
+      "respostaCorreta": "A",
+      "dicas": [],
+      "explicacao": "Os metadados de classes carregadas vivem na Metaspace, área nativa fora da heap, então aumentar -Xmx não mexe no limite atingido — por isso a resposta certa manda revisar o carregamento dinâmico e descartar os classloaders que não servem mais. A heap em 45% só confirma que o problema não é de objetos, trocar o coletor não devolve metadado sem descartar o carregador da classe, e reduzir -Xmx devolve memória à heap, não ao espaço nativo da Metaspace.",
+      "erroComum": "Achar que heap em 45% prova falta de heap e que aumentar -Xmx libera espaço para as classes.",
+      "conceitos": [
+        "Metaspace",
+        "carregamento de classes",
+        "memória nativa"
+      ],
+      "trecho": "# javaquest-api no pico de acesso\nException in thread \"main\" java.lang.OutOfMemoryError: Metaspace\n# heap em 45% e G1 recuperando espaço normalmente\n# cada requisição carrega classes novas por inquilino",
+      "linguagem": "bash"
+    },
+    {
+      "codigo": "N5-BOSS-002",
+      "tipo": "MULTIPLA_ESCOLHA",
+      "dificuldade": 3,
+      "boss": true,
+      "enunciado": "No javaquest-ranking, AtualizadorPontuacao soma pontos com `int parcial = contador.get(); contador.set(parcial + pontos);` em quatro threads e o total final fica menor que a soma apurada. Como eliminar a perda sem mudar o tipo do campo?",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "Travar a leitura com um lock e a escrita com outro lock, porque separar as duas travas reduz a contenção e mantém cada passo do ajuste protegido enquanto roda."
+        },
+        {
+          "id": "B",
+          "texto": "Trocar as duas chamadas por updateAndGet(atual -> atual + pontos), que executa leitura, soma e escrita dentro de uma única operação atômica do contador."
+        },
+        {
+          "id": "C",
+          "texto": "Trocar o AtomicInteger por um campo int marcado com volatile, porque volatile faz todas as threads enxergarem o valor gravado mais recente na hora de ler."
+        },
+        {
+          "id": "D",
+          "texto": "Manter as duas chamadas e dar prioridade maior às threads com menos pontos, porque a perda vem do agendador repetir sempre a mesma thread no meio do ajuste."
+        }
+      ],
+      "respostaCorreta": "B",
+      "dicas": [],
+      "explicacao": "updateAndGet aplica a função dentro de uma única operação atômica: a leitura, a soma e a escrita acontecem sem outra thread inserir o parcial no meio, e é exatamente isso que descreve a resposta certa. Um lock para a leitura e outro para a escrita não forma uma seção crítica única, volatile resolve visibilidade e não leitura-modificação-escrita, e prioridade de agendamento não impede a corrida entre os dois passos.",
+      "erroComum": "Achar que volatile dá atomicidade à leitura-modificação-escrita feita em dois passos.",
+      "conceitos": [
+        "happens-before",
+        "AtomicInteger",
+        "leitura-modificação-escrita"
+      ],
+      "trecho": "class AtualizadorPontuacao {\n    private final AtomicInteger contador = new AtomicInteger(0);\n\n    void somar(int pontos) {\n        int parcial = contador.get();\n        contador.set(parcial + pontos);\n    }\n}\n// quatro threads chamam somar() no mesmo objeto",
+      "linguagem": "java"
+    },
+    {
+      "codigo": "N5-BOSS-003",
+      "tipo": "VERDADEIRO_FALSO",
+      "dificuldade": 3,
+      "boss": true,
+      "enunciado": "Na reunião do comitê do javaquest-notificacao, o time relê o ADR-012, que escolheu outbox porque banco e tópico não compartilham transação. Um participante defende que a ADR aprovada só perde validade quando o sistema é reescrito por completo e, até lá, permanece como está mesmo quando o contexto da decisão muda. O comitê adota essa regra de revisão. A adoção está correta?",
+      "opcoes": [
+        {
+          "id": "V",
+          "texto": "Verdadeiro"
+        },
+        {
+          "id": "F",
+          "texto": "Falso"
+        }
+      ],
+      "respostaCorreta": "F",
+      "dicas": [],
+      "explicacao": "Uma ADR registra contexto, alternativas e consequências de uma escolha feita naquele momento; quando o contexto muda, o procedimento é gravar uma nova decisão que substitui a anterior mantendo o histórico legível, e não manter o documento intocado até uma reescrita completa do sistema. Por isso a regra adotada pelo comitê está incorreta e a resposta é Falso.",
+      "erroComum": "Tratar a ADR como documento intocado e esquecer que a decisão vale enquanto vale o contexto dela.",
+      "conceitos": [
+        "ADR",
+        "registro de decisão",
+        "mudança de contexto"
+      ],
+      "trecho": "# ADR-012 - notificacao por outbox\n# contexto: banco e topico nao compartilham transacao\n# decisao: gravar a intencao no outbox e publicar depois do commit\nstatus: aprovado\nrevisoes: []",
+      "linguagem": "yaml"
+    },
+    {
+      "codigo": "N5-BOSS-004",
+      "tipo": "MULTIPLA_ESCOLHA",
+      "dificuldade": 4,
+      "boss": true,
+      "enunciado": "Na saga do javaquest-pedidos (reservar estoque, cobrar cartão, emitir nota), um timeout na cobrança faz o orquestrador repetir a etapa e o cliente é debitado duas vezes pelo mesmo pedido. Qual correção resolve a duplicação no ponto em que ela nasce?",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "Aumentar o timeout da cobrança para 30 segundos e manter a reexecução automática, porque a maior parte das duplicações nasce de espera curta demais na chamada."
+        },
+        {
+          "id": "B",
+          "texto": "Trocar a saga por uma transação distribuída com dois fatores de confirmação, porque um commit único elimina qualquer estado intermediário entre os serviços envolvidos."
+        },
+        {
+          "id": "C",
+          "texto": "Gerar chave de idempotência por pedido, registrar a intenção no outbox antes de chamar o provedor e fazer o reprocesso pular a cobrança já confirmada antes."
+        },
+        {
+          "id": "D",
+          "texto": "Travar o pedido com lock pessimista durante a saga inteira, porque a trava impede o orquestrador de executar duas vezes a etapa de cobrança do mesmo pedido."
+        }
+      ],
+      "respostaCorreta": "C",
+      "dicas": [],
+      "explicacao": "A duplicação nasce do reprocesso de uma etapa externa sem memória: a chave de idempotência dá ao provedor como reconhecer a cobrança já feita e o outbox garante que a intenção fica registrada no banco antes da chamada, sobrevivendo a um crash entre gravar e chamar — é o que faz o reprocesso pular a cobrança já confirmada. Aumentar o timeout não muda a semântica da reexecução, transação distribuída não fecha o ciclo entre serviços distintos e lock no orquestrador não sobrevive ao timeout que disparou a repetição.",
+      "erroComum": "Achar que travar o registro ou aumentar o timeout evita a segunda execução de uma etapa externa.",
+      "conceitos": [
+        "idempotência",
+        "outbox",
+        "saga"
+      ],
+      "trecho": "# saga do javaquest-pedidos\netapas:\n  - reservar-estoque\n  - cobrar-cartao\n  - emitir-nota\nreexecucao-automatica: true\ntimeout-da-etapa: 5s\n# um timeout na cobranca dispara a repeticao da etapa",
+      "linguagem": "yaml"
+    },
+    {
+      "codigo": "N5-BOSS-005",
+      "tipo": "MULTIPLA_ESCOLHA",
+      "dificuldade": 4,
+      "boss": true,
+      "enunciado": "No javaquest-estoque, o tópico estoque-eventos tem 12 partições e um consumer group com 3 consumidores; uma mensagem malformada reprocessa sem parar e a partição 7 não avança há 20 minutos. O que o time faz para destravar sem perder as demais mensagens?",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "Aumentar max.poll.records para 500 e deixar o reprocesso seguir, porque consumir mais mensagens por lote encurta o tempo em que a partição fica parada."
+        },
+        {
+          "id": "B",
+          "texto": "Recriar o tópico com uma partição só e um consumidor, porque a ordem fica garantida e a mensagem envenenada deixa de travar os demais consumidores do grupo."
+        },
+        {
+          "id": "C",
+          "texto": "Zerar o consumer group e voltar ao offset inicial, porque reprocessar tudo do começo recupera o estado correto e não deixa nenhuma mensagem para trás no tópico."
+        },
+        {
+          "id": "D",
+          "texto": "Limitar as tentativas de cada mensagem, mandar para uma DLQ a que esgotar, seguir consumindo as demais e corrigir o produtor depois do destravamento."
+        }
+      ],
+      "respostaCorreta": "D",
+      "dicas": [],
+      "explicacao": "Uma mensagem envenenada reprocessa sem parar porque o offset não avança: limitar as tentativas, mandar para uma DLQ e seguir consumindo destrava a partição e preserva as demais mensagens, com o produtor corrigido depois — o que é exatamente o plano da resposta certa. Ampliar o lote não muda o reprocesso infinito, recriar o tópico com uma partição só troca a escala por ordem e não elimina a mensagem, e zerar o grupo reprocessa tudo do zero sem corrigir a causa.",
+      "erroComum": "Achar que recriar o tópico ou zerar o grupo resolve o envenenamento sem tirar a mensagem do caminho.",
+      "conceitos": [
+        "partição do Kafka",
+        "DLQ",
+        "consumer group"
+      ],
+      "trecho": "# estoque-eventos: 12 particoes, consumer group estoque-svc com 3 consumidores\nkafka-consumer-groups --describe --group estoque-svc\n# particao 7 sem avancar ha 20 minutos\n# mensagem malformada reprocessando sem parar",
+      "linguagem": "bash"
+    },
+    {
+      "codigo": "N5-BOSS-006",
+      "tipo": "MULTIPLA_ESCOLHA",
+      "dificuldade": 4,
+      "boss": true,
+      "enunciado": "O javaquest-recomendacao chama o javaquest-perfil com retry imediato em 3 tentativas; durante uma degradação do perfil, o dobro de chamadas chega em até 2 s e enche o pool do recomendador. Como o cliente deve se comportar diante da falha?",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "Aplicar backoff exponencial com jitter no retry e abrir o disjuntor depois de uma taxa de falhas alta, para parar de martelar o serviço já sobrecarregado."
+        },
+        {
+          "id": "B",
+          "texto": "Manter retry imediato e aumentar o timeout para 60 segundos, porque a lentidão é passageira e a espera longa evita descartar qualquer requisição do cliente."
+        },
+        {
+          "id": "C",
+          "texto": "Remover o retry e propagar o erro para o chamador, porque qualquer nova tentativa durante a degradação só acrescenta carga ao serviço que já está caído."
+        },
+        {
+          "id": "D",
+          "texto": "Reduzir o pool do cliente para duas conexões e manter retry com atraso fixo de 1 s, porque menos conexões e espera constante equilibram a fila de chamadas."
+        }
+      ],
+      "respostaCorreta": "A",
+      "dicas": [],
+      "explicacao": "Backoff exponencial com jitter espalha as novas tentativas no tempo e o disjuntor corta a chamada enquanto a taxa de falhas está alta: o cliente para de martelar o serviço já sobrecarregado, como descreve a resposta certa. Retry imediato com timeout maior só adia a fila, remover o retry abandona a recuperação de falha transitória sem proteger o pool, e atraso fixo com pool minúsculo ainda concentra as tentativas no mesmo instante.",
+      "erroComum": "Achar que retry imediato com timeout maior é suficiente durante a degradação do serviço chamado.",
+      "conceitos": [
+        "backoff exponencial",
+        "disjuntor",
+        "jitter"
+      ],
+      "trecho": "class PerfilClient {\n    // tres tentativas imediatas ao chamar javaquest-perfil\n    Response chamar(String usuarioId) {\n        for (int t = 1; t <= 3; t++) {\n            try { return http.get(usuarioId); }\n            catch (TimeoutException e) { /* tenta de novo */ }\n        }\n        throw new PerfilIndisponivel();\n    }\n}\n// na degradacao o dobro de chamadas chega em 2s e o pool do recomendador enche",
+      "linguagem": "java"
+    },
+    {
+      "codigo": "N5-BOSS-007",
+      "tipo": "VERDADEIRO_FALSO",
+      "dificuldade": 4,
+      "boss": true,
+      "enunciado": "No javaquest-observabilidade, o time define SLI de latência p99 e de erro 5xx da API pública, um SLO de 99,9% no mês e um alerta que dispara quando o consumo do orçamento de erro acelera, mesmo com a CPU dos pods em 40%; a justificativa registrada é que alertar pelo sintoma percebido pelo usuário antecipa o impacto antes de qualquer causa interna. A justificativa está correta?",
+      "opcoes": [
+        {
+          "id": "V",
+          "texto": "Verdadeiro"
+        },
+        {
+          "id": "F",
+          "texto": "Falso"
+        }
+      ],
+      "respostaCorreta": "V",
+      "dicas": [],
+      "explicacao": "SLI e SLO medem a experiência do usuário, e alertar quando o orçamento de erro acelera dispara sobre o sintoma que o cliente sente — mesmo com CPU em 40%, o impacto na latência e nos 5xx já está acontecendo e o SLO está sendo consumido. A justificativa registrada está correta e a resposta é Verdadeiro: esperar a causa interna para alertar atrasa a detecção enquanto o orçamento se esgota.",
+      "erroComum": "Esperar a causa interna (CPU, pod, fila) disparar o alerta, mesmo com o SLO sendo consumido.",
+      "conceitos": [
+        "SLI e SLO",
+        "orçamento de erro",
+        "alerta por sintoma"
+      ],
+      "trecho": "# javaquest-observabilidade\nsli:\n  - latencia-p99-da-api-publica\n  - erro-5xx-da-api-publica\nslo: 99,9% ao mes\nalerta: orcamento-de-erro-acelerando\n# cpu dos pods em 40% no mesmo periodo",
+      "linguagem": "yaml"
+    },
+    {
+      "codigo": "N5-BOSS-008",
+      "tipo": "MULTIPLA_ESCOLHA",
+      "dificuldade": 5,
+      "boss": true,
+      "enunciado": "A consulta SELECT id, criado_em FROM pedido WHERE cliente_id = 4211 AND status = 'ABERTO' ORDER BY criado_em DESC LIMIT 50 roda em 40 milhões de linhas, o EXPLAIN mostra seq scan e o tempo passou de 80 ms para 4 s no pico. Qual mudança resolve o plano com o menor custo de escrita?",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "Criar índice só em status, porque os poucos valores diferentes deixam o filtro barato e a ordenação sai de um conjunto de linhas já bem pequeno."
+        },
+        {
+          "id": "B",
+          "texto": "Criar índice composto (cliente_id, status, criado_em), que atende as igualdades no prefixo e devolve as linhas já ordenadas sem etapa extra."
+        },
+        {
+          "id": "C",
+          "texto": "Criar índice em criado_em, porque a ordenação é a parte cara do plano e o banco filtra cliente e status depois de percorrer a data pedida."
+        },
+        {
+          "id": "D",
+          "texto": "Colocar a resposta da consulta em cache por 10 minutos, porque o estado do pedido muda pouco e o cache evita tocar o banco durante o pico."
+        }
+      ],
+      "respostaCorreta": "B",
+      "dicas": [],
+      "explicacao": "O predicato com igualdade em cliente_id e status usa o prefixo do índice composto e criado_em no fim devolve as linhas já na ordem pedida: o plano deixa de fazer seq scan e de ordenar 40 milhões de linhas, que é o que resolve com o menor custo de escrita. Índice só em status não reduz o conjunto por cliente, índice em criado_em força a filtragem linha a linha e cache adia o problema sem corrigir o plano.",
+      "erroComum": "Indexar só a coluna da ordenação ou só o filtro de baixa cardinalidade em vez de cobrir a consulta inteira.",
+      "conceitos": [
+        "índice composto",
+        "plano de execução",
+        "cache"
+      ],
+      "trecho": "EXPLAIN ANALYZE\nSELECT id, criado_em\nFROM pedido\nWHERE cliente_id = 4211\n  AND status = 'ABERTO'\nORDER BY criado_em DESC\nLIMIT 50;\n-- Seq Scan on pedido (rows=1 width=16)\n-- 40 milhoes de linhas, 4 s no pico",
+      "linguagem": "sql"
+    },
+    {
+      "codigo": "N5-BOSS-009",
+      "tipo": "MULTIPLA_ESCOLHA",
+      "dificuldade": 5,
+      "boss": true,
+      "enunciado": "O comitê vai aprovar o desenho do encurtador de URL do JavaQuest: 500 links novos por segundo no pico, 10 mil redirects por segundo e nenhum slug pode apontar para o destino de outro link. Qual proposta equilibra gravação, leitura e unicidade?",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "Gerar o slug com UUID de 128 bits e atender o redirect só do cache, porque a colisão deixa de existir e nenhuma coordenação entre geradores é necessária."
+        },
+        {
+          "id": "B",
+          "texto": "Gravar com auto-incremento global e ler o destino direto no banco a cada redirect, porque a unicidade do relacional dispensa qualquer camada extra aqui."
+        },
+        {
+          "id": "C",
+          "texto": "Reservar faixas de contadores para cada gerador, garantir a unicidade na gravação e cachear a leitura do destino, aceitando consistência eventual na criação."
+        },
+        {
+          "id": "D",
+          "texto": "Reduzir a URL inteira em hash e, na colisão, regravar o destino por cima do anterior, porque o último valor gravado é o da campanha que está viva."
+        }
+      ],
+      "respostaCorreta": "C",
+      "dicas": [],
+      "explicacao": "Faixas de contadores por gerador distribuem a escrita sem ponto único, a unicidade garantida na gravação impede dois links iguais e o cache absorve os 10 mil redirects por segundo; aceitar consistência eventual entre criar e encurtar é o trade-off registrado na resposta certa. UUID de 128 bits não encurta o link, auto-incremento global concentra toda gravação em um ponto só e sobrescrever na colisão faz um slug apontar para o destino de outro link.",
+      "erroComum": "Achar que identificador de 128 bits ou hash dispensa a coordenação de escrita num encurtador.",
+      "conceitos": [
+        "encurtador de URL",
+        "consistência eventual",
+        "trade-off de arquitetura"
+      ],
+      "trecho": "# encurtador do JavaQuest\ncriacao: 500 links por segundo no pico\nleitura: 10000 redirects por segundo\nregra: nenhum slug aponta para destino de outro link\nslug: por definir no comite",
+      "linguagem": "yaml"
+    },
+    {
+      "codigo": "N5-BOSS-010",
+      "tipo": "VERDADEIRO_FALSO",
+      "dificuldade": 5,
+      "boss": true,
+      "enunciado": "Na revisão do PR da Maria, o sênior comentou só o que muda no comportamento e nos testes, sugeriu uma alternativa sem ditar a implementação e segurou o merge até existir o teste de regressão; no postmortem do incidente seguinte, as ações registradas atacaram o processo de deploy e ninguém foi apontado como responsável pelo erro. Essa conduta combina revisão orientada a resultado com postmortem que aprende com o sistema e não com a pessoa?",
+      "opcoes": [
+        {
+          "id": "V",
+          "texto": "Verdadeiro"
+        },
+        {
+          "id": "F",
+          "texto": "Falso"
+        }
+      ],
+      "respostaCorreta": "V",
+      "dicas": [],
+      "explicacao": "A revisão que comenta comportamento e testes, sugere alternativa sem ditar a implementação e segura o merge na ausência de teste é revisão orientada a resultado; o postmortem que ataca o processo de deploy e não aponta a pessoa é o que aprende com o sistema em vez de buscar culpado. As duas condutas se complementam e a resposta é Verdadeiro — apontar a pessoa não fecha a causa que permitiu o erro.",
+      "erroComum": "Confundir não apontar culpado com falta de responsabilidade e achar que revisão deve ditar a implementação.",
+      "conceitos": [
+        "postmortem sem culpa",
+        "revisão de código",
+        "responsabilidade sistêmica"
+      ],
+      "trecho": "# pos-incidente do javaquest-api\npostmortem:\n  acoes:\n    - gate de compatibilidade de schema\n    - teste de carga no pipeline\n  dono-de-cada-acao: time de plataforma\npr-da-maria: merge retido ate existir o teste de regressao",
+      "linguagem": "yaml"
+    }
+  ]
+}
