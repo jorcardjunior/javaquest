@@ -21,7 +21,7 @@
       "dicas": [
         "Os métodos do AtomicInteger aplicam a operação e devolvem o resultado já atualizado.",
         "O contador começa em 5 e passa por duas operações antes da impressão.",
-        "incrementAndGet soma 1 e addAndGet soma o valor recebido — os dois acumulam sobre o mesmo número."
+        "As duas chamadas atuam sobre o mesmo número, não sobre cópias separadas."
       ],
       "explicacao": "O contador começa em 5; incrementAndGet soma 1 e deixa 6; addAndGet(10) soma 10 sobre esse valor e deixa 16; get() imprime o total acumulado. Por isso a saída é 16.",
       "erroComum": "Somar apenas a última chamada (10) ou achar que addAndGet substitui o valor em vez de somar.",
@@ -67,7 +67,7 @@
       "dicas": [
         "A regra não fala sobre a ordem no relógio da máquina, e sim sobre o que uma thread pode observar.",
         "Sem essa relação, o compilador e o processador podem reordenar leituras e escritas.",
-        "Quando existe a relação entre duas ações, a que vem depois enxerga o que a anterior escreveu."
+        "O que a relação estabelece é sobre o que a segunda ação pode confiar sobre o trabalho da primeira, não sobre o instante em que elas rodam."
       ],
       "explicacao": "Na JMM, happens-before é uma relação de ordenação: se a ação A happens-before B, todo efeito de A é visível para B — é isso que mantém leituras e escritas ordenadas mesmo entre threads. A relação não coloca as ações no mesmo núcleo nem impede suspensão; ela garante visibilidade e ordem de observação.",
       "erroComum": "Interpretar happens-before como ordem cronológica absoluta no relógio da CPU.",
@@ -88,7 +88,7 @@
       "dicas": [
         "Meça antes de otimizar: quanto do tempo total o contador realmente ocupava?",
         "Operações atômicas não usam lock — usam comparação e troca no processador.",
-        "Se a parcela disputada é pequena perto do resto do trabalho, melhorá-la mal muda o total."
+        "Compare quanto tempo o contador ocupava com o tempo total do processo antes de julgar a troca."
       ],
       "explicacao": "AtomicLong é lock-free (compara e troca), então a hipótese de lock idêntico ao synchronized está errada; mas se o contador representava uma fração pequena do tempo total, acelerar essa fração quase não mexe no resultado — é o princípio de Amdahl. Long não tem limite de 2 bilhões e núcleos distintos não são exigência da API.",
       "erroComum": "Achar que trocar por estrutura atômica acelera o programa inteiro por natureza.",
@@ -107,7 +107,7 @@
       "dicas": [
         "Lock-free significa que nenhuma thread fica presa esperando, não que o trabalho de disputa desapareça.",
         "Quando muitas threads disputam o mesmo número, as tentativas da comparação se repetem em loop.",
-        "Retenção de núcleo é só um custo: o loop de tentativas também gasta ciclos enquanto tenta."
+        "Bloqueio, espera e tentativa são formas distintas de gastar tempo de CPU — compare o que cada uma faz com o núcleo enquanto várias threads disputam."
       ],
       "explicacao": "Lock-free não significa custo zero: em alta disputa as threads repetem a comparação e troca em loop, queimando CPU enquanto tentam ganhar a corrida — o monitor bloqueado entrega o núcleo em vez de girar em vão. Por isso a afirmação está errada: não há garantia de menos CPU, e o custo da disputa pode superar o de um bloqueio curto.",
       "erroComum": "Confundir lock-free com ausência total de custo de contenção.",
@@ -139,7 +139,7 @@
       "dificuldade": 3,
       "boss": true,
       "enunciado": "O mapa concorrente deve guardar a chave 'chave' com o valor 1 mesmo que ela já exista. Qual método completa o código para que a saída seja 1?",
-      "codigoFonte": "import java.util.concurrent.ConcurrentHashMap;\nimport java.util.concurrent.ConcurrentMap;\n\npublic class Main {\n    public static void main(String[] args) {\n        ConcurrentMap<String, Integer> mapa = new ConcurrentHashMap<>();\n        mapa.___(\"chave\", 1, (a, b) -> a + b);\n        System.out.println(mapa.get(\"chave\"));\n    }\n}",
+      "codigoFonte": "import java.util.concurrent.ConcurrentHashMap;\nimport java.util.concurrent.ConcurrentMap;\n\npublic class Main {\n    public static void main(String[] args) {\n        ConcurrentMap<String, Integer> mapa = new ConcurrentHashMap<>();\n        mapa.___(\"chave\", 1, (a, b) -> 1);\n        System.out.println(mapa.get(\"chave\"));\n    }\n}",
       "saidaEsperada": "1",
       "opcoes": [
         { "id": "A", "texto": "put" },
@@ -149,8 +149,8 @@
       ],
       "respostaCorreta": "C",
       "dicas": [],
-      "explicacao": "ConcurrentMap.merge aceita chave, valor e função de remapeamento: com a chave ausente ele insere o valor 1, e get devolve 1. put e putIfAbsent não têm versão com função nessa forma, e replace exige o valor antigo para comparar — os três não compilam com essa chamada.",
-      "erroComum": "Escolher put achando que a terceira argumento é a condição de atualização.",
+      "explicacao": "ConcurrentMap.merge aceita chave, valor e função de remapeamento: com a chave ausente ele insere o valor 1, e se a chave já existir a função (a, b) -> 1 mantém 1, então get devolve 1. put e putIfAbsent não têm versão com função nessa forma, e replace exige o valor antigo para comparar — os três não compilam com essa chamada.",
+      "erroComum": "Escolher put achando que o terceiro argumento é a condição de atualização.",
       "conceitos": ["ConcurrentHashMap", "merge", "função de remapeamento"]
     },
     {
@@ -187,7 +187,7 @@
       ],
       "respostaCorreta": "A",
       "dicas": [],
-      "explicacao": "Virtual threads liberam a plataforma enquanto esperam E/S, então milhares cabem sem problema. O cuidado que sobra é o código sincronizado: ele pode prender a thread de plataforma que hospeda a virtual e propagar o bloqueio. Não há limite de pool para respeitar nem núcleo reservado — e pools continuam úteis para tarefas de CPU.",
+      "explicacao": "Virtual threads liberam a plataforma enquanto esperam E/S, então milhares cabem sem problema. O cuidado que sobra é o código sincronizado: ele pode prender a thread de plataforma que hospeda a virtual e propagar o bloqueio. Não há limite de pool para respeitar nem núcleo reservado — e pools continuam úteis para tarefas de CPU. Em Java 21, a versão do projeto, o pinning do sincronizado ainda é uma preocupação; o JDK 24 (JEP 491) remove essa limitação.",
       "erroComum": "Reaplicar as regras de dimensionamento de pool de threads às virtual threads.",
       "conceitos": ["virtual threads", "pinning", "sincronizado"]
     },

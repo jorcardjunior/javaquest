@@ -20,11 +20,11 @@
         },
         {
           "id": "C",
-          "texto": "Ordem entre todos os eventos que ocupam a mesma partição, mesmo quando têm chaves diferentes entre si."
+          "texto": "Ordem entre eventos de chaves diferentes em partições distintas, mantida pelo relógio lógico do broker."
         },
         {
           "id": "D",
-          "texto": "Ordem entre eventos de chaves diferentes, desde que um único consumidor por vez leia a partição inteira."
+          "texto": "Ordem entre eventos de chaves diferentes no tópico inteiro, porque o consumidor único serializa a leitura das quatro partições."
         }
       ],
       "respostaCorreta": "B",
@@ -33,8 +33,8 @@
         "Dentro de uma faixa gravada em sequência a ordem se mantém; entre faixas paralelas nada as sincroniza.",
         "O que decide é o escopo da garantia: o tópico inteiro, uma faixa ou o conjunto de mensagens que partilham a mesma chave."
       ],
-      "explicacao": "Com particionamento por chave, todas as mensagens do mesmo pedidoId vão para a mesma partição e ali o broker as grava em sequência, por isso a ordem dos eventos de um mesmo pedido é preservada. A ordem global do tópico não existe porque as quatro partições avançam em paralelo, e eventos de chaves diferentes que por acaso caiam na mesma partição não têm sincronização nenhuma entre si.",
-      "erroComum": "Achar que a ordem vale para o tópico inteiro ou para qualquer par de mensagens que acabou na mesma partição.",
+      "explicacao": "Com particionamento por chave, todas as mensagens do mesmo pedidoId vão para a mesma partição e ali o broker as grava em sequência, por isso a ordem dos eventos de um mesmo pedido é preservada. A ordem global do tópico não existe: as quatro partições avançam em paralelo e nada garante ordem entre mensagens que caem em partições distintas — nem um relógio do broker nem um consumidor único mudam isso.",
+      "erroComum": "Achar que a ordem vale para o tópico inteiro ou que um consumidor único restabelece a ordem entre partições.",
       "conceitos": [
         "partições",
         "particionamento por chave",

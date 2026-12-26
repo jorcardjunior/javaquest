@@ -271,7 +271,7 @@
       "opcoes": [
         {
           "id": "A",
-          "texto": "Serializar o consumo da fila inteira, porque a duplicidade desaparece quando apenas um worker processa uma mensagem por vez."
+          "texto": "Manter duas cópias do registro de deduplicação em servidores diferentes, porque a segunda cópia cobre a falha da primeira no meio do débito."
         },
         {
           "id": "B",
@@ -288,7 +288,7 @@
       ],
       "respostaCorreta": "D",
       "dicas": [],
-      "explicacao": "Com a conferência separada do débito, dois workers passam pela mesma leitura vazia antes de qualquer gravação e ambos executam o efeito; gravar a chave com constraint única na mesma transação do débito faz a segunda tentativa falhar na gravação da chave, que já existe, e o débito não se repete. Serializar a fila inteira muda o custo de todo o consumo sem fechar a janela entre conferir e gravar, ampliar workers aumenta a coincidência de leituras e conferir em cache local continua permitindo que dois workers leiam a mesma entrada vazia ao mesmo tempo.",
+      "explicacao": "Com a conferência separada do débito, dois workers passam pela mesma leitura vazia antes de qualquer gravação e ambos executam o efeito; gravar a chave com constraint única na mesma transação do débito faz a segunda tentativa falhar na gravação da chave, que já existe, e o débito não se repete. Uma segunda cópia do registro só protege contra falha do processo, não contra dois workers que passam pela mesma conferência vazia ao mesmo tempo; ampliar workers aumenta a coincidência de leituras e conferir em cache local continua permitindo que dois workers leiam a mesma entrada vazia ao mesmo tempo.",
       "erroComum": "Achar que mais workers ou leitura em cache reduzem a duplicidade, quando a janela entre conferir e gravar é que gera o problema.",
       "conceitos": [
         "idempotência",

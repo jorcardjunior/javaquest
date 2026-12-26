@@ -82,7 +82,7 @@
       "opcoes": [
         {
           "id": "A",
-          "texto": "A consulta continua sendo atendida por um seguidor atrasado, porque as leituras seguem espalhadas entre as réplicas mesmo depois da troca de líder."
+          "texto": "A consulta continua sendo atendida por um seguidor atrasado, porque depois da troca as leituras seguem indo apenas para os seguidores e nunca para o líder promovido."
         },
         {
           "id": "B",

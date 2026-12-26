@@ -31,7 +31,7 @@
       "codigo": "N5-M01-002",
       "tipo": "ACHE_O_BUG",
       "dificuldade": 3,
-      "enunciado": "O programa deveria imprimir true ao comparar a string criada com new com a que está no pool, mas imprime false. Qual linha contém o defeito?",
+      "enunciado": "O programa quer comparar por referência a string criada com new com a que está no pool e deveria imprimir true, mas imprime false. Qual linha da comparação contém o defeito?",
       "codigoFonte": "public class Main {\n    public static void main(String[] args) {\n        String a = new String(\"quest\");\n        String b = \"quest\";\n        System.out.println(a == b);\n    }\n}",
       "codigoCorrigido": "public class Main {\n    public static void main(String[] args) {\n        String a = new String(\"quest\");\n        String b = \"quest\";\n        System.out.println(a.intern() == b);\n    }\n}",
       "linhaDoBug": 5,
@@ -88,7 +88,7 @@
       "dicas": [
         "O erro nomeia a área que estourou, e ela guarda metadados de classes, não objetos.",
         "O heap livre já descarta a hipótese de falta de memória gerenciada; sobra a memória nativa.",
-        "Um gerador de classes em loop carrega classe nova atrás de classe nova sem liberar as antigas."
+        "A área cresce com o que é carregado durante a execução, não com o que é alocado no heap."
       ],
       "explicacao": "OutOfMemoryError: Metaspace significa que os metadados das classes carregadas esgotaram a área nativa. O heap livre mostra que objetos não são o problema; a causa clássica é carregamento dinâmico de classes em loop — como geradores de bibliotecas sem cache — que nunca descarta as classes antigas. Aumentar -Xmx ou o disco não ataca o crescimento de metadados.",
       "erroComum": "Aumentar -Xmx na tentativa de resolver, tratando qualquer OutOfMemoryError como falta de heap.",
@@ -98,20 +98,20 @@
       "codigo": "N5-M01-005",
       "tipo": "VERDADEIRO_FALSO",
       "dificuldade": 5,
-      "enunciado": "Aumentar -Xmx reduz a frequência de coletas do G1, mas pode aumentar a duração de cada pausa. Essa afirmação é correta?",
+      "enunciado": "Com -Xmx maior, o G1 passa a fazer pausas mais longas, porque examina mais regiões a cada coleta. Essa afirmação é correta?",
       "opcoes": [
         { "id": "V", "texto": "Verdadeiro" },
         { "id": "F", "texto": "Falso" }
       ],
-      "respostaCorreta": "V",
+      "respostaCorreta": "F",
       "dicas": [
-        "Frequência e duração são dois eixos diferentes do custo de um coletor.",
-        "Heap maior significa mais área viva que pode precisar ser examinada durante a parada.",
-        "O que muda com mais espaço é o intervalo entre as coletas e o tamanho do que cada uma percorre."
+        "O G1 trabalha com uma meta de duração de pausa configurada por flag.",
+        "A cada rodada o coletor decide quantas regiões coletar para chegar perto dessa meta.",
+        "O que o heap maior altera é o ritmo das coletas; a duração alvo da pausa vem de outra configuração."
       ],
-      "explicacao": "Com mais heap, o G1 tem mais regiões disponíveis e enche com menos frequência — menos coletas. Em compensação, cada coleta pode envolver mais regiões e mais trabalho de recolocação, o que tende a alongar a pausa. É o trade-off clássico entre frequência e latência: um eixo melhora e o outro pode piorar.",
-      "erroComum": "Achar que heap maior melhora todos os aspectos do GC ao mesmo tempo.",
-      "conceitos": ["G1", "pausa de GC", "-Xmx"]
+      "explicacao": "O G1 trabalha com uma meta de pausa (MaxGCPauseMillis) e escolhe quantas regiões coletar por rodada para chegar perto dela — pausas mais longas não são obrigatórias quando o heap cresce. O que muda com -Xmx maior é a frequência: mais espaço, menos coletas no mesmo intervalo. A afirmação está errada ao ligar heap maior a pausa maior.",
+      "erroComum": "Achar que qualquer aumento de heap aumenta na mesma proporção a duração de cada pausa.",
+      "conceitos": ["G1", "MaxGCPauseMillis", "-Xmx"]
     },
     {
       "codigo": "N5-M01-006",
@@ -138,75 +138,74 @@
       "tipo": "LACUNA",
       "dificuldade": 3,
       "boss": true,
-      "enunciado": "Os dois Integer representam 200 e o programa precisa imprimir true. Qual palavra completa o código?",
-      "codigoFonte": "public class Main {\n    public static void main(String[] args) {\n        Integer a = 200;\n        Integer b = 200;\n        System.out.println(a.___(b));\n    }\n}",
-      "saidaEsperada": "true",
+      "enunciado": "O programa imprime o nome da classe em tempo de execução. Qual método completa o código para que a saída seja Main?",
+      "codigoFonte": "public class Main {\n    public static void main(String[] args) {\n        System.out.println(Main.class.___());\n    }\n}",
+      "saidaEsperada": "Main",
       "opcoes": [
-        { "id": "A", "texto": "hashCode" },
-        { "id": "B", "texto": "toString" },
-        { "id": "C", "texto": "equals" },
-        { "id": "D", "texto": "compareTo" }
+        { "id": "A", "texto": "toString" },
+        { "id": "B", "texto": "getResource" },
+        { "id": "C", "texto": "getName" },
+        { "id": "D", "texto": "desiredAssertionStatus" }
       ],
       "respostaCorreta": "C",
       "dicas": [],
-      "explicacao": "Integer.equals compara o valor numérico dos dois objetos e, como ambos representam 200, devolve true. hashCode e toString não aceitam argumento e não compilam nessa chamada, enquanto compareTo devolve a diferença entre os valores (0), que não é o booleano pedido.",
-      "erroComum": "Escolher == pensando em comparação de referência, já que 200 está fora do cache padrão.",
-      "conceitos": ["Integer.equals", "comparação de valor", "fora do cache"]
+      "explicacao": "Class.getName devolve o nome da classe em tempo de execução — Main. toString devolve a forma 'class Main', getResource exige o caminho do recurso e não compila sem argumento, e desiredAssertionStatus devolve um booleano sobre asserts ativos.",
+      "erroComum": "Escolher toString achando que ele devolve apenas o nome da classe.",
+      "conceitos": ["Class", "introspecção em tempo de execução", "nome da classe"]
     },
     {
       "codigo": "N5-M01-008",
       "tipo": "ORDENAR_LINHAS",
       "dificuldade": 4,
       "boss": true,
-      "enunciado": "Qual ordem das linhas faz o programa imprimir true?",
-      "codigoFonte": "public class Main {\n    public static void main(String[] args) {\n        //__LINHAS__\n    }\n}",
+      "enunciado": "Qual ordem das linhas faz o programa imprimir valor=40?",
+      "codigoFonte": "public class Main {\n    static int base = 10;\n\n    public static void main(String[] args) {\n        //__LINHAS__\n    }\n}",
       "linhas": [
-        "        boolean mesmo = copia.intern() == original;",
-        "        String original = \"jvm\";",
-        "        System.out.println(verificacao);",
-        "        String copia = new String(original);",
-        "        String verificacao = String.valueOf(mesmo);"
+        "        String relatorio = \"valor=\" + quadruplo;",
+        "        int dobro = base * 2;",
+        "        System.out.println(relatorio);",
+        "        int quadruplo = dobro * 2;"
       ],
-      "ordemCorreta": [1, 3, 0, 4, 2],
-      "saidaEsperada": "true",
+      "ordemCorreta": [1, 3, 0, 2],
+      "saidaEsperada": "valor=40",
       "dicas": [],
-      "explicacao": "original declara a string do pool; copia nasce de new a partir dela; mesmo compara a referência devolvida por intern com original e vale true; verificacao transforma o booleano em texto; e a impressão sai por último. Qualquer vizinha trocada lê uma variável antes de ela existir e o compilador recusa — a cadeia de dependências torna a ordem única.",
-      "erroComum": "Colocar a impressão logo após a comparação, antes de a string de verificação existir.",
-      "conceitos": ["intern()", "dependência entre linhas", "String.valueOf"]
+      "explicacao": "dobro parte de base; quadruplo dobra o dobro; relatorio formata o resultado; e a impressão sai por última. Qualquer vizinha trocada lê uma variável antes de ela existir e o compilador recusa — a cadeia de dependências torna a ordem única.",
+      "erroComum": "Montar o relatório antes de calcular o quadruplo.",
+      "conceitos": ["dependência entre linhas", "ordem de declaração", "formatação"]
     },
     {
       "codigo": "N5-M01-009",
       "tipo": "MULTIPLA_ESCOLHA",
       "dificuldade": 4,
       "boss": true,
-      "enunciado": "Um serviço usa virtual threads para chamadas de rede longas. Qual afirmação descreve melhor o comportamento esperado?",
+      "enunciado": "Um método novo roda interpretado e, depois de muitas chamadas, passa a rodar compilado. O que a JVM faz nessa virada?",
       "opcoes": [
-        { "id": "A", "texto": "Cada virtual thread ocupa um núcleo de CPU enquanto executa, então o limite passa a ser o número de núcleos." },
-        { "id": "B", "texto": "As virtual threads substituem os pools de threads: todo bloqueio de I/O deixa de consumir qualquer thread de plataforma." },
-        { "id": "C", "texto": "Milhares de virtual threads rodam sobre poucas de plataforma, mas um bloqueio em código sincronizado pode prender a que a hospeda." },
-        { "id": "D", "texto": "O agendador de virtual threads distribui o trabalho de CPU entre os núcleos automaticamente, dispensando qualquer pool." }
+        { "id": "A", "texto": "O interpretador para de ler o bytecode e o método passa a rodar só na VM, sem código de máquina." },
+        { "id": "B", "texto": "A JVM compila o bytecode uma única vez, logo no primeiro carregamento, e guarda o código pronto para sempre." },
+        { "id": "C", "texto": "Um compilador recompila o método quente para código de máquina, e a JVM pode desfazer essa compilação quando as suposições vigentes quebram." },
+        { "id": "D", "texto": "O bytecode é reescrito no disco durante a execução para que a próxima vez o método já nasça compilado." }
       ],
       "respostaCorreta": "C",
       "dicas": [],
-      "explicacao": "Virtual threads são leves e cabem aos milhares sobre um punhado de threads de plataforma, liberando-as quando o código espera por E/S — é esse o ganho. A exceção é o código sincronizado: ele pode prender a plataforma que hospeda a virtual thread. Ela não ocupa núcleo dedicado nem distribui CPU entre núcleos, e pools continuam úteis para CPU intensiva.",
-      "erroComum": "Achar que virtual threads eliminam pools e que o agendador faz paralelismo de CPU automático.",
-      "conceitos": ["virtual threads", "thread de plataforma", "sincronizado"]
+      "explicacao": "Métodos que rodam muitas vezes ficam quentes e o compilador do JIT os recompila para código de máquina, com otimizações baseadas em suposições; quando uma suposição quebra em execução, a JVM desfaz a compilação e volta a interpretar até recompilar. Não é compilação única no carregamento nem gravação em disco.",
+      "erroComum": "Achar que a compilação acontece uma vez, no carregamento da classe.",
+      "conceitos": ["JIT", "método quente", "desotimização"]
     },
     {
       "codigo": "N5-M01-010",
       "tipo": "VERDADEIRO_FALSO",
       "dificuldade": 5,
       "boss": true,
-      "enunciado": "Virtual threads são a escolha certa para tarefas de CPU intensiva longas, porque o agendador distribui o trabalho entre os núcleos automaticamente. Essa afirmação é correta?",
+      "enunciado": "Um heap dump mostra que a maioria dos objetos vivos é instância de uma classe de cache que nunca é limpa; aumentar -Xmx resolve o vazamento, porque dá mais espaço para o cache crescer. Essa afirmação é correta?",
       "opcoes": [
         { "id": "V", "texto": "Verdadeiro" },
         { "id": "F", "texto": "Falso" }
       ],
       "respostaCorreta": "F",
       "dicas": [],
-      "explicacao": "Virtual threads foram desenhadas para tarefas bloqueadas de E/S: elas liberam a plataforma enquanto o código espera, então milhares cabem em poucas threads. Em CPU intensiva não há espera para esconder — o trabalho segue ocupando núcleo e o agendador não distribui nada entre núcleos. Para esse caso, pools de threads de plataforma continuam sendo a escolha.",
-      "erroComum": "Achar que virtual threads são apenas threads mais leves que também aceleram processamento de CPU.",
-      "conceitos": ["virtual threads", "CPU-bound", "agendamento"]
+      "explicacao": "Mais heap só adia o estouro: o cache continua crescendo sem limite e em algum momento a área enche de novo — o vazamento é de projeto, não de capacidade. A correção é limitar o cache, expirar entradas ou remover referências, não aumentar -Xmx.",
+      "erroComum": "Aumentar o heap toda vez que o OutOfMemoryError aparece, sem olhar o que segura os objetos.",
+      "conceitos": ["vazamento de memória", "heap dump", "-Xmx"]
     }
   ]
 }

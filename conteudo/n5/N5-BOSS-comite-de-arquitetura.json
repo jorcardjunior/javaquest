@@ -281,7 +281,7 @@
       "tipo": "MULTIPLA_ESCOLHA",
       "dificuldade": 5,
       "boss": true,
-      "enunciado": "O comitê vai aprovar o desenho do encurtador de URL do JavaQuest: 500 links novos por segundo no pico, 10 mil redirects por segundo e nenhum slug pode apontar para o destino de outro link. Qual proposta equilibra gravação, leitura e unicidade?",
+      "enunciado": "O comitê vai aprovar o desenho do encurtador de URL do JavaQuest: 500 links novos por segundo no pico, 10 mil redirects por segundo, nenhum slug pode apontar para o destino de outro link e a gravação não pode depender de um ponto único. Qual proposta equilibra gravação, leitura e unicidade?",
       "opcoes": [
         {
           "id": "A",
@@ -302,14 +302,14 @@
       ],
       "respostaCorreta": "C",
       "dicas": [],
-      "explicacao": "Faixas de contadores por gerador distribuem a escrita sem ponto único, a unicidade garantida na gravação impede dois links iguais e o cache absorve os 10 mil redirects por segundo; aceitar consistência eventual entre criar e encurtar é o trade-off registrado na resposta certa. UUID de 128 bits não encurta o link, auto-incremento global concentra toda gravação em um ponto só e sobrescrever na colisão faz um slug apontar para o destino de outro link.",
+      "explicacao": "Faixas de contadores por gerador distribuem a escrita sem ponto único, a unicidade garantida na gravação impede dois links iguais e o cache absorve os 10 mil redirects por segundo; aceitar consistência eventual entre criar e encurtar é o trade-off registrado na resposta certa. UUID de 128 bits não encurta o link, auto-incremento global concentra toda gravação em um ponto só — o que a regra do comitê proíbe — e sobrescrever na colisão faz um slug apontar para o destino de outro link.",
       "erroComum": "Achar que identificador de 128 bits ou hash dispensa a coordenação de escrita num encurtador.",
       "conceitos": [
         "encurtador de URL",
         "consistência eventual",
         "trade-off de arquitetura"
       ],
-      "trecho": "# encurtador do JavaQuest\ncriacao: 500 links por segundo no pico\nleitura: 10000 redirects por segundo\nregra: nenhum slug aponta para destino de outro link\nslug: por definir no comite",
+      "trecho": "# encurtador do JavaQuest\ncriacao: 500 links por segundo no pico\nleitura: 10000 redirects por segundo\nregra: nenhum slug aponta para destino de outro link\nregra: gravacao sem ponto unico de coordenacao\nslug: por definir no comite",
       "linguagem": "yaml"
     },
     {
