@@ -1,0 +1,360 @@
+{
+  "modulo": "N5-M05",
+  "nivel": 5,
+  "titulo": "Kafka e mensageria avançada",
+  "descricao": "partições, consumer groups, offsets, rebalanceamento, DLQ, retenção, ordenação e entrega",
+  "exercicios": [
+    {
+      "codigo": "N5-M05-001",
+      "tipo": "MULTIPLA_ESCOLHA",
+      "dificuldade": 3,
+      "enunciado": "No javaquest-pagamentos, o tópico pagamentos-processados tem 4 partições e cada envio carrega o pedidoId como chave. O que o Kafka garante sobre a ordem dos eventos de um mesmo pedido?",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "Ordem global de todos os eventos do tópico, já que o broker registra a chegada em sequência única."
+        },
+        {
+          "id": "B",
+          "texto": "Ordem dos eventos de um mesmo pedido, porque a chave os leva à mesma partição e ali a gravação segue em sequência."
+        },
+        {
+          "id": "C",
+          "texto": "Ordem entre todos os eventos que ocupam a mesma partição, mesmo quando têm chaves diferentes entre si."
+        },
+        {
+          "id": "D",
+          "texto": "Ordem entre eventos de chaves diferentes, desde que um único consumidor por vez leia a partição inteira."
+        }
+      ],
+      "respostaCorreta": "B",
+      "dicas": [
+        "Antes de pensar em quem lê, pergunte como o broker decide onde cada mensagem é gravada.",
+        "Dentro de uma faixa gravada em sequência a ordem se mantém; entre faixas paralelas nada as sincroniza.",
+        "O que decide é o escopo da garantia: o tópico inteiro, uma faixa ou o conjunto de mensagens que partilham a mesma chave."
+      ],
+      "explicacao": "Com particionamento por chave, todas as mensagens do mesmo pedidoId vão para a mesma partição e ali o broker as grava em sequência, por isso a ordem dos eventos de um mesmo pedido é preservada. A ordem global do tópico não existe porque as quatro partições avançam em paralelo, e eventos de chaves diferentes que por acaso caiam na mesma partição não têm sincronização nenhuma entre si.",
+      "erroComum": "Achar que a ordem vale para o tópico inteiro ou para qualquer par de mensagens que acabou na mesma partição.",
+      "conceitos": [
+        "partições",
+        "particionamento por chave",
+        "ordem por partição"
+      ],
+      "trecho": "# topico de pagamentos; cada envio carrega o pedidoId como chave\ntopic: pagamentos-processados\npartitions: 4\nkey.serializer: org.apache.kafka.common.serialization.StringSerializer\n# quatro faixas gravadas em paralelo no mesmo broker",
+      "linguagem": "yaml"
+    },
+    {
+      "codigo": "N5-M05-002",
+      "tipo": "VERDADEIRO_FALSO",
+      "dificuldade": 3,
+      "enunciado": "No javaquest-notificacoes, o consumidor grava o envio no banco da aplicação e só depois confirma o offset da leitura; se a instância cair entre a gravação e a confirmação, o mesmo evento será lido de novo na reinicialização. Essa leitura do comportamento está correta?",
+      "opcoes": [
+        {
+          "id": "V",
+          "texto": "Verdadeiro"
+        },
+        {
+          "id": "F",
+          "texto": "Falso"
+        }
+      ],
+      "respostaCorreta": "V",
+      "dicas": [
+        "O offset diz até onde a leitura chegou; ele não guarda nada sobre o que a aplicação já fez.",
+        "Entre o efeito no banco e a marcação da leitura existe uma janela em que o processo pode morrer.",
+        "O que decide é a ordem entre o efeito e a confirmação: quem vem primeiro define o que sobra numa queda."
+      ],
+      "explicacao": "A confirmação do offset é a marcação da leitura no broker, separada do efeito gravado no banco da aplicação: quando a gravação do envio acontece antes da confirmação, uma queda nessa janela deixa o offset pendente e o evento volta a ser entregue na reinicialização — por isso o mesmo evento será lido de novo e a leitura do comportamento está correta. Confirmar antes do efeito trocaria o lado exposto, mas não eliminaria a janela.",
+      "erroComum": "Achar que gravar o efeito antes da confirmação evita repetição, quando é exatamente o que permite a entrega duplicada.",
+      "conceitos": [
+        "offset",
+        "commit",
+        "reprocessamento"
+      ],
+      "trecho": "// consumidor de notificacoes: processa o lote e em seguida confirma a leitura\nconsumer.subscribe(List.of(\"notificacoes-enviadas\"));\nfor (ConsumerRecord<String, String> r : consumer.poll(Duration.ofMillis(500))) {\n    envioRepository.salvar(toEnvio(r));   // efeito no banco da aplicacao\n    consumer.commitSync();               // confirmacao da leitura\n}",
+      "linguagem": "java"
+    },
+    {
+      "codigo": "N5-M05-003",
+      "tipo": "MULTIPLA_ESCOLHA",
+      "dificuldade": 4,
+      "enunciado": "No javaquest-estoque, o grupo de consumidores tem 6 instâncias e o tópico tem 6 partições; no pico de sexta o time adiciona 3 instâncias e, ao entrarem no grupo, o rebalanceamento para o consumo enquanto as partições são reatribuídas. Por que esse custo importa na decisão de escalar?",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "Porque o broker precisa mover as mensagens já gravadas para novas partições criadas para as instâncias extras."
+        },
+        {
+          "id": "B",
+          "texto": "Porque somente as instâncias antigas ficam paradas, e o atraso do pico é absorvido pelas três que entraram."
+        },
+        {
+          "id": "C",
+          "texto": "Porque nenhum consumidor avança enquanto as partições são reatribuídas, e o atraso se acumula durante essa pausa."
+        },
+        {
+          "id": "D",
+          "texto": "Porque as mensagens entregues antes do pico voltam ao início da partição e são lidas de novo pelo grupo."
+        }
+      ],
+      "respostaCorreta": "C",
+      "dicas": [
+        "Observe quem continua lendo enquanto o grupo muda de composição.",
+        "As mensagens não mudam de lugar: o que muda é o dono de cada partição.",
+        "O que decide é por quanto tempo o consumo fica parado enquanto o grupo se reorganiza no meio do pico."
+      ],
+      "explicacao": "Um rebalanceamento reatribui a posse das partições entre os membros do grupo e, enquanto isso acontece, nenhum consumidor avança enquanto as partições são reatribuídas — por isso escalar no meio do pico importa: o atraso se acumula durante essa pausa. As mensagens já gravadas não são movidas para partições novas, a pausa atinge o grupo inteiro e não há releitura do que já foi entregue.",
+      "erroComum": "Tratar o rebalanceamento como evento sem custo de consumo, medindo só a troca de metadados entre os membros.",
+      "conceitos": [
+        "consumer group",
+        "rebalanceamento",
+        "reatribuição de partições"
+      ],
+      "trecho": "# grupo que consome o topico de estoque; a escala do grupo muda no meio do pico\ngroup.id: javaquest-estoque\npartition.assignment.strategy: org.apache.kafka.clients.consumer.RangeAssignor\nsession.timeout.ms: 45000\n# 6 particoes, 6 instancias ativas; 3 entram no pico de sexta",
+      "linguagem": "properties"
+    },
+    {
+      "codigo": "N5-M05-004",
+      "tipo": "MULTIPLA_ESCOLHA",
+      "dificuldade": 4,
+      "enunciado": "No javaquest-contratos, uma mensagem malformada faz o consumidor falhar repetidamente: o offset não avança, a mesma entrada volta e o resto da partição fica travado atrás dela. Qual é a política de falha adequada a esse cenário?",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "Manter o retry indefinido na mesma mensagem até a fonte corrigir o arquivo, mesmo que o resto da partição fique parado."
+        },
+        {
+          "id": "B",
+          "texto": "Confirmar o offset de imediato e descartar a mensagem, porque uma entrada inválida não deve segurar as demais."
+        },
+        {
+          "id": "C",
+          "texto": "Repetir o processamento pela interface do broker até o produtor reenviar uma versão corrigida do registro."
+        },
+        {
+          "id": "D",
+          "texto": "Após tentativas limitadas, enviar a mensagem à DLQ com o erro registrado e confirmar o offset, liberando a partição."
+        }
+      ],
+      "respostaCorreta": "D",
+      "dicas": [
+        "Repetir a mesma entrada que não muda devolverá sempre o mesmo resultado.",
+        "Cada mensagem presa na frente da fila atrasa tudo o que vem atrás dela.",
+        "O que decide é o que acontece depois de esgotadas as tentativas: onde a mensagem vai parar e quem avança."
+      ],
+      "explicacao": "A política de falha adequada aplica tentativas limitadas, envia a mensagem à DLQ com o erro registrado e confirma o offset, liberando a partição — é esse trio que quebra o ciclo e devolve o consumo do restante da fila. O retry indefinido mantém tudo parado atrás da mesma entrada, o descarte silencioso confirma o offset sem deixar rastro para investigação, e esperar o produtor reenviar continua travando a fila.",
+      "erroComum": "Resolver o loop com retry eterno ou com descarte silencioso, sem preservar a mensagem reprovada para análise.",
+      "conceitos": [
+        "DLQ",
+        "poison pill",
+        "retry limitado"
+      ],
+      "trecho": "# consumidor do topico de contratos-entrada; configuracao atual do grupo\ngroup.id: javaquest-contratos\nenable.auto.commit: false\nmax.poll.records: 100\n# o lote chega da fonte legada uma vez por minuto",
+      "linguagem": "properties"
+    },
+    {
+      "codigo": "N5-M05-005",
+      "tipo": "MULTIPLA_ESCOLHA",
+      "dificuldade": 5,
+      "enunciado": "No javaquest-contabil, os tópicos auditoria-eventos e estado-saldos usam hoje a mesma configuração (ver trecho); a auditoria precisa manter 30 dias de histórico completo para consulta e o estado precisa entregar a cada consumidor novo só o registro mais recente de cada conta. Como reconfigurar os dois?",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "Auditoria com retenção de 30 dias preservando tudo e estado com compactação por chave, descartando versões antigas."
+        },
+        {
+          "id": "B",
+          "texto": "Auditoria com compactação por chave para não crescer e estado com retenção eterna para nunca perder o registro."
+        },
+        {
+          "id": "C",
+          "texto": "Os dois com compactação e retenção de 30 dias, porque o critério de descarte é o mesmo nos dois casos."
+        },
+        {
+          "id": "D",
+          "texto": "Auditoria com retenção de 30 dias e estado com retenção eterna, já que o consumidor novo pode pular o histórico."
+        }
+      ],
+      "respostaCorreta": "A",
+      "dicas": [
+        "Pergunte o que precisa sobreviver à consulta histórica e o que só precisa refletir o valor atual.",
+        "Compactação trabalha por chave; a retenção por tempo decide quando a mensagem deixa de existir.",
+        "O que decide é qual critério apaga o dado: o prazo decorrido ou uma gravação mais nova da mesma chave."
+      ],
+      "explicacao": "A auditoria precisa de todos os eventos disponíveis durante o prazo, o que a retenção de 30 dias preservando tudo entrega em modo de limpeza por tempo; o estado precisa só do registro mais recente de cada conta, tarefa da compactação por chave, que descarta versões antigas conforme a chave é regravada. Inverter os papéis faria a auditoria perder histórico e o estado carregar versões obsoletas, e usar a mesma régua nos dois desconsidera que um critério é prazo e o outro é atualização por chave.",
+      "erroComum": "Tratar compactação como modo de economizar espaço em qualquer tópico ou como substituta da retenção por tempo.",
+      "conceitos": [
+        "retenção",
+        "compactação",
+        "tópico de estado"
+      ],
+      "trecho": "# configuracao atual dos dois topicos do javaquest-contabil (receita identica)\nauditoria-eventos: { cleanup.policy: delete, retention.ms: 2592000000 }\nestado-saldos:     { cleanup.policy: delete, retention.ms: 2592000000 }\n# requisito da auditoria: historico completo por 30 dias\n# requisito do estado: consumidor novo reconstruir o saldo atual por conta",
+      "linguagem": "yaml"
+    },
+    {
+      "codigo": "N5-M05-006",
+      "tipo": "MULTIPLA_ESCOLHA",
+      "dificuldade": 3,
+      "boss": true,
+      "enunciado": "No javaquest-pagamentos, uma queda entre o débito gravado no banco da aplicação e a confirmação do offset faz a mesma transferência ser lida de novo. Qual conjunto fecha o risco de efeito duplicado?",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "Commitar o offset antes do débito, porque confirmar a leitura primeiro impede que a mensagem volte a ser entregue ao grupo."
+        },
+        {
+          "id": "B",
+          "texto": "Manter o commit depois do débito e tornar o consumo idempotente pela chave da transferência, para a releitura não duplicar o efeito."
+        },
+        {
+          "id": "C",
+          "texto": "Ativar exatamente-uma-vez no broker, o que cobre o débito no banco da aplicação sem tratamento no consumidor."
+        },
+        {
+          "id": "D",
+          "texto": "Reduzir o intervalo de commit para a confirmação ficar colada ao processamento e bloquear a entrega repetida."
+        }
+      ],
+      "respostaCorreta": "B",
+      "dicas": [],
+      "explicacao": "Nenhuma configuração do broker apaga a janela entre o efeito no banco e a confirmação da leitura: confirmar antes do débito apenas troca o lado exposto, e exatamente-uma-vez do Kafka cobre gravação e leitura dentro do próprio fluxo do Kafka, não a transação externa do banco. Por isso o conjunto que fecha o risco é manter o commit depois do débito e tornar o consumo idempotente pela chave da transferência: se a mensagem voltar, o débito repetido é reconhecido e não duplica o efeito.",
+      "erroComum": "Acreditar que exatamente-uma-vez do broker substitui a idempotência do consumidor quando o efeito mora em outro sistema.",
+      "conceitos": [
+        "idempotência",
+        "exactly-once",
+        "commit de offset"
+      ],
+      "trecho": "# produtor e consumidor de transferencias no mesmo cluster\nenable.idempotence: true\nisolation.level: read_committed\nauto.offset.reset: earliest\n# o debito e gravado no banco da aplicacao antes da confirmacao da leitura",
+      "linguagem": "properties"
+    },
+    {
+      "codigo": "N5-M05-007",
+      "tipo": "VERDADEIRO_FALSO",
+      "dificuldade": 3,
+      "boss": true,
+      "enunciado": "No javaquest-indicadores, o consumidor roda com enable.auto.commit=true e auto.commit.interval.ms=5000 e processa cada mensagem em cerca de 300 ms; a equipe afirma que, nessa configuração, o offset confirmado corresponde exatamente ao que foi terminado de processar e uma queda no meio da janela não produz efeito repetido. Essa afirmação está correta?",
+      "opcoes": [
+        {
+          "id": "V",
+          "texto": "Verdadeiro"
+        },
+        {
+          "id": "F",
+          "texto": "Falso"
+        }
+      ],
+      "respostaCorreta": "F",
+      "dicas": [],
+      "explicacao": "O commit automático confirma as posições devolvidas pelo poll, não as que o consumidor terminou de processar: a marcação acontece no relógio do intervalo de 5000 ms, independente de os 300 ms por mensagem já terem acabado. Se a confirmação ocorrer depois do retorno do lote e antes de o trabalho terminar, a queda deixa o offset marcado sem o efeito completo; se o efeito terminar antes da marcação, a releitura repete. Por isso a afirmação de que o offset corresponde exatamente ao processamento terminado não corresponde ao comportamento real.",
+      "erroComum": "Confundir automático com preciso: achar que o intervalo de commit acompanha o término do processamento de cada mensagem.",
+      "conceitos": [
+        "commit automático",
+        "offset",
+        "entrega efetiva"
+      ],
+      "trecho": "# consumidor de indicadores\nenable.auto.commit: true\nauto.commit.interval.ms: 5000\nmax.poll.records: 500\n# processamento observado: cerca de 300 ms por mensagem",
+      "linguagem": "properties"
+    },
+    {
+      "codigo": "N5-M05-008",
+      "tipo": "MULTIPLA_ESCOLHA",
+      "dificuldade": 4,
+      "boss": true,
+      "enunciado": "No javaquest-feed, o tópico eventos-usuario tem 8 partições e ordem por chave garantida; o time planeja dobrar para 16 partições no fim do ciclo para ganhar paralelismo. O que muda na garantia de ordem depois do reajuste?",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "A ordem é mantida porque as mensagens já gravadas ficam nas partições antigas e o reajuste só afeta as novas."
+        },
+        {
+          "id": "B",
+          "texto": "A ordem por chave se perde de imediato para todas as chaves, e o consumidor precisa reordenar todo o histórico."
+        },
+        {
+          "id": "C",
+          "texto": "A ordem por chave deixa de valer entre o que foi gravado antes e depois da mudança, porque a mesma chave pode ir para outra partição."
+        },
+        {
+          "id": "D",
+          "texto": "A ordem passa a ser global entre todas as chaves, porque o reajuste espalha as mensagens pelas 16 partições."
+        }
+      ],
+      "respostaCorreta": "C",
+      "dicas": [],
+      "explicacao": "A partição de cada mensagem é calculada a partir da chave e do total de partições do tópico; ao dobrar de 8 para 16, a mesma chave pode passar a cair noutra partição, e como as mensagens antigas continuam nas antigas, a sequência de um mesmo usuário se divide entre faixas diferentes — por isso a ordem por chave deixa de valer entre o que foi gravado antes e depois da mudança. A garantia não morre de uma vez para todas as chaves nem vira global: o que se perde é a continuidade da sequência de cada chave afetada pelo novo cálculo.",
+      "erroComum": "Achar que ampliar partições só afeta mensagens futuras sem tocar na ordem das que já estão gravadas.",
+      "conceitos": [
+        "ordem por chave",
+        "aumento de partições",
+        "particionamento"
+      ],
+      "trecho": "# topico de eventos do usuario; cada envio carrega o id do usuario\ntopic: eventos-usuario\npartitions: 8\nretention.ms: 604800000\n# plano de escala: dobrar as particoes no fim do ciclo",
+      "linguagem": "yaml"
+    },
+    {
+      "codigo": "N5-M05-009",
+      "tipo": "MULTIPLA_ESCOLHA",
+      "dificuldade": 4,
+      "boss": true,
+      "enunciado": "No javaquest-clique, o tópico cliques-raw tem 3 partições e o grupo já roda com 3 consumidores estáveis; a liderança propõe subir para 8 consumidores para reduzir pela metade o tempo de resposta no pico. O que essa decisão ignora?",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "Que consumidores extras passam a ler a mesma partição junto com os atuais, duplicando o efeito de cada mensagem."
+        },
+        {
+          "id": "B",
+          "texto": "Que a latência do pico vem do broker gravando mais devagar, e que consumidores adicionais resolvem esse gargalo."
+        },
+        {
+          "id": "C",
+          "texto": "Que escalar o grupo obriga a reparticionar o tópico, o que espalharia as mensagens de um usuário entre grupos."
+        },
+        {
+          "id": "D",
+          "texto": "Que não há o que paralelizar além das 3 partições: consumidores extras ficam ociosos e só aumentam o custo."
+        }
+      ],
+      "respostaCorreta": "D",
+      "dicas": [],
+      "explicacao": "Cada membro do grupo recebe partições exclusivas e, com 3 partições, no máximo três consumidores trabalham ao mesmo tempo; os cinco extras ficam ociosos, sem partição para receber até que haja uma livre — por isso não há o que paralelizar além das 3 partições e o ganho de vazão é zero, restando só o custo das instâncias. Consumidores extras não duplicam a leitura, o gargalo do pico não está na gravação do broker e escalar o grupo não obriga a reparticionar o tópico.",
+      "erroComum": "Equivaler número de consumidores a paralelismo, esquecendo que o teto do grupo é o número de partições do tópico.",
+      "conceitos": [
+        "consumer group",
+        "partições",
+        "paralelismo"
+      ],
+      "trecho": "# topico de cliques e o grupo que o consome\ntopic: cliques-raw\npartitions: 3\ngroup.id: javaquest-clique\n# proposta para o pico de sexta: subir para 8 consumidores",
+      "linguagem": "yaml"
+    },
+    {
+      "codigo": "N5-M05-010",
+      "tipo": "VERDADEIRO_FALSO",
+      "dificuldade": 5,
+      "boss": true,
+      "enunciado": "Para o javaquest-pagamentos, o time definiu particionamento pela chave da conta para manter a ordem por conta, consumo idempotente pela chave antes de confirmar o offset, DLQ com limite de tentativas para a mensagem reprovada e retenção de 7 dias para permitir reprocessamento manual. Essa combinação cobre ordem, efeito único e falha sem exigir transação ponta a ponta no Kafka?",
+      "opcoes": [
+        {
+          "id": "V",
+          "texto": "Verdadeiro"
+        },
+        {
+          "id": "F",
+          "texto": "Falso"
+        }
+      ],
+      "respostaCorreta": "V",
+      "dicas": [],
+      "explicacao": "Cada problema tem sua peça: a ordem por conta sai do particionamento pela chave, o efeito único sai do consumo idempotente pela chave aplicado antes de confirmar o offset, e a falha fica coberta pela DLQ com limite de tentativas enquanto a retenção de 7 dias abre a janela de reprocessamento manual. Com essas quatro decisões o fluxo cobre ordem, efeito único e falha sem exigir transação ponta a ponta no Kafka, e por isso a combinação descrita está correta.",
+      "erroComum": "Achar que só a transação ponta a ponta do Kafka resolve efeito único, ignorando o que o consumidor precisa fazer com o banco da aplicação.",
+      "conceitos": [
+        "particionamento por chave",
+        "idempotência",
+        "DLQ",
+        "retenção"
+      ],
+      "trecho": "# decisoes de producao do fluxo de transferencias\ntopico: transferencias\nchave: contaId\nparticoes: 12\ntentativas: 5\ndlq: transferencias-dlq\nretencao: 7d",
+      "linguagem": "yaml"
+    }
+  ]
+}
