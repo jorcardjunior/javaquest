@@ -1,0 +1,361 @@
+{
+  "modulo": "N5-M07",
+  "nivel": 5,
+  "titulo": "Observabilidade",
+  "descricao": "logs estruturados, métricas, tracing distribuído, SLI/SLO, alertas, runbooks, diagnóstico de incidente",
+  "exercicios": [
+    {
+      "codigo": "N5-M07-001",
+      "tipo": "MULTIPLA_ESCOLHA",
+      "dificuldade": 2,
+      "enunciado": "Nos últimos 10 minutos o javaquest-api registrou 1.200 linhas de log e 14 delas são requisições da jogadora ana. Qual formato permite recuperar essas 14 linhas com uma única busca?",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "Linha de texto corrido em que a mensagem já descreve a jogadora por extenso, de modo que a busca depende da frase que cada logger escreveu."
+        },
+        {
+          "id": "B",
+          "texto": "Linha com nível e mensagem da operação, sem campo próprio para a jogadora, de modo que a busca precise varrer as 1.200 linhas."
+        },
+        {
+          "id": "C",
+          "texto": "Linha de log estruturado em JSON com campo jogador preenchido com ana, de modo que a busca por esse campo devolve as 14 requisições."
+        },
+        {
+          "id": "D",
+          "texto": "Linha gravada só quando ocorre exceção, com a pilha completa, de modo que o erro indique quem estava sendo atendido naquele instante."
+        }
+      ],
+      "respostaCorreta": "C",
+      "dicas": [
+        "A busca só encontra o que ela sabe reconhecer: o nome está dentro da frase escrita ou em campo próprio da linha?",
+        "Gravar o nome na mensagem ajuda pouco quando a mesma operação escreve a frase de maneiras diferentes.",
+        "O que decide é se o valor da jogadora pode ser endereçado por chave, em vez de varrer o texto das 1.200 linhas."
+      ],
+      "explicacao": "Com log estruturado em JSON o campo jogador recebe ana e a busca por essa chave devolve exatamente as 14 requisições daquela jogadora entre as 1.200 linhas; na linha de texto corrido o nome aparece só onde a mensagem o menciona, na linha com nível e mensagem não há chave que o isole e o registro feito apenas em exceção nem existe para as requisições bem-sucedidas. Por isso o formato que recupera as 14 linhas de uma vez é o log estruturado com campo jogador preenchido com ana.",
+      "erroComum": "Achar que mensagem bem escrita já é log estruturado, quando a busca só funciona se o valor estiver em campo próprio.",
+      "conceitos": [
+        "log estruturado",
+        "campo buscável",
+        "log de texto"
+      ],
+      "trecho": "{\"nivel\":\"INFO\",\"evento\":\"requisicao\",\"jogador\":\"ana\",\"rota\":\"/ranking\",\"duracao_ms\":42}\n{\"nivel\":\"INFO\",\"evento\":\"requisicao\",\"jogador\":\"bia\",\"rota\":\"/ranking\",\"duracao_ms\":38}\nINFO requisicao concluida rota=/ranking jogador=ana duracao_ms=42",
+      "linguagem": "json"
+    },
+    {
+      "codigo": "N5-M07-002",
+      "tipo": "MULTIPLA_ESCOLHA",
+      "dificuldade": 3,
+      "enunciado": "O painel de plantão do javaquest-ranking precisa mostrar quantas requisições por segundo o serviço atende e a distribuição de tempos da última hora, entre 8 instâncias. O que atende a essa necessidade?",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "Somar as linhas do log de cada requisição das 8 instâncias a cada minuto, porque o evento já guarda o tempo de duração da chamada."
+        },
+        {
+          "id": "B",
+          "texto": "Reler os arquivos de log da hora anterior e montar a taxa contando ocorrências, já que a ordem dos eventos é preservada na origem."
+        },
+        {
+          "id": "C",
+          "texto": "Gravar uma métrica nova por requisição enviada ao painel, para que a tela leia o evento mais recente e reproduza o período inteiro."
+        },
+        {
+          "id": "D",
+          "texto": "Usar contadores para a taxa e histogramas para a distribuição de tempos, agregados por serviço, deixando o log para investigar um caso isolado."
+        }
+      ],
+      "respostaCorreta": "D",
+      "dicas": [
+        "Os dois caminhos respondem a pergunta, mas um deles entrega um valor pronto e o outro entrega a matéria-prima.",
+        "Somar linhas a cada consulta repete no painel o trabalho que já poderia estar feito na origem.",
+        "O que decide é se a pergunta pede um valor já agregado por período ou os eventos individuais que o compõem."
+      ],
+      "explicacao": "Contadores entregam a taxa de requisições por segundo e histogramas entregam a distribuição de tempos, e os dois são agregados por serviço a cada requisição, de modo que a tela consulta um valor pronto em vez de varrer os logs das 8 instâncias; somar linhas de log a cada minuto, reler os arquivos para montar a taxa ou gravar uma métrica por requisição mantêm o volume de eventos no lugar da agregação. O log segue útil para investigar um caso isolado depois que a métrica apontou o período.",
+      "erroComum": "Tratar o log como métrica, achando que somar eventos na hora do painel substitui contadores e histogramas agregados.",
+      "conceitos": [
+        "métrica",
+        "contador",
+        "histograma",
+        "log por evento"
+      ],
+      "trecho": "# painel de plantao do servico de ranking\nperguntas_da_tela:\n  - requisicoes_por_segundo_do_servico\n  - distribuicao_de_tempos_da_ultima_hora\ninstancias: 8\njanela: 1h\nretencao_de_log: 7d",
+      "linguagem": "yaml"
+    },
+    {
+      "codigo": "N5-M07-003",
+      "tipo": "MULTIPLA_ESCOLHA",
+      "dificuldade": 3,
+      "enunciado": "Uma requisição do javaquest passa pelo gateway, pelo ranking e pelo serviço de pontuação, e hoje cada camada grava log com identificador próprio. O que permite reconstruir o caminho dessa única requisição nos três serviços?",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "Repassar o trace_id no cabeçalho entre os serviços e gravar esse mesmo identificador em cada log, para reunir as etapas da mesma requisição."
+        },
+        {
+          "id": "B",
+          "texto": "Gerar um identificador novo em cada serviço e escrevê-lo apenas no log final, de modo que a trilha fique separada por camada."
+        },
+        {
+          "id": "C",
+          "texto": "Gravar o trace_id somente no gateway e repetir a mensagem inteira nos serviços seguintes, para comparar os textos de cada etapa."
+        },
+        {
+          "id": "D",
+          "texto": "Costurar as chamadas pelo horário exato do log, já que as etapas de uma mesma requisição acontecem seguidas no tempo, uma após a outra."
+        }
+      ],
+      "respostaCorreta": "A",
+      "dicas": [
+        "Identificador que nasce em cada camada não sobrevive ao ponto em que as chamadas se encontram.",
+        "Horário não separa requisições que atravessam os três serviços no mesmo segundo.",
+        "O que decide é se um único valor viaja com a chamada e fica registrado em cada ponto do caminho."
+      ],
+      "explicacao": "O trace_id viaja no cabeçalho da chamada e é gravado com o mesmo valor em cada log, de modo que filtrar por esse identificador reúne as etapas do gateway, do ranking e da pontuação de uma única requisição; identificador novo por serviço quebra a trilha no ponto de troca, gravar o identificador só no gateway deixa os demais sem chave em comum e usar o horário não separa requisições simultâneas. Por isso reconstruir o caminho depende do trace_id amarrando os três serviços.",
+      "erroComum": "Achar que o horário do log costura os serviços, quando requisições simultâneas compartilham o mesmo segundo.",
+      "conceitos": [
+        "tracing distribuído",
+        "trace_id",
+        "correlação de logs"
+      ],
+      "trecho": "POST /ranking HTTP/1.1\nHost: javaquest-ranking\ntraceparent: 00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01\nX-Jogador: ana\n# cabecalho enviado pelo gateway ao proximo servico",
+      "linguagem": "http"
+    },
+    {
+      "codigo": "N5-M07-004",
+      "tipo": "MULTIPLA_ESCOLHA",
+      "dificuldade": 4,
+      "enunciado": "O time do javaquest relata que o objetivo está cumprido porque o health check responde 200 em 99,9% das chamadas, enquanto o indicador de sucesso do checkout em menos de 800 ms está em 96,0% contra a meta de 99,0%. Como avaliar essa situação?",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "Considerar o objetivo cumprido, porque a resposta do health é o indicador que sustenta a meta de confiança definida para o período."
+        },
+        {
+          "id": "B",
+          "texto": "Considerar o objetivo igual ao indicador, de modo que qualquer diferença entre os dois números decorre de arredondamento na coleta."
+        },
+        {
+          "id": "C",
+          "texto": "Avaliar pelo indicador escolhido para a meta: o health mantém a medida errada e esconde que 96,0% ficou abaixo dos 99,0% combinados."
+        },
+        {
+          "id": "D",
+          "texto": "Avaliar pela disponibilidade do servidor, pois a meta de confiança vale para a máquina e o tempo de resposta é detalhe de implementação."
+        }
+      ],
+      "respostaCorreta": "C",
+      "dicas": [
+        "A meta de confiança só significa algo sobre o número escolhido para representar a experiência de quem compra.",
+        "O serviço pode estar de pé enquanto quem compra não recebe a resposta no tempo combinado.",
+        "O que decide é qual dos dois números foi acordado como meta e se o que foi medido nele alcançou esse patamar."
+      ],
+      "explicacao": "O objetivo é a meta de confiança definida sobre o indicador escolhido, e é esse indicador que precisa atingir o valor combinado: com o sucesso do checkout em menos de 800 ms medido em 96,0% contra a meta de 99,0%, a meta não foi atingida, mesmo com o health check em 99,9%. Tratar a resposta do health como o indicador da meta mantém a medida errada e esconde o descumprimento, e igualar objetivo e indicador ou medir pela disponibilidade da máquina confundem o que foi combinado com o que foi observado.",
+      "erroComum": "Usar o uptime do health check como indicador da meta, achando que servidor de pé equivale ao objetivo cumprido.",
+      "conceitos": [
+        "SLI",
+        "SLO",
+        "meta de confiança"
+      ],
+      "trecho": "# combinado com o produto para o ciclo de 28 dias\nslo:\n  indicador: sucesso_checkout_menos_800ms\n  meta: \"99,0%\"\n  janela: 28d\nobservado:\n  health_check_200: \"99,9%\"\n  sucesso_checkout_menos_800ms: \"96,0%\"",
+      "linguagem": "yaml"
+    },
+    {
+      "codigo": "N5-M07-005",
+      "tipo": "VERDADEIRO_FALSO",
+      "dificuldade": 5,
+      "enunciado": "O time do javaquest definiu meta de 99,0% de sucesso no checkout medido em uma janela de 28 dias e o indicador observado nessa janela é 98,4%; mesmo que a queda tenha vindo de poucos incidentes longos, a meta do período não foi cumprida e o saldo de erro está esgotado. Essa leitura está correta?",
+      "opcoes": [
+        {
+          "id": "V",
+          "texto": "Verdadeiro"
+        },
+        {
+          "id": "F",
+          "texto": "Falso"
+        }
+      ],
+      "respostaCorreta": "V",
+      "dicas": [
+        "A meta diz quanto de erro é aceitável no período; a medida diz o que aconteceu de fato nesse período.",
+        "Compare o que foi acordado com o que foi observado, e não a quantidade de incidentes que produziu o resultado.",
+        "O que decide é se o indicador observado ficou dentro da meta e se o saldo de erro tolerado ainda existe."
+      ],
+      "explicacao": "O objetivo é a meta de confiança de 99,0% para a janela de 28 dias e o indicador observado é a medida de 98,4% nessa mesma janela: como 98,4% fica abaixo de 99,0%, a meta do período não foi cumprida, e o saldo de erro tolerado de 1,0% foi superado pelos 1,6% de falhas medidas, de modo que o orçamento está esgotado. Quantos incidentes produziram a queda não altera essa conta, e por isso a leitura descrita corresponde ao que os números mostram.",
+      "erroComum": "Contar incidentes para julgar o período, achando que poucos incidentes longos preservam o saldo de erro.",
+      "conceitos": [
+        "SLO",
+        "SLI",
+        "orçamento de erro"
+      ],
+      "trecho": "# ciclo atual do checkout\nslo_meta: \"99,0% em 28 dias\"\nindicador_observado: \"98,4%\"\nsaldo_tolerado: \"1,0%\"\nsaldo_consumido: \"1,6%\"",
+      "linguagem": "yaml"
+    },
+    {
+      "codigo": "N5-M07-006",
+      "tipo": "MULTIPLA_ESCOLHA",
+      "dificuldade": 3,
+      "boss": true,
+      "enunciado": "No javaquest, o alerta de CPU acima de 90% na instância do catálogo dispara toda madrugada, quando não há usuário, e o tempo de resposta do checkout passa de 2 s sem nenhum alerta. Como deve ficar a política de alerta?",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "Manter os dois critérios com o mesmo peso, porque causa e sintoma apontam o mesmo problema e qualquer um deles aciona o plantão."
+        },
+        {
+          "id": "B",
+          "texto": "Alertar pela degradação sentida por quem usa o sistema e tratar a causa técnica como investigação, usando a CPU apenas como contexto."
+        },
+        {
+          "id": "C",
+          "texto": "Desligar o alerta de CPU e criar um igual para cada serviço, já que a causa isolada não aciona ninguém durante a madrugada."
+        },
+        {
+          "id": "D",
+          "texto": "Aumentar o limite de CPU para conter o alerta noturno e alongar a janela do tempo de resposta, unificando os dois critérios."
+        }
+      ],
+      "respostaCorreta": "B",
+      "dicas": [],
+      "explicacao": "Alertar pela degradação sentida por quem usa o sistema — o checkout acima de 2 s — leva o plantão direto ao problema de quem está comprando, e a causa técnica passa a ser investigação, com a CPU servindo de contexto; manter os dois critérios com o mesmo peso dispara em madrugada sem usuário, trocar o alerta de CPU por um igual em cada serviço mantém a medição de causa como acionamento, e subir o limite de CPU alonga a janela sem trazer o sintoma para o alerta. A política adequada é alertar pela degradação sentida por quem usa o sistema e tratar a causa técnica como investigação, usando a CPU apenas como contexto.",
+      "erroComum": "Alertar pela causa (CPU alta) e achar que o sintoma do usuário aparece sozinho no mesmo aviso.",
+      "conceitos": [
+        "alerta por sintoma",
+        "alerta por causa",
+        "impacto ao usuário"
+      ],
+      "trecho": "# politica de alerta em producao\nalertas:\n  - nome: cpu_instancia_catalogo\n    condicao: cpu_acima_de_90%\n    horario_comum: madrugada\n  - nome: checkout_resposta_lenta\n    condicao: tempo_acima_de_2s\n    disparos_ultima_hora: 0",
+      "linguagem": "yaml"
+    },
+    {
+      "codigo": "N5-M07-007",
+      "tipo": "VERDADEIRO_FALSO",
+      "dificuldade": 3,
+      "boss": true,
+      "enunciado": "O runbook do javaquest-pagamentos é escrito depois da contenção, como retrospectiva do que a equipe fez, e durante o atendimento o plantonista consulta os gráficos e aciona quem conhece o sistema; por isso ele não entra na conta do tempo de resolução. Essa conduta descreve bem o papel do runbook?",
+      "opcoes": [
+        {
+          "id": "V",
+          "texto": "Verdadeiro"
+        },
+        {
+          "id": "F",
+          "texto": "Falso"
+        }
+      ],
+      "respostaCorreta": "F",
+      "dicas": [],
+      "explicacao": "O runbook existe para ser consultado durante o incidente: ele reúne os passos de diagnóstico e mitigação de um caso conhecido, e seguidos por quem está de plantão encurtam o tempo até a contenção, reduzindo o MTTR. Descrevê-lo como retrospectiva escrita depois da contenção e deixá-lo fora do atendimento inverte o papel dele — nesse caso o tempo de resolução depende de o plantonista lembrar ou reconstruir o caminho, e por isso a conduta descrita não corresponde ao papel do runbook.",
+      "erroComum": "Tratar o runbook como documentação de retrospectiva, esquecendo que ele encurta o atendimento.",
+      "conceitos": [
+        "runbook",
+        "MTTR",
+        "incidente"
+      ],
+      "trecho": "# runbook do servico de pagamentos\ntitulo: classificar e conter incidente de pagamento\npassos:\n  - confirmar a taxa de erro no painel de checkout\n  - verificar o ultimo deploy e a fila de mensagens\n  - aplicar a mitigacao do caso classificado\nproprietario: time de plantao",
+      "linguagem": "yaml"
+    },
+    {
+      "codigo": "N5-M07-008",
+      "tipo": "MULTIPLA_ESCOLHA",
+      "dificuldade": 4,
+      "boss": true,
+      "enunciado": "O javaquest-pagamentos passou a responder 500 para uma parte dos pedidos às 15h07. O plantonista tem painéis de requisição, histórico de deploy, métricas de recursos e logs do parceiro de cobrança. Qual é o primeiro dado a olhar?",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "A taxa de erro e a latência do próprio serviço no período, para confirmar o que o usuário está sofrendo antes de procurar a causa."
+        },
+        {
+          "id": "B",
+          "texto": "O histórico de deploys das últimas semanas, porque a mudança de código costuma ser a primeira explicação de um erro em produção."
+        },
+        {
+          "id": "C",
+          "texto": "O uso de memória e de CPU de cada instância, para decidir se o problema é de capacidade antes de olhar qualquer requisição."
+        },
+        {
+          "id": "D",
+          "texto": "Os registros de exceção do parceiro de cobrança, já que a falha em terceiro costuma aparecer antes do sintoma no próprio serviço."
+        }
+      ],
+      "respostaCorreta": "A",
+      "dicas": [],
+      "explicacao": "O primeiro dado de um incidente é o que confirma a afetação: a taxa de erro e a latência do próprio serviço entre 15h07 e agora dizem o que o usuário está recebendo e em que volume, e só depois disso a investigação parte para deploy, recursos ou parceiro. Começar pelo histórico de deploy, pelas métricas de capacidade ou pelas exceções do parceiro parte da causa antes de confirmar o sintoma, e esses dados passam a ser lidos como explicação de um comportamento ainda não verificado no serviço.",
+      "erroComum": "Ir direto para a causa mais famosa, o último deploy, antes de confirmar o comportamento do serviço no período do incidente.",
+      "conceitos": [
+        "diagnóstico de incidente",
+        "sintoma",
+        "investigação de causa"
+      ],
+      "trecho": "# incidente aberto as 15h07\nservico: javaquest-pagamentos\nsintoma_reportado: pedidos com 500\ndados_disponiveis:\n  - painel_de_requisicoes\n  - historico_de_deploys\n  - metricas_de_recursos\n  - logs_do_parceiro_de_cobranca",
+      "linguagem": "yaml"
+    },
+    {
+      "codigo": "N5-M07-009",
+      "tipo": "MULTIPLA_ESCOLHA",
+      "dificuldade": 4,
+      "boss": true,
+      "enunciado": "Um trace do javaquest-ranking mostra 2,4 s na chamada ao serviço de pontuação e a métrica de latência do mesmo serviço indica p95 de 1,8 s. O que esses dois dados, lidos juntos, permitem concluir?",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "O trace define a latência real do serviço, de modo que a métrica de p95 pode ser descartada por medir menos do que o caso exemplar."
+        },
+        {
+          "id": "B",
+          "texto": "O trace aponta onde o tempo foi gasto naquele caso e a métrica mostra quantas requisições se comportam assim; as duas juntas orientam a decisão."
+        },
+        {
+          "id": "C",
+          "texto": "A métrica substitui o trace quando o p95 é menor, porque a distribuição do período já descreve o caminho percorrido por cada requisição."
+        },
+        {
+          "id": "D",
+          "texto": "Os dois medem a mesma coisa em escalas diferentes, e basta o trace mais demorado para representar o comportamento do período inteiro."
+        }
+      ],
+      "respostaCorreta": "B",
+      "dicas": [],
+      "explicacao": "O trace de uma requisição mostra em qual etapa o tempo foi gasto — aqui a chamada à pontuação com 2,4 s — e a métrica agregada de latência diz quantas requisições apresentam comportamento semelhante, com p95 em 1,8 s; descartar a métrica por causa do caso exemplar, trocar o trace pela distribuição ou tratar o trace mais demorado como representante do período perdem uma das duas metades da leitura. A decisão se sustenta quando o onde do trace é confirmado pelo quanto da métrica.",
+      "erroComum": "Generalizar a partir de um único trace, achando que o caso exemplar descreve o período.",
+      "conceitos": [
+        "tracing distribuído",
+        "métrica agregada",
+        "percentil"
+      ],
+      "trecho": "# trace de uma requisicao ao ranking\netapa: gateway -> ranking -> pontuacao\nduracao_total: 2400ms\npontuacao: 2180ms\n# medicao agregada do mesmo servico no dia\np95: 1800ms\np50: 240ms",
+      "linguagem": "yaml"
+    },
+    {
+      "codigo": "N5-M07-010",
+      "tipo": "VERDADEIRO_FALSO",
+      "dificuldade": 5,
+      "boss": true,
+      "enunciado": "O time do javaquest definiu meta de 99,0% de sucesso no checkout em 28 dias, alerta que dispara quando o consumo do orçamento de erro acelera e runbook com os passos de contenção; como o saldo do ciclo ainda está positivo, o alerta pode ficar desligado até o fechamento do período. Essa conduta é coerente com a política definida?",
+      "opcoes": [
+        {
+          "id": "V",
+          "texto": "Verdadeiro"
+        },
+        {
+          "id": "F",
+          "texto": "Falso"
+        }
+      ],
+      "respostaCorreta": "F",
+      "dicas": [],
+      "explicacao": "O alerta de aceleração do consumo existe para avisar antes de o saldo acabar: com o ciclo de 28 dias ainda em andamento, um saldo positivo significa apenas que ainda há orçamento, e não que o ritmo de consumo está seguro — desligar o alerta remove esse aviso enquanto o saldo pode ser gasto até o fim do período. Manter meta, alerta e runbook acionáveis é justamente o que torna a política operável em produção, e por isso a conduta descrita não é coerente com a política definida.",
+      "erroComum": "Achar que saldo positivo de orçamento torna o alerta dispensável até o fim da janela.",
+      "conceitos": [
+        "SLO",
+        "orçamento de erro",
+        "alerta",
+        "runbook"
+      ],
+      "trecho": "# politica do checkout em producao\nslo:\n  meta: \"99,0%\"\n  janela: 28d\nalerta:\n  condicao: aceleracao_do_consumo_do_orcamento\n  estado_atual: ativo\nrunbook: passos_de_contencao_do_checkout\nsaldo_do_ciclo: positivo",
+      "linguagem": "yaml"
+    }
+  ]
+}
