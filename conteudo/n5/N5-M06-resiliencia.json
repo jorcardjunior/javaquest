@@ -1,0 +1,363 @@
+{
+  "modulo": "N5-M06",
+  "nivel": 5,
+  "titulo": "Resiliência",
+  "descricao": "timeouts, retry com backoff e jitter, circuit breaker, bulkhead, rate limiting, backpressure, degradação",
+  "exercicios": [
+    {
+      "codigo": "N5-M06-001",
+      "tipo": "MULTIPLA_ESCOLHA",
+      "dificuldade": 2,
+      "enunciado": "No javaquest-pagamentos, o cliente da API de pagamentos mede 80 ms na mediana, 300 ms em 95% e 900 ms em 99% das respostas. Qual configuração de timeout é a mais adequada para essa chamada?",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "Fixar o limite em 100 ms, porque metade das respostas já chega em 80 ms e o restante pode ser recuperado depois."
+        },
+        {
+          "id": "B",
+          "texto": "Situar o limite logo acima de 900 ms, de modo que quase nenhuma resposta válida seja cortada e a chamada não fique pendurada."
+        },
+        {
+          "id": "C",
+          "texto": "Fixar o limite em 30 ms, falhando depressa, pois quanto mais curta a espera, mais cedo o usuário recebe uma resposta."
+        },
+        {
+          "id": "D",
+          "texto": "Não definir limite, deixando a chamada aguardar até o destino responder, para não interromper uma operação em andamento."
+        }
+      ],
+      "respostaCorreta": "B",
+      "dicas": [
+        "Um limite colocado abaixo do tempo de uma resposta legítima corta chamadas que dariam certo.",
+        "Olhe o percentil mais alto: ele aponta o tempo que praticamente toda resposta válida leva.",
+        "O que decide é escolher um valor acima desse tempo sem deixar a chamada esperar por tempo demais."
+      ],
+      "explicacao": "Com 99% das respostas em 900 ms, situar o limite logo acima de 900 ms faz com que quase nenhuma resposta válida seja cortada e a chamada não fique pendurada; um valor de 100 ms derruba boa parte do tráfego que chegaria e um de 30 ms corta quase tudo, enquanto não definir limite prende a chamada até o destino responder, segurando recurso sem necessidade.",
+      "erroComum": "Escolher o tempo pela mediana ou pelo desejo de falhar rápido, cortando tráfego que chegaria.",
+      "conceitos": [
+        "timeout",
+        "percentis de latência",
+        "limite de chamada"
+      ],
+      "trecho": "# cliente do servico de pagamentos\nhttp.cliente.pagamento.timeout=950ms\n# medias dos ultimos 30 dias: p50=80ms, p95=300ms, p99=900ms\n# a chamada ocupa a thread do recurso ate a resposta ou o limite",
+      "linguagem": "properties"
+    },
+    {
+      "codigo": "N5-M06-002",
+      "tipo": "MULTIPLA_ESCOLHA",
+      "dificuldade": 3,
+      "enunciado": "Após 40 segundos de indisponibilidade do serviço de ranking, 400 instâncias do javaquest voltam a chamar juntas e aplicam o mesmo atraso no retry, gerando um novo pico na retomada. O que deve ser adicionado à política de reenvio para evitar essa concentração?",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "Aumentar o máximo de tentativas de 3 para 10, cobrindo a janela de indisponibilidade com mais repetições da mesma chamada."
+        },
+        {
+          "id": "B",
+          "texto": "Reduzir o intervalo entre tentativas para 50 ms, para que o cliente volte a consumir o serviço assim que ele responder."
+        },
+        {
+          "id": "C",
+          "texto": "Sortear o atraso de cada tentativa dentro do intervalo do backoff, para que os clientes repitam em momentos diferentes."
+        },
+        {
+          "id": "D",
+          "texto": "Aplicar backoff fixo crescente sem aleatoriedade, pois o intervalo maior já separa as tentativas no tempo."
+        }
+      ],
+      "respostaCorreta": "C",
+      "dicas": [
+        "Todos os clientes começaram juntos e seguem o mesmo relógio; o problema está na igualdade dos atrasos.",
+        "Crescer o intervalo deixa cada espera maior, mas continua alinhando quem falhou no mesmo instante.",
+        "O que decide é dispersar no tempo os clientes que receberam o mesmo atraso de reenvio."
+      ],
+      "explicacao": "Sortear o atraso de cada tentativa dentro do intervalo do backoff quebra a sincronia: os clientes que caíram juntos tentam em momentos diferentes e o pico da retomada se espalha; aumentar o número de tentativas só manda mais chamadas dentro do mesmo pico, diminuir o intervalo para 50 ms aproxima ainda mais as repetições e um backoff fixo crescente sem aleatoriedade mantém todos alinhados, porque quem começou junto continua esperando o mesmo tempo.",
+      "erroComum": "Aumentar tentativas ou apertar o intervalo achando que mais repetições resolvem a concentração.",
+      "conceitos": [
+        "retry",
+        "backoff exponencial",
+        "jitter"
+      ],
+      "trecho": "// politica de reenvio do cliente de ranking\nint tentativas = 3;\nlong base = 200;\nfor (int i = 0; i < tentativas; i++) {\n    try {\n        return ranking.consultar(jogador);\n    } catch (IOException e) {\n        long atraso = base * (1L << i);   // espera antes da proxima tentativa\n        aguardar(atraso);\n    }\n}\nthrow new IllegalStateException(\"sem resposta apos as tentativas\");",
+      "linguagem": "java"
+    },
+    {
+      "codigo": "N5-M06-003",
+      "tipo": "MULTIPLA_ESCOLHA",
+      "dificuldade": 3,
+      "enunciado": "O javaquest-notificacoes consulta o serviço de envio com timeout de 10 segundos, retry sem limite e nenhum circuit breaker; quando o destino fica lento, as chamadas pendentes se acumulam. Como montar a cadeia para que a lentidão de um dependente não se amplifique?",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "Manter timeout longo para não cortar respostas lentas e aumentar as tentativas, porque repetir a chamada eleva a chance de sucesso."
+        },
+        {
+          "id": "B",
+          "texto": "Aplicar retry infinito com intervalo fixo, pois a repetição compensa qualquer lentidão sem exigir mais nada no caminho."
+        },
+        {
+          "id": "C",
+          "texto": "Deixar o tempo de espera livre e contar só com o circuit breaker, já que ele bloqueia a chamada antes de ela começar."
+        },
+        {
+          "id": "D",
+          "texto": "Combinar timeout curto, retry limitado com backoff e circuit breaker que abre após falhas seguidas naquele destino."
+        }
+      ],
+      "respostaCorreta": "D",
+      "dicas": [
+        "Nenhuma peça isolada resolve: o que importa é o comportamento das três juntas quando o destino demora.",
+        "Esperar muito e repetir sem limite aumentam as chamadas pendentes em vez de aliviar a pressão.",
+        "O que decide é limitar ao mesmo tempo quanto se espera, quantas vezes se repete e quando se para de tentar."
+      ],
+      "explicacao": "Combinar timeout curto, retry limitado com backoff e circuit breaker que abre após falhas seguidas naquele destino cobre as três frentes ao mesmo tempo: a chamada devolve o recurso depressa, as tentativas não se multiplicam e o circuito para de enviar tráfego a um destino em sofrimento; manter timeout longo com tentativas a mais e aplicar retry infinito com intervalo fixo só aumentam as chamadas pendentes, e deixar o tempo de espera livre torna o circuit breaker a única barreira da cadeia.",
+      "erroComum": "Achar que uma peça sozinha já resolve, ignorando o efeito multiplicador das outras duas na mesma cadeia.",
+      "conceitos": [
+        "timeout",
+        "retry com backoff",
+        "circuit breaker",
+        "amplificação de falha"
+      ],
+      "trecho": "# cadeia de protecao da chamada ao servico de envio\ntimeout: 800ms\nretry:\n  tentativas: 3\n  backoff-base: 200ms\ncircuit-breaker:\n  falhas-seguidas: 5\n  janela: 10s\n  sondas-semi-aberto: 3\n# o circuito e reavaliado a cada janela de medicao",
+      "linguagem": "yaml"
+    },
+    {
+      "codigo": "N5-M06-004",
+      "tipo": "MULTIPLA_ESCOLHA",
+      "dificuldade": 4,
+      "enunciado": "No javaquest-api, o gateway devolve 429 para o excedente e a fila interna do consumidor cresceu até estourar a memória. Qual é a distinção correta entre rate limiting no gateway e backpressure na fila?",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "Os dois fazem o mesmo: limitam a quantidade de trabalho aceito, de modo que o rate limiting no gateway já resolve a fila que cresce."
+        },
+        {
+          "id": "B",
+          "texto": "O rate limiting recusa na entrada antes de consumir recursos, enquanto a backpressure faz o produtor aguardar quando a fila não comporta mais."
+        },
+        {
+          "id": "C",
+          "texto": "A backpressure descarta pedidos acima do limite no gateway, e o rate limiting apenas faz o consumidor diminuir o ritmo."
+        },
+        {
+          "id": "D",
+          "texto": "O rate limiting segura o consumidor na fila, e a backpressure corta requisições na borda com resposta de limite atingido."
+        }
+      ],
+      "respostaCorreta": "B",
+      "dicas": [
+        "Os dois limitam, mas em pontos diferentes do caminho e com efeitos diferentes para quem envia.",
+        "Uma recusa na borda e uma espera imposta ao remetente não produzem o mesmo resultado no sistema.",
+        "O que decide é onde cada mecanismo age e o que acontece com o trabalho que não cabe: recusado antes ou aguardando espaço."
+      ],
+      "explicacao": "O rate limiting recusa na entrada antes de consumir recursos — o excedente recebe 429 sem entrar no sistema — enquanto a backpressure faz o produtor aguardar quando a fila não comporta mais, transferindo a pressão para quem envia e mantendo o consumo sob controle; por isso o rate limiting no gateway não resolve a fila que cresce, pois ele nunca enxerga o consumidor interno. Tratar os dois como equivalentes confunde o ponto de ação de cada mecanismo.",
+      "erroComum": "Tratar rate limiting e backpressure como a mesma coisa e achar que a recusa do gateway segura a fila interna.",
+      "conceitos": [
+        "rate limiting",
+        "backpressure",
+        "fila",
+        "gateway"
+      ],
+      "trecho": "# caminhos de controle de pressao no javaquest-api\ngateway:\n  rate-limit: 200rps\n  resposta-excedente: 429\nfila:\n  capacidade: 10000\n  produtor-aguarda: true\n# pedido que nao cabe aguarda espaco antes de entrar",
+      "linguagem": "yaml"
+    },
+    {
+      "codigo": "N5-M06-005",
+      "tipo": "VERDADEIRO_FALSO",
+      "dificuldade": 5,
+      "enunciado": "Com o serviço de recomendações indisponível, o javaquest-catálogo passa a responder 500 para a página inteira e a equipe anota na ADR que isso é degradação com resposta honesta, porque o servidor parou de processar o que não tinha dado. Essa avaliação está correta?",
+      "opcoes": [
+        {
+          "id": "V",
+          "texto": "Verdadeiro"
+        },
+        {
+          "id": "F",
+          "texto": "Falso"
+        }
+      ],
+      "respostaCorreta": "F",
+      "dicas": [
+        "A degradação existe para manter em pé o que continua funcionando, não para derrubar o conjunto.",
+        "Um erro genérico em toda a página não diz ao usuário o que ele ainda pode usar.",
+        "O que decide é se o essencial segue sendo entregue com transparência sobre o que foi dispensado."
+      ],
+      "explicacao": "Degradação com resposta honesta é continuar entregando o essencial — busca e preço seguem respondendo — e tornar visível o que foi dispensado, mantendo a recomendação indisponível de forma transparente; anotar que responder 500 genérico para a página inteira equivale a degradação não se sustenta, porque esse erro derruba justamente o essencial e não informa nada ao usuário, de modo que a avaliação registrada na ADR não está correta.",
+      "erroComum": "Confundir degradação com erro genérico, achando que falhar tudo é uma forma transparente de servir o essencial.",
+      "conceitos": [
+        "degradação",
+        "resposta honesta",
+        "essencial x opcional"
+      ],
+      "trecho": "// pagina de catalogo durante a indisponibilidade do recomendador\nList<Sugestao> sugestoes = recomendador.disponivel()\n        ? recomendador.buscar(categoria)\n        : List.of();          // busca e preco seguem atendidos\nreturn Pagina.busca(produtos, sugestoes);",
+      "linguagem": "java"
+    },
+    {
+      "codigo": "N5-M06-006",
+      "tipo": "MULTIPLA_ESCOLHA",
+      "dificuldade": 3,
+      "boss": true,
+      "enunciado": "No javaquest-pagamentos, o mesmo pool de 20 threads atende consulta de saldo (20 ms) e liquidação em lote (8 s); num lote grande, as 20 threads ficam ocupadas e o saldo para de responder. O que caracteriza aplicar bulkhead nesse caso?",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "Separar os chamadores lentos em pools distintos, de modo que o esgotamento de um conjunto não consuma as threads do outro."
+        },
+        {
+          "id": "B",
+          "texto": "Aumentar para todos o tamanho de um único pool, absorvendo o pico sem distinguir quem está consumindo a thread."
+        },
+        {
+          "id": "C",
+          "texto": "Retirar o limite de conexões do destino, pois a separação de recursos deixa de existir quando não há cota definida."
+        },
+        {
+          "id": "D",
+          "texto": "Esticar o timeout das chamadas lentas para liberar a fila inteira, já que a espera maior evita novas entradas."
+        }
+      ],
+      "respostaCorreta": "A",
+      "dicas": [],
+      "explicacao": "Bulkhead isola o consumo por recurso: com pools distintos, o lote de liquidação ocupa apenas o seu conjunto de threads e a consulta de saldo continua sendo atendida pelo outro, de modo que o esgotamento de um conjunto não se espalha para o restante do serviço; aumentar um único pool para todos adia o esgotamento sem criar fronteira, retirar a cota elimina a separação e esticar o timeout das chamadas lentas continua ocupando as mesmas threads que atendem o saldo.",
+      "erroComum": "Achar que ampliar o pool compartilhado é o mesmo que isolar, confundindo mais capacidade com fronteira de recurso.",
+      "conceitos": [
+        "bulkhead",
+        "pool de threads",
+        "isolamento de recurso"
+      ],
+      "trecho": "// pools separados por perfil de chamada do pagamento\nExecutorService saldo = Executors.newFixedThreadPool(8);   // consulta rapida\nExecutorService lote  = Executors.newFixedThreadPool(4);   // liquidacao em lote\n// cada conjunto tem a propria fila de tarefas",
+      "linguagem": "java"
+    },
+    {
+      "codigo": "N5-M06-007",
+      "tipo": "VERDADEIRO_FALSO",
+      "dificuldade": 3,
+      "boss": true,
+      "enunciado": "Na fila do javaquest-notificacoes, quando o consumidor cai para 10 mensagens por segundo, o produtor passa a aguardar espaço livre em vez de aceitar todas as entregas; o uso de memória acompanha o que o consumidor suporta e a saturação aparece como espera. Essa conduta corresponde a backpressure bem aplicada?",
+      "opcoes": [
+        {
+          "id": "V",
+          "texto": "Verdadeiro"
+        },
+        {
+          "id": "F",
+          "texto": "Falso"
+        }
+      ],
+      "respostaCorreta": "V",
+      "dicas": [],
+      "explicacao": "Backpressure é transmitir a pressão de volta ao remetente: com o consumidor lento, o produtor aguarda espaço livre em vez de aceitar todas as entregas, o uso de memória acompanha o que o consumidor suporta e a saturação aparece como espera; aceitar sem limite empurraria o problema para a memória e só se manifestaria depois como processo derrubado. Por isso a conduta descrita corresponde ao backpressure bem aplicado.",
+      "erroComum": "Achar que backpressure é descartar mensagens, quando na prática é segurar o produtor.",
+      "conceitos": [
+        "backpressure",
+        "fila",
+        "produtor-consumidor"
+      ],
+      "trecho": "# fila de notificacoes consumida pelo disparo\ntopico: notificacoes\ncapacidade: 5000\nconsumidor:\n  lote: 100\n  taxa-alvo: \"10/s\"\nprodutor:\n  aguardar-espaco: true\n# a entrega so avanca quando ha espaco no consumo",
+      "linguagem": "yaml"
+    },
+    {
+      "codigo": "N5-M06-008",
+      "tipo": "MULTIPLA_ESCOLHA",
+      "dificuldade": 4,
+      "boss": true,
+      "enunciado": "O circuit breaker do javaquest-ranking abre às 14h; às 14h05 as tentativas de reconhecimento falham 2 de 3 vezes e ele reabre. Qual é a conduta adequada para a recuperação desse circuito?",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "Reabrir de imediato após a primeira tentativa de reconhecimento com sucesso, pois uma resposta válida já mostra que o destino voltou a responder."
+        },
+        {
+          "id": "B",
+          "texto": "Mantê-lo aberto por tempo fixo e liberar de uma vez todo o tráfego, porque a transição direta de um circuito aberto é mais simples de operar."
+        },
+        {
+          "id": "C",
+          "texto": "Permanecer meio-aberto com poucas sondas de teste e fechar só após sucessos seguidos, para não devolver o tráfego inteiro a um destino ainda instável."
+        },
+        {
+          "id": "D",
+          "texto": "Contar as falhas do destino por tempo indeterminado, mantendo o circuito aberto até alguém reconfigurar o serviço manualmente no meio do pico."
+        }
+      ],
+      "respostaCorreta": "C",
+      "dicas": [],
+      "explicacao": "A recuperação passa pelo estado meio-aberto: o circuito fica com poucas sondas de teste e só fecha após sucessos seguidos, porque as 2 falhas em 3 tentativas às 14h05 mostram que o destino ainda instável não suportaria o tráfego inteiro de volta; reabrir após o primeiro acerto devolveria o volume completo cedo demais, liberar tudo de uma vez após tempo fixo repete o pico no retorno e contar falhas sem limite exige intervenção manual no meio do pico.",
+      "erroComum": "Fechar o circuito no primeiro acerto, achando que uma resposta válida prova estabilidade do destino.",
+      "conceitos": [
+        "circuit breaker",
+        "estado meio-aberto",
+        "sondas de teste",
+        "recuperação do circuito"
+      ],
+      "trecho": "// circuit breaker do servico de ranking\nEstado estado = ABERTO;                 // janela corrente de contagem\nif (estado == SEMI_ABERTO) {\n    enviarSonda();                      // limite de sondas por intervalo\n}\n// transicao para FECHADO apos sucessos seguidos",
+      "linguagem": "java"
+    },
+    {
+      "codigo": "N5-M06-009",
+      "tipo": "MULTIPLA_ESCOLHA",
+      "dificuldade": 4,
+      "boss": true,
+      "enunciado": "No javaquest-relatorios, o fechamento mensal consome a fila inteira e as consultas simples passam de 3 s, enquanto o gateway ainda aceita todos os pedidos. Qual medida combinada mantém o essencial disponível durante o pico?",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "Limitar relatórios por usuário no gateway e degradar a parte demorada, mantendo a consulta simples dentro do tempo combinado."
+        },
+        {
+          "id": "B",
+          "texto": "Ampliar a fila sem limite, pois todo trabalho aceito será processado mais tarde sem afetar quem consulta agora."
+        },
+        {
+          "id": "C",
+          "texto": "Aumentar o timeout das consultas para acomodar o pico, aceitando respostas mais lentas em troca de não recusar ninguém."
+        },
+        {
+          "id": "D",
+          "texto": "Suspender o relatório para todos os usuários no pico, já que uma única fatia de tráfego não justifica dois caminhos."
+        }
+      ],
+      "respostaCorreta": "A",
+      "dicas": [],
+      "explicacao": "Limitar relatórios por usuário no gateway e degradar a parte demorada mantém a consulta simples dentro do tempo combinado: o pico deixa de chegar em blocos enormes e o que foi dispensado segue sinalizado ao usuário, enquanto o essencial responde; ampliar a fila sem limite empurra o trabalho para a memória sem reduzir a latência de quem consulta, aumentar o timeout só esconde a lentidão aceitando respostas mais lentas e suspender o relatório para todos desperdiça o que ainda pode ser entregue em pequena quantidade.",
+      "erroComum": "Reagir ao pico só aumentando fila e timeout, mantendo o essencial exposto à mesma lentidão.",
+      "conceitos": [
+        "rate limiting",
+        "degradação",
+        "latência de pico"
+      ],
+      "trecho": "# medidas durante o fechamento mensal\ngateway:\n  relatorio-por-usuario: \"3/h\"\nconsulta-simples:\n  timeout: 800ms\ndegradacao:\n  relatorio-parcial: disponivel\n# o pico do fechamento dura cerca de 40 minutos",
+      "linguagem": "yaml"
+    },
+    {
+      "codigo": "N5-M06-010",
+      "tipo": "VERDADEIRO_FALSO",
+      "dificuldade": 5,
+      "boss": true,
+      "enunciado": "Para o javaquest em produção, o time definiu timeout de 800 ms na chamada ao pagamento, até 3 tentativas com backoff crescente e jitter, circuit breaker no destino e, quando todas falham, resposta informando que o pagamento ficará pendente de confirmação. Essa combinação representa uma política de resiliência coerente?",
+      "opcoes": [
+        {
+          "id": "V",
+          "texto": "Verdadeiro"
+        },
+        {
+          "id": "F",
+          "texto": "Falso"
+        }
+      ],
+      "respostaCorreta": "V",
+      "dicas": [],
+      "explicacao": "A combinação cobre as frentes que evitam a amplificação: o timeout de 800 ms devolve o recurso depressa, o retry limitado com backoff crescente e jitter evita repetir em massa no mesmo instante, o circuit breaker para de enviar chamadas a um destino em sofrimento e a degradação informa o essencial que ainda pode ser entregue, no caso o pagamento pendente de confirmação. Cada peça limita o efeito da anterior, e por isso a política descrita é coerente.",
+      "erroComum": "Achar que retry com backoff já cobre a resiliência sozinho, sem limite de espera nem corte no destino.",
+      "conceitos": [
+        "timeout",
+        "retry com backoff e jitter",
+        "circuit breaker",
+        "degradação"
+      ],
+      "trecho": "# politica de resiliencia do pagamento revisada pelo time\npagamento.timeout=800ms\npagamento.retry.tentativas=3\npagamento.retry.backoff-base=200ms\npagamento.breaker.falhas-seguidas=5\n# a resposta final informa o estado pendente do pedido",
+      "linguagem": "properties"
+    }
+  ]
+}
