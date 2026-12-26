@@ -1,0 +1,359 @@
+{
+  "modulo": "N5-M04",
+  "nivel": 5,
+  "titulo": "Sistemas distribuídos",
+  "descricao": "CAP, consistência eventual, Saga, Outbox, idempotência, ordenação, relógios, \"exactly-once\"",
+  "exercicios": [
+    {
+      "codigo": "N5-M04-001",
+      "tipo": "MULTIPLA_ESCOLHA",
+      "dificuldade": 3,
+      "enunciado": "No javaquest-pagamentos, uma partição de rede isola o nó de escrita dos nós de leitura por 40 segundos enquanto clientes seguem enviando pedidos. O que a partição obriga o sistema a escolher?",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "Escolher entre responder com o dado que já está em mãos ou recusar a operação até o nó de escrita voltar a responder, porque consistência e disponibilidade disputam o mesmo intervalo."
+        },
+        {
+          "id": "B",
+          "texto": "Escolher entre encurtar o tempo de resposta das consultas ou aumentar o número de réplicas, porque a partição só alonga o caminho do cluster até o nó mais distante."
+        },
+        {
+          "id": "C",
+          "texto": "Escolher entre descartar eventos antigos do log ou reduzir a retenção do tópico, porque a partição acumula mensagens que ninguém consegue consumir durante o corte."
+        },
+        {
+          "id": "D",
+          "texto": "Escolher entre replicar o banco para outra região ou ativar cache local nos serviços, porque a partição bloqueia qualquer escrita até o tráfego entre regiões voltar."
+        }
+      ],
+      "respostaCorreta": "A",
+      "dicas": [
+        "Durante a partição o que falta é contato entre os nós, não energia nem disco.",
+        "Pense em quais duas promessas do sistema disputam o mesmo intervalo de 40 segundos.",
+        "O que decide é o que acontece com a leitura enquanto o caminho até o nó de escrita está cortado."
+      ],
+      "explicacao": "Com a rede cortada, o sistema não alcança o nó que tem o dado mais recente e só consegue escolher entre servir o que tem em mãos (aceitando dado divergente) ou recusar a operação até o contato voltar — consistência e disponibilidade não andam juntas durante a partição. Encurtar resposta, aumentar réplica, cortar retenção ou replicar região são decisões reais, mas nenhuma delas é a escolha que a partição impõe no instante do corte.",
+      "erroComum": "Ler CAP como escolha de performance ou de geografia do banco, em vez de consistência x disponibilidade durante o corte de rede.",
+      "conceitos": [
+        "teorema CAP",
+        "particao de rede",
+        "consistencia x disponibilidade"
+      ],
+      "trecho": "# javaquest-pagamentos: nos de escrita e de leitura\ncluster:\n  escrita: pagamento-db-0\n  leituras: [pagamento-db-1, pagamento-db-2]\n  particao_rede: 40s\n  clientes_enviando_durante_o_corte: true",
+      "linguagem": "yaml"
+    },
+    {
+      "codigo": "N5-M04-002",
+      "tipo": "VERDADEIRO_FALSO",
+      "dificuldade": 3,
+      "enunciado": "Em javaquest-estoque, a réplica da loja recebe o saldo com alguns segundos de atraso; a equipe decidiu que a leitura pode assumir que devolve o último valor confirmado, dispensando no leitor qualquer tolerância a dado desatualizado nem repetição da consulta. Essa decisão é adequada?",
+      "opcoes": [
+        {
+          "id": "V",
+          "texto": "Verdadeiro"
+        },
+        {
+          "id": "F",
+          "texto": "Falso"
+        }
+      ],
+      "respostaCorreta": "F",
+      "dicas": [
+        "A convergência acontece depois do instante da leitura, não junto com ela.",
+        "Pergunte o que o leitor enxerga enquanto a réplica ainda está atrasada.",
+        "O que decide é quem absorve a diferença entre o valor gravado e o valor ainda em trânsito."
+      ],
+      "explicacao": "Consistência eventual troca a garantia imediata por convergência ao longo do tempo: no intervalo em que a réplica atrasa, quem lê precisa aceitar o valor antigo, reconsultar ou usar quorum enquanto o sistema converge sozinho. Dispensar essa tolerância no leitor não é adequado porque a convergência só completa depois do atraso, e a consulta feita nesse intervalo enxerga dado desatualizado como se fosse o estado atual.",
+      "erroComum": "Achar que convergência automática elimina a necessidade de tratar dado antigo na leitura.",
+      "conceitos": [
+        "consistencia eventual",
+        "leitura tolerante a atraso",
+        "replicacao"
+      ],
+      "trecho": "# javaquest-estoque: saldo replica para a loja\nescrita: estoque-db-0\nreplica_loja:\n  atraso_observado: 4s\n  leitura_solicitada: saldo_atual\n# fluxo: escrita confirma -> replicacao propaga -> loja reflete",
+      "linguagem": "yaml"
+    },
+    {
+      "codigo": "N5-M04-003",
+      "tipo": "MULTIPLA_ESCOLHA",
+      "dificuldade": 4,
+      "enunciado": "No javaquest-pedidos, o serviço grava o pedido no PostgreSQL e em seguida publica PedidoCriado no Kafka; em uma semana de pico, três pedidos ficaram gravados sem a mensagem correspondente. Como fechar a janela entre as duas gravações?",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "Publicar a mensagem antes do commit e, se o banco rejeitar o pedido, pedir ao consumidor que desfaça, porque mensagem publicada não se perde no caminho do banco."
+        },
+        {
+          "id": "B",
+          "texto": "Gravar o evento na tabela outbox na mesma transação do pedido e deixar um relay ler a tabela e publicar, porque as duas mudanças confirmam juntas ou nenhuma confirma."
+        },
+        {
+          "id": "C",
+          "texto": "Ligar o producer idempotente do Kafka e repetir a publicação logo após o commit, porque o consumidor descarta a repetição e o pedido já está gravado."
+        },
+        {
+          "id": "D",
+          "texto": "Manter as duas gravações separadas e rodar a cada hora um comparativo entre banco e tópico, porque a divergência aparece no relatório antes do próximo dia."
+        }
+      ],
+      "respostaCorreta": "B",
+      "dicas": [
+        "A perda acontece entre duas gravações que o processo executa em momentos diferentes.",
+        "Se as duas mudanças fossem uma só, o banco confirmaria ou desfaria as duas juntas.",
+        "O que decide é como o evento passa a existir sem depender de um segundo passo fora da transação."
+      ],
+      "explicacao": "O outbox grava o evento na mesma transação do estado, então o banco confirma ou desfaz o pedido e o evento como uma unidade, e um relay publica a partir da tabela — a janela entre gravação e publicação deixa de existir. Repetir a publicação depois do commit continua com o dual-write: se o processo morrer entre o commit e o envio, ninguém repete nada. Publicar antes obriga o consumidor a compensar, e comparativo horário só enxerga a divergência depois de ela já ter causado efeito.",
+      "erroComum": "Achar que retry com producer idempotente fecha a janela do dual-write, quando o reenvio só existe enquanto o processo continua vivo.",
+      "conceitos": [
+        "outbox",
+        "dual-write",
+        "transacao local"
+      ],
+      "trecho": "-- javaquest-pedidos: o evento mora junto do estado\nBEGIN;\nINSERT INTO pedido (id, status) VALUES ('P-1042', 'CRIADO');\nINSERT INTO outbox (id, tipo, payload) VALUES ('E-881', 'PedidoCriado', '{\"pedido\":\"P-1042\"}');\nCOMMIT;\n-- relay: SELECT * FROM outbox WHERE publicado = false;",
+      "linguagem": "sql"
+    },
+    {
+      "codigo": "N5-M04-004",
+      "tipo": "MULTIPLA_ESCOLHA",
+      "dificuldade": 4,
+      "enunciado": "Em javaquest-checkout, pedido, estoque, pagamento e envio moram em serviços com bancos próprios, e o time escolheu compensação em vez de transação distribuída. O que sustenta a atomicidade do fluxo nesse desenho?",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "Um coordenador que segura todos os serviços numa transação até o envio confirmar e libera os locks quando o pedido fecha, como faria um banco único."
+        },
+        {
+          "id": "B",
+          "texto": "A repetição do fluxo inteiro a cada nova tentativa, até que todos os serviços aceitem a mesma versão do pedido na sequência esperada."
+        },
+        {
+          "id": "C",
+          "texto": "Passos locais confirmados um a um e, diante de recusa em qualquer etapa, ações de desfazer dos passos concluídos até o estado aceitável."
+        },
+        {
+          "id": "D",
+          "texto": "O pedido pendente num banco compartilhado, marcado como confirmado só quando um comparativo diário reúne as respostas dos quatro serviços."
+        }
+      ],
+      "respostaCorreta": "C",
+      "dicas": [
+        "Cada serviço tem seu próprio banco, então nenhuma transação única alcança o fluxo inteiro.",
+        "Quando o pagamento é recusado depois do estoque reservado, algo precisa devolver a reserva.",
+        "O que decide é quem desfaz o que já aconteceu quando uma etapa não confirma."
+      ],
+      "explicacao": "Sem transação distribuída, cada passo confirma na sua própria transação local e a atomicidade vem das compensações: diante de recusa em qualquer etapa, ações de desfazer devolvem estoque e estornam o que já foi feito até o sistema ficar num estado aceitável. O coordenador com locks é justamente a transação distribuída que o time evitou, repetir o fluxo inteiro não desfaz o que já saiu, e o comparativo diário atrasa a decisão para depois de o cliente já ter sido cobrado.",
+      "erroComum": "Esperar que um coordenador segure todos os serviços como numa transação local, quando cada banco confirma sozinho.",
+      "conceitos": [
+        "saga",
+        "compensacao",
+        "transacao distribuida"
+      ],
+      "trecho": "# javaquest-checkout: fluxo com compensacao\npassos: [pedido, estoque, pagamento, envio]\n# cada passo grava no banco do proprio servico\ncompensacoes:\n  pagamento: estornar\n  estoque: devolver_quantidade\n  envio: cancelar_postagem",
+      "linguagem": "yaml"
+    },
+    {
+      "codigo": "N5-M04-005",
+      "tipo": "MULTIPLA_ESCOLHA",
+      "dificuldade": 5,
+      "enunciado": "O javaquest-pagamentos consome pagamentos.recebidos, debita conta e pode receber a mesma mensagem de novo após reequilíbrio do grupo; mensagens da mesma conta ainda chegam fora de ordem. Qual desenho mantém débito único e ordem por conta?",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "Consumir com auto-commit e aplicar cada mensagem direto no saldo, porque o Kafka entrega cada mensagem ao consumidor uma única vez enquanto o grupo estável."
+        },
+        {
+          "id": "B",
+          "texto": "Rodar com um consumidor único em fila global e descartar repetições pelo número sequencial do produtor, porque a chegada global reflete a ordem das contas."
+        },
+        {
+          "id": "C",
+          "texto": "Aumentar as repetições do produtor e encurtar a sessão do consumidor, porque a duplicação nasce do reenvio do produtor e desaparece quando ele não cai."
+        },
+        {
+          "id": "D",
+          "texto": "Gravar a chave da mensagem como chave de idempotência junto do débito e ordenar por chave de partição, tratando a entrega como at-least-once com reprocessamento seguro."
+        }
+      ],
+      "respostaCorreta": "D",
+      "dicas": [
+        "O consumo é reentregue em reprovação de offset e o reequilíbrio muda quem lê cada partição.",
+        "Duas exigências convivem no mesmo cenário: efeito único por mensagem e sequência preservada por conta.",
+        "O que decide é onde a repetição é reconhecida e em qual fronteira a ordem é mantida."
+      ],
+      "explicacao": "A entrega é tratada como at-least-once: a chave da mensagem vira chave de idempotência gravada junto do débito, então a reentrega encontra o registro e é recusada, enquanto a ordenação por chave de partição mantém as movimentações de uma conta na sequência em que foram gravadas. Confiar na entrega única do Kafka deixa débito em aberto quando o grupo reprova, fila global e número do produtor não preservam a ordem por conta, e aumentar repetição não elimina a reentrega vinda do reequilíbrio do consumidor.",
+      "erroComum": "Achar que o Kafka entrega cada mensagem uma única vez ao consumidor e dispensar deduplicação no lado da aplicação.",
+      "conceitos": [
+        "idempotencia",
+        "ordenacao por particao",
+        "at-least-once"
+      ],
+      "trecho": "# javaquest-pagamentos: consumo de pagamentos.recebidos\ntopico: pagamentos.recebidos\nchave: contaId\nprocessamento:\n  dedup: chave_idempotencia gravada junto do debito\n  ordem: por chave de particao\n  entrega: at-least-once com reprocessamento seguro",
+      "linguagem": "yaml"
+    },
+    {
+      "codigo": "N5-M04-006",
+      "tipo": "MULTIPLA_ESCOLHA",
+      "dificuldade": 3,
+      "boss": true,
+      "enunciado": "Em javaquest-notificacoes, o evento foi criado no serviço de pedidos e consumido no de avisos, mas os dois servidores marcam o tempo com desvio de até 2 segundos. O que deve ordenar esses eventos com segurança?",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "Um relógio lógico, do tipo Lamport ou vetor de relógios, porque reflete a causalidade entre os eventos sem depender do tempo das máquinas."
+        },
+        {
+          "id": "B",
+          "texto": "O carimbo de tempo de cada servidor sincronizado por NTP, porque dois segundos de desvio não mudam a ordem em que os eventos aconteceram."
+        },
+        {
+          "id": "C",
+          "texto": "O identificador sequencial do banco central, porque a ordem em que as linhas foram inseridas coincide com a ordem real dos eventos."
+        },
+        {
+          "id": "D",
+          "texto": "A ordem de chegada no tópico, porque publicação e leitura usam o mesmo relógio do cluster e preservam a sequência original."
+        }
+      ],
+      "respostaCorreta": "A",
+      "dicas": [],
+      "explicacao": "Relógio lógico, como o de Lamport ou o vetor de relógios, ordena eventos pela relação de causalidade entre eles e sobrevive a desvio de relógio entre máquinas: se um evento causou outro, a comparação mostra essa ordem mesmo com dois segundos de diferença nos servidores. Sincronizar por NTP mantém o erro embutido no carimbo, o identificador do banco só reflete a ordem de inserção naquele banco, e a chegada no tópico não recupera a ordem em que os eventos foram criados em serviços diferentes.",
+      "erroComum": "Confiar em NTP para ordenar eventos de serviços distintos, tratando erro de sincronização como irrelevante para a causalidade.",
+      "conceitos": [
+        "relogio de lamport",
+        "relogio vetorial",
+        "causalidade"
+      ],
+      "trecho": "# javaquest-notificacoes: tempo nos dois servidores\npedidos: {servidor: app-1, desvio_ntp: 1.8s}\navisos: {servidor: app-2, desvio_ntp: 2.0s}\n# evento criado em pedidos, consumido em avisos\n# ordem desejada: criacao antes do consumo",
+      "linguagem": "yaml"
+    },
+    {
+      "codigo": "N5-M04-007",
+      "tipo": "VERDADEIRO_FALSO",
+      "dificuldade": 3,
+      "boss": true,
+      "enunciado": "Em javaquest-estoque, o produtor publica movimentações na chave do item; um consumidor do grupo lê a partição e enxerga as mensagens daquele item na ordem de gravação, enquanto mensagens de outros itens podem se intercalar conforme o reequilíbrio troca partições entre consumidores. Essa leitura sobre a ordem garantida está correta?",
+      "opcoes": [
+        {
+          "id": "V",
+          "texto": "Verdadeiro"
+        },
+        {
+          "id": "F",
+          "texto": "Falso"
+        }
+      ],
+      "respostaCorreta": "V",
+      "dicas": [],
+      "explicacao": "A garantia de ordem é por partição: movimentações publicadas na mesma chave do item caem na mesma partição e o consumidor que a lê vê as mensagens na sequência em que foram gravadas, enquanto chaves diferentes espalham as mensagens por partições distintas e podem chegar intercaladas quando o reequilíbrio redistribui as partições entre os consumidores do grupo. Por isso a leitura descrita corresponde ao comportamento real do tópico, sem extrapolar a ordem para o conjunto inteiro.",
+      "erroComum": "Extrapolizar a ordem por partição para o tópico todo, achando que o consumidor enxerga todos os eventos na sequência global.",
+      "conceitos": [
+        "ordenacao por particao",
+        "chave de particao",
+        "consumer group"
+      ],
+      "trecho": "# javaquest-estoque: publicacao por chave do item\ntopico: movimentacoes-estoque\nparticoes: 6\nprodutor:\n  chave: item_id\n  mensagens: [\"item-7 entrada\", \"item-7 saida\", \"item-9 entrada\"]\n# leitor: um consumidor do grupo",
+      "linguagem": "yaml"
+    },
+    {
+      "codigo": "N5-M04-008",
+      "tipo": "MULTIPLA_ESCOLHA",
+      "dificuldade": 4,
+      "boss": true,
+      "enunciado": "O time do javaquest-pagamentos ligou transações do Kafka e declarou o pipeline como exatamente-uma-vez para o produto. O que essa configuração garante de fato no tópico?",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "Nenhuma cópia extra da mensagem sobrevive no cluster, porque o broker descarta as repetições recebidas antes de entregar ao consumidor do grupo."
+        },
+        {
+          "id": "B",
+          "texto": "Producer idempotente, transação e commit de offset juntos evitam reentrega efetiva no tópico, cobrindo reprovação e reequilíbrio sem duplicar a gravação."
+        },
+        {
+          "id": "C",
+          "texto": "O consumidor grava o offset na tabela do negócio na mesma transação da aplicação, porque o commit conjunto dispensa tratamento de repetição no código."
+        },
+        {
+          "id": "D",
+          "texto": "A mensagem é aplicada uma vez por réplica e as cópias de segurança ficam inacessíveis, porque a replicação do cluster equivale a entrega única."
+        }
+      ],
+      "respostaCorreta": "B",
+      "dicas": [],
+      "explicacao": "Exatamente-uma-vez no Kafka é entrega efetiva única montada com três peças: producer idempotente evita duplicata vinda de reenvio, a transação torna atômica a gravação das mensagens e o commit dos offsets, e o consumidor lê apenas o que foi confirmado — assim reprovação e reequilíbrio não duplicam a gravação no tópico. O broker não filtra cópias antes da entrega, o commit conjunto do offset não dispensa deduplicação do efeito externo feito pelo consumidor, e replicar dados entre réplicas é sobrevivência, não contagem de entrega.",
+      "erroComum": "Tratar replicação do cluster ou commit conjunto do offset como fim do problema de duplicação do lado da aplicação.",
+      "conceitos": [
+        "exactly-once",
+        "producer idempotente",
+        "transacao no kafka"
+      ],
+      "trecho": "# javaquest-pagamentos: configuracao do producer e do consumidor\nproducer:\n  idempotente: true\n  transacional: true\ntransacao:\n  offsets: commit junto com a gravacao\nconsumidor:\n  isolation: read_committed\n# pipeline declarado para o produto",
+      "linguagem": "yaml"
+    },
+    {
+      "codigo": "N5-M04-009",
+      "tipo": "MULTIPLA_ESCOLHA",
+      "dificuldade": 4,
+      "boss": true,
+      "enunciado": "O javaquest-notificacoes recebe eventos de pedido e já enviou a mesma notificação duas vezes quando o grupo reprocessou mensagens antigas. Como o consumidor deve descartar a repetição sem perder a primeira entrega?",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "Confiar no offset salvo pelo consumidor, porque a reprovação do grupo só volta para mensagens que ainda não foram aplicadas ao estado."
+        },
+        {
+          "id": "B",
+          "texto": "Comparar o carimbo de tempo da mensagem com o último processado e descartar o mais antigo, porque a reentrega mantém o tempo original do evento."
+        },
+        {
+          "id": "C",
+          "texto": "Gravar a chave de idempotência da mensagem no mesmo registro do efeito e recusar a chave já existente, cobrindo reprocessamento e queda no meio do lote."
+        },
+        {
+          "id": "D",
+          "texto": "Reduzir o lote do consumidor para uma mensagem por vez, porque a duplicação só aparece quando várias mensagens são aplicadas juntas."
+        }
+      ],
+      "respostaCorreta": "C",
+      "dicas": [],
+      "explicacao": "O descarte precisa acontecer no mesmo registro do efeito: gravar a chave de idempotência junto da notificação enviada faz a reentrega encontrar a chave já existente e ser recusada, sem depender de quando o offset foi salvo ou de o lote estar inteiro. O offset do consumidor prova que a mensagem passou pela leitura, não que o efeito foi aplicado; comparar carimbos de tempo quebra com reentrega fora de ordem e com desvio de relógio; e mudar o tamanho do lote não remove a reprovação que causa o reprocessamento.",
+      "erroComum": "Achar que o offset do consumidor prova que a mensagem já foi aplicada, quando ele só registra até onde a leitura avançou.",
+      "conceitos": [
+        "chave de idempotencia",
+        "deduplicacao no consumidor",
+        "reprocessamento"
+      ],
+      "trecho": "-- javaquest-notificacoes: efeito e dedup no mesmo registro\nINSERT INTO notificacao_enviada (chave_idempotencia, pedido_id, enviado_em)\nVALUES ('evt-7712', 'P-1042', now());\n-- consumidor antes de enviar:\n-- SELECT 1 FROM notificacao_enviada WHERE chave_idempotencia = ?",
+      "linguagem": "sql"
+    },
+    {
+      "codigo": "N5-M04-010",
+      "tipo": "VERDADEIRO_FALSO",
+      "dificuldade": 5,
+      "boss": true,
+      "enunciado": "Em javaquest-checkout, o time concluiu que, com o Saga cobrindo o desfazer, o consumidor pode aplicar a mensagem reentregue sem conferir a chave de idempotência: a compensação do fluxo anterior já teria desfeito o efeito duplicado antes da nova entrega. Essa conclusão está correta?",
+      "opcoes": [
+        {
+          "id": "V",
+          "texto": "Verdadeiro"
+        },
+        {
+          "id": "F",
+          "texto": "Falso"
+        }
+      ],
+      "respostaCorreta": "F",
+      "dicas": [],
+      "explicacao": "A compensação do Saga desfaz passos quando uma etapa do fluxo falha; ela não protege o consumidor que reaplica a mesma mensagem depois de reprovar o offset, e a nova entrega pode gerar um efeito novo em cima de efeito que já existe. Por isso a conclusão não está correta: o desfazer do Saga e o descarte pela chave de idempotência respondem por problemas diferentes — fluxo interrompido x mensagem repetida — e continuam ambos necessários.",
+      "erroComum": "Achar que a compensação do Saga substitui a deduplicação no consumidor, porque as duas tratam repetição.",
+      "conceitos": [
+        "saga",
+        "compensacao",
+        "idempotencia"
+      ],
+      "trecho": "# javaquest-checkout: fluxo e compensacoes registrados\nfluxo: [pedido, estoque, pagamento, envio]\ncompensacao_pagamento_recusado: [estornar, devolver_quantidade]\nconsumidor:\n  reprocessamento: apos reprovar offset",
+      "linguagem": "yaml"
+    }
+  ]
+}
