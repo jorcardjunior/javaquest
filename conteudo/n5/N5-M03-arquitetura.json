@@ -40,7 +40,7 @@
         "portas e adaptadores",
         "camada de aplicação"
       ],
-      "trecho": "// portas que a aplicação declara; a infraestrutura fornece as implementações\ninterface PontuacaoRepository {\n    Optional<Pontuacao> buscarPorJogador(String jogador);\n    void salvar(Pontuacao pontuacao);\n}\n\n@Service\nclass RegistrarPontuacao {\n    private final PontuacaoRepository repositorio;\n    void executar(String jogador, int pontos) { ... }\n}",
+      "trecho": "// camada de aplicacao do javaquest-ranking\ninterface PontuacaoRepository {\n    Optional<Pontuacao> buscarPorJogador(String jogador);\n    void salvar(Pontuacao pontuacao);\n}\n\n@Service\nclass RegistrarPontuacao {\n    private final PontuacaoRepository repositorio;\n    void executar(String jogador, int pontos) { ... }\n}",
       "linguagem": "java"
     },
     {
@@ -164,7 +164,7 @@
       "codigo": "N5-M03-005",
       "tipo": "VERDADEIRO_FALSO",
       "dificuldade": 5,
-      "enunciado": "Um time de três pessoas mantém um monólito modular — módulos internos com fronteiras claras e banco único — antes do primeiro lançamento; separar já em cinco serviços traria deploy independente, mas também o custo de rede, contrato e operação das cinco aplicações sem escala que os amortize. Essa avaliação de trade-off está correta?",
+      "enunciado": "O time do javaquest mantém um monólito modular e exige que cada módulo use só a API pública dos vizinhos, com verificação no build que reprova importação de classe interna; sem essa regra, a separação entre módulos existe no nome e o acoplamento segue livre. Essa avaliação está correta?",
       "opcoes": [
         {
           "id": "V",
@@ -177,18 +177,18 @@
       ],
       "respostaCorreta": "V",
       "dicas": [
-        "Compare o que passa a ser coberto todo mês com o que só se recebe quando existe tráfego.",
-        "Deploy independente é ganho real, mas só vale alguma coisa quando há releases e escala para separar.",
-        "O que decide é qual lado do trade-off já está sendo pago hoje."
+        "Módulo que alcança a classe interna do vizinho já está acoplado a ele, por mais pastas que existam.",
+        "Pasta e convenção de nome não impedem importação nenhuma; alguém precisa reprovar o import que cruza a fronteira.",
+        "O que decide é se a fronteira é imposta pela ferramenta ou só lembrada pelo time."
       ],
-      "explicacao": "O trade-off é assimétrico: o monólito modular cobra separação de módulos, um custo baixo, e devolve deploy único e transação local; os cinco serviços cobram desde o dia um rede no lugar de chamadas de método, contrato, pipeline e operação, e só devolvem escala independente quando há tráfego e equipe para aproveitá-las. Antes do primeiro lançamento pesa mais o custo fixo já presente do que o ganho futuro, e por isso a avaliação está correta.",
-      "erroComum": "Achar que microsserviços desde o início deixam o time mais ágeis, ignorando que o custo operacional é fixo e começa cedo.",
+      "explicacao": "Fronteira de módulo só vale o que é verificado: quando o build reprova a importação de classe interna, cada módulo passa a depender do contrato público do vizinho e o acoplamento vira falha visível no pipeline, não assunto de revisão. Sem essa regra, as pastas organizam o repositório mas não impedem dependência nenhuma — e é por isso que a avaliação está correta.",
+      "erroComum": "Achar que organizar as pastas por módulo já cria fronteira, sem proibir as dependências que a cruzam.",
       "conceitos": [
         "monólito modular",
-        "trade-off",
-        "custo fixo x ganho de escala"
+        "regra de dependência entre módulos",
+        "acoplamento entre módulos"
       ],
-      "trecho": "# desenho mantido até o primeiro produto em produção\nmonolito:\n  modulos: [contas, catalogo, carrinho, notificacoes, relatorios]\n  banco: postgres-unico\n  deploy: unico\n# registro da escolha em docs/adr/007.md",
+      "trecho": "# monolito modular do javaquest\nmodulos: [contas, catalogo, carrinho, notificacoes, relatorios]\nregra: cada modulo importa apenas a API publica do vizinho\nverificacao: o build reprova importacao de classe interna\nbanco: postgres-unico",
       "linguagem": "yaml"
     },
     {
@@ -232,7 +232,7 @@
       "tipo": "VERDADEIRO_FALSO",
       "dificuldade": 3,
       "boss": true,
-      "enunciado": "Em javaquest-pedidos, PedidoService grava ItemPedido por ItemPedidoRepository.save(item) numa transação e o Pagamento em outra transação, porque os dois objetos vivem sob a mesma raiz do agregado e o banco garante a consistência entre as gravações. Essa conduta está correta?",
+      "enunciado": "Em javaquest-locacoes, ItemLocacao é uma parte da Locacao e tem id próprio na tabela; o ServicoLocacoes busca o item por ItemLocacaoRepository e altera a diária direto, sem passar por Locacao — o identificador já garante que o item está na locação certa. Essa conduta está correta?",
       "opcoes": [
         {
           "id": "V",
@@ -245,14 +245,14 @@
       ],
       "respostaCorreta": "F",
       "dicas": [],
-      "explicacao": "A fronteira de consistência do agregado existe para garantir o estado do conjunto inteiro: as mudanças entram pela raiz e uma única transação cobre o ciclo do pedido, validando itens e pagamento juntos antes do commit. Gravar item e pagamento em transações separadas transfere a garantia ao banco, que conhece linhas e constraints, não as regras de negócio do pedido — por isso a conduta descrita não corresponde ao comportamento esperado.",
-      "erroComum": "Achar que pertencer ao mesmo agregado garante consistência mesmo com gravações em transações separadas.",
+      "explicacao": "Só a raiz do agregado expõe repositório: ItemLocacao não tem identidade fora de Locacao e é alcançada por ela, que aplica as regras da locação antes de qualquer gravação. Buscar o item direto e alterá-lo sem a raiz contorna essas invariantes — o id da linha diz qual registro foi lido, não que a mudança respeita o agregado. Por isso a conduta descrita não corresponde ao comportamento esperado.",
+      "erroComum": "Achar que id próprio na tabela dá independência à parte do agregado, liberando repositório e gravação fora da raiz.",
       "conceitos": [
         "agregado",
-        "transação única",
-        "fronteira de consistência"
+        "entidade interna",
+        "repositório da raiz"
       ],
-      "trecho": "@Transactional\nvoid adicionarItem(Long pedidoId, ItemPedido item) {\n    Pedido pedido = pedidoRepository.buscar(pedidoId);\n    pedido.adicionarItem(item);\n    pedidoRepository.save(pedido);\n}\n\n@Transactional\nvoid registrarPagamento(Long pedidoId, Pagamento pagamento) {\n    pagamentoRepository.save(pagamento);   // transação própria\n}",
+      "trecho": "@Service\nclass ServicoLocacoes {\n    private final ItemLocacaoRepository itens;\n\n    void ajustarDiaria(Long itemId, BigDecimal valor) {\n        ItemLocacao item = itens.buscar(itemId);\n        item.alterarDiaria(valor);\n        itens.salvar(item);\n    }\n}",
       "linguagem": "java"
     },
     {

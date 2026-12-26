@@ -47,7 +47,7 @@
       "codigo": "N5-M04-002",
       "tipo": "VERDADEIRO_FALSO",
       "dificuldade": 3,
-      "enunciado": "Em javaquest-estoque, a réplica da loja recebe o saldo com alguns segundos de atraso; a equipe decidiu que a leitura pode assumir que devolve o último valor confirmado, dispensando no leitor qualquer tolerância a dado desatualizado nem repetição da consulta. Essa decisão é adequada?",
+      "enunciado": "Em javaquest-estoque, a réplica da loja recebe o saldo com alguns segundos de atraso; a equipe decidiu que a leitura pode assumir que devolve o último valor confirmado, dispensando o leitor de qualquer tolerância a dado desatualizado e de qualquer repetição da consulta. Essa decisão é adequada?",
       "opcoes": [
         {
           "id": "V",
@@ -71,7 +71,7 @@
         "leitura tolerante a atraso",
         "replicacao"
       ],
-      "trecho": "# javaquest-estoque: saldo replica para a loja\nescrita: estoque-db-0\nreplica_loja:\n  atraso_observado: 4s\n  leitura_solicitada: saldo_atual\n# fluxo: escrita confirma -> replicacao propaga -> loja reflete",
+      "trecho": "# javaquest-estoque: saldo replica para a loja\nescrita: estoque-db-0\nreplica_loja:\n  atraso_observado: 4s\n  leitura_solicitada: saldo_atual\n# fluxo: escrita -> replicacao -> leitura na loja",
       "linguagem": "yaml"
     },
     {
@@ -110,7 +110,7 @@
         "dual-write",
         "transacao local"
       ],
-      "trecho": "-- javaquest-pedidos: o evento mora junto do estado\nBEGIN;\nINSERT INTO pedido (id, status) VALUES ('P-1042', 'CRIADO');\nINSERT INTO outbox (id, tipo, payload) VALUES ('E-881', 'PedidoCriado', '{\"pedido\":\"P-1042\"}');\nCOMMIT;\n-- relay: SELECT * FROM outbox WHERE publicado = false;",
+      "trecho": "-- javaquest-pedidos: pedido gravado e evento publicado\n-- fluxo do servico: INSERT do pedido e envio de PedidoCriado\nCREATE TABLE pedido (id TEXT PRIMARY KEY, status TEXT NOT NULL);\n-- topico: PedidoCriado {pedidoId, status}",
       "linguagem": "sql"
     },
     {
@@ -149,7 +149,7 @@
         "compensacao",
         "transacao distribuida"
       ],
-      "trecho": "# javaquest-checkout: fluxo com compensacao\npassos: [pedido, estoque, pagamento, envio]\n# cada passo grava no banco do proprio servico\ncompensacoes:\n  pagamento: estornar\n  estoque: devolver_quantidade\n  envio: cancelar_postagem",
+      "trecho": "# javaquest-checkout: fluxo entre servicos\npassos: [pedido, estoque, pagamento, envio]\n# cada passo grava no banco do proprio servico\nbancos:\n  pedido: pedido-db\n  estoque: estoque-db\n  pagamento: pagamento-db\n  envio: envio-db",
       "linguagem": "yaml"
     },
     {
@@ -188,7 +188,7 @@
         "ordenacao por particao",
         "at-least-once"
       ],
-      "trecho": "# javaquest-pagamentos: consumo de pagamentos.recebidos\ntopico: pagamentos.recebidos\nchave: contaId\nprocessamento:\n  dedup: chave_idempotencia gravada junto do debito\n  ordem: por chave de particao\n  entrega: at-least-once com reprocessamento seguro",
+      "trecho": "# javaquest-pagamentos: consumo de pagamentos.recebidos\ntopico: pagamentos.recebidos\ngrupo_consumidor: pagamentos-consumidores\nchave: contaId\nparticoes: 6\nconta: C-2210",
       "linguagem": "yaml"
     },
     {
@@ -232,7 +232,7 @@
       "tipo": "VERDADEIRO_FALSO",
       "dificuldade": 3,
       "boss": true,
-      "enunciado": "Em javaquest-estoque, o produtor publica movimentações na chave do item; um consumidor do grupo lê a partição e enxerga as mensagens daquele item na ordem de gravação, enquanto mensagens de outros itens podem se intercalar conforme o reequilíbrio troca partições entre consumidores. Essa leitura sobre a ordem garantida está correta?",
+      "enunciado": "Em javaquest-estoque, o produtor publica movimentações na chave do item; um consumidor do grupo lê a partição e enxerga as mensagens daquele item na ordem de gravação, enquanto mensagens de outros itens, por estarem em outras partições, podem chegar intercaladas. Essa leitura sobre a ordem garantida está correta?",
       "opcoes": [
         {
           "id": "V",
@@ -245,8 +245,8 @@
       ],
       "respostaCorreta": "V",
       "dicas": [],
-      "explicacao": "A garantia de ordem é por partição: movimentações publicadas na mesma chave do item caem na mesma partição e o consumidor que a lê vê as mensagens na sequência em que foram gravadas, enquanto chaves diferentes espalham as mensagens por partições distintas e podem chegar intercaladas quando o reequilíbrio redistribui as partições entre os consumidores do grupo. Por isso a leitura descrita corresponde ao comportamento real do tópico, sem extrapolar a ordem para o conjunto inteiro.",
-      "erroComum": "Extrapolizar a ordem por partição para o tópico todo, achando que o consumidor enxerga todos os eventos na sequência global.",
+      "explicacao": "A garantia de ordem é por partição: movimentações publicadas na mesma chave do item caem na mesma partição e o consumidor que a lê vê as mensagens na sequência em que foram gravadas, enquanto mensagens de outras chaves ficam em partições distintas e podem chegar intercaladas a qualquer momento — o reequilíbrio do grupo só muda qual consumidor lê cada partição, não cria a intercalação. Por isso a leitura descrita corresponde ao comportamento real do tópico, sem extrapolar a ordem para o conjunto inteiro.",
+      "erroComum": "Extrapolar a ordem por partição para o tópico todo, achando que o consumidor enxerga todos os eventos na sequência global.",
       "conceitos": [
         "ordenacao por particao",
         "chave de particao",
@@ -288,7 +288,7 @@
         "producer idempotente",
         "transacao no kafka"
       ],
-      "trecho": "# javaquest-pagamentos: configuracao do producer e do consumidor\nproducer:\n  idempotente: true\n  transacional: true\ntransacao:\n  offsets: commit junto com a gravacao\nconsumidor:\n  isolation: read_committed\n# pipeline declarado para o produto",
+      "trecho": "# javaquest-pagamentos: pipeline declarado para o produto\npipeline: pagamentos-exactly-once\nprodutor: pagamentos-producer\ntopico: pagamentos.recebidos\nconsumidor: pagamentos-consumidor",
       "linguagem": "yaml"
     },
     {
@@ -324,7 +324,7 @@
         "deduplicacao no consumidor",
         "reprocessamento"
       ],
-      "trecho": "-- javaquest-notificacoes: efeito e dedup no mesmo registro\nINSERT INTO notificacao_enviada (chave_idempotencia, pedido_id, enviado_em)\nVALUES ('evt-7712', 'P-1042', now());\n-- consumidor antes de enviar:\n-- SELECT 1 FROM notificacao_enviada WHERE chave_idempotencia = ?",
+      "trecho": "-- javaquest-notificacoes: tabela de notificacoes enviadas\nCREATE TABLE notificacao_enviada (\n  id BIGSERIAL PRIMARY KEY,\n  pedido_id TEXT NOT NULL,\n  enviado_em TIMESTAMP NOT NULL\n);\n-- consumidor: envia o aviso e grava a linha do envio",
       "linguagem": "sql"
     },
     {

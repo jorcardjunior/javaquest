@@ -31,7 +31,7 @@
       "dicas": [
         "Um limite colocado abaixo do tempo de uma resposta legítima corta chamadas que dariam certo.",
         "Olhe o percentil mais alto: ele aponta o tempo que praticamente toda resposta válida leva.",
-        "O que decide é escolher um valor acima desse tempo sem deixar a chamada esperar por tempo demais."
+        "O que decide é o efeito que cada candidato provoca nas respostas que chegariam e no tempo em que a chamada fica ocupada."
       ],
       "explicacao": "Com 99% das respostas em 900 ms, situar o limite logo acima de 900 ms faz com que quase nenhuma resposta válida seja cortada e a chamada não fique pendurada; um valor de 100 ms derruba boa parte do tráfego que chegaria e um de 30 ms corta quase tudo, enquanto não definir limite prende a chamada até o destino responder, segurando recurso sem necessidade.",
       "erroComum": "Escolher o tempo pela mediana ou pelo desejo de falhar rápido, cortando tráfego que chegaria.",
@@ -40,7 +40,7 @@
         "percentis de latência",
         "limite de chamada"
       ],
-      "trecho": "# cliente do servico de pagamentos\nhttp.cliente.pagamento.timeout=950ms\n# medias dos ultimos 30 dias: p50=80ms, p95=300ms, p99=900ms\n# a chamada ocupa a thread do recurso ate a resposta ou o limite",
+      "trecho": "# cliente do servico de pagamentos\n# http.cliente.pagamento.timeout: limite de espera pela resposta do destino\n# medias dos ultimos 30 dias: p50=80ms, p95=300ms, p99=900ms\n# a chamada ocupa a thread do recurso ate a resposta ou o limite",
       "linguagem": "properties"
     },
     {
@@ -119,7 +119,7 @@
         "circuit breaker",
         "amplificação de falha"
       ],
-      "trecho": "# cadeia de protecao da chamada ao servico de envio\ntimeout: 800ms\nretry:\n  tentativas: 3\n  backoff-base: 200ms\ncircuit-breaker:\n  falhas-seguidas: 5\n  janela: 10s\n  sondas-semi-aberto: 3\n# o circuito e reavaliado a cada janela de medicao",
+      "trecho": "# configuracao atual da chamada ao servico de envio\ntimeout: 10s\n# nao ha limite de tentativas: toda falha gera nova chamada\n# nao ha circuit breaker neste destino\n# quando o destino fica lento, as chamadas pendentes se acumulam",
       "linguagem": "yaml"
     },
     {
@@ -226,7 +226,7 @@
         "pool de threads",
         "isolamento de recurso"
       ],
-      "trecho": "// pools separados por perfil de chamada do pagamento\nExecutorService saldo = Executors.newFixedThreadPool(8);   // consulta rapida\nExecutorService lote  = Executors.newFixedThreadPool(4);   // liquidacao em lote\n// cada conjunto tem a propria fila de tarefas",
+      "trecho": "// pool unico de atendimento do pagamento\nExecutorService pool = Executors.newFixedThreadPool(20);\n// o mesmo pool atende consulta de saldo e liquidacao em lote\n// a tarefa de lote ocupa a thread por ate 8s",
       "linguagem": "java"
     },
     {
@@ -291,7 +291,7 @@
         "sondas de teste",
         "recuperação do circuito"
       ],
-      "trecho": "// circuit breaker do servico de ranking\nEstado estado = ABERTO;                 // janela corrente de contagem\nif (estado == SEMI_ABERTO) {\n    enviarSonda();                      // limite de sondas por intervalo\n}\n// transicao para FECHADO apos sucessos seguidos",
+      "trecho": "// circuit breaker do servico de ranking\nEstado estado = ABERTO;                 // aberto desde as 14h\n// janela corrente de contagem: 2 falhas em 3 tentativas as 14h05\n// enquanto aberto, o trafego para o destino nao e enviado",
       "linguagem": "java"
     },
     {
@@ -327,7 +327,7 @@
         "degradação",
         "latência de pico"
       ],
-      "trecho": "# medidas durante o fechamento mensal\ngateway:\n  relatorio-por-usuario: \"3/h\"\nconsulta-simples:\n  timeout: 800ms\ndegradacao:\n  relatorio-parcial: disponivel\n# o pico do fechamento dura cerca de 40 minutos",
+      "trecho": "# situacao durante o fechamento mensal\ngateway:\n  pedidos-aceitos: todos\nfila:\n  consumidor-saturado: true\nconsulta-simples:\n  latencia-observada: 3.2s\n# o pico do fechamento dura cerca de 40 minutos",
       "linguagem": "yaml"
     },
     {
@@ -335,7 +335,7 @@
       "tipo": "VERDADEIRO_FALSO",
       "dificuldade": 5,
       "boss": true,
-      "enunciado": "Para o javaquest em produção, o time definiu timeout de 800 ms na chamada ao pagamento, até 3 tentativas com backoff crescente e jitter, circuit breaker no destino e, quando todas falham, resposta informando que o pagamento ficará pendente de confirmação. Essa combinação representa uma política de resiliência coerente?",
+      "enunciado": "Para o javaquest em produção, com o circuit breaker do pagamento aberto, o cliente deixa de enviar chamadas àquele destino e devolve ao usuário a informação de que o pagamento ficará pendente de confirmação, em vez de segurar a requisição ou repetir o envio. Essa conduta representa uma política de resiliência coerente?",
       "opcoes": [
         {
           "id": "V",
@@ -348,15 +348,15 @@
       ],
       "respostaCorreta": "V",
       "dicas": [],
-      "explicacao": "A combinação cobre as frentes que evitam a amplificação: o timeout de 800 ms devolve o recurso depressa, o retry limitado com backoff crescente e jitter evita repetir em massa no mesmo instante, o circuit breaker para de enviar chamadas a um destino em sofrimento e a degradação informa o essencial que ainda pode ser entregue, no caso o pagamento pendente de confirmação. Cada peça limita o efeito da anterior, e por isso a política descrita é coerente.",
-      "erroComum": "Achar que retry com backoff já cobre a resiliência sozinho, sem limite de espera nem corte no destino.",
+      "explicacao": "Com o circuito aberto, deixar de enviar chamadas mantém o destino em sofrimento livre de novo tráfego e devolver a informação de pagamento pendente deixa o usuário ciente do estado real da operação; segurar a requisição prenderia recurso numa espera sem fim e repetir o envio traria de volta a pressão que o circuito existe para conter, de modo que a conduta descrita é coerente.",
+      "erroComum": "Achar que segurar a requisição ou repetir o envio enquanto o circuito está aberto ajuda o usuário a ter resposta.",
       "conceitos": [
-        "timeout",
-        "retry com backoff e jitter",
         "circuit breaker",
-        "degradação"
+        "estado aberto do circuito",
+        "degradação",
+        "resposta honesta"
       ],
-      "trecho": "# politica de resiliencia do pagamento revisada pelo time\npagamento.timeout=800ms\npagamento.retry.tentativas=3\npagamento.retry.backoff-base=200ms\npagamento.breaker.falhas-seguidas=5\n# a resposta final informa o estado pendente do pedido",
+      "trecho": "# politica em vigor com o circuito de pagamento aberto\npagamento.breaker.estado=ABERTO\npagamento.cliente.chamadas-enviadas=0\n# o usuario ve o pagamento como pendente de confirmacao",
       "linguagem": "properties"
     }
   ]
