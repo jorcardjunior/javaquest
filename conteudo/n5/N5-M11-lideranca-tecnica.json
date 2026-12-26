@@ -1,0 +1,359 @@
+{
+  "modulo": "N5-M11",
+  "nivel": 5,
+  "titulo": "Liderança técnica",
+  "descricao": "code review, mentoria, estimativas, dívida técnica, incidentes e postmortem, comunicação, uso responsável de IA",
+  "exercicios": [
+    {
+      "codigo": "N5-M11-001",
+      "tipo": "MULTIPLA_ESCOLHA",
+      "dificuldade": 2,
+      "enunciado": "Ana abriu o PR 412 com a busca do top 10 do ranking; o pipeline está verde e ela pediu o primeiro comentário da revisão. Qual comentário deve vir primeiro, seguindo a prioridade de revisão?",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "O nome tmp aparece três vezes no método e não deixa claro o que a variável guarda."
+        },
+        {
+          "id": "B",
+          "texto": "Com a lista de jogadores vazia, o ranking lança exceção e nenhum teste cobre esse caminho."
+        },
+        {
+          "id": "C",
+          "texto": "As chaves do bloco if estão com dois espaços a menos que no restante do arquivo."
+        },
+        {
+          "id": "D",
+          "texto": "O pull request não atualiza o README, que ainda descreve a versão anterior da busca."
+        }
+      ],
+      "respostaCorreta": "B",
+      "dicas": [
+        "Antes de falar de forma, pergunte o que esta mudança pode quebrar em execução.",
+        "O primeiro comentário vale mais quando aponta efeito para o usuário e o que falta cobrir.",
+        "O que decide é se o comentário antecipa um problema de comportamento ou só ajusta a aparência do código."
+      ],
+      "explicacao": "A revisão começa por comportamento e risco: o comentário 'Com a lista de jogadores vazia, o ranking lança exceção e nenhum teste cobre esse caminho.' aponta um efeito em execução e a lacuna que o deixa passar pelo pipeline verde. Nome de variável, alinhamento de chaves e README são ajustes de forma e manutenção que não impedem a falha, por isso vêm depois que o risco está coberto.",
+      "erroComum": "Tratar o primeiro comentário como o que salta aos olhos no diff (nome, espaçamento) e deixar o risco de comportamento para depois.",
+      "conceitos": [
+        "code review",
+        "risco de comportamento",
+        "prioridade de revisão"
+      ],
+      "trecho": "// PR 412 — ranking da temporada\nList<Jogador> jogadores = repositorio.buscarTodos();\nvar tmp = jogadores.get(0);\nint pontos = tmp.pontos();\n// pipeline: build verde, 4 testes passando",
+      "linguagem": "java"
+    },
+    {
+      "codigo": "N5-M11-002",
+      "tipo": "MULTIPLA_ESCOLHA",
+      "dificuldade": 3,
+      "enunciado": "Em par de programação, Júlio, de seis meses de casa, diz que o teste falha porque o mock devolve null e pede para você consertar. Como conduzir a mentoria nessa hora?",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "Escrever a correção na tela e deixar Júlio copiar, para o par não travar na tarefa do dia."
+        },
+        {
+          "id": "B",
+          "texto": "Assumir o teclado, consertar o teste sozinho e explicar depois o que foi trocado."
+        },
+        {
+          "id": "C",
+          "texto": "Encaminhar a documentação do framework de mock e pedir que ele volte quando terminar de ler."
+        },
+        {
+          "id": "D",
+          "texto": "Perguntar o que ele já verificou e o que a mensagem de falha diz, chegando à causa junto com ele."
+        }
+      ],
+      "respostaCorreta": "D",
+      "dicas": [
+        "Veja primeiro quanto do diagnóstico Júlio já consegue descrever com as próprias palavras.",
+        "Mentoria transfere método: o valor está em ele sair sabendo atacar o próximo caso parecido.",
+        "O que decide é quem executa os passos do diagnóstico até a origem do sintoma — quem só recebe o conserto leva o resultado, não a habilidade."
+      ],
+      "explicacao": "Mentoria pergunta antes de responder: 'Perguntar o que ele já verificou e o que a mensagem de falha diz, chegando à causa junto com ele.' mantém o diagnóstico com quem vai repetir sozinho no próximo caso. Escrever a correção para copiar, assumir o teclado ou mandar ler a documentação entregam o resultado sem construir o método de investigação.",
+      "erroComum": "Confundir mentoria com resolução eficiente: entregar a resposta pronta para o par não travar, medindo a sessão pelo tempo até o teste verde.",
+      "conceitos": [
+        "mentoria",
+        "questionamento guiado",
+        "diagnóstico"
+      ],
+      "trecho": "// sessao de par — teste de CalcularRanking\nvar ranking = new CalcularRanking(repositorio);\nvar itens = ranking.executar(\"temporada-1\");\n// mensagem atual: unexpected null returned\nassertEquals(3, itens.size());",
+      "linguagem": "java"
+    },
+    {
+      "codigo": "N5-M11-003",
+      "tipo": "MULTIPLA_ESCOLHA",
+      "dificuldade": 3,
+      "enunciado": "O time do javaquest-boleto precisa estimar a integração com o provedor de cartão para o quadro de produto. Qual estimativa comunica a incerteza de forma honesta e verificável?",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "Cinco dias úteis, prazo fechado, com dois dias de reserva embutidos para imprevistos."
+        },
+        {
+          "id": "B",
+          "texto": "Entre quatro e dez dias úteis, sem outras condições, porque o escopo ainda pode mudar."
+        },
+        {
+          "id": "C",
+          "texto": "De seis a nove dias úteis, com a premissa de o endpoint de consulta estar liberado em homologação."
+        },
+        {
+          "id": "D",
+          "texto": "Catorze dias úteis, contando tudo o que pode dar errado, para não ser surpreendido depois."
+        }
+      ],
+      "respostaCorreta": "C",
+      "dicas": [
+        "Compare o que a estimativa promete com as condições que ela assume como verdadeiras.",
+        "Faixa sem condição anexada não diz quando cresce nem quando encolhe — o número fica solto.",
+        "O que decide é se quem recebe consegue reavaliar a estimativa quando a premissa muda ou não."
+      ],
+      "explicacao": "'De seis a nove dias úteis, com a premissa de o endpoint de consulta estar liberado em homologação.' acopla a faixa à condição que a sustenta, então quem recebe sabe quando o número muda. Reserva embutida transforma a estimativa em ponto único sem dizer o que cobre, faixa sem condição não é verificável e colchão grande só esconde a incerteza num número maior.",
+      "erroComum": "Achar que qualquer número entre dois já comunica incerteza, esquecendo que a faixa só significa algo ligada à condição que a sustenta.",
+      "conceitos": [
+        "estimativa em faixa",
+        "premissa explícita",
+        "incerteza"
+      ],
+      "trecho": "# quadro de produto — integracao com provedor de cartao\ntarefa: consulta de saldo e captura\ntime: 2 pessoas\nhistorico: tarefa semelhante levou 6 dias\n# premissa a confirmar com o provedor",
+      "linguagem": "yaml"
+    },
+    {
+      "codigo": "N5-M11-004",
+      "tipo": "MULTIPLA_ESCOLHA",
+      "dificuldade": 4,
+      "enunciado": "A validação de CPF está escrita três vezes — em contas, crédito e onboarding — e a última correção de regra precisou ser aplicada nos três lugares. O que a tech lead deve fazer?",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "Registrar a duplicação como dívida com o custo já observado e prever redução incremental no próximo ciclo, sem buscar o autor."
+        },
+        {
+          "id": "B",
+          "texto": "Marcar a autora do trecho original no retro e exigir a refatoração dela antes de aceitar novas funcionalidades."
+        },
+        {
+          "id": "C",
+          "texto": "Manter como está, anotando que ninguém deve tocar naquela parte, porque hoje o comportamento está correto."
+        },
+        {
+          "id": "D",
+          "texto": "Suspender funcionalidades por um mês e reescrever as três validações de uma vez, antes de qualquer entrega."
+        }
+      ],
+      "respostaCorreta": "A",
+      "dicas": [
+        "Olhe o que essa duplicação já cobrou desde a última mudança de regra.",
+        "Dívida técnica é registrada pelo custo que ela cobra e pelo plano de amortização, não pela história de quem a deixou.",
+        "O que decide é o que o registro produz — próxima ação e custo visível — e se ele aponta pessoa ou sistema."
+      ],
+      "explicacao": "'Registrar a duplicação como dívida com o custo já observado e prever redução incremental no próximo ciclo, sem buscar o autor.' transforma as três correções da mesma regra em registro de juros com plano de amortização. Marcar a autora no retro troca o foco do sistema para a pessoa sem reduzir o custo, manter sem tocar continua cobrando juros e a suspensão de um mês troca a dívida por uma reescrita total com o mesmo risco.",
+      "erroComum": "Transformar o registro da dívida em julgamento de quem escreveu o código, achando que responsabilizar alguém evita a repetição.",
+      "conceitos": [
+        "dívida técnica",
+        "juros de dívida",
+        "amortização incremental"
+      ],
+      "trecho": "// modulo de contas\nboolean cpfValido(String cpf) { ... }\n\n// modulo de credito\nboolean cpfValido(String cpf) { ... }\n\n// modulo de onboarding\nboolean cpfValido(String cpf) { ... }",
+      "linguagem": "java"
+    },
+    {
+      "codigo": "N5-M11-005",
+      "tipo": "VERDADEIRO_FALSO",
+      "dificuldade": 5,
+      "enunciado": "O postmortem do INC-204 registrou a cadeia de causas, o impacto medido e as ações de prevenção, sem apontar culpado; no encontro seguinte, dois relatos de quase-erro apareceram espontaneamente e as ações viraram mudanças em checklist e alerta. Essa conduta foi a adequada?",
+      "opcoes": [
+        {
+          "id": "V",
+          "texto": "Verdadeiro"
+        },
+        {
+          "id": "F",
+          "texto": "Falso"
+        }
+      ],
+      "respostaCorreta": "V",
+      "dicas": [
+        "Pense em quem escreverá o próximo relato e o que ele precisa sentir para falar cedo.",
+        "Antes de julgar a conduta, separe o que o documento ataca: a situação que permitiu o erro ou quem o cometeu.",
+        "O que decide é se o efeito descrito — relatos espontâneos e ações novas — depende de culpar alguém ou de mudar o contexto."
+      ],
+      "explicacao": "O registro 'sem apontar culpado' leva as ações de prevenção para o sistema — processo, teste e alerta — que é onde o erro coube; punir a pessoa não muda as condições que o permitiram. Por isso a conduta foi a adequada: os relatos espontâneos da retro seguinte e as ações que viraram checklist e alerta mostram que o foco saiu do indivíduo e foi para a causa.",
+      "erroComum": "Achar que sem apontar ninguém o documento fica leve demais, quando o alvo das ações é justamente o sistema que permitiu o erro.",
+      "conceitos": [
+        "postmortem",
+        "análise sem culpa",
+        "causa sistêmica"
+      ],
+      "trecho": "# INC-204 — linha do tempo\n14:02 alerta: taxa de erro 500 a 40% na API de pagamento\n14:07 plantao confirmou usuarios afetados\n14:19 contencao aplicada\n14:31 taxa de erro de volta ao normal\n# relatorio em andamento",
+      "linguagem": "bash"
+    },
+    {
+      "codigo": "N5-M11-006",
+      "tipo": "MULTIPLA_ESCOLHA",
+      "dificuldade": 3,
+      "boss": true,
+      "enunciado": "A integração com o boleto prometida para sexta-feira só terminará na terça seguinte, porque o ambiente de testes do parceiro caiu na segunda. O que o desenvolvedor deve comunicar ao produto na quarta?",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "Pedir desculpas no grupo na sexta, quando o atraso estiver confirmado, e prometer recuperar o tempo na semana seguinte."
+        },
+        {
+          "id": "B",
+          "texto": "Informar que o trabalho está quase pronto, sem nova data, para não criar preocupação antes do prazo."
+        },
+        {
+          "id": "C",
+          "texto": "Explicar que o parceiro atrasou tudo e que a data original segue válida, enquanto a culpa é deles."
+        },
+        {
+          "id": "D",
+          "texto": "Dizer a nova data (terça), oferecer escopo reduzido para entregar na sexta e apontar o impacto no lançamento."
+        }
+      ],
+      "respostaCorreta": "D",
+      "dicas": [],
+      "explicacao": "'Dizer a nova data (terça), oferecer escopo reduzido para entregar na sexta e apontar o impacto no lançamento.' entrega ao produto o que ele precisa para decidir: novo prazo, alternativa e consequência. Desculpa depois da sexta, aviso sem data e culpa ao parceiro deixam a decisão sem base e transferem o problema para quem não pode resolvê-lo.",
+      "erroComum": "Comunicar só quando o atraso vira fato consumado, achando que avisar cedo demais gera preocupação desnecessária.",
+      "conceitos": [
+        "comunicação de atraso",
+        "opções de escopo",
+        "impacto no produto"
+      ],
+      "trecho": "# quadro da semana — integracao com boleto\nprometido_para: sexta-feira\nsituacao_quarta: ambiente de testes do parceiro fora desde segunda\ntime: 2 pessoas\n# produto aguardando atualizacao",
+      "linguagem": "yaml"
+    },
+    {
+      "codigo": "N5-M11-007",
+      "tipo": "VERDADEIRO_FALSO",
+      "dificuldade": 3,
+      "boss": true,
+      "enunciado": "A equipe passou a aceitar sugestões de assistentes de IA nos pull requests, mas quem abre o PR revisa e assume a responsabilidade por cada linha gerada, com os mesmos testes e a mesma revisão humana exigidos para qualquer PR; um PR com código gerado e sem revisão foi devolvido na checklist. Essa conduta está correta?",
+      "opcoes": [
+        {
+          "id": "V",
+          "texto": "Verdadeiro"
+        },
+        {
+          "id": "F",
+          "texto": "Falso"
+        }
+      ],
+      "respostaCorreta": "V",
+      "dicas": [],
+      "explicacao": "Quem mescla responde pelo código: 'quem abre o PR revisa e assume a responsabilidade por cada linha gerada' mantém autoria e consequência na pessoa, com os mesmos testes e a mesma revisão humana exigidos para qualquer PR. A devolução do PR sem revisão mostra que a checklist continua valendo — a ferramenta sugere, quem assina assume.",
+      "erroComum": "Achar que código vindo de IA dispensa revisão porque a sugestão parece convincente, transferindo a responsabilidade para a ferramenta.",
+      "conceitos": [
+        "uso responsável de IA",
+        "autoria do código",
+        "revisão humana"
+      ],
+      "trecho": "// PR 604 — calculo de ranking\n// trecho gerado com assistente de IA e revisado por ana\n@Service\nclass CalcularRanking {\n    List<RankingItem> executar(String temporada) { ... }\n}\n// CI: 12 testes verdes; revisao: 2 comentarios resolvidos",
+      "linguagem": "java"
+    },
+    {
+      "codigo": "N5-M11-008",
+      "tipo": "MULTIPLA_ESCOLHA",
+      "dificuldade": 4,
+      "boss": true,
+      "enunciado": "Às 14h02 a API de pagamento passou a responder 500 em 40% das chamadas; o último deploy foi às 13h58 e o pool de conexões do banco aparece saturado nas métricas. Qual é a primeira ação do plantão?",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "Convocar os responsáveis pelo deploy para apurar a aprovação enquanto o serviço continua degradado."
+        },
+        {
+          "id": "B",
+          "texto": "Reverter o deploy das 13h58 para restaurar o serviço e continuar apurando a causa com métricas e logs."
+        },
+        {
+          "id": "C",
+          "texto": "Aguardar o diagnóstico completo com todas as evidências confirmadas antes de tocar em produção."
+        },
+        {
+          "id": "D",
+          "texto": "Ampliar o pool de conexões do banco na hora, porque a saturação mostra falta de capacidade."
+        }
+      ],
+      "respostaCorreta": "B",
+      "dicas": [],
+      "explicacao": "'Reverter o deploy das 13h58 para restaurar o serviço e continuar apurando a causa com métricas e logs.' combina contenção imediata com investigação em paralelo, que é o que um incidente pede. Convocar para apurar aprovação, esperar todas as evidências confirmadas ou ampliar o pool adiam a restauração ou tratam o sintoma enquanto o usuário segue recebendo 500.",
+      "erroComum": "Tratar a saturação do pool como causa raiz e ampliar capacidade, ou exigir diagnóstico completo antes de conter, prolongando o impacto no usuário.",
+      "conceitos": [
+        "incidente",
+        "contenção",
+        "restauração do serviço"
+      ],
+      "trecho": "# INC-211 — API de pagamento\n13:58 deploy v2.14 publicado\n14:02 taxa de erro 500 sobe para 40%\n14:05 pool de conexoes no limite\n14:06 plantao acionado",
+      "linguagem": "bash"
+    },
+    {
+      "codigo": "N5-M11-009",
+      "tipo": "MULTIPLA_ESCOLHA",
+      "dificuldade": 4,
+      "boss": true,
+      "enunciado": "No PR 587 o estilo segue o guia do time, os testes estão verdes e os nomes dos métodos foram aprovados; a mudança altera o formato do campo pontuacao devolvido pela API, consumido por dois aplicativos móveis. Qual comentário deve bloquear a mesclagem?",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "Extrair a montagem da resposta para um método próprio, como manda o guia de estilo do projeto."
+        },
+        {
+          "id": "B",
+          "texto": "Aprovado: testes verdes e código no padrão; o ajuste de formato pode ficar para o próximo ciclo."
+        },
+        {
+          "id": "C",
+          "texto": "O campo pontuacao muda de formato para dois apps que já consomem a API: alinhar o contrato antes de mesclar."
+        },
+        {
+          "id": "D",
+          "texto": "Acrescentar um caso de teste do caminho feliz para a cobertura do controller subir dois pontos."
+        }
+      ],
+      "respostaCorreta": "C",
+      "dicas": [],
+      "explicacao": "'O campo pontuacao muda de formato para dois apps que já consomem a API: alinhar a versão do contrato antes de mesclar.' trata o risco de comportamento para quem já está em produção, que é o que pode quebrar depois da mesclagem. Extrair método é estilo, cobertura do caminho feliz não enxerga o consumidor externo e testes verdes do próprio repositório não cobrem os aplicativos.",
+      "erroComum": "Fechar a revisão pelo guia de estilo e pela cobertura, esquecendo que o contrato público mudou para quem já consome.",
+      "conceitos": [
+        "code review",
+        "contrato de API",
+        "mudança incompatível"
+      ],
+      "trecho": "GET /api/ranking/temporada-atual HTTP/1.1\nHost: api.javaquest.dev\n\nHTTP/1.1 200 OK\n{ \"jogador\": \"ana\", \"pontuacao\": 1280 }\n# dois apps moveis leem este campo desde a v1",
+      "linguagem": "http"
+    },
+    {
+      "codigo": "N5-M11-010",
+      "tipo": "VERDADEIRO_FALSO",
+      "dificuldade": 5,
+      "boss": true,
+      "enunciado": "A estimativa de emissão do certificado foi de 6 a 10 dias úteis com a premissa de que o fornecedor entregaria na semana seguinte; a premissa falhou, mas a equipe comunicou ao produto apenas a data do meio da faixa e a manteve para não reabrir a conversa. Essa conduta foi correta?",
+      "opcoes": [
+        {
+          "id": "V",
+          "texto": "Verdadeiro"
+        },
+        {
+          "id": "F",
+          "texto": "Falso"
+        }
+      ],
+      "respostaCorreta": "F",
+      "dicas": [],
+      "explicacao": "A estimativa é condicional: quando a premissa falhou, a faixa e a data do meio que dela derivou perderam o sustento, e a equipe 'comunicou ao produto apenas a data do meio da faixa e a manteve para não reabrir a conversa', escondendo a mudança de quem decide. Comunicar de novo com a faixa atualizada, a premissa em vigor e o impacto é o que permite ao produto escolher entre escopo e prazo; segurar a data antiga troca confiança por silêncio.",
+      "erroComum": "Tratar a data comunicada como compromisso inegociável depois que a premissa mudou, achando que reabrir a conversa quebra a confiança.",
+      "conceitos": [
+        "estimativa condicional",
+        "premissa",
+        "recomunicação de prazo"
+      ],
+      "trecho": "# cartao: emissao do certificado digital\nfaixa_estimada: 6 a 10 dias uteis\npremissa: fornecedor entrega na semana seguinte\ncomunicado_em: 03/12 — data do meio da faixa\n# situacao em 10/12: premissa nao confirmada",
+      "linguagem": "yaml"
+    }
+  ]
+}
