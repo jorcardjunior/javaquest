@@ -80,9 +80,9 @@
       "enunciado": "Uma aplicação de longa duração falha com OutOfMemoryError: Metaspace mesmo com o heap livre. Qual é a causa mais provável?",
       "opcoes": [
         { "id": "A", "texto": "O heap foi configurado pequeno demais e o GC não devolveu memória ao sistema operacional a tempo." },
-        { "id": "B", "texto": "Classes criadas em loop por um gerador dinâmico nunca são descartadas e a área de metadados cresce sem limite." },
+        { "id": "B", "texto": "Classes criadas em loop por um gerador dinâmico nunca são descartadas e os metadados crescem sem limite." },
         { "id": "C", "texto": "O número máximo de processos do sistema foi atingido, porque cada thread criada reserva memória nativa." },
-        { "id": "D", "texto": "O disco que guarda o heap encheu e a JVM não conseguiu expandir a área de metadados." }
+        { "id": "D", "texto": "O disco em que a JVM grava os dados encheu e ela não conseguiu expandir a área de metadados." }
       ],
       "respostaCorreta": "B",
       "dicas": [
