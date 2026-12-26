@@ -1,0 +1,211 @@
+{
+  "modulo": "N5-M02",
+  "nivel": 5,
+  "titulo": "Concorrência avançada e Java Memory Model",
+  "descricao": "happens-before, locks, atômicos, contenção, estruturas lock-free, virtual threads em profundidade",
+  "exercicios": [
+    {
+      "codigo": "N5-M02-001",
+      "tipo": "SAIDA_DO_CODIGO",
+      "dificuldade": 2,
+      "enunciado": "O programa usa AtomicInteger para acompanhar um contador. Qual é a saída?",
+      "codigoFonte": "import java.util.concurrent.atomic.AtomicInteger;\n\npublic class Main {\n    public static void main(String[] args) {\n        AtomicInteger contador = new AtomicInteger(5);\n        contador.incrementAndGet();\n        contador.addAndGet(10);\n        System.out.println(contador.get());\n    }\n}",
+      "saidaEsperada": "16",
+      "opcoes": [
+        { "id": "A", "texto": "15" },
+        { "id": "B", "texto": "5" },
+        { "id": "C", "texto": "26" },
+        { "id": "D", "texto": "16" }
+      ],
+      "respostaCorreta": "D",
+      "dicas": [
+        "Os métodos do AtomicInteger aplicam a operação e devolvem o resultado já atualizado.",
+        "O contador começa em 5 e passa por duas operações antes da impressão.",
+        "incrementAndGet soma 1 e addAndGet soma o valor recebido — os dois acumulam sobre o mesmo número."
+      ],
+      "explicacao": "O contador começa em 5; incrementAndGet soma 1 e deixa 6; addAndGet(10) soma 10 sobre esse valor e deixa 16; get() imprime o total acumulado. Por isso a saída é 16.",
+      "erroComum": "Somar apenas a última chamada (10) ou achar que addAndGet substitui o valor em vez de somar.",
+      "conceitos": ["AtomicInteger", "métodos atômicos", "acumulação"]
+    },
+    {
+      "codigo": "N5-M02-002",
+      "tipo": "ACHE_O_BUG",
+      "dificuldade": 3,
+      "enunciado": "O programa deveria imprimir o valor anterior (5) e o atual (6), mas imprime 6 6. Qual linha contém o defeito?",
+      "codigoFonte": "import java.util.concurrent.atomic.AtomicInteger;\n\npublic class Main {\n    public static void main(String[] args) {\n        AtomicInteger n = new AtomicInteger(5);\n        int anterior = n.updateAndGet(x -> x + 1);\n        int atual = n.get();\n        System.out.println(anterior + \" \" + atual);\n    }\n}",
+      "codigoCorrigido": "import java.util.concurrent.atomic.AtomicInteger;\n\npublic class Main {\n    public static void main(String[] args) {\n        AtomicInteger n = new AtomicInteger(5);\n        int anterior = n.getAndUpdate(x -> x + 1);\n        int atual = n.get();\n        System.out.println(anterior + \" \" + atual);\n    }\n}",
+      "linhaDoBug": 6,
+      "saidaEsperada": "5 6",
+      "opcoes": [
+        { "id": "A", "texto": "Linha 6" },
+        { "id": "B", "texto": "Linha 5" },
+        { "id": "C", "texto": "Linha 7" },
+        { "id": "D", "texto": "Linha 8" }
+      ],
+      "respostaCorreta": "A",
+      "dicas": [
+        "Os dois métodos aplicam a função sobre o valor atual; a diferença está no que devolvem.",
+        "Um devolve o valor de antes da troca; o outro, o valor de depois.",
+        "Para capturar o número que existia antes da atualização, o retorno precisa ser o anterior."
+      ],
+      "explicacao": "updateAndGet aplica a função e devolve o valor NOVO (6), então anterior recebe 6 e a saída vira 6 6. getAndUpdate aplica a função e devolve o valor que existia ANTES (5), e a impressão fica 5 6. A troca de método na linha 6 é o defeito.",
+      "erroComum": "Achar que os dois métodos de atualização devolvem a mesma coisa.",
+      "conceitos": ["AtomicInteger", "getAndUpdate", "updateAndGet"]
+    },
+    {
+      "codigo": "N5-M02-003",
+      "tipo": "MULTIPLA_ESCOLHA",
+      "dificuldade": 3,
+      "enunciado": "Na Java Memory Model, o que a relação happens-before garante entre duas ações?",
+      "opcoes": [
+        { "id": "A", "texto": "Que a segunda ação sempre acontece antes da primeira na ordem real de execução da máquina." },
+        { "id": "B", "texto": "Que a segunda ação observa o efeito da primeira, mesmo quando elas rodam em threads diferentes." },
+        { "id": "C", "texto": "Que nenhuma thread pode ser suspensa entre as duas ações enquanto o programa roda." },
+        { "id": "D", "texto": "Que as duas ações são executadas pela mesma thread sempre que houver lock disponível." }
+      ],
+      "respostaCorreta": "B",
+      "dicas": [
+        "A regra não fala sobre a ordem no relógio da máquina, e sim sobre o que uma thread pode observar.",
+        "Sem essa relação, o compilador e o processador podem reordenar leituras e escritas.",
+        "Quando existe a relação entre duas ações, a que vem depois enxerga o que a anterior escreveu."
+      ],
+      "explicacao": "Na JMM, happens-before é uma relação de ordenação: se a ação A happens-before B, todo efeito de A é visível para B — é isso que mantém leituras e escritas ordenadas mesmo entre threads. A relação não coloca as ações no mesmo núcleo nem impede suspensão; ela garante visibilidade e ordem de observação.",
+      "erroComum": "Interpretar happens-before como ordem cronológica absoluta no relógio da CPU.",
+      "conceitos": ["Java Memory Model", "happens-before", "visibilidade"]
+    },
+    {
+      "codigo": "N5-M02-004",
+      "tipo": "MULTIPLA_ESCOLHA",
+      "dificuldade": 4,
+      "enunciado": "Um contador compartilhado por 16 threads foi trocado de synchronized para AtomicLong e o tempo total quase não mudou. Qual explicação é mais provável?",
+      "opcoes": [
+        { "id": "A", "texto": "AtomicLong usa lock por baixo dos panos, então o custo é o mesmo de synchronized." },
+        { "id": "B", "texto": "AtomicLong só funciona até o valor 2 bilhões e, estourado o limite, volta a bloquear." },
+        { "id": "C", "texto": "O tempo das outras etapas domina o total, e a disputa pelo contador era uma fração pequena." },
+        { "id": "D", "texto": "A troca só produz ganho quando cada thread roda em um núcleo de processador diferente." }
+      ],
+      "respostaCorreta": "C",
+      "dicas": [
+        "Meça antes de otimizar: quanto do tempo total o contador realmente ocupava?",
+        "Operações atômicas não usam lock — usam comparação e troca no processador.",
+        "Se a parcela disputada é pequena perto do resto do trabalho, melhorá-la mal muda o total."
+      ],
+      "explicacao": "AtomicLong é lock-free (compara e troca), então a hipótese de lock idêntico ao synchronized está errada; mas se o contador representava uma fração pequena do tempo total, acelerar essa fração quase não mexe no resultado — é o princípio de Amdahl. Long não tem limite de 2 bilhões e núcleos distintos não são exigência da API.",
+      "erroComum": "Achar que trocar por estrutura atômica acelera o programa inteiro por natureza.",
+      "conceitos": ["CAS", "contenção", "princípio de Amdahl"]
+    },
+    {
+      "codigo": "N5-M02-005",
+      "tipo": "VERDADEIRO_FALSO",
+      "dificuldade": 5,
+      "enunciado": "Em alta disputa, a comparação e troca das estruturas atômicas consome menos CPU do que um bloqueio curto de monitor, porque não há retenção de núcleo. Essa afirmação é correta?",
+      "opcoes": [
+        { "id": "V", "texto": "Verdadeiro" },
+        { "id": "F", "texto": "Falso" }
+      ],
+      "respostaCorreta": "F",
+      "dicas": [
+        "Lock-free significa que nenhuma thread fica presa esperando, não que o trabalho de disputa desapareça.",
+        "Quando muitas threads disputam o mesmo número, as tentativas da comparação se repetem em loop.",
+        "Retenção de núcleo é só um custo: o loop de tentativas também gasta ciclos enquanto tenta."
+      ],
+      "explicacao": "Lock-free não significa custo zero: em alta disputa as threads repetem a comparação e troca em loop, queimando CPU enquanto tentam ganhar a corrida — o monitor bloqueado entrega o núcleo em vez de girar em vão. Por isso a afirmação está errada: não há garantia de menos CPU, e o custo da disputa pode superar o de um bloqueio curto.",
+      "erroComum": "Confundir lock-free com ausência total de custo de contenção.",
+      "conceitos": ["lock-free", "CAS", "contenção"]
+    },
+    {
+      "codigo": "N5-M02-006",
+      "tipo": "SAIDA_DO_CODIGO",
+      "dificuldade": 3,
+      "boss": true,
+      "enunciado": "Qual é o valor final impresso pela composição de transformações abaixo?",
+      "codigoFonte": "import java.util.concurrent.CompletableFuture;\n\npublic class Main {\n    public static void main(String[] args) throws Exception {\n        CompletableFuture<Integer> base = CompletableFuture.completedFuture(10);\n        CompletableFuture<Integer> dobrado = base.thenApply(v -> v * 2);\n        CompletableFuture<Integer> somado = dobrado.thenApply(v -> v + 5);\n        System.out.println(somado.get());\n    }\n}",
+      "saidaEsperada": "25",
+      "opcoes": [
+        { "id": "A", "texto": "35" },
+        { "id": "B", "texto": "25" },
+        { "id": "C", "texto": "20" },
+        { "id": "D", "texto": "15" }
+      ],
+      "respostaCorreta": "B",
+      "dicas": [],
+      "explicacao": "A base vale 10; thenApply(v -> v * 2) transforma para 20; e o segundo thenApply(v -> v + 5) soma 5 sobre o resultado do primeiro, chegando a 25. As transformações encadeiam sobre o valor já transformado — get() imprime 25.",
+      "erroComum": "Aplicar as transformações sobre o valor base nos dois casos (10 * 2 e 10 + 5) ou inverter a ordem.",
+      "conceitos": ["CompletableFuture", "thenApply", "composição"]
+    },
+    {
+      "codigo": "N5-M02-007",
+      "tipo": "LACUNA",
+      "dificuldade": 3,
+      "boss": true,
+      "enunciado": "O mapa concorrente deve guardar a chave 'chave' com o valor 1 mesmo que ela já exista. Qual método completa o código para que a saída seja 1?",
+      "codigoFonte": "import java.util.concurrent.ConcurrentHashMap;\nimport java.util.concurrent.ConcurrentMap;\n\npublic class Main {\n    public static void main(String[] args) {\n        ConcurrentMap<String, Integer> mapa = new ConcurrentHashMap<>();\n        mapa.___(\"chave\", 1, (a, b) -> a + b);\n        System.out.println(mapa.get(\"chave\"));\n    }\n}",
+      "saidaEsperada": "1",
+      "opcoes": [
+        { "id": "A", "texto": "put" },
+        { "id": "B", "texto": "putIfAbsent" },
+        { "id": "C", "texto": "merge" },
+        { "id": "D", "texto": "replace" }
+      ],
+      "respostaCorreta": "C",
+      "dicas": [],
+      "explicacao": "ConcurrentMap.merge aceita chave, valor e função de remapeamento: com a chave ausente ele insere o valor 1, e get devolve 1. put e putIfAbsent não têm versão com função nessa forma, e replace exige o valor antigo para comparar — os três não compilam com essa chamada.",
+      "erroComum": "Escolher put achando que a terceira argumento é a condição de atualização.",
+      "conceitos": ["ConcurrentHashMap", "merge", "função de remapeamento"]
+    },
+    {
+      "codigo": "N5-M02-008",
+      "tipo": "ORDENAR_LINHAS",
+      "dificuldade": 4,
+      "boss": true,
+      "enunciado": "Qual ordem das linhas faz o programa imprimir 14?",
+      "codigoFonte": "import java.util.concurrent.atomic.AtomicInteger;\n\npublic class Main {\n    public static void main(String[] args) {\n        //__LINHAS__\n    }\n}",
+      "linhas": [
+        "        int valor = n.get();",
+        "        AtomicInteger n = new AtomicInteger(7);",
+        "        System.out.println(valor);",
+        "        n.compareAndSet(7, 14);"
+      ],
+      "ordemCorreta": [1, 3, 0, 2],
+      "saidaEsperada": "14",
+      "dicas": [],
+      "explicacao": "n nasce com 7; compareAndSet troca 7 por 14 com verificação atômica; valor lê o resultado 14; e a impressão sai por último. Trocar qualquer vizinha quebra: ou a comparação acontece antes de n existir, ou a leitura pega 7 antes da troca, ou a impressão referencia uma variável inexistente — a cadeia de dependências torna a ordem única.",
+      "erroComum": "Ler o valor logo após a criação, antes da troca atômica acontecer.",
+      "conceitos": ["compareAndSet", "ordem de execução", "AtomicInteger"]
+    },
+    {
+      "codigo": "N5-M02-009",
+      "tipo": "MULTIPLA_ESCOLHA",
+      "dificuldade": 4,
+      "boss": true,
+      "enunciado": "Ao usar virtual threads num servidor de I/O, qual cuidado ainda é necessário?",
+      "opcoes": [
+        { "id": "A", "texto": "Evitar bloqueios longos em código sincronizado, porque a thread de plataforma que hospeda a virtual pode ficar presa." },
+        { "id": "B", "texto": "Limitar o número de virtual threads ao tamanho do pool de plataforma, senão a aplicação estoura a memória." },
+        { "id": "C", "texto": "Configurar o número máximo de carriers por processador, pois cada virtual thread exige um núcleo reservado." },
+        { "id": "D", "texto": "Substituir todo pool de E/S por virtual threads, já que elas eliminam a necessidade de espera." }
+      ],
+      "respostaCorreta": "A",
+      "dicas": [],
+      "explicacao": "Virtual threads liberam a plataforma enquanto esperam E/S, então milhares cabem sem problema. O cuidado que sobra é o código sincronizado: ele pode prender a thread de plataforma que hospeda a virtual e propagar o bloqueio. Não há limite de pool para respeitar nem núcleo reservado — e pools continuam úteis para tarefas de CPU.",
+      "erroComum": "Reaplicar as regras de dimensionamento de pool de threads às virtual threads.",
+      "conceitos": ["virtual threads", "pinning", "sincronizado"]
+    },
+    {
+      "codigo": "N5-M02-010",
+      "tipo": "VERDADEIRO_FALSO",
+      "dificuldade": 5,
+      "boss": true,
+      "enunciado": "Criar uma virtual thread por tarefa de E/S, em vez de reaproveitá-las em pool, é a prática correta por seu custo baixo de criação. Essa afirmação está correta?",
+      "opcoes": [
+        { "id": "V", "texto": "Verdadeiro" },
+        { "id": "F", "texto": "Falso" }
+      ],
+      "respostaCorreta": "V",
+      "dicas": [],
+      "explicacao": "Virtual threads foram desenhadas para serem criadas e descartadas barato: o estado de espera mora na própria virtual e não ocupa a plataforma, então pool de reaproveitamento não traz ganho e só adiciona complexidade. A prática correta é criar uma por tarefa de E/S — pools seguem fazendo sentido para threads de plataforma em CPU intensiva.",
+      "erroComum": "Reaplicar o hábito de pool de threads às virtual threads por achar que criação é cara.",
+      "conceitos": ["virtual threads", "custo de criação", "pool"]
+    }
+  ]
+}
