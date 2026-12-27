@@ -3,6 +3,7 @@
   "nivel": 5,
   "titulo": "Sistemas distribuídos",
   "descricao": "CAP, consistência eventual, Saga, Outbox, idempotência, ordenação, relógios, \"exactly-once\"",
+  "contextoMercado": "Sistemas distribuídos é backend em escala: CAP, saga e idempotência aparecem em entrevista sênior e em qualquer system design. Entender por que 'exactly-once' não existe muda como você desenha qualquer integração.",
   "exercicios": [
     {
       "codigo": "N5-M04-001",
@@ -354,6 +355,68 @@
       ],
       "trecho": "# javaquest-checkout: fluxo e compensacoes registrados\nfluxo: [pedido, estoque, pagamento, envio]\ncompensacao_pagamento_recusado: [estornar, devolver_quantidade]\nconsumidor:\n  reprocessamento: apos reprovar offset",
       "linguagem": "yaml"
+    }
+  ],
+  "cartoes": [
+    {
+      "codigo": "N5-M04-C01",
+      "pergunta": "O que diz o teorema CAP?",
+      "resposta": "Com partição de rede, um sistema distribuído só pode garantir consistência OU disponibilidade — não as duas ao mesmo tempo. Na prática, decide-se por operação: pagamento tende à consistência, feed à disponibilidade.",
+      "conceitos": [
+        "teorema CAP",
+        "partição de rede",
+        "consistência"
+      ]
+    },
+    {
+      "codigo": "N5-M04-C02",
+      "pergunta": "O que é consistência eventual?",
+      "resposta": "Se você parar de escrever, as réplicas convergem com o tempo: o sistema 'assenta'. Enquanto não assenta, leitura pode ver estado antigo — para a própria escrita, ofereça read-your-writes quando possível.",
+      "conceitos": [
+        "consistência eventual",
+        "réplica",
+        "convergência"
+      ]
+    },
+    {
+      "codigo": "N5-M04-C03",
+      "pergunta": "O que é o padrão Saga?",
+      "resposta": "Transação distribuída quebrada em passos locais, cada um com compensação: se o passo 3 falha, executa o undo do 2 e do 1. Não há lock global nem rollback mágico — há protocolo de desculpas bem definido.",
+      "conceitos": [
+        "saga",
+        "compensação",
+        "transação distribuída"
+      ]
+    },
+    {
+      "codigo": "N5-M04-C04",
+      "pergunta": "O que é o padrão Outbox?",
+      "resposta": "Grava o evento numa tabela outbox NA MESMA transação do negócio; um processo separado lê e publica no broker. Evita o clássico 'commitei no banco mas a mensagem não saiu' — atomicidade garantida, entrega eventual.",
+      "conceitos": [
+        "outbox",
+        "eventos",
+        "atomicidade"
+      ]
+    },
+    {
+      "codigo": "N5-M04-C05",
+      "pergunta": "Por que idempotência é essencial em sistema distribuído?",
+      "resposta": "Retry, duplicata e rebalanceamento são a regra, não a exceção: processar a mesma mensagem duas vezes precisa ter o mesmo efeito de uma. Chave de idempotência + dedupe (ou constraint de unicidade) resolve.",
+      "conceitos": [
+        "idempotência",
+        "retry",
+        "deduplicação"
+      ]
+    },
+    {
+      "codigo": "N5-M04-C06",
+      "pergunta": "Posso confiar em relógio em sistema distribuído?",
+      "resposta": "Não: skew entre máquinas e eventos sem ordem global de relógio. Para ordenar, use versão lógica ou sequência por entidade (Lamport, version number) — 'chegou primeiro' não é 'aconteceu primeiro'.",
+      "conceitos": [
+        "relógios",
+        "ordenação",
+        "Lamport"
+      ]
     }
   ]
 }

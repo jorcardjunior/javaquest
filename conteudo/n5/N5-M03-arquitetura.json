@@ -3,6 +3,7 @@
   "nivel": 5,
   "titulo": "Arquitetura",
   "descricao": "Clean/Hexagonal, DDD (agregados, contextos), monólito modular x microsserviços, trade-offs, ADRs",
+  "contextoMercado": "Arquitetura é o que se pergunta ao crescer: hexagonal, DDD e monólito versus microsserviços são o vocabulário de entrevista técnica para sênior e tech lead. A chave é trade-off: saber quando cada decisão faz sentido (e quando é excesso).",
   "exercicios": [
     {
       "codigo": "N5-M03-001",
@@ -354,6 +355,68 @@
       ],
       "trecho": "# ADR 007 — monolito modular no primeiro ano\ncontexto: time de 4 pessoas; produto antes do primeiro lançamento; sem métrica de escala\ndecisao: um único deploy com módulos internos e fronteiras de dependência verificadas\nestado: aceita; revisão prevista na próxima revisão de arquitetura",
       "linguagem": "yaml"
+    }
+  ],
+  "cartoes": [
+    {
+      "codigo": "N5-M03-C01",
+      "pergunta": "O que é a arquitetura hexagonal (portas e adaptadores)?",
+      "resposta": "O domínio fica no centro, protegido por portas (interfaces); adaptadores (REST, JPA, fila) conversam com o mundo externo. O domínio não conhece infra — trocar banco ou framework vira detalhe de borda.",
+      "conceitos": [
+        "arquitetura hexagonal",
+        "portas e adaptadores",
+        "domínio"
+      ]
+    },
+    {
+      "codigo": "N5-M03-C02",
+      "pergunta": "O que é um agregado e sua raiz (DDD)?",
+      "resposta": "Agregado é o cluster de objetos que muda como unidade; a raiz é o único ponto de entrada: quem quer mexer em PedidoItem passa pelo Pedido. A raiz protege as invariantes do grupo.",
+      "conceitos": [
+        "agregado",
+        "raiz do agregado",
+        "DDD"
+      ]
+    },
+    {
+      "codigo": "N5-M03-C03",
+      "pergunta": "Quando monólito modular faz sentido?",
+      "resposta": "Na maioria dos produtos: módulos com fronteiras claras + deploy único = simplicidade sem amarras. Extraia serviço quando a dor for real (escala independente, time separado) — não por moda.",
+      "conceitos": [
+        "monólito modular",
+        "microsserviços",
+        "trade-off"
+      ]
+    },
+    {
+      "codigo": "N5-M03-C04",
+      "pergunta": "O que é um ADR?",
+      "resposta": "Architecture Decision Record: documento curto com a decisão, o contexto e as alternativas recusadas. O 'porquê' sobrevive às pessoas — nova membro do time entende por que o sistema é assim.",
+      "conceitos": [
+        "ADR",
+        "documentação",
+        "decisão"
+      ]
+    },
+    {
+      "codigo": "N5-M03-C05",
+      "pergunta": "O que significa reversibilidade em arquitetura?",
+      "resposta": "Preferir decisões que dá para desfazer barato (framework, biblioteca, até banco dentro do monólito). Decisões irreversíveis (modelo de dados exposto publicamente, contrato de API) pedem mais análise — e registro.",
+      "conceitos": [
+        "reversibilidade",
+        "decisão",
+        "arquitetura"
+      ]
+    },
+    {
+      "codigo": "N5-M03-C06",
+      "pergunta": "O que é contexto delimitado (bounded context)?",
+      "resposta": "Fronteira de modelo DDD: a mesma palavra pode significar coisas diferentes em contextos distintos ('produto' no catálogo versus no estoque). Não misture modelos — integre por tradução (ACL) ou evento.",
+      "conceitos": [
+        "contexto delimitado",
+        "DDD",
+        "integração"
+      ]
     }
   ]
 }

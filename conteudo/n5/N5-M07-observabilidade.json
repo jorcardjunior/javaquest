@@ -3,6 +3,7 @@
   "nivel": 5,
   "titulo": "Observabilidade",
   "descricao": "logs estruturados, métricas, tracing distribuído, SLI/SLO, alertas, runbooks, diagnóstico de incidente",
+  "contextoMercado": "Observabilidade cresce nas vagas ('experiência com monitoring/tracing'): logs, métricas e traces são como se diagnostica em produção sem estar lá. SLI/SLO e orçamento de erro mostram que você pensa confiabilidade como contrato.",
   "exercicios": [
     {
       "codigo": "N5-M07-001",
@@ -356,6 +357,68 @@
       ],
       "trecho": "# politica do checkout em producao\nslo:\n  meta: \"99,0%\"\n  janela: 28d\nalerta:\n  condicao: aceleracao_do_consumo_do_orcamento\n  estado_atual: ativo\nrunbook: passos_de_contencao_do_checkout\nsaldo_do_ciclo: positivo",
       "linguagem": "yaml"
+    }
+  ],
+  "cartoes": [
+    {
+      "codigo": "N5-M07-C01",
+      "pergunta": "Quais são os três pilares da observabilidade?",
+      "resposta": "Logs (o que aconteceu, evento a evento), métricas (quanto/com que frequência, agregado no tempo) e traces (a jornada de uma requisição entre serviços). Um sem os outros conta a história pela metade.",
+      "conceitos": [
+        "logs",
+        "métricas",
+        "tracing"
+      ]
+    },
+    {
+      "codigo": "N5-M07-C02",
+      "pergunta": "Qual a diferença entre SLI e SLO?",
+      "resposta": "SLI é a medida (percentil de latência, taxa de erro); SLO é a meta acordada (99,9% das requisições abaixo de 300ms). Sem SLI bem definido, SLO é chute; sem SLO, não há critério de saúde.",
+      "conceitos": [
+        "SLI",
+        "SLO",
+        "confiabilidade"
+      ]
+    },
+    {
+      "codigo": "N5-M07-C03",
+      "pergunta": "O que é orçamento de erro (error budget)?",
+      "resposta": "É a margem tolerada entre 100% e o SLO (99,9% de meta = 0,1% de erro permitido). Orçamento queimado = pausa feature e foco em estabilidade: confiabilidade vira decisão com número, não com opinião.",
+      "conceitos": [
+        "error budget",
+        "SLO",
+        "confiabilidade"
+      ]
+    },
+    {
+      "codigo": "N5-M07-C04",
+      "pergunta": "Por que log estruturado é melhor que log de texto?",
+      "resposta": "Campo nomeado (JSON) é buscável e agregável pela ferramenta: filtro por traceId, por usuário, por endpoint em segundos. Log de texto exige regex frágil e quebra quando o formato muda.",
+      "conceitos": [
+        "log estruturado",
+        "correlação",
+        "diagnóstico"
+      ]
+    },
+    {
+      "codigo": "N5-M07-C05",
+      "pergunta": "O que é tracing distribuído?",
+      "resposta": "Rastreia a requisição através de vários serviços com traceId e spans (tempos de cada etapa): mostra ONDE o tempo foi embora e onde erro nasceu. Em microsserviço sem trace, diagnóstico vira loteria.",
+      "conceitos": [
+        "tracing distribuído",
+        "span",
+        "latência"
+      ]
+    },
+    {
+      "codigo": "N5-M07-C06",
+      "pergunta": "Para que serve um runbook?",
+      "resposta": "Passo a passo do que fazer em cada incidente: sintoma, diagnóstico, ação, rollback. Reduz tempo sob pressão e distribui conhecimento — incidentes resolvidos por memória individual são dívida futura.",
+      "conceitos": [
+        "runbook",
+        "incidente",
+        "processo"
+      ]
     }
   ]
 }

@@ -3,6 +3,7 @@
   "nivel": 5,
   "titulo": "Concorrência avançada e Java Memory Model",
   "descricao": "happens-before, locks, atômicos, contenção, estruturas lock-free, virtual threads em profundidade",
+  "contextoMercado": "Concorrência avançada e Java Memory Model são o pico de entrevista Java: happens-before, CAS e atômicos. Pouca gente decora isso — quem entende (e explica virtual threads em profundidade) é raro e disputado.",
   "exercicios": [
     {
       "codigo": "N5-M02-001",
@@ -206,6 +207,68 @@
       "explicacao": "Virtual threads foram desenhadas para serem criadas e descartadas barato: o estado de espera mora na própria virtual e não ocupa a plataforma, então pool de reaproveitamento não traz ganho e só adiciona complexidade. A prática correta é criar uma por tarefa de E/S — pools seguem fazendo sentido para threads de plataforma em CPU intensiva.",
       "erroComum": "Reaplicar o hábito de pool de threads às virtual threads por achar que criação é cara.",
       "conceitos": ["virtual threads", "custo de criação", "pool"]
+    }
+  ],
+  "cartoes": [
+    {
+      "codigo": "N5-M02-C01",
+      "pergunta": "O que é happens-before?",
+      "resposta": "São as regras que garantem visibilidade entre threads: escrita antes de unlock acontece-antes de lock correspondente; volatile também garante. Sem a relação, uma thread pode ler valor velho mesmo 'já escrito'.",
+      "conceitos": [
+        "happens-before",
+        "visibilidade",
+        "JMM"
+      ]
+    },
+    {
+      "codigo": "N5-M02-C02",
+      "pergunta": "O que é CAS (compare-and-swap)?",
+      "resposta": "Operação atômica do hardware: só atualiza se o valor atual for o esperado; senão, tenta de novo. É a base dos atômicos e das estruturas lock-free — sem lock explícito, sem deadlock.",
+      "conceitos": [
+        "CAS",
+        "atômicos",
+        "lock-free"
+      ]
+    },
+    {
+      "codigo": "N5-M02-C03",
+      "pergunta": "Quando usar AtomicInteger em vez de synchronized?",
+      "resposta": "Em contador/acumulador simples: CAS em nível de hardware resolve sem bloquear outro thread. Se a operação envolve várias variáveis ou precisa proteger invariantes, aí sim precisa de lock (ou estruturas concurrent).",
+      "conceitos": [
+        "AtomicInteger",
+        "CAS",
+        "contenção"
+      ]
+    },
+    {
+      "codigo": "N5-M02-C04",
+      "pergunta": "O que é contenção e como mitigá-la?",
+      "resposta": "É disputa de threads pelo mesmo recurso: todo mundo fila e o ganho de paralelismo evapora. Mitigação: fragmentar o estado (contadores segmentados), usar atômicos, encurtar a seção crítica ou remover compartilhamento.",
+      "conceitos": [
+        "contenção",
+        "paralelismo",
+        "desempenho"
+      ]
+    },
+    {
+      "codigo": "N5-M02-C05",
+      "pergunta": "O que garante uma variável volatile?",
+      "resposta": "Visibilidade: a escrita vai para a memória principal e a leitura não fica presa em cache velho. NÃO garante atomicidade: total++ com volatile ainda perde update (lê, soma, escreve — não é um passo só). Para contar, use atômico.",
+      "conceitos": [
+        "volatile",
+        "visibilidade",
+        "atomicidade"
+      ]
+    },
+    {
+      "codigo": "N5-M02-C06",
+      "pergunta": "O que fazem getAndUpdate e updateAndGet?",
+      "resposta": "Leem e atualizam a variável atômica numa operação só, com lambda: updateAndGet(x -> x + 1) é seguro sem lock; getAndUpdate devolve o valor antes da atualização. Ideais para métricas e acumuladores concurrentes.",
+      "conceitos": [
+        "AtomicInteger",
+        "métodos atômicos",
+        "acumulação"
+      ]
     }
   ]
 }

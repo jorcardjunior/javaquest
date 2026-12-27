@@ -3,6 +3,7 @@
   "nivel": 5,
   "titulo": "Kafka e mensageria avançada",
   "descricao": "partições, consumer groups, offsets, rebalanceamento, DLQ, retenção, ordenação e entrega",
+  "contextoMercado": "Kafka é o padrão de event streaming em empresa grande: partição, consumer group e offset são perguntados em entrevista de backend e de dados. Saber que ordem vale só por partição e para que serve DLQ separa quem leu teoria de quem operou sistema real.",
   "exercicios": [
     {
       "codigo": "N5-M05-001",
@@ -355,6 +356,68 @@
       ],
       "trecho": "# decisoes de producao do fluxo de transferencias\ntopico: transferencias\nchave: contaId\nparticoes: 12\ntentativas: 5\ndlq: transferencias-dlq\nretencao: 7d",
       "linguagem": "yaml"
+    }
+  ],
+  "cartoes": [
+    {
+      "codigo": "N5-M05-C01",
+      "pergunta": "O que são partições no Kafka?",
+      "resposta": "Unidade de paralelismo dentro do tópico: cada partição é um log ordenado e independente. Ordem só é garantida DENTRO de uma partição — entre partições, não. Produção em escala se divide por elas.",
+      "conceitos": [
+        "partições",
+        "ordem",
+        "Kafka"
+      ]
+    },
+    {
+      "codigo": "N5-M05-C02",
+      "pergunta": "O que faz o particionamento por chave?",
+      "resposta": "Mandou a mensagem com chave, o Kafka sempre manda para a mesma partição (hash da chave): garante ordem por entidade — todos os eventos do pedido 42 chegam em sequência, pedidos diferentes paralelizam.",
+      "conceitos": [
+        "particionamento por chave",
+        "ordem",
+        "Kafka"
+      ]
+    },
+    {
+      "codigo": "N5-M05-C03",
+      "pergunta": "O que é um consumer group?",
+      "resposta": "Consumidores que compartilham a leitura do tópico: cada partição é atribuída a um consumer do grupo (scale horizontal com load balancing). Dois grupos diferentes leem o tópico inteiro — cada um com sua visão.",
+      "conceitos": [
+        "consumer group",
+        "partição",
+        "escalabilidade"
+      ]
+    },
+    {
+      "codigo": "N5-M05-C04",
+      "pergunta": "O que é offset e auto.offset.reset?",
+      "resposta": "Offset é a posição de leitura dentro da partição (guardada pelo broker). auto.offset.reset decide o que fazer sem offset inicial: earliest (reprocessa do começo) ou latest (só o que chegar da hora em diante).",
+      "conceitos": [
+        "offset",
+        "auto.offset.reset",
+        "leitura"
+      ]
+    },
+    {
+      "codigo": "N5-M05-C05",
+      "pergunta": "Para que serve uma DLQ (dead-letter queue)?",
+      "resposta": "Fila para mensagem que falhou processamento depois de N tentativas: sai do fluxo principal (não trava a fila), vira investigável e pode ser reprocessada depois. DLQ sem monitoramento vira lixo acumulado — alerte para ela.",
+      "conceitos": [
+        "DLQ",
+        "retry",
+        "erro"
+      ]
+    },
+    {
+      "codigo": "N5-M05-C06",
+      "pergunta": "O que é retenção no Kafka?",
+      "resposta": "Mensagem permanece no tópico pelo tempo/tamanho configurado, independentemente de ter sido consumida: o Kafka é um log, não uma fila tradicional. Consumers com offset guardado podem reler o histórico.",
+      "conceitos": [
+        "retenção",
+        "log",
+        "reprocessamento"
+      ]
     }
   ]
 }

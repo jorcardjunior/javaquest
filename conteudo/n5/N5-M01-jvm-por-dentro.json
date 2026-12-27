@@ -3,6 +3,7 @@
   "nivel": 5,
   "titulo": "JVM por dentro",
   "descricao": "heap/stack/metaspace, GC (G1, ZGC), classloading, JIT, vazamento de memória, flags básicas",
+  "contextoMercado": "JVM por dentro é território sênior: heap versus stack, GC e vazamento são cobrados em entrevista técnica e no 'por que meu app está lento?'. Saber o que -Xmx faz e por que autoboxing custa mostra profundidade além do framework.",
   "exercicios": [
     {
       "codigo": "N5-M01-001",
@@ -206,6 +207,68 @@
       "explicacao": "Mais heap só adia o estouro: o cache continua crescendo sem limite e em algum momento a área enche de novo — o vazamento é de projeto, não de capacidade. A correção é limitar o cache, expirar entradas ou remover referências, não aumentar -Xmx.",
       "erroComum": "Aumentar o heap toda vez que o OutOfMemoryError aparece, sem olhar o que segura os objetos.",
       "conceitos": ["vazamento de memória", "heap dump", "-Xmx"]
+    }
+  ],
+  "cartoes": [
+    {
+      "codigo": "N5-M01-C01",
+      "pergunta": "O que vive na heap e o que vive na stack?",
+      "resposta": "Heap: objetos (compartilhados, coletados pelo GC). Stack: frame de cada chamada com variáveis locais — nasce e morre com o método. 'Objeto na stack' é mito: referência fica na stack, objeto na heap.",
+      "conceitos": [
+        "heap",
+        "stack",
+        "memória"
+      ]
+    },
+    {
+      "codigo": "N5-M01-C02",
+      "pergunta": "O que é o Metaspace?",
+      "resposta": "Área da JVM que guarda metadados de classes (substituiu o PermGen no Java 8): estrutura de classes carregadas. Cresce conforme as classes; em server com classloader esquecido, vira vazamento — ajuste com -XX:MaxMetaspaceSize.",
+      "conceitos": [
+        "Metaspace",
+        "classloading",
+        "JVM"
+      ]
+    },
+    {
+      "codigo": "N5-M01-C03",
+      "pergunta": "O que faz -Xmx e quando mexer nele?",
+      "resposta": "Define o tamanho máximo da heap: pequena demais, GC sufoca e OutOfMemoryError aparece; grande demais, pausas de coleta crescem. Tune com medição (GC logs, perfil) — não achismo.",
+      "conceitos": [
+        "-Xmx",
+        "heap",
+        "GC"
+      ]
+    },
+    {
+      "codigo": "N5-M01-C04",
+      "pergunta": "O que é vazamento de memória em Java?",
+      "resposta": "Referência que deveria morrer continua viva: coleção estática que só cresce, listener não removido, cache sem limite. O GC não coleta o que está alcançável — diagnóstico com heap dump e análise de retained set.",
+      "conceitos": [
+        "vazamento",
+        "GC",
+        "heap dump"
+      ]
+    },
+    {
+      "codigo": "N5-M01-C05",
+      "pergunta": "Como o JIT melhora a performance?",
+      "resposta": "Compila bytecode 'quente' (executado muitas vezes) para código nativo em tempo de execução: começa interpretado (sobe rápido) e atinge pico compilado. É por isso que benchmark deve aquecer a JVM antes de medir.",
+      "conceitos": [
+        "JIT",
+        "compilação",
+        "performance"
+      ]
+    },
+    {
+      "codigo": "N5-M01-C06",
+      "pergunta": "O que são G1 e ZGC?",
+      "resposta": "G1 é o coletor padrão (heap em regiões, pausa controlada); ZGC mira pausa baixíssima (milissegundos) em heap grande. A escolha depende da meta de latência: throughput alto aguenta G1; pausa curta pede ZGC.",
+      "conceitos": [
+        "G1",
+        "ZGC",
+        "GC"
+      ]
     }
   ]
 }

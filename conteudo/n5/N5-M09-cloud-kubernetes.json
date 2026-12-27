@@ -3,6 +3,7 @@
   "nivel": 5,
   "titulo": "Cloud e Kubernetes",
   "descricao": "AWS essencial (EC2, S3, RDS, IAM, Lambda, API Gateway), contêineres, Kubernetes básico, IaC",
+  "contextoMercado": "Cloud é onde o software mora: noções de AWS (S3, IAM, Lambda) e Kubernetes aparecem em vagas de backend até júnior. Saber o que é um pod e por que menor privilégio importa mostra que você acompanha onde a aplicação roda.",
   "exercicios": [
     {
       "codigo": "N5-M09-001",
@@ -357,6 +358,68 @@
       ],
       "trecho": "# spec declarada do servico javaquest-api no cluster\napiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: javaquest-api\nspec:\n  replicas: 3\n  template:\n    spec:\n      containers:\n        - name: api\n          image: ghcr.io/javaquest/javaquest-api:1.5",
       "linguagem": "yaml"
+    }
+  ],
+  "cartoes": [
+    {
+      "codigo": "N5-M09-C01",
+      "pergunta": "O que é um pod no Kubernetes?",
+      "resposta": "A menor unidade executável: um ou mais containers que compartilham rede e armazenamento, agendados num nó do cluster. O K8s garante o estado desejado (réplicas, restart), não o seu script de boot manual.",
+      "conceitos": [
+        "pod",
+        "Kubernetes",
+        "orquestração"
+      ]
+    },
+    {
+      "codigo": "N5-M09-C02",
+      "pergunta": "Qual a diferença entre armazenamento de bloco, arquivo e objeto?",
+      "resposta": "Bloco: chunks crus para banco (alto desempenho). Arquivo: hierarquia com permissão (NFS). Objeto (S3): arquivo + metadados via API, escala quase infinita e barato — para imagem, backup e dado não estruturado.",
+      "conceitos": [
+        "S3",
+        "armazenamento de objetos",
+        "bloco"
+      ]
+    },
+    {
+      "codigo": "N5-M09-C03",
+      "pergunta": "O que faz o IAM e o que é privilégio mínimo?",
+      "resposta": "Identity and Access Management: quem (identity) pode fazer o quê (política) em qual recurso. Privilégio mínimo: cada identidade só o estritamente necessário — credencial vazada vira estrago contido.",
+      "conceitos": [
+        "IAM",
+        "menor privilégio",
+        "política"
+      ]
+    },
+    {
+      "codigo": "N5-M09-C04",
+      "pergunta": "Quando usar Lambda (serverless)?",
+      "resposta": "Código orientado a evento e esporádico (webhook, processamento de imagem): paga por uso, sem gerenciar servidor. Atenção a cold start, limite de tempo e estado — serviço contínuo de alta taxa talvez peça container.",
+      "conceitos": [
+        "Lambda",
+        "serverless",
+        "evento"
+      ]
+    },
+    {
+      "codigo": "N5-M09-C05",
+      "pergunta": "Como o Kubernetes sabe que um pod está saudável?",
+      "resposta": "Sonde (probe): liveness verifica se o processo vive (morreu, reinicia); readiness verifica se está pronto para tráfego (não recebe request antes). Deploy e rollout trocam pods mantendo capacidade — sem downtime perceptível.",
+      "conceitos": [
+        "probe",
+        "liveness",
+        "readiness"
+      ]
+    },
+    {
+      "codigo": "N5-M09-C06",
+      "pergunta": "O que é Infraestrutura como Código (IaC)?",
+      "resposta": "Infra descrita em código versionado (Terraform, CloudFormation): ambiente recriável, revisável em PR e sem servidor 'neve'. ClickOps em console é dívida — todo ambiente importante tem fonte declarativa.",
+      "conceitos": [
+        "IaC",
+        "Terraform",
+        "versionamento"
+      ]
     }
   ]
 }

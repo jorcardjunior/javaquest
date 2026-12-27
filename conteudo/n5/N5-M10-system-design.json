@@ -3,6 +3,7 @@
   "nivel": 5,
   "titulo": "System design",
   "descricao": "encurtador de URL, rate limiter, fila de pedidos, feed, notificações: decisões e trade-offs",
+  "contextoMercado": "System design é o formato de entrevista final para pleno e acima: desenhar encurtador, feed, rate limiter. Não existe resposta única — o que se avalia é o processo: números, alternativas e trade-offs explícitos.",
   "exercicios": [
     {
       "codigo": "N5-M10-001",
@@ -364,6 +365,68 @@
       ],
       "trecho": "# ADR 014 - reenvio de notificacoes do javaquest\nfila: ao-menos-uma-vez\nreenvio: ate-o-canal-aceitar\nestados: [pendente, enviado, falhou]\n# o aceite do canal encerra o reenvio da mensagem",
       "linguagem": "yaml"
+    }
+  ],
+  "cartoes": [
+    {
+      "codigo": "N5-M10-C01",
+      "pergunta": "Como desenhar um encurtador de URL?",
+      "resposta": "Gerar chave curta única (base62 de um id sequencial ou hash com colisão tratada), guardar mapeamento chave→URL e redirecionar (301 permanente ou 302 temporário). Leitura é hot path: cache na frente do banco.",
+      "conceitos": [
+        "encurtador de URL",
+        "chave curta",
+        "cache"
+      ]
+    },
+    {
+      "codigo": "N5-M10-C02",
+      "pergunta": "Como desenhar um rate limiter?",
+      "resposta": "Contador por identidade (usuário/IP/token) num store rápido (Redis), com janela fixa, sliding window ou token bucket. Decidir granularidade, o que conta como estouro e a resposta: 429 + Retry-After.",
+      "conceitos": [
+        "rate limiter",
+        "janela",
+        "Redis"
+      ]
+    },
+    {
+      "codigo": "N5-M10-C03",
+      "pergunta": "Como desenhar uma fila de pedidos?",
+      "resposta": "Aceitar pedido → enfileirar → workers processam assíncrono; cliente consulta status do pedido. Idempotência (retry não duplica), estado visível e DLQ para falha — pico vira fila, não erro para o usuário.",
+      "conceitos": [
+        "fila de pedidos",
+        "assíncrono",
+        "idempotência"
+      ]
+    },
+    {
+      "codigo": "N5-M10-C04",
+      "pergunta": "Quais os trade-offs de um feed (timeline)?",
+      "resposta": "Fan-out de escrita: pré-calcula o feed de cada um (leitura rápida, escrita cara em celebridade). Fan-out de leitura: monta na hora (escrita barata, leitura cara). Híbrido: pré-cálculo para a maioria, montagem sob demanda para os casos extremos.",
+      "conceitos": [
+        "feed",
+        "fan-out",
+        "trade-off"
+      ]
+    },
+    {
+      "codigo": "N5-M10-C05",
+      "pergunta": "Como estimar capacidade num design?",
+      "resposta": "Comece pelos números: usuários, requisições por segundo, volume de dado por dia. Derive storage, banda e QPS e decida escala em degraus (cache, réplica, shard). Premissa explícita vale mais que número inventado.",
+      "conceitos": [
+        "estimativa",
+        "capacidade",
+        "premissa"
+      ]
+    },
+    {
+      "codigo": "N5-M10-C06",
+      "pergunta": "Por que explicitar trade-offs numa resposta de design?",
+      "resposta": "Porque não existe arquitetura 'melhor': existe a melhor PARA aquele contexto. Comparar alternativas (custo, complexidade, consistência) e escolher fundamentado é o que o entrevistador quer ver — decisão sem alternativa soa decorada.",
+      "conceitos": [
+        "trade-off",
+        "system design",
+        "comunicação"
+      ]
     }
   ]
 }

@@ -3,6 +3,7 @@
   "nivel": 5,
   "titulo": "Dados em escala",
   "descricao": "índices avançados, particionamento, replicação, estratégias de cache, SQL x NoSQL, migrações sem downtime",
+  "contextoMercado": "Dados em escala é o passo natural depois do monólito: particionamento, replicação e migração sem downtime são perguntados em entrevista de backend voltado a dados. Saber os limites do SQL (e quando NoSQL ajuda) é trade-off que diferencia.",
   "exercicios": [
     {
       "codigo": "N5-M08-001",
@@ -358,6 +359,68 @@
       ],
       "trecho": "# divisao de dados do javaquest-vendas\ncatalogo:\n  banco: documental        # leitura do conjunto inteiro, sem cruzamento\npedidos:\n  banco: relacional        # transacao e consulta entre entidades\noperacao:\n  dois-bancos: sim         # copia, monitoramento e consistencia por conta do time",
       "linguagem": "yaml"
+    }
+  ],
+  "cartoes": [
+    {
+      "codigo": "N5-M08-C01",
+      "pergunta": "Quando particionar (shard) dados?",
+      "resposta": "Quando um nó sozinho para de dar conta de volume ou escrita: dados são divididos por uma chave de partição entre shards. Escolha a chave para distribuir carga uniformemente e evitar query que cruza shard toda hora.",
+      "conceitos": [
+        "particionamento",
+        "shard",
+        "chave de partição"
+      ]
+    },
+    {
+      "codigo": "N5-M08-C02",
+      "pergunta": "O que é skew de partição?",
+      "resposta": "Distribuição desigual: uma chave 'quente' (cliente grande, evento viral) concentra leitura/escrita num shard só, enquanto os outros folgam. Mitigação: revisar a chave, salgar ou isolar os quentes.",
+      "conceitos": [
+        "skew",
+        "particionamento",
+        "carga"
+      ]
+    },
+    {
+      "codigo": "N5-M08-C03",
+      "pergunta": "Como escolher colunas de um índice composto?",
+      "resposta": "Colunas de igualdade primeiro (tenant =, status =), depois a de ordenação/faixa (data entre): o índice serve o padrão de query real. A ordem das colunas muda tudo: um índice (tenant, data) atende 'tenant X entre datas', mas (data, tenant) não atende igual.",
+      "conceitos": [
+        "índice composto",
+        "ordem de colunas",
+        "query"
+      ]
+    },
+    {
+      "codigo": "N5-M08-C04",
+      "pergunta": "Como decidir entre SQL e NoSQL?",
+      "resposta": "Pelo padrão de acesso e consistência: relacional para transação com relacionamento e consulta variável; documento/chave-valor para volume alto com acesso previsível e schema flexível. 'NoSQL é mais rápido' sem contexto é mito.",
+      "conceitos": [
+        "SQL x NoSQL",
+        "consistência",
+        "padrão de acesso"
+      ]
+    },
+    {
+      "codigo": "N5-M08-C05",
+      "pergunta": "O que é lag de replicação e que problema causa?",
+      "resposta": "A réplica fica um pouco atrás da primária: leitura roteada para réplica pode não ver a escrita que o usuário acabou de fazer (read-your-writes quebrado). Solução: ler da primária no caso sensível ou esperar o lag.",
+      "conceitos": [
+        "replicação",
+        "lag",
+        "réplica"
+      ]
+    },
+    {
+      "codigo": "N5-M08-C06",
+      "pergunta": "Como fazer migração de banco sem downtime?",
+      "resposta": "Expandir, migrar, contrair: adiciona a estrutura nova sem quebrar a velha, backfill gradualmente, troca as leituras aos poucos e só depois remove a antiga. Cada passo é reversível — nunca big bang em tabela viva.",
+      "conceitos": [
+        "migração",
+        "zero downtime",
+        "expandir e contrair"
+      ]
     }
   ]
 }

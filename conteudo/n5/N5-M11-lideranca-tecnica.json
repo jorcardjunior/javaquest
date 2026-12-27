@@ -3,6 +3,7 @@
   "nivel": 5,
   "titulo": "Liderança técnica",
   "descricao": "code review, mentoria, estimativas, dívida técnica, incidentes e postmortem, comunicação, uso responsável de IA",
+  "contextoMercado": "Liderança técnica é o que leva de sênior a lead: review, mentoria, estimativa e postmortem são avaliados em entrevista de liderança e no dia a dia. Usar IA com responsabilidade e comunicar para não-técnico são diferenciais que crescem nas seleções de 2026.",
   "exercicios": [
     {
       "codigo": "N5-M11-001",
@@ -354,6 +355,68 @@
       ],
       "trecho": "# cartao: emissao do certificado digital\nfaixa_estimada: 6 a 10 dias uteis\npremissa: fornecedor entrega na semana seguinte\ncomunicado_em: 03/12 — data do meio da faixa\n# situacao em 10/12: premissa nao confirmada",
       "linguagem": "yaml"
+    }
+  ],
+  "cartoes": [
+    {
+      "codigo": "N5-M11-C01",
+      "pergunta": "O que priorizar numa revisão de código?",
+      "resposta": "Comportamento e segurança primeiro (lógica, caso de borda, dado sensível), depois legibilidade e por último estilo — estilo é trabalho de linter. Prioridade de revisão é risco: o que pode quebrar produção vai primeiro.",
+      "conceitos": [
+        "code review",
+        "prioridade",
+        "risco"
+      ]
+    },
+    {
+      "codigo": "N5-M11-C02",
+      "pergunta": "Como dar feedback numa revisão de código?",
+      "resposta": "Crítica ao código, não à pessoa; pergunte ('o que acha de extrair esse bloco?') em vez de ordenar; aponte o porquê e sugira alternativa. Review é ensino: quem revisa e quem é revisado sai aprendendo.",
+      "conceitos": [
+        "code review",
+        "feedback",
+        "mentoria"
+      ]
+    },
+    {
+      "codigo": "N5-M11-C03",
+      "pergunta": "Como estimar uma tarefa com honestidade?",
+      "resposta": "Em faixa, com premissas explícitas ('se a integração estiver estável, 3 a 5 dias'): número secreto esconde incerteza e vira quebra de confiança. Estimativa é comunicação de risco, não promessa de prazo.",
+      "conceitos": [
+        "estimativa",
+        "premissa",
+        "comunicação"
+      ]
+    },
+    {
+      "codigo": "N5-M11-C04",
+      "pergunta": "O que é dívida técnica e quando assumi-la?",
+      "resposta": "É atalho consciente que acelera agora e cobra depois: assuma quando o prazo justifica E você registra (issue, ADR) e planeja o pagamento. Dívida não registrada e não planejada é a que vira juros compostos.",
+      "conceitos": [
+        "dívida técnica",
+        "trade-off",
+        "registro"
+      ]
+    },
+    {
+      "codigo": "N5-M11-C05",
+      "pergunta": "Como conduzir um postmortem de incidente?",
+      "resposta": "Blameless: linha do tempo, causas contribuintes (não 'culpa do fulano'), o que funcionou, o que falhou e plano de ação com dono e prazo. O objetivo é consertar o sistema e o processo — punir pessoa só garante esconder o próximo bug.",
+      "conceitos": [
+        "postmortem",
+        "incidente",
+        "blameless"
+      ]
+    },
+    {
+      "codigo": "N5-M11-C06",
+      "pergunta": "Como mentorar alguém que está travado?",
+      "resposta": "Questionamento guiado em vez de entregar a resposta: aponte onde olhar (o log, o teste que falha), sugira direção e deixe a pessoa resolver. Resposta dada evapora; diagnóstico aprendido fica — e multiplica o time.",
+      "conceitos": [
+        "mentoria",
+        "questionamento guiado",
+        "diagnóstico"
+      ]
     }
   ]
 }
