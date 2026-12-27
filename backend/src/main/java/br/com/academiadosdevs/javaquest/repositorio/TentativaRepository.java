@@ -27,4 +27,8 @@ public interface TentativaRepository extends JpaRepository<Tentativa, Long> {
     /** Exercícios diferentes com ao menos 1 resposta (conquistas CEM_EXERCICIOS, QUINHENTOS). */
     @Query("select count(distinct t.exercicio.codigo) from Tentativa t where t.usuario.id = :usuarioId")
     long contarExerciciosDiferentes(@Param("usuarioId") Long usuarioId);
+
+    /** Módulos com ao menos 1 resposta do usuário (cartões novos do dia, doc 03 9.5). */
+    @Query("select distinct t.exercicio.modulo.codigo from Tentativa t where t.usuario.id = :usuarioId")
+    List<String> modulosComRespostaDoUsuario(@Param("usuarioId") Long usuarioId);
 }
