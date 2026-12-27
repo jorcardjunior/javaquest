@@ -36,7 +36,7 @@ O caminho `../.env` assume que o app é iniciado a partir da pasta `backend/`; c
 
 ## 2. Esquema SQL (Flyway `V1__esquema_inicial.sql`) — copie, não reescreva
 
-Os arquivos prontos estão em `docs/sql/` (`V1__esquema_inicial.sql`, `V2__usuario_padrao.sql`, `V3__conquistas.sql`) e **são idênticos** ao SQL abaixo. Copie os arquivos.
+Os arquivos prontos estão em `docs/sql/` (`V1__esquema_inicial.sql`, `V2__usuario_padrao.sql`, `V3__conquistas.sql`, `V4__cartoes.sql`) e **são idênticos** ao SQL abaixo. Copie os arquivos. A `V4` é da `evolucao-1` (doc 03, seção 9) — ver seção 2.1.
 
 ```sql
 create table nivel (
@@ -132,6 +132,37 @@ create table usuario_conquista (
 Decisões embutidas: o **status do módulo é calculado** (regras do doc 03, seção 6.1), não armazenado; o progresso é derivado de `tentativa` (último resultado por exercício) e de `progresso_modulo`.
 As conquistas são inseridas pela migração `V3__conquistas.sql` (uma linha por conquista da tabela do doc 03, seção 7).
 
+### 2.1 Migração `V4__cartoes.sql` (evolucao-1; doc 03, seção 9)
+
+Arquivo pronto em `docs/sql/V4__cartoes.sql`, **idêntico** ao SQL abaixo; a cópia para
+`backend/src/main/resources/db/migration/` é o passo de implementação da fase:
+
+```sql
+-- JavaQuest: cartoes de teoria (doc 03, secao 9 — evolucao-1).
+-- Conteudo (cartao) + revisao Leitner por usuario (cartao_revisao) + contexto de mercado (modulo.contexto_mercado).
+-- A tabela de revisao de exercicios (revisao_item) fica intencionalmente intocada: PK/FK cobertos por testes.
+create table cartao (
+  codigo         varchar(16) primary key,
+  modulo_codigo  varchar(12) not null references modulo(codigo),
+  ordem          int         not null,
+  publico        jsonb       not null,
+  gabarito       jsonb       not null,
+  ativo          boolean     not null default true,
+  unique (modulo_codigo, ordem)
+);
+
+create table cartao_revisao (
+  usuario_id       bigint      not null references usuario(id),
+  cartao_codigo    varchar(16) not null references cartao(codigo),
+  caixa            smallint    not null check (caixa between 1 and 5),
+  proxima_revisao  date        not null,
+  primary key (usuario_id, cartao_codigo)
+);
+create index idx_cartao_revisao_proxima on cartao_revisao(usuario_id, proxima_revisao);
+
+alter table modulo add column contexto_mercado text;
+```
+
 ## 3. Divisão público x gabarito (importador)
 
 | Campo do JSON de conteúdo | Vai para |
@@ -143,6 +174,10 @@ As conquistas são inseridas pela migração `V3__conquistas.sql` (uma linha por
 
 Exceção: em `ACHE_O_BUG`, `codigoFonte` (com bug) **é público**; `codigoCorrigido` **não**.
 `publico` ainda carrega `dicasDisponiveis` (0 a 3) para o frontend desenhar o botão Dica.
+
+**Cartão de teoria** (doc 03, seção 9.2): em `cartao`, `codigo`, `pergunta` e `conceitos` vão
+para `publico`; `resposta` vai para `gabarito` — nunca exposto antes de o usuário responder (R9).
+`contextoMercado` do módulo vai para a coluna `modulo.contexto_mercado` (pública).
 
 ## 4. API REST
 
@@ -159,6 +194,9 @@ O usuário vem de `UsuarioAtual` (hoje: id 1). **Nenhum endpoint aceita `usuario
 | `POST /api/exercicios/{codigo}/respostas` | corrige e atualiza tudo | `200 ResultadoDto` / `404` / `422` |
 | `GET /api/revisao/hoje` | até 10 itens vencidos | `200 {"total":n,"itens":[ExercicioDto]}` |
 | `GET /api/revisao/caderno` | todos os itens em revisão | `200 [CadernoItemDto]` |
+| `GET /api/cartoes/hoje` | cartões de hoje: vencidos (mais antigos primeiro) + novos de módulos iniciados, até 10 (doc 03 §9.5) | `200 {"total":n,"itens":[CartaoHojeDto]}` |
+| `POST /api/cartoes/{codigo}/resposta` | autoavaliação do cartão (Leitner doc 03 §9.4) + streak; não dá XP | `200 CartaoResultadoDto` / `404` / `422` |
+| `GET /api/recap/semanal` | resumo dos últimos 7 dias vs os 7 anteriores (doc 03 §9.5) | `200 RecapSemanalDto` |
 | `GET /api/perfil` | XP, nível, streak, meta, conquistas | `200 PerfilDto` |
 | `POST /api/modulos/{codigo}/nivelamento` | (opcional, F6) teste de nivelamento | `200` / `409` |
 
@@ -168,7 +206,7 @@ O usuário vem de `UsuarioAtual` (hoje: id 1). **Nenhum endpoint aceita `usuario
 TrilhaDto        { niveis: [NivelDto] }
 NivelDto         { codigo, ordem, titulo, subtitulo, cor, faixa, status, modulosConcluidos, totalModulos, modulos: [ModuloResumoDto] }
 ModuloResumoDto  { codigo, ordem, tipo, titulo, status, respondidos, totalRegulares, percentualAcerto, bossLiberado }
-ModuloDetalheDto { codigo, titulo, descricao, status, respondidos, totalRegulares, percentualAcerto, bossLiberado, bossAprovado }
+ModuloDetalheDto { codigo, titulo, descricao, contextoMercado?, status, respondidos, totalRegulares, percentualAcerto, bossLiberado, bossAprovado }
 ExercicioDto     { codigo, tipo, dificuldade, boss, enunciado, codigoFonte?, trecho?, linguagem?, opcoes?: [{id, texto}],
                    linhas?: [string], dicasDisponiveis, conceitos }
 RespostaRequest  { resposta: { id?: "A".."D"|"V"|"F", ordem?: [int] }, dicasUsadas: 0..3, tempoMs: int }
@@ -178,7 +216,21 @@ ResultadoDto     { correto, respostaCorreta?: {id?, ordem?}, explicacao, saidaEs
 PerfilDto        { nome, xpTotal, nivelJogador, xpNivelAtual, xpProximoNivel, streakAtual, maiorStreak, metaDiaria, respondidasHoje,
                    conquistas: [{codigo, titulo, descricao, icone, obtidaEm?}] }
 CadernoItemDto   { exercicioCodigo, moduloCodigo, enunciado, conceitos, caixa, proximaRevisao }
+CartaoHojeDto    { codigo, moduloCodigo, pergunta, conceitos, novo, caixa?, proximaRevisao? }
+CartaoRespostaRequest { acertou: boolean }
+CartaoResultadoDto { codigo, correto, resposta, caixa, dominado, proximaRevisao?, streakAtual }
+RecapSemanalDto   { inicio, fim, respondidas, acertos, percentualAcerto?,
+                    porModulo: [{codigo, titulo, respondidas, acertos, percentual}],
+                    destaqueForte?: {codigo, titulo, percentual},
+                    destaqueFraco?: {codigo, titulo, percentual},
+                    anterior: {respondidas, percentualAcerto?} }
 ```
+
+Regras do resumo semanal: período = últimos 7 dias (inclusive hoje) vs os 7 anteriores; sem
+respostas no período, `percentualAcerto` é `null` (não divide por zero); `destaqueForte`/
+`destaqueFraco` só entre módulos com ≥ 1 resposta no período (empate: mais respostas).
+`CartaoHojeDto.novo = true` quando o cartão ainda não tem `cartao_revisao` (nesse caso
+`caixa`/`proximaRevisao` ausentes).
 
 Regras de validação da resposta: o campo certo para o tipo (`id` para MC/VF/SAIDA/LACUNA/ACHE_O_BUG; `ordem` para ORDENAR_LINHAS); `ordem` deve ser permutação de `0..n-1`; `dicasUsadas` de 0 a 3 (0 em boss). Violação: `422`.
 
@@ -193,6 +245,9 @@ As fórmulas de XP, nível do jogador, streak, Leitner, seleção adaptativa e d
 | MULTIPLA_ESCOLHA, VERDADEIRO_FALSO, SAIDA_DO_CODIGO, LACUNA | `resposta.id == gabarito.respostaCorreta` |
 | ACHE_O_BUG | `resposta.id == gabarito.respostaCorreta` (a opção "Linha N" correta) |
 | ORDENAR_LINHAS | `resposta.ordem == gabarito.ordemCorreta` (igualdade exata da lista) |
+
+A autoavaliação do cartão (doc 03, seção 9.4) **não** passa pelo `AvaliadorDeResposta`:
+`correto` é o próprio `acertou` declarado pelo usuário em `CartaoRespostaRequest`.
 
 ## 7. Segurança básica do backend
 

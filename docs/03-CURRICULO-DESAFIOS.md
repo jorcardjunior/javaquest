@@ -176,9 +176,14 @@ Um arquivo por módulo: `conteudo/nX/NX-MYY-slug.json`.
   "nivel": 1,
   "titulo": "Laços de repetição (for, while)",
   "descricao": "Repetir ações e acumular resultados.",
-  "exercicios": [ /* ... */ ]
+  "contextoMercado": "opcional — onde isso aparece em vaga (seção 9.3)",
+  "exercicios": [ /* ... */ ],
+  "cartoes": [ /* ... */ ]
 }
 ```
+
+`cartoes` (flashcards de teoria) e `contextoMercado` são **opcionais** — módulos sem eles
+continuam válidos. Cartões só existem em módulos NORMAL (detalhes na seção 9).
 
 **Campos comuns a todo exercício**
 
@@ -303,3 +308,63 @@ Fontes consultadas (dezembro de 2026):
 - https://www.datacamp.com/blog/java-interview-questions
 - https://hackajob.com/talent/technical-assessment/java-technical-interview-preparation-guide
 - https://www.scaler.com/blog/must-have-java-developer-skills/
+
+## 9. Cartões de teoria e contexto de mercado (evolucao-1 — "estudo que cola")
+
+Aprovado pelo Jorge em 2026-12-27 (`docs/PLANO-EVOLUCAO.md`, fase 1). Objetivo: **retenção** —
+além dos exercícios, cada módulo ganha flashcards de teoria girando no **mesmo motor de
+revisão espaçada** (seção 6.8), porque memorizar conceitos é o ponto difícil do estudo diário.
+
+### 9.1 O que é um cartão
+
+O **cartão de teoria** (`cartao`) é um flashcard com pergunta na frente e resposta no verso
+(sem código, sem alternativas). Treina **memorização e recordação** dos conceitos do módulo
+(ex.: "O que a palavra-chave `static` faz?"). **Não é exercício**: não tem `tipo`, dica nem
+dificuldade, não conta para a conclusão do módulo (seções 6.1/6.2) nem para a mistura do
+seção 3, e não entra no adaptativo da seção 6.4.
+
+### 9.2 Contrato do JSON do cartão (chave `cartoes` no arquivo do módulo)
+
+| Campo | Obrigatório | Regra |
+|---|---|---|
+| `codigo` | sim | `NX-MYY-C##` (## = 01 a 99), único, começa com o código do módulo; nunca colide com exercício (`NX-MYY-NNN`) |
+| `pergunta` | sim | lado da pergunta; mínimo 10 caracteres; termina com interrogação |
+| `resposta` | sim | lado da resposta; mínimo 10 caracteres. **Nunca vai ao frontend antes de o usuário responder** (R9); só é revelada em `POST /api/cartoes/{codigo}/resposta` |
+| `conceitos` | sim | 1 a 4 conceitos (mesma regra dos exercícios) |
+
+- Recomendado de **5 a 10 cartões por módulo**; a chave é opcional.
+- **Só módulos NORMAL** têm cartões (módulos `NX-BOSS` não têm).
+- O validador confere formato, unicidade e mínimos; cartão não tem código compilável.
+
+### 9.3 `contextoMercado` (por módulo)
+
+Texto livre opcional no arquivo do módulo: **onde esse conteúdo aparece em vaga de verdade**
+(com base na seção 8 e na pesquisa de `docs/PLANO-EVOLUCAO.md` seção 2). Ex.: no módulo de
+JPA, "vaga júnior raramente pede 'sabe JPA/Hibernate' sem cobrar isso; problema N+1 é clássico
+de entrevista". O frontend exibe num cartão da tela do módulo. Não afeta regra de jogo.
+
+### 9.4 Revisão dos cartões (Leitner reaproveitado, seção 6.8)
+
+Mesmas caixas (1 a 5) e intervalos (1, 3, 7, 14 e 30 dias), com **autoavaliação**: o usuário
+vira o cartão e declara "errei" ou "acertei".
+
+- Cartão novo (nunca respondido): primeira resposta **errada** → caixa 1 (revisão em 1 dia);
+  primeira resposta **certa** → caixa 2 (3 dias). Errar cartão de caixa 2 a 5 → volta à caixa 1.
+- Acertou na revisão: sobe uma caixa; próxima revisão = hoje + intervalo da nova caixa.
+  Acertou estando na caixa 5: o cartão sai da revisão (**dominado**).
+- Responder cartão **não dá XP** (ferramenta de retenção; XP continua sendo dos exercícios)
+  mas **conta como dia de estudo para o streak** (seção 6.7: "ao menos 1 resposta").
+- Sem dicas, sem boss, sem afetar desbloqueio ou conclusão de módulo.
+
+### 9.5 Dose diária e resumo semanal
+
+- **Modo dia a dia** (frontend, rota "Hoje", composto por chamadas existentes): cartões de
+  hoje (`GET /api/cartoes/hoje`, até 10: vencidos mais antigos primeiro + **novos** de módulos
+  já iniciados pelo usuário — sem nenhum iniciado, de `N1-M01`) + revisão de exercícios
+  (`GET /api/revisao/hoje`) + 3 a 5 exercícios novos do módulo em andamento
+  (`GET /api/modulos/{codigo}/proximo`) + desafio do dia (o boss do módulo se liberado e não
+  aprovado; senão o próximo regular que o adaptativo 6.4 indicar).
+- **Resumo semanal** (`GET /api/recap/semanal`): respostas e acertos dos últimos 7 dias
+  (comparado aos 7 anteriores), módulo mais forte, mais fraco e foco da próxima semana.
+- **Medidor de empregabilidade** (só frontend): mapeia módulos concluídos → habilidades de
+  vaga júnior (seção 8) e mostra o percentual coberto. Sem mudança de backend.

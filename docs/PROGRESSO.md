@@ -203,6 +203,23 @@ Fora do escopo desta fase (opcional do roadmap): teste de nivelamento `POST /mod
    sem `dangerouslySetInnerHTML`, tudo operável no teclado.
 7. `PROGRESSO`, `DECISOES`, `README` e relatório.
 
+## Plano da sessão (EVOLUCAO-1 — estudo que cola)
+
+1. ~~Contrato~~ **FEITO (2026-12-27):** doc 03 seção 5/9 + doc 05 seções 2.1/3/4/6 +
+   `docs/sql/V4__cartoes.sql` (validado contra banco descartável) + DECISOES (9 decisões de
+   design) + PLANO-EVOLUCAO. Commit `evolucao-1`.
+2. Migração V4 no backend + entidades `Cartao`/`CartaoRevisao` + repositórios.
+3. Importador (`cartoes` + `contexto_mercado`) + validador de cartões.
+4. `CartaoService`/`CartaoController` (Leitner com autoavaliação; streak; sem XP) + testes.
+5. `RecapSemanal` (endpoint + testes).
+6. Frontend: rota "Hoje" (modo dia a dia), tela de cartões que viram, cartão `contextoMercado`,
+   resumo semanal, medidor de empregabilidade + MENORs da auditoria.
+7. Conteúdo: 5–10 cartões + `contextoMercado` nos módulos do N1/N2; validador APROVADO na
+   árvore inteira.
+8. `PROGRESSO`/`DECISOES`/`PLANO-EVOLUCAO` atualizados + relatório §6.
+
+Detalhe dos próximos passos em `docs/PLANO-EVOLUCAO.md` seção "Fase 1".
+
 ## Log de sessões
 
 - 2026-12-16 — F0 — CONCLUÍDA — repo, backend Spring Boot 4.2.0 com `GET /api/saude`, frontend Vite 8 + React 19 + Tailwind 4, README. Verificado com Postgres 17 local em Docker (`.env` aponta para ele; será trocado pelo Supabase).

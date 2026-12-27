@@ -492,3 +492,29 @@
 - 2026-12-27 — EVOLUCAO-0 — README: baseline do frontend 71→73 testes (2 testes entraram após
   a F6 sem o README acompanhar); nota de que os testes de integração do backend rodam com
   fixtures próprias (`backend/src/test/resources/conteudo-fixture/`).
+- 2026-12-27 — EVOLUCAO-1 — **Contrato da fase 1 escrito antes de codar** (doc 03 seção 9 +
+  seção 5; doc 05 seções 2.1/3/4/6; `docs/sql/V4__cartoes.sql`), conforme o plano aprovado pelo
+  Jorge. Decisões de design embutidas no contrato:
+  1. **Cartões moram no arquivo do módulo** (chave opcional `cartoes`), não em arquivos
+     próprios — mantém a regra "um arquivo por módulo" do doc 03 seção 5 e o validador já
+     itera esses arquivos. Só módulos NORMAL têm cartões.
+  2. **Tabelas novas `cartao` + `cartao_revisao` (V4) em vez de generalizar `revisao_item`** —
+     a PK/FK de `revisao_item` é coberta por testes que passam (R14: não mexer no que está
+     verde); generalizar exigiria alterar constraint + serviço + testes. Coluna nova
+     `modulo.contexto_mercado` (nullable, texto livre).
+  3. **Leitner reaproveitado com autoavaliação** (doc 03 9.4): cartão novo errado → caixa 1,
+     certo → caixa 2; acertou na revisão → sobe caixa; caixa 5 acertou → dominado (sai).
+  4. **Cartão não dá XP** (ferramenta de retenção; XP continua sendo dos exercícios — as
+     fórmulas do doc 03 6.5 não mudam), mas **conta como dia de estudo para o streak** (6.7).
+  5. `GET /api/cartoes/hoje`: vencidos (mais antigos primeiro) + completion com cartões novos
+     de módulos que o usuário já iniciou (≥1 resposta); sem nenhum iniciado, de `N1-M01`.
+     Limite 10, a mesma regra do doc 03 6.8 para exercícios.
+  6. **Modo dia a dia = composição no frontend** (rota "Hoje"), sem endpoint agregador novo —
+     evita acoplar serviços no backend; TanStack Query já paraleliza as chamadas.
+  7. **Resumo semanal** = endpoint novo `GET /api/recap/semanal` (7 dias vs 7 anteriores;
+     por módulo + destaques). Sem breakdown por conceito nesta versão (anotado como melhoria
+     futura); `percentualAcerto` null quando não há respostas (sem divisão por zero).
+  8. **Medidor de empregabilidade = só frontend** (mapeamento módulo→habilidade de júnior com
+     base no doc 03 seção 8 + pesquisa do PLANO seção 2); nenhum endpoint novo.
+  9. Códigos de cartão `NX-MYY-C##` nunca colidem com exercícios (`NX-MYY-NNN`); `resposta`
+     do cartão é campo de gabarito (R9): só sai no `POST .../resposta`, depois de responder.

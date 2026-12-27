@@ -52,7 +52,7 @@ visual; (5) IA no fluxo de dev; (6) visão de progresso até a empregabilidade.
 | Fase | Escopo | Status |
 |---|---|---|
 | 0 — Rede de proteção | Consertar o que a auditoria achou (testes, validador, deprecation, docs) | **CONCLUÍDA (2026-12-27)** |
-| 1 — Estudo que cola | Modo dia a dia, flashcards de teoria, contexto de mercado, recap semanal, medidor de empregabilidade | A FAZER |
+| 1 — Estudo que cola | Modo dia a dia, flashcards de teoria, contexto de mercado, recap semanal, medidor de empregabilidade | **EM ANDAMENTO (desde 2026-12-27)** |
 | 2 — Mão na massa | Judge0 via Docker (retestar F12), desafios de laboratório, mais LACUNA | A FAZER (prioridade do Jorge) |
 | 3 — Portfólio | 5 projetos capstone (um por nível) + seção "Meus projetos" no perfil | A FAZER |
 | 4 — Visual e lúdico | Diagramas SVG por conceito, guia de analogias, piloto de ilustrações | A FAZER |
@@ -107,12 +107,32 @@ Base: auditoria em `docs/auditorias/GERAL-2026-12-27.md` (1 CRÍTICO, 4 IMPORTAN
   `{"status":"ok","banco":"ok"}`, 711 exercícios, R9 confere (200 sem gabarito), frontend 5173
   status 200. Detalhes e evidências em `docs/PROGRESSO.md` (entrada EVOLUCAO-0).
 
-### Fase 1 — Estudo que cola (próxima; começar pelo design)
+### Fase 1 — Estudo que cola (EM ANDAMENTO desde 2026-12-27; começar pelo design)
 
-1. Novo tipo de conteúdo `cartao` (flashcard de teoria: pergunta/resposta por módulo).
-   **Mudança de contrato** → atualizar docs 03/05 + DECISOES antes de codar (R6/§7).
-2. Backend: motor Leitner/revisão já existe — reaproveitar para cartões
-   (ex.: `GET /api/cartoes/hoje` ou extensão de `/api/revisao/hoje`; decidir no design).
+**Passo 1 — CONTRATO: FEITO (2026-12-27).** Docs 03 (seção 5 + nova seção 9) e 05 (seções
+2.1/3/4/6) atualizados: cartões de teoria (chave `cartoes` no arquivo do módulo),
+`contextoMercado`, tabelas `cartao`/`cartao_revisao` + coluna `modulo.contexto_mercado`
+(migração `V4__cartoes.sql` em `docs/sql/`, validar contra banco descartável antes de
+commitar), endpoints `GET /api/cartoes/hoje`, `POST /api/cartoes/{codigo}/resposta` e
+`GET /api/recap/semanal` + DTOs. Decisões de design em `docs/DECISOES.md` (entrada EVOLUCAO-1).
+
+**Próximos passos (implementação; um commit por passo, R12):**
+
+1. Copiar V4 para `backend/src/main/resources/db/migration/` + entidades `Cartao`,
+   `CartaoRevisao` + repositórios (seguir o padrão de `Exercicio`/`RevisaoItem`).
+2. `ConteudoImportador` importa `cartoes` (divisão público/gabarito do doc 05 seção 3) e a
+   coluna `contexto_mercado`; validador confere cartões (doc 03 seção 9.2 — formato de
+   código, unicidade, mínimos; sem compilação de Java).
+3. `CartaoService` (Leitner com autoavaliação, doc 03 9.4; streak via `RegrasDeStreak`;
+   **sem XP**) + `CartaoController` + testes com cartões na fixture de teste.
+4. `RecapSemanal` (serviço + endpoint + testes; consultas de 7 dias em `tentativa`).
+5. Frontend: rota "Hoje" (modo dia a dia), tela de cartão que vira (pergunta → resposta →
+   errei/acertei), cartão `contextoMercado` na tela do módulo, resumo semanal, medidor de
+   empregabilidade + MENORs do frontend da auditoria (foco do diálogo da TrilhaPage etc.).
+6. Conteúdo: 5–10 cartões + `contextoMercado` nos módulos do N1 e N2 primeiro (base do
+   material da pesquisa — PLANO seção 2); N3–N5 depois; validador **APROVADO** na árvore
+   inteira ao final (R15).
+7. Atualizar `PROGRESSO`/`DECISOES`/este arquivo + relatório no formato do AGENTS.md §6.
 3. Frontend: modo "dia a dia" guiado (revisão de cartões + 3–5 exercícios + 1 desafio),
    recap semanal (mais forte/mais fraco/foco da semana), cartão "contexto de mercado" por módulo,
    medidor de empregabilidade (módulos → habilidades de vaga, % coberto).
