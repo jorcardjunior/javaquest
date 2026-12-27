@@ -182,7 +182,7 @@
       "opcoes": [
         { "id": "A", "texto": "O interpretador para de ler o bytecode e o método passa a rodar só na VM, sem código de máquina." },
         { "id": "B", "texto": "A JVM compila o bytecode uma única vez, logo no primeiro carregamento, e guarda o código pronto para sempre." },
-        { "id": "C", "texto": "Um compilador recompila o método quente para código de máquina, e a JVM pode desfazer essa compilação quando as suposições vigentes quebram." },
+        { "id": "C", "texto": "Um compilador recompila o método quente para código de máquina, e a JVM desfaz essa compilação quando as suposições quebram." },
         { "id": "D", "texto": "O bytecode é reescrito no disco durante a execução para que a próxima vez o método já nasça compilado." }
       ],
       "respostaCorreta": "C",

@@ -161,7 +161,7 @@
         },
         {
           "id": "D",
-          "texto": "Mantê-la na DLQ, corrigir o produtor que a gerou e reprocessar só as mensagens desviadas depois da correção, porque o restante do tópico segue sem sofrer com a entrada quebrada."
+          "texto": "Mantê-la na DLQ, corrigir o produtor que a gerou e reprocessar só as mensagens desviadas depois da correção, porque o restante do tópico não sofre com a entrada quebrada."
         }
       ],
       "respostaCorreta": "D",
@@ -185,7 +185,7 @@
       "opcoes": [
         {
           "id": "A",
-          "texto": "Devolver falha rápida ao chamador e liberar uma única sonda depois do intervalo de espera, reabrindo só quando a sonda confirmar que o perfil voltou, assim o pool deixa de encher enquanto o destino está em sofrimento."
+          "texto": "Devolver falha rápida ao chamador e liberar uma única sonda depois do intervalo de espera, reabrindo só quando a sonda confirmar que o perfil voltou, assim o pool deixa de encher."
         },
         {
           "id": "B",
