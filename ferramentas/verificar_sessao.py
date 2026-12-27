@@ -51,7 +51,9 @@ def normalizar(texto):
 def get_api(caminho):
     try:
         with urllib.request.urlopen(URL_API + caminho, timeout=10) as resposta:
-            return resposta.status, json.loads(resposta.read().decode("utf-8"))
+            corpo = resposta.read().decode("utf-8")
+            # 204 (sem próximo exercício) devolve corpo vazio, não JSON.
+            return resposta.status, json.loads(corpo) if corpo.strip() else None
     except urllib.error.HTTPError as erro:
         return erro.code, None
 
