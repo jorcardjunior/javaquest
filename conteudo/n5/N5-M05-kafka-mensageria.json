@@ -47,7 +47,7 @@
       "codigo": "N5-M05-002",
       "tipo": "VERDADEIRO_FALSO",
       "dificuldade": 3,
-      "enunciado": "No javaquest-notificacoes, o consumidor grava o envio no banco da aplicação e só depois confirma o offset da leitura; se a instância cair entre a gravação e a confirmação, o mesmo evento será lido de novo na reinicialização. Essa leitura do comportamento está correta?",
+      "enunciado": "No javaquest-notificacoes, uma instância nova entra no grupo sem offset salvo e a configuração define auto.offset.reset=none; ao buscar o primeiro offset da partição atribuída, o consumidor recebe erro e não inicia a leitura. Essa leitura do comportamento está correta?",
       "opcoes": [
         {
           "id": "V",
@@ -60,25 +60,25 @@
       ],
       "respostaCorreta": "V",
       "dicas": [
-        "O offset diz até onde a leitura chegou; ele não guarda nada sobre o que a aplicação já fez.",
-        "Entre o efeito no banco e a marcação da leitura existe uma janela em que o processo pode morrer.",
-        "O que decide é a ordem entre o efeito e a confirmação: quem vem primeiro define o que sobra numa queda."
+        "O offset é gravado por grupo e partição; uma instância nova não inventa um ponto de partida.",
+        "A configuração diz o que fazer quando esse ponto de partida não existe.",
+        "O que decide é o comportamento escolhido para o caso de não haver offset anterior: falhar ou partir de um ponto conhecido."
       ],
-      "explicacao": "A confirmação do offset é a marcação da leitura no broker, separada do efeito gravado no banco da aplicação: quando a gravação do envio acontece antes da confirmação, uma queda nessa janela deixa o offset pendente e o evento volta a ser entregue na reinicialização — por isso o mesmo evento será lido de novo e a leitura do comportamento está correta. Confirmar antes do efeito trocaria o lado exposto, mas não eliminaria a janela.",
-      "erroComum": "Achar que gravar o efeito antes da confirmação evita repetição, quando é exatamente o que permite a entrega duplicada.",
+      "explicacao": "O offset é gravado por grupo e partição; quando não existe offset anterior para aquela partição, auto.offset.reset=none manda o consumidor falhar em vez de escolher um ponto sozinho — por isso a leitura está correta. Com earliest ele começaria do início do log e com latest da última mensagem gravada; a instância nova não gera offset por conta própria.",
+      "erroComum": "Achar que consumidor novo sempre começa do zero do tópico, independentemente da configuração.",
       "conceitos": [
-        "offset",
-        "commit",
-        "reprocessamento"
+        "auto.offset.reset",
+        "offset de grupo",
+        "primeira atribuição"
       ],
-      "trecho": "// consumidor de notificacoes: processa o lote e em seguida confirma a leitura\nconsumer.subscribe(List.of(\"notificacoes-enviadas\"));\nfor (ConsumerRecord<String, String> r : consumer.poll(Duration.ofMillis(500))) {\n    envioRepository.salvar(toEnvio(r));   // efeito no banco da aplicacao\n    consumer.commitSync();               // confirmacao da leitura\n}",
-      "linguagem": "java"
+      "trecho": "# grupo de notificacoes com instancias novas no deploy\ngroup.id: javaquest-notificacoes\nauto.offset.reset: none\nsession.timeout.ms: 45000\n# instancia nova entra no grupo sem offset salvo para a particao",
+      "linguagem": "properties"
     },
     {
       "codigo": "N5-M05-003",
       "tipo": "MULTIPLA_ESCOLHA",
       "dificuldade": 4,
-      "enunciado": "No javaquest-estoque, o grupo de consumidores tem 6 instâncias e o tópico tem 6 partições; no pico de sexta o time adiciona 3 instâncias e, ao entrarem no grupo, o rebalanceamento para o consumo enquanto as partições são reatribuídas. Por que esse custo importa na decisão de escalar?",
+      "enunciado": "No javaquest-estoque, o grupo de consumidores tem 6 instâncias e o tópico tem 6 partições; no pico de sexta o time adiciona 3 instâncias e, ao entrarem no grupo, o rebalanceamento pausa o consumo enquanto as partições são reatribuídas. Por que esse custo importa na decisão de escalar?",
       "opcoes": [
         {
           "id": "A",
@@ -304,7 +304,7 @@
         },
         {
           "id": "B",
-          "texto": "Que a latência do pico vem do broker gravando mais devagar, e que consumidores adicionais resolvem esse gargalo."
+          "texto": "Que o rebalanceamento entrega as mensagens já consumidas aos novos membros, fazendo parte do pico ser processada duas vezes."
         },
         {
           "id": "C",
@@ -317,7 +317,7 @@
       ],
       "respostaCorreta": "D",
       "dicas": [],
-      "explicacao": "Cada membro do grupo recebe partições exclusivas e, com 3 partições, no máximo três consumidores trabalham ao mesmo tempo; os cinco extras ficam ociosos, sem partição para receber até que haja uma livre — por isso não há o que paralelizar além das 3 partições e o ganho de vazão é zero, restando só o custo das instâncias. Consumidores extras não duplicam a leitura, o gargalo do pico não está na gravação do broker e escalar o grupo não obriga a reparticionar o tópico.",
+      "explicacao": "Cada membro do grupo recebe partições exclusivas e, com 3 partições, no máximo três consumidores trabalham ao mesmo tempo; os cinco extras ficam ociosos, sem partição para receber até que haja uma livre — por isso não há o que paralelizar além das 3 partições e o ganho de vazão é zero, restando só o custo das instâncias. Consumidores extras não duplicam a leitura, o rebalanceamento não relembra o que já foi confirmado — os novos membros seguem do offset gravado — e escalar o grupo não obriga a reparticionar o tópico.",
       "erroComum": "Equivaler número de consumidores a paralelismo, esquecendo que o teto do grupo é o número de partições do tópico.",
       "conceitos": [
         "consumer group",
