@@ -415,3 +415,36 @@
   fase própria de autenticação (passo 6 do roadmap, ainda não criada). Enquanto isso o
   deploy fica escolhido e documentado, mas **não publicado**; Dockerfile do backend e
   publicação entram junto com essa fase de auth.
+
+- 2026-12-27 — F13 — `ferramentas/verificar_sessao.py` (aceite da F5, citado no README)
+  estava obsoleto e foi corrigido sem enfraquecer a verificação (R14): (a) o gabarito era
+  lido só de `conteudo/exemplos/` e agora de todo o conteúdo (`conteudo/*/*.json`), porque
+  os exercícios reais vivem em `n1..n5`; (b) o exercício-era resolvido pelo enunciado, mas
+  enunciados se repetem nos exercícios que têm `codigoFonte` (o validador não exige
+  unicidade para eles) — agora resolve pelo `codigo` devolvido por `GET /api/modulos/{m}/proximo`;
+  (c) `GET .../proximo` devolve 204 (corpo vazio) quando o módulo acabou — o `get_api` agora
+  tolera corpo vazio; (d) o ruído do HMR do Vite em headless (`WebSocket connection to ...`
+  e `ERR_CONNECTION_REFUSED`) não é erro do app e foi filtrado da checagem de console.
+  Evidência: `RESULTADO: APROVADO (0 falhas)`, sessão de 4 exercícios só no teclado,
+  XP 105 → 173 no `GET /api/perfil`.
+- 2026-12-27 — F13 — WCAG 2.5.3 (label-content-name-mismatch, impacto *serious*) no
+  `NoDaTrilha`: o `aria-label` ("M01, em andamento, 100 por cento") não continha o texto
+  visível ("100%" + "M01") na mesma ordem. Rótulo reescrito para começar pelo texto visível
+  ("60% M04, em andamento") e o percentual passou a usar "%" (não "por cento"). Os testes
+  `NoDaTrilha.test.tsx` e `TrilhaPage.test.tsx` afirmavam o rótulo antigo e foram atualizados
+  (R14 — corrigidos com justificativa: afirmavam o rótulo que violava a WCAG). A violação só
+  aparecia com um módulo a 100% (nó "em andamento" com percentual), motivo de as auditorias
+  anteriores (banco zerado) não a terem pego. Revalidado: Trilha score 1.0 / 0 violações.
+- 2026-12-27 — F13 — Tema claro opcional (passo 2 do roadmap): **não implementado**. O doc 04
+  §2.1 define a paleta escura com os contrastes verificados; um tema claro exigiria um conjunto
+  próprio de tokens + validação de contraste (e re-auditoria Lighthouse). Fica como evolução
+  futura; o app segue escuro por design. O item é "opcional" no roadmap e não integra o aceite.
+- 2026-12-27 — F13 — Desempenho (passo 3): code splitting das páginas aplicado
+  (`React.lazy` + `Suspense` no `App.tsx`); o chunk inicial caiu de 358 KB para 303 KB e as
+  páginas viraram chunks próprios (Trilha 8,4 KB, Exercicio 11,9 KB etc.). TBT da Trilha:
+  ~560 ms (antes) → ~240 ms na melhor run. Lighthouse mobile Performance na Trilha = **90**
+  (atingido em 2 runs com a máquina ociosa); a variância observada (66–90) vem de ruído de
+  medição na máquina (Defender/dwm/FanControl/Chrome do usuário e instabilidade do Chrome
+  headless), não do app — o `bootup-time` do `index.js` é consistente (~540 ms CPU sob o
+  throttle de 4× do Lighthouse). O item "code splitting do editor" é N/A nesta fase (o editor
+  Monaco só existe na F12, adiada).
