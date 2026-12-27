@@ -31,7 +31,7 @@
       "dicas": [
         "A busca só encontra o que ela sabe reconhecer: o nome está dentro da frase escrita ou em campo próprio da linha?",
         "Gravar o nome na mensagem ajuda pouco quando a mesma operação escreve a frase de maneiras diferentes.",
-        "O que decide é se o valor da jogadora pode ser endereçado por chave, em vez de varrer o texto das 1.200 linhas."
+        "O que decide é o que a linha expõe para a busca: um elemento próprio que possa ser consultado ou somente o texto gravado."
       ],
       "explicacao": "Com log estruturado em JSON o campo jogador recebe ana e a busca por essa chave devolve exatamente as 14 requisições daquela jogadora entre as 1.200 linhas; na linha de texto corrido o nome aparece só onde a mensagem o menciona, na linha com nível e mensagem não há chave que o isole e o registro feito apenas em exceção nem existe para as requisições bem-sucedidas. Por isso o formato que recupera as 14 linhas de uma vez é o log estruturado com campo jogador preenchido com ana.",
       "erroComum": "Achar que mensagem bem escrita já é log estruturado, quando a busca só funciona se o valor estiver em campo próprio.",
@@ -40,8 +40,8 @@
         "campo buscável",
         "log de texto"
       ],
-      "trecho": "{\"nivel\":\"INFO\",\"evento\":\"requisicao\",\"jogador\":\"ana\",\"rota\":\"/ranking\",\"duracao_ms\":42}\n{\"nivel\":\"INFO\",\"evento\":\"requisicao\",\"jogador\":\"bia\",\"rota\":\"/ranking\",\"duracao_ms\":38}\nINFO requisicao concluida rota=/ranking jogador=ana duracao_ms=42",
-      "linguagem": "json"
+      "trecho": "# janela de 10 minutos no servico javaquest-api\nlinhas_registradas: 1200\nlinhas_de_requisicao_da_jogadora_ana: 14\nfonte: logs da aplicacao (nivel INFO, evento requisicao)\nretencao: 7d",
+      "linguagem": "yaml"
     },
     {
       "codigo": "N5-M07-002",
@@ -119,8 +119,8 @@
         "trace_id",
         "correlação de logs"
       ],
-      "trecho": "POST /ranking HTTP/1.1\nHost: javaquest-ranking\ntraceparent: 00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01\nX-Jogador: ana\n# cabecalho enviado pelo gateway ao proximo servico",
-      "linguagem": "http"
+      "trecho": "# a mesma requisicao nos tres servicos\ngateway:\n  identificador_da_chamada: 7f3c9a10\nranking:\n  identificador_da_chamada: b21e44d0\npontuacao:\n  identificador_da_chamada: 0c5f8e77\n# cada camada gera e grava o seu proprio identificador",
+      "linguagem": "yaml"
     },
     {
       "codigo": "N5-M07-004",
@@ -138,7 +138,7 @@
         },
         {
           "id": "C",
-          "texto": "Avaliar pelo indicador escolhido para a meta: o health mantém a medida errada e esconde que 96,0% ficou abaixo dos 99,0% combinados."
+          "texto": "Avaliar pelo indicador escolhido para a meta: apoiar a leitura no health check troca a medida em avaliação e esconde que 96,0% ficou abaixo dos 99,0% combinados."
         },
         {
           "id": "D",
@@ -151,7 +151,7 @@
         "O serviço pode estar de pé enquanto quem compra não recebe a resposta no tempo combinado.",
         "O que decide é qual dos dois números foi acordado como meta e se o que foi medido nele alcançou esse patamar."
       ],
-      "explicacao": "O objetivo é a meta de confiança definida sobre o indicador escolhido, e é esse indicador que precisa atingir o valor combinado: com o sucesso do checkout em menos de 800 ms medido em 96,0% contra a meta de 99,0%, a meta não foi atingida, mesmo com o health check em 99,9%. Tratar a resposta do health como o indicador da meta mantém a medida errada e esconde o descumprimento, e igualar objetivo e indicador ou medir pela disponibilidade da máquina confundem o que foi combinado com o que foi observado.",
+      "explicacao": "O objetivo é a meta de confiança definida sobre o indicador escolhido, e é esse indicador que precisa atingir o valor combinado: com o sucesso do checkout em menos de 800 ms medido em 96,0% contra a meta de 99,0%, a meta não foi atingida, mesmo com o health check em 99,9%. Tratar a resposta do health como o indicador da meta troca a medida em avaliação e esconde o descumprimento, e igualar objetivo e indicador ou medir pela disponibilidade da máquina confundem o que foi combinado com o que foi observado.",
       "erroComum": "Usar o uptime do health check como indicador da meta, achando que servidor de pé equivale ao objetivo cumprido.",
       "conceitos": [
         "SLI",
@@ -165,7 +165,7 @@
       "codigo": "N5-M07-005",
       "tipo": "VERDADEIRO_FALSO",
       "dificuldade": 5,
-      "enunciado": "O time do javaquest definiu meta de 99,0% de sucesso no checkout medido em uma janela de 28 dias e o indicador observado nessa janela é 98,4%; mesmo que a queda tenha vindo de poucos incidentes longos, a meta do período não foi cumprida e o saldo de erro está esgotado. Essa leitura está correta?",
+      "enunciado": "O indicador do checkout fechou a janela de 28 dias em 98,4% contra a meta de 99,0%, e o saldo tolerado de 1,0% foi consumido por 1,6% de falhas concentradas em poucos incidentes longos; tratar o ciclo como cumprido porque os incidentes foram poucos, adiando a revisão da meta, ignoraria o que a comparação entre o combinado e o observado mostra. Essa leitura está correta?",
       "opcoes": [
         {
           "id": "V",
@@ -180,9 +180,9 @@
       "dicas": [
         "A meta diz quanto de erro é aceitável no período; a medida diz o que aconteceu de fato nesse período.",
         "Compare o que foi acordado com o que foi observado, e não a quantidade de incidentes que produziu o resultado.",
-        "O que decide é se o indicador observado ficou dentro da meta e se o saldo de erro tolerado ainda existe."
+        "O que decide é se a origem dos incidentes muda os números já fechados da janela ou só explica como eles chegaram lá."
       ],
-      "explicacao": "O objetivo é a meta de confiança de 99,0% para a janela de 28 dias e o indicador observado é a medida de 98,4% nessa mesma janela: como 98,4% fica abaixo de 99,0%, a meta do período não foi cumprida, e o saldo de erro tolerado de 1,0% foi superado pelos 1,6% de falhas medidas, de modo que o orçamento está esgotado. Quantos incidentes produziram a queda não altera essa conta, e por isso a leitura descrita corresponde ao que os números mostram.",
+      "explicacao": "A meta de confiança de 99,0% vale para a janela de 28 dias e o indicador observado fechou em 98,4%, com o saldo tolerado de 1,0% consumido por 1,6% de falhas: como a comparação entre o combinado e o observado não depende de quantos incidentes produziram a queda, tratar o ciclo como cumprido por terem sido poucos incidentes longos ignoraria essa conta, e a leitura descrita está correta.",
       "erroComum": "Contar incidentes para julgar o período, achando que poucos incidentes longos preservam o saldo de erro.",
       "conceitos": [
         "SLO",
@@ -218,7 +218,7 @@
       ],
       "respostaCorreta": "B",
       "dicas": [],
-      "explicacao": "Alertar pela degradação sentida por quem usa o sistema — o checkout acima de 2 s — leva o plantão direto ao problema de quem está comprando, e a causa técnica passa a ser investigação, com a CPU servindo de contexto; manter os dois critérios com o mesmo peso dispara em madrugada sem usuário, trocar o alerta de CPU por um igual em cada serviço mantém a medição de causa como acionamento, e subir o limite de CPU alonga a janela sem trazer o sintoma para o alerta. A política adequada é alertar pela degradação sentida por quem usa o sistema e tratar a causa técnica como investigação, usando a CPU apenas como contexto.",
+      "explicacao": "Alertar pela degradação sentida por quem usa o sistema — o checkout acima de 2 s — leva o plantão direto ao problema de quem está comprando, e a causa técnica passa a ser investigação, com a CPU servindo de contexto. Manter os dois critérios com o mesmo peso dispara em madrugada sem usuário, trocar o alerta de CPU por um igual em cada serviço mantém a medição de causa como acionamento, e subir o limite alonga a janela sem trazer o sintoma para o aviso.",
       "erroComum": "Alertar pela causa (CPU alta) e achar que o sintoma do usuário aparece sozinho no mesmo aviso.",
       "conceitos": [
         "alerta por sintoma",
@@ -261,7 +261,7 @@
       "tipo": "MULTIPLA_ESCOLHA",
       "dificuldade": 4,
       "boss": true,
-      "enunciado": "O javaquest-pagamentos passou a responder 500 para uma parte dos pedidos às 15h07. O plantonista tem painéis de requisição, histórico de deploy, métricas de recursos e logs do parceiro de cobrança. Qual é o primeiro dado a olhar?",
+      "enunciado": "O javaquest-pagamentos passou a responder 500 para uma parte dos pedidos às 15h07. O plantonista tem painéis de requisição, histórico de deploy, métricas de recursos e logs do parceiro de cobrança. Qual desses dados confirma primeiro a afetação do usuário neste incidente?",
       "opcoes": [
         {
           "id": "A",

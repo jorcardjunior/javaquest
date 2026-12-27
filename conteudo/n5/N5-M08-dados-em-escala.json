@@ -47,7 +47,7 @@
       "codigo": "N5-M08-002",
       "tipo": "VERDADEIRO_FALSO",
       "dificuldade": 3,
-      "enunciado": "O time do javaquest-partidas escolheu jogador_id como chave de partição da fila de eventos com o argumento de que a escolha da chave já garante distribuição uniforme do tráfego entre as partições. Essa avaliação está correta?",
+      "enunciado": "O time do javaquest-partidas escolheu jogador_id como chave de partição da fila de eventos com o argumento de que a chave tem mais de um milhão de valores distintos e, por ter tanta cardinalidade, o tráfego já se espalha uniforme entre as partições. Essa avaliação está correta?",
       "opcoes": [
         {
           "id": "V",
@@ -60,18 +60,18 @@
       ],
       "respostaCorreta": "F",
       "dicas": [
-        "A uniformidade não vem da escolha da chave, e sim de como o volume se espalha pelos valores dela.",
+        "Contar valores distintos da chave mede cardinalidade; a uniformidade depende de como o volume se espalha entre esses valores.",
         "Imagine um jogador que responde por metade de todos os eventos do sistema.",
         "O que decide é o volume por chave: concentrado num valor, ele concentra o tráfego na partição daquele valor."
       ],
-      "explicacao": "Particionar por chave não garante distribuição uniforme: a repartição depende de como o volume se espalha pelos valores da chave, e um jogador que emite muito mais que os demais concentra o tráfego na partição dele enquanto as outras ficam ociosas — é o chamado skew. Por isso o argumento de que a escolha da chave já garante distribuição uniforme do tráfego entre as partições não se sustenta; a chave é apenas o endereço do dado, não a garantia de equilíbrio do volume.",
-      "erroComum": "Confundir a escolha da chave de partição com a uniformidade do volume, achando que qualquer chave bem escolhida já equilibra as partições.",
+      "explicacao": "Particionar por chave não garante distribuição uniforme, nem mesmo com mais de um milhão de valores distintos: a repartição depende de como o volume se espalha pelos valores da chave, e um jogador que emite muito mais que os demais concentra o tráfego na partição dele enquanto as outras ficam ociosas — é o chamado skew. Por isso o argumento de que a chave tem tanta cardinalidade e, por isso, o tráfego já se espalha uniforme entre as partições não se sustenta; a chave é apenas o endereço do dado, não a garantia de equilíbrio do volume.",
+      "erroComum": "Confundir cardinalidade com uniformidade, achando que chave com milhões de valores distintos já equilibra as partições.",
       "conceitos": [
         "particionamento",
         "chave de partição",
         "skew"
       ],
-      "trecho": "# eventos do javaquest-partidas nas ultimas 24h\nchave: jogador_id\nparticoes: 8\nvolume_por_chave:\n  jogador-7: 51%        # um unico valor na chave\n  demais-jogadores: 49%\n# o consumidor avanca por particao",
+      "trecho": "# eventos do javaquest-partidas nas ultimas 24h\nchave: jogador_id\nparticoes: 8\nvalores-distintos: 1200000\n# o consumidor avanca por particao",
       "linguagem": "yaml"
     },
     {
@@ -227,7 +227,7 @@
         "index only scan",
         "colunas do índice"
       ],
-      "trecho": "-- consulta de resumo do ranking\nEXPLAIN SELECT jogador_id, pontos\n  FROM pontuacao WHERE temporada = '2026';\n-- Index Scan using idx_pontuacao_temporada\n-- a coluna pontos nao esta declarada no indice",
+      "trecho": "-- consulta de resumo do ranking\nEXPLAIN SELECT jogador_id, pontos\n  FROM pontuacao WHERE temporada = '2026';\n-- Index Scan using idx_pontuacao_temporada\n-- tabela pontuacao(id pk, jogador_id, pontos, temporada, atualizado_em)",
       "linguagem": "sql"
     },
     {
@@ -284,7 +284,7 @@
       ],
       "respostaCorreta": "D",
       "dicas": [],
-      "explicacao": "A causa é a distribuição: enquanto a chave for o jogador_id puro, todo o volume de um único jogador cai na mesma partição, e mudar a função de partição para espalhar as mensagens daquele jogador entre várias partições, em vez de usar o jogador_id puro, redistribui o tráfego entre os consumidores. Aumentar o número de partições não divide uma chave — ela continua mapeando para uma única partição —, reduzi-las agrupa ainda mais volume por partição e uma instância maior alivia o processamento sem mudar o endereço para onde as mensagens do jogador chegam.",
+      "explicacao": "A causa é a distribuição: enquanto a chave for o jogador_id puro, todo o volume de um único jogador cai na mesma partição, e mudar a função de partição para espalhar as mensagens daquele jogador entre várias partições, em vez de usar o jogador_id puro, redistribui o tráfego entre os consumidores. Essa medida ataca a causa, mas não resolve tudo — esse é o trade-off: as mensagens do mesmo jogador passam a cair em partições diferentes e a poder ser processadas fora de ordem; se a ordenação por jogador importar para o fluxo, o desenho precisa mudar junto. Aumentar o número de partições não divide uma chave — ela continua mapeando para uma única partição —, reduzi-las agrupa ainda mais volume por partição e uma instância maior alivia o processamento sem mudar o endereço para onde as mensagens do jogador chegam.",
       "erroComum": "Achar que aumentar o número de partições redistribui sozinho o volume de uma chave quente.",
       "conceitos": [
         "particionamento",

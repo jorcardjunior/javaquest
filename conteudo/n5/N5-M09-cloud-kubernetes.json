@@ -55,11 +55,11 @@
         },
         {
           "id": "B",
-          "texto": "As políticas de acesso total do S3 e do SQS anexadas ao papel, para o job nunca parar por falta de permissão."
+          "texto": "As políticas gerenciadas AmazonS3ReadOnlyAccess e AmazonSQSFullAccess no papel, porque são oficiais e evitam escrever JSON à mão."
         },
         {
           "id": "C",
-          "texto": "Permissão de administrador na conta inteira, com uma chave de acesso própria do job para se identificar no CI."
+          "texto": "s3:GetObject no prefixo releases/ e sqs:SendMessage na fila de releases, mais s3:ListBucket no bucket, porque o cp precisa listar."
         },
         {
           "id": "D",
@@ -72,7 +72,7 @@
         "Acesso total evita erro de permissão, mas permite ações que o job nunca usa.",
         "O critério decisivo é a permissão mínima: só as ações do fluxo, só nos recursos que ele toca, sem sobra."
       ],
-      "explicacao": "Permissão mínima é restringir ação e recurso ao que o fluxo usa: como o job só lê no prefixo releases/ e só envia para a fila releases, a política adequada permite somente s3:GetObject naquele prefixo e sqs:SendMessage naquela fila, sem nenhuma outra ação em outro recurso. Acesso total, administrador ou papel compartilhado funcionam até a primeira mudança e ampliam o estrago possível se a credencial do CI vazar.",
+      "explicacao": "Permissão mínima é restringir ação e recurso ao que o fluxo usa: como o job só lê no prefixo releases/ e só envia para a fila releases, a política adequada permite somente s3:GetObject naquele prefixo e sqs:SendMessage naquela fila, sem nenhuma outra ação em outro recurso. Acesso amplo, política gerenciada pronta ou papel compartilhado funcionam até a primeira mudança e ampliam o estrago possível se a credencial do CI vazar, e uma ação extra que o fluxo não executa já impede que a política descreva exatamente o que o job precisa.",
       "erroComum": "Conceder acesso amplo para o job nunca falhar por permissão, esquecendo que a credencial vale o máximo que ela permite.",
       "conceitos": [
         "IAM",
@@ -165,7 +165,7 @@
       "codigo": "N5-M09-005",
       "tipo": "VERDADEIRO_FALSO",
       "dificuldade": 5,
-      "enunciado": "O time do javaquest montou a infraestrutura inteira clicando no console e usa o histórico de eventos da conta como registro das mudanças; como esse histórico guarda quem alterou o quê, dev e prod não divergem e não vale a pena adotar infraestrutura como código. Essa avaliação está correta?",
+      "enunciado": "As duas instâncias que atendem a API do javaquest estão na mesma zona de disponibilidade: o histórico da conta mostra que essa zona nunca falhou, o Auto Scaling recria qualquer instância que saia de serviço e uma segunda zona só aumentaria a conta de transferência entre zonas, de modo que o trade-off de disponibilidade fecha a favor da zona única. Essa avaliação está correta?",
       "opcoes": [
         {
           "id": "V",
@@ -178,18 +178,18 @@
       ],
       "respostaCorreta": "F",
       "dicas": [
-        "O histórico de eventos conta o que aconteceu; pergunte se ele recria o ambiente em outro lugar.",
-        "Toda alteração manual fica fora do fluxo de revisão de quem mantém o projeto.",
-        "O que decide é se a configuração desejada pode ser recriada, revisada e reaplicada sem montar nada de novo à mão."
+        "Separe dois eventos que o enunciado trata como um só: a instância que sai de serviço e a zona que fica indisponível.",
+        "Pergunte até onde alcança a automação declarada: o que ela recria e o que está fora do alcance dela.",
+        "O critério decisivo é se a proteção cobre a falha que atinge a conta inteira, e não apenas a falha de uma máquina."
       ],
-      "explicacao": "O histórico de eventos da conta é auditoria do passado: guarda quem alterou o quê, mas não descreve a configuração desejada nem recria o ambiente em outro lugar. Sem infraestrutura como código, uma alteração manual num console não vira revisão nem plano de mudança, e dev e prod divergem sem sinal — por isso a avaliação de que dev e prod não divergem e de que não vale a pena adotar infraestrutura como código não corresponde ao que se observa.",
-      "erroComum": "Confundir auditoria com reprodutibilidade: achar que registrar quem mudou já mantém os ambientes iguais.",
+      "explicacao": "O Auto Scaling recria instância, não zona: quando a zona de disponibilidade inteira fica indisponível, as duas instâncias saem de serviço ao mesmo tempo e nenhuma automação local as devolve, porque elas vivem dentro da falha. O histórico de uma zona que nunca caiu não é garantia de que ela não vá cair, e a conta de transferência entre zonas é pequena perto do custo de uma hora de indisponibilidade da API — por isso o trade-off não fecha a favor da zona única.",
+      "erroComum": "Tratar falha de máquina e falha de zona como o mesmo evento, achando que a automação que recupera uma recupera a outra.",
       "conceitos": [
-        "infraestrutura como código",
-        "divergência de infraestrutura",
-        "reprodutibilidade"
+        "zona de disponibilidade",
+        "ponto único de falha",
+        "Auto Scaling"
       ],
-      "trecho": "# rotina atual de infraestrutura da conta do javaquest\ncriacao: cliques no console\nregistro: historico de eventos da conta\nambientes:\n  dev: montado em maio\n  prod: montado em julho, a partir da memoria de quem montou o dev",
+      "trecho": "# topologia atual das instancias da api\nregiao: us-east-1\ninstancias:\n  - {id: i-0a91, zona: us-east-1a, papel: api}\n  - {id: i-0b42, zona: us-east-1a, papel: api}\nautoscaling:\n  grupo: javaquest-api\n  min: 2\n  max: 4\nfaturamento:\n  transferencia_entre_zonas: cobrada por GB",
       "linguagem": "yaml"
     },
     {
@@ -327,7 +327,7 @@
         "estado da infraestrutura",
         "plano de mudança"
       ],
-      "trecho": "# levantamento de segunda-feira\naws ec2 describe-security-groups --group-ids sg-0a91   # regra nova, sem autor registrado\naws config list-discovered-config-rules                # regras de conformidade desativadas\ngit log --oneline --all -- infra/                       # nenhuma alteracao versionada",
+      "trecho": "# levantamento de segunda-feira: comandos usados na triagem inicial\naws ec2 describe-security-groups --group-ids sg-0a91\naws config list-discovered-config-rules\ngit log --oneline --all -- infra/",
       "linguagem": "bash"
     },
     {
@@ -335,7 +335,7 @@
       "tipo": "VERDADEIRO_FALSO",
       "dificuldade": 5,
       "boss": true,
-      "enunciado": "O time do javaquest — uma pessoa de infraestrutura e dois serviços em produção — afirma que, como o Kubernetes recria pods que caem e distribui carga entre réplicas, a operação agora dispensa monitoramento, planejamento de capacidade e cuidado com releases. Essa afirmação está correta?",
+      "enunciado": "Depois de declarar os dois serviços do javaquest no Kubernetes gerenciado, alguém conclui na reunião de arquitetura que o trade-off de adoção já se pagou: o cluster recria pod que cai, distribui carga entre réplicas e aplica a versão declarada, então o time de uma pessoa de infraestrutura não gasta mais tempo com disponibilidade nem com publicação, e o que sobra é escrever os objetos. Essa conclusão está correta?",
       "opcoes": [
         {
           "id": "V",
@@ -348,7 +348,7 @@
       ],
       "respostaCorreta": "F",
       "dicas": [],
-      "explicacao": "O que o cluster automatiza é a execução: recriar pod que cai, distribuir carga e manter a especificação declarada. Isso não substitui monitoramento, planejamento de capacidade nem cuidado com releases — operar o próprio cluster cobra aprendizado, alertas e processo de publicação — e por isso a afirmação de que a operação passa a dispensar essas práticas não corresponde ao que se observa em produção.",
+      "explicacao": "O serviço gerenciado cuida do plano de controle, não da operação da aplicação nem do processo do time: declarar limite e requisição de recursos, atualizar a versão do cluster, configurar rede e RBAC, diagnosticar nó e pod que não sobem e revisar a publicação continuam sendo tarefa de quem opera. Com uma pessoa de infraestrutura, esse trabalho pesa no trade-off — a automação executa o que está declarado, e declarar, observar e decidir quando publicar segue com o time, de modo que a conclusão de que o trade-off já se pagou não corresponde ao que a adoção cobra em produção.",
       "erroComum": "Achar que adotar orquestrador elimina responsabilidades de operação, quando ele troca a ferramenta e não a necessidade.",
       "conceitos": [
         "Kubernetes",
