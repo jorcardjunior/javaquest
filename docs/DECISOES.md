@@ -396,3 +396,22 @@
   nesta fase: o editor Monaco só existe na F12 (adiada). O Lighthouse da Trilha
   vale por si; quando a F12 existir, o code splitting do editor entra no aceite
   dela.
+
+- 2026-12-27 — F13 — Deploy: pesquisa de preços/limites atuais (páginas oficiais lidas em
+  2026-12-27) antes de escolher. **Frontend estático → Cloudflare Pages**: assets estáticos
+  com requests ilimitadas e sem cobrança de egress, 500 builds/mês no plano $0, sem cláusula
+  de uso não-comercial. Alternativas avaliadas: Vercel Hobby ($0, 100 GB de transferência,
+  mas "non-commercial personal use only"), Netlify Free ($0, 300 créditos/mês de limite
+  rígido — 15 créditos por deploy de produção, 20 créditos/GB). **Backend em contêiner →
+  Railway Free**: $0 com $5 de uso/mês sem cartão (1 projeto, até 3 serviços de 1 vCPU e
+  0,5 GB, dorme quando ocioso; aumentou de $1 para $5 em 2026-12-04). Alternativas:
+  Fly.io Free ($5/mês de uso com cartão; menor Machine sempre ligada $2,19/mês), Render
+  Hobby ($0 de workspace mas compute à parte; instância grátis dorme após 15 min, 750
+  horas/mês). **Banco → Supabase Free** (stack fixa): $0, 500 MB de banco, 5 GB de egress,
+  2 projetos ativos, pausa automática após 1 semana de inatividade (restaurável em até 1
+  ano), sem backups automáticos — por isso os scripts `ferramentas/backup.ps1|backup.sh`
+  da própria F13. **Gate de publicação:** hoje o app é usuário único e público = caderno
+  de erros e XP de uma pessoa expostos; antes de abrir para outras pessoas é obrigatória a
+  fase própria de autenticação (passo 6 do roadmap, ainda não criada). Enquanto isso o
+  deploy fica escolhido e documentado, mas **não publicado**; Dockerfile do backend e
+  publicação entram junto com essa fase de auth.
