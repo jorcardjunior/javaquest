@@ -1,6 +1,7 @@
 import { Flame, RefreshCw, Trophy } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import type { CartaoHoje, CartaoResultado } from '../api/tipos'
+import { formatarData } from '../utils/formato'
 import Botao from './Botao'
 import Chip from './Chip'
 
@@ -143,16 +144,6 @@ export function CartaoDeTeoria({
       )}
     </section>
   )
-}
-
-/** AAAA-MM-DD → DD/MM/AAAA; devolve o texto original se não for data válida. */
-function formatarData(iso: string): string {
-  const partes = iso.split('-')
-  if (partes.length !== 3) return iso
-  const [ano, mes, dia] = partes.map(Number)
-  if (!Number.isInteger(ano) || !Number.isInteger(mes) || !Number.isInteger(dia)) return iso
-  if (mes < 1 || mes > 12 || dia < 1 || dia > 31) return iso
-  return `${String(dia).padStart(2, '0')}/${String(mes).padStart(2, '0')}/${ano}`
 }
 
 export default CartaoDeTeoria

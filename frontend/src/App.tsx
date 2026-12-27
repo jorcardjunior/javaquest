@@ -1,6 +1,6 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { lazy, Suspense } from 'react'
-import { BrowserRouter, Route, Routes } from 'react-router-dom'
+import { BrowserRouter, Link, Route, Routes } from 'react-router-dom'
 import Layout from './layout/Layout'
 
 const HojePage = lazy(() => import('./paginas/HojePage'))
@@ -13,11 +13,19 @@ const clienteDeConsulta = new QueryClient({
   defaultOptions: { queries: { retry: 1, staleTime: 30_000 } },
 })
 
-function PaginaEmBreve({ titulo }: { titulo: string }) {
+function PaginaNaoEncontrada({ titulo }: { titulo: string }) {
   return (
     <section className="flex min-h-48 flex-col items-center justify-center gap-2 text-center">
       <h1 className="text-2xl font-bold text-text">{titulo}</h1>
-      <p className="text-base text-muted">Em breve.</p>
+      <p className="text-base text-muted">
+        O endereço que você abriu não existe. Volte pela Trilha e continue de onde parou.
+      </p>
+      <Link
+        to="/"
+        className="mt-2 inline-flex min-h-11 items-center rounded-md border border-border bg-surface px-4 text-base font-semibold text-primary transition-colors hover:bg-surface-2"
+      >
+        Ir para a Trilha
+      </Link>
     </section>
   )
 }
@@ -76,7 +84,7 @@ function App() {
                 </Suspense>
               }
             />
-            <Route path="*" element={<PaginaEmBreve titulo="Página não encontrada" />} />
+            <Route path="*" element={<PaginaNaoEncontrada titulo="Página não encontrada" />} />
           </Route>
         </Routes>
       </BrowserRouter>

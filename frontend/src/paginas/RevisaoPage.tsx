@@ -17,6 +17,7 @@ import BarraDeProgresso from '../componentes/BarraDeProgresso'
 import BlocoDeCodigo from '../componentes/BlocoDeCodigo'
 import Botao from '../componentes/Botao'
 import Chip from '../componentes/Chip'
+import DialogoSaida from '../componentes/DialogoSaida'
 import EstadoDeErro from '../componentes/EstadoDeErro'
 import Esqueleto from '../componentes/Esqueleto'
 import Celebracao from '../componentes/Celebracao'
@@ -26,6 +27,7 @@ import PainelDeFeedback from '../componentes/exercicio/PainelDeFeedback'
 import ResumoDaSessao from '../componentes/exercicio/ResumoDaSessao'
 import { embaralhar } from '../componentes/exercicio/comum'
 import { ROTULOS_DE_TIPO, TIPO_SEM_CODIGO_PROPRIO } from '../componentes/exercicio/rotulos'
+import { formatarData } from '../utils/formato'
 
 /** Estado inicial das opções de um exercício (embaralhado no evento que o exibe). */
 function respostaInicial(exercicio?: ExercicioDto): RespostaEnviada | null {
@@ -247,10 +249,6 @@ export function RevisaoPage() {
   )
 }
 
-function formatarData(iso: string): string {
-  return iso.split('-').reverse().join('/')
-}
-
 function SessaoDeRevisao({
   estado,
   aoSair,
@@ -259,6 +257,7 @@ function SessaoDeRevisao({
   aoSair: () => void
 }) {
   const navigate = useNavigate()
+  const clienteDeConsulta = useQueryClient()
   const { itens } = estado
   const [indice, setIndice] = useState(0)
   const exercicio = itens[indice] ?? null
@@ -270,6 +269,7 @@ function SessaoDeRevisao({
   const [dicaEmAndamento, setDicaEmAndamento] = useState(false)
   const [verificando, setVerificando] = useState(false)
   const [avisoDeAcao, setAvisoDeAcao] = useState<string | null>(null)
+  const [confirmarSaida, setConfirmarSaida] = useState(false)
 
   const [respondidos, setRespondidos] = useState(0)
   const [acertos, setAcertos] = useState(0)
@@ -321,12 +321,16 @@ function SessaoDeRevisao({
       if (r.conquistasNovas.length > 0) {
         setConquistasNoToast(r.conquistasNovas.map((conquista) => conquista.titulo))
       }
+      // A resposta muda streak/conquistas (perfil) e o progresso do módulo
+      // (trilha): o header e a trilha precisam saber agora, não só na saída.
+      void clienteDeConsulta.invalidateQueries({ queryKey: ['perfil'] })
+      void clienteDeConsulta.invalidateQueries({ queryKey: ['trilha'] })
     } catch (erro) {
       setAvisoDeAcao(erro instanceof Error ? erro.message : 'Não consegui enviar a resposta.')
     } finally {
       setVerificando(false)
     }
-  }, [exercicio, resposta, resultado, verificando, dicas.length])
+  }, [exercicio, resposta, resultado, verificando, dicas.length, clienteDeConsulta])
 
   const pedirDica = useCallback(async () => {
     if (!exercicio || resultado || dicaEmAndamento) return
@@ -388,12 +392,16 @@ function SessaoDeRevisao({
       const alvo = evento.target as HTMLElement | null
       const emBotao = alvo?.tagName === 'BUTTON'
 
-      if (evento.key === 'Escape') return
+      if (evento.key === 'Escape') {
+        if (confirmarSaida) setConfirmarSaida(false)
+        return
+      }
+      if (confirmarSaida) return
       if (celebracao) return
 
       const letra = evento.key.toLowerCase()
       if (letra === 'x') {
-        aoSair()
+        setConfirmarSaida(true)
         return
       }
       if (resultado) {
@@ -427,6 +435,7 @@ function SessaoDeRevisao({
   }, [
     exercicio,
     concluida,
+    confirmarSaida,
     celebracao,
     resultado,
     resposta,
@@ -434,7 +443,6 @@ function SessaoDeRevisao({
     continuar,
     pedirDica,
     verificar,
-    aoSair,
   ])
 
   if (concluida) {
@@ -472,7 +480,7 @@ function SessaoDeRevisao({
         <button
           type="button"
           aria-label="Sair da revisão"
-          onClick={aoSair}
+          onClick={() => setConfirmarSaida(true)}
           className="inline-flex size-11 shrink-0 items-center justify-center rounded-md border border-border text-muted transition-colors hover:text-text"
         >
           <X className="size-5" aria-hidden="true" focusable="false" />
@@ -527,7 +535,7 @@ function SessaoDeRevisao({
         opcoes={opcoes}
         resposta={resposta}
         resultado={resultado}
-        travado={travado}
+        travado={travado || verificando}
         aoEscolher={escolher}
       />
 
@@ -542,6 +550,17 @@ function SessaoDeRevisao({
           <p className="mt-1 text-base text-text">{dica.texto}</p>
         </div>
       ))}
+
+      {/* Anúncio para leitores de tela: a dica chega de forma assíncrona
+          (busca no servidor) e precisa ser anunciada sem depender de
+          foco — região viva persistente fora do fluxo visual. */}
+      <div aria-live="polite" className="sr-only">
+        {dicas.length > 0
+          ? `Nova dica ${dicas[dicas.length - 1].numero} de ${exercicio.dicasDisponiveis}: ${
+              dicas[dicas.length - 1].texto
+            }`
+          : ''}
+      </div>
 
       {avisoDeAcao && (
         <p role="alert" className="rounded-md border border-danger bg-danger/10 px-4 py-3 text-sm text-danger">
@@ -581,6 +600,10 @@ function SessaoDeRevisao({
             Verificar
           </Botao>
         </div>
+      )}
+
+      {confirmarSaida && (
+        <DialogoSaida aoConfirmar={aoSair} aoCancelar={() => setConfirmarSaida(false)} />
       )}
 
       {celebracao && (

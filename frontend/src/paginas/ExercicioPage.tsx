@@ -1,4 +1,4 @@
-import { useQuery } from '@tanstack/react-query'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { Lightbulb, Swords, X, Zap } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
@@ -18,6 +18,7 @@ import BlocoDeCodigo from '../componentes/BlocoDeCodigo'
 import Botao from '../componentes/Botao'
 import Celebracao, { Confete } from '../componentes/Celebracao'
 import Chip from '../componentes/Chip'
+import DialogoSaida from '../componentes/DialogoSaida'
 import EstadoDeErro from '../componentes/EstadoDeErro'
 import Esqueleto from '../componentes/Esqueleto'
 import ToastDeConquista from '../componentes/ToastDeConquista'
@@ -35,46 +36,6 @@ const CORES_NIVEL: Record<string, string> = {
   N3: 'bg-n3',
   N4: 'bg-n4',
   N5: 'bg-n5',
-}
-
-function DialogoSaida({
-  aoConfirmar,
-  aoCancelar,
-}: {
-  aoConfirmar: () => void
-  aoCancelar: () => void
-}) {
-  const primeiroBotao = useRef<HTMLButtonElement>(null)
-  useEffect(() => {
-    primeiroBotao.current?.focus()
-  }, [])
-
-  return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-bg/80 p-4">
-      <div
-        role="alertdialog"
-        aria-modal="true"
-        aria-labelledby="titulo-saida"
-        aria-describedby="texto-saida"
-        className="w-full max-w-sm rounded-md border border-border bg-surface p-5 shadow-float"
-      >
-        <h2 id="titulo-saida" className="text-lg font-bold text-text">
-          Sair da sessão?
-        </h2>
-        <p id="texto-saida" className="mt-2 text-sm text-muted">
-          O progresso das respostas já feitas fica salvo.
-        </p>
-        <div className="mt-5 flex justify-end gap-3">
-          <Botao ref={primeiroBotao} variante="secundario" onClick={aoCancelar}>
-            Continuar aqui
-          </Botao>
-          <Botao variante="perigo" onClick={aoConfirmar}>
-            Sair
-          </Botao>
-        </div>
-      </div>
-    </div>
-  )
 }
 
 function CartaoEntradaBoss({
@@ -131,6 +92,7 @@ export function ExercicioPage() {
   const [parametrosDeBusca] = useSearchParams()
   const emBoss = parametrosDeBusca.get('fase') === 'BOSS'
   const navigate = useNavigate()
+  const clienteDeConsulta = useQueryClient()
 
   const modulo = useQuery({
     queryKey: ['modulo', codigoModulo],
@@ -240,12 +202,16 @@ export function ExercicioPage() {
       if (r.conquistasNovas.length > 0) {
         setConquistasNoToast(r.conquistasNovas.map((conquista) => conquista.titulo))
       }
+      // A resposta muda streak/conquistas (perfil) e o progresso do módulo
+      // (trilha): o header e a trilha precisam saber agora, não só na saída.
+      void clienteDeConsulta.invalidateQueries({ queryKey: ['perfil'] })
+      void clienteDeConsulta.invalidateQueries({ queryKey: ['trilha'] })
     } catch (erro) {
       setAvisoDeAcao(erro instanceof Error ? erro.message : 'Não consegui enviar a resposta.')
     } finally {
       setVerificando(false)
     }
-  }, [exercicio, resposta, resultado, verificando, dicas.length])
+  }, [exercicio, resposta, resultado, verificando, dicas.length, clienteDeConsulta])
 
   const pedirDica = useCallback(async () => {
     if (!exercicio || exercicio.boss || resultado || dicaEmAndamento) return
@@ -632,7 +598,7 @@ export function ExercicioPage() {
             opcoes={opcoes}
             resposta={resposta}
             resultado={resultado}
-            travado={travado}
+            travado={travado || verificando}
             aoEscolher={escolher}
           />
 
@@ -647,6 +613,17 @@ export function ExercicioPage() {
               <p className="mt-1 text-base text-text">{dica.texto}</p>
             </div>
           ))}
+
+          {/* Anúncio para leitores de tela: a dica chega de forma assíncrona
+              (busca no servidor) e precisa ser anunciada sem depender de
+              foco — região viva persistente fora do fluxo visual. */}
+          <div aria-live="polite" className="sr-only">
+            {dicas.length > 0
+              ? `Nova dica ${dicas[dicas.length - 1].numero} de ${exercicio.dicasDisponiveis}: ${
+                  dicas[dicas.length - 1].texto
+                }`
+              : ''}
+          </div>
 
           {avisoDeAcao && (
             <p role="alert" className="rounded-md border border-danger bg-danger/10 px-4 py-3 text-sm text-danger">

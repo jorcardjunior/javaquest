@@ -204,7 +204,7 @@ describe('RevisaoPage', () => {
     expect(await screen.findByRole('heading', { level: 1, name: 'Revisão de hoje' })).toBeInTheDocument()
   })
 
-  it('sai da sessão pelo botão X e volta para o hub', async () => {
+  it('sai da sessão pelo botão X com confirmação e volta para o hub', async () => {
     const usuario = userEvent.setup()
     configurarBuscas({ total: 1, itens: [EXERCICIO_1] }, CADERNO)
     montar()
@@ -212,7 +212,16 @@ describe('RevisaoPage', () => {
     await usuario.click(await screen.findByRole('button', { name: 'Revisar agora' }))
     expect(await screen.findByText('Revisão · 1 item')).toBeInTheDocument()
 
+    // A saída passou a pedir confirmação (auditoria 2026-12-27 §3.3):
+    // "Continuar aqui" mantém a sessão; "Sair" volta para o hub.
     await usuario.click(screen.getByRole('button', { name: 'Sair da revisão' }))
+    expect(screen.getByRole('alertdialog')).toBeInTheDocument()
+    await usuario.click(screen.getByRole('button', { name: /continuar aqui/i }))
+    expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument()
+    expect(screen.getByText('Revisão · 1 item')).toBeInTheDocument()
+
+    await usuario.click(screen.getByRole('button', { name: 'Sair da revisão' }))
+    await usuario.click(screen.getByRole('button', { name: 'Sair' }))
     expect(await screen.findByRole('heading', { level: 1, name: 'Revisão de hoje' })).toBeInTheDocument()
   })
 
