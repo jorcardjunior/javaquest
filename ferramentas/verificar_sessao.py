@@ -57,11 +57,11 @@ def get_api(caminho):
 
 
 def carregar_gabarito(modulo):
-    """Mapa enunciado normalizado -> exercício do módulo escolhido (conteúdo versionado).
+    """Mapa codigo -> exercício do módulo escolhido (conteúdo versionado).
 
-    Percorre todas as pastas de conteúdo (exemplos e níveis n1..n5). Em ordem alfabética
-    os níveis vêm depois dos exemplos, então o conteúdo real sobrescreve o exemplo quando
-    o enunciado se repete.
+    Percorre todas as pastas de conteúdo (exemplos e níveis n1..n5). A chave é o código
+    do exercício porque o enunciado se repete entre exercícios da mesma família (os que
+    têm código-fonte não exigem enunciado único, doc 03 §5).
     """
     mapa = {}
     for arquivo in sorted((RAIZ / "conteudo").glob("*/*.json")):
@@ -69,8 +69,16 @@ def carregar_gabarito(modulo):
         if dados.get("modulo") != modulo:
             continue
         for exercicio in dados.get("exercicios", []):
-            mapa[normalizar(exercicio.get("enunciado"))] = exercicio
+            mapa[exercicio.get("codigo")] = exercicio
     return mapa
+
+
+def codigo_atual(modulo):
+    """Código do exercício que o backend serviria agora (a mesma chamada que a página faz)."""
+    status, corpo = get_api(f"/api/modulos/{modulo}/proximo")
+    if status == 200 and corpo:
+        return corpo.get("codigo")
+    return None
 
 
 def escolher_modulo():
@@ -126,9 +134,13 @@ try:
         navegador = p.chromium.launch(headless=True)
         contexto = navegador.new_context(viewport={"width": 1280, "height": 900})
         pagina = contexto.new_page()
+        # Ruído do HMR do Vite em headless (WebSocket ERR_NETWORK_ACCESS_DENIED) não é
+        # erro do app; ignora só essa mensagem.
         pagina.on(
             "console",
-            lambda msg: erros_de_console.append(msg.text) if msg.type == "error" else None,
+            lambda msg: erros_de_console.append(msg.text)
+            if msg.type == "error" and "WebSocket connection to" not in msg.text
+            else None,
         )
         pagina.on("pageerror", lambda exc: erros_de_console.append(str(exc)))
 
@@ -155,10 +167,10 @@ try:
             if pagina.locator('h1:has-text("Sessão concluída")').count() > 0:
                 break
 
-            enunciado = normalizar(pagina.locator("h1").first.inner_text())
-            exercicio = gabarito.get(enunciado)
+            codigo = codigo_atual(modulo)
+            exercicio = gabarito.get(codigo) if codigo else None
             if exercicio is None:
-                falha(f"enunciado sem gabarito no conteúdo: {enunciado[:60]}")
+                falha(f"exercício {codigo or '?'} sem gabarito no conteúdo")
                 break
 
             if rodada == 1:
