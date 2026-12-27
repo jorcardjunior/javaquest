@@ -588,3 +588,53 @@
   "acertos":0,"percentualAcerto":null,"porModulo":[],"destaqueForte":null,"destaqueFraco":null,
   "anterior":{"respondidas":0,"percentualAcerto":null}}` (banco dev zerado pelo reset);
   711 exercícios, R9 ok.
+- 2026-12-27 — EVOLUCAO-1 — **Passo 6 implementado** (frontend do modo dia a dia + lotes da
+  auditoria; subpassos a–h, um commit cada). Decisões:
+  1. **Fluxo de revelação do cartão (divulgação ao Jorge):** o PLANO (item 5) descrevia
+     "pergunta → resposta → errei/acertei" (estilo Anki: ver a resposta antes de declarar).
+     O contrato já implementado (doc 03 §9.2, R9 absoluta e `CartaoResultadoDto`) só revela a
+     resposta **depois** do POST. R9 é absoluta → o fluxo implementado é
+     **virar ("Virar cartão") → declarar ("Errei"/"Acertei") → POST → revela resposta +
+     caixa/dominado/streak**. Mudar para o estilo Anki seria mudança de contrato (exigiria
+     emendar R9/§9.2 + aprovação do Jorge) — registrada como pendência de decisão dele.
+  2. **Rota `/hoje` + navegação:** o doc 04 §4.1 define "/" como a tela inicial (Trilha) —
+     mudar a home seria mudança de contrato. Decisão: rota nova `/hoje` + item de navegação
+     "Hoje" (ícone `Sun`) na **primeira posição**, **sem badge** (badge mudaria a lista de
+     itens no meio da sessão — a `HojePage` tira um retrato da dose no montagem).
+  3. **Composição da `HojePage`** (doc 03 §9.5): só chamadas existentes (`/api/cartoes/hoje`,
+     `/api/revisao/hoje`, `/api/trilha` + `/api/modulos/{c}`, `/api/recap/semanal`); prática =
+     módulo EM_ANDAMENTO, senão o primeiro DISPONIVEL; desafio do dia = chefe dele quando
+     `bossLiberado && !bossAprovado` (`?fase=BOSS`); resumo semanal no fim da página. "3 a 5
+     exercícios" do PLANO é **orientação**, não regra forçada (o limite de sessão 10 já existe).
+     Responder cartão invalida `['perfil']` (streak/conquistas mudam o header — doc 03 §9.4).
+  4. **Medidor de empregabilidade** (só frontend, doc 03 §9.5): 12 habilidades de vaga júnior
+     (doc 03 §8 + pesquisa do PLANO §2) mapeadas nos módulos do `catalogo.json` real;
+     habilidade coberta quando **todos** os módulos do mapeamento estão CONCLUÍDO; percentual =
+     cobertas/12. Na `PerfilPage` (já consultava `['trilha']`).
+  5. **Lote MENOR da auditoria** (`docs/auditorias/GERAL-2026-12-27.md` §3.3): código morto
+     apagado após grep confirmar zero imports (`componentes/Cartao.tsx` inteiro,
+     `ChipDificuldade`, `opcaoPorId`); "Streak"→"Sequência" (R10); opções travadas durante
+     `verificando`; invalidação de `['perfil']`+`['trilha']` após verificar com sucesso
+     (ExercicioPage + sessão de revisão); `aria-live` nas dicas via **região viva `sr-only`
+     persistente** (announcer fora do fluxo visual — layout idêntico ao anterior);
+     `formatarData` robusto extraído para `utils/formato.ts` (adotado também na RevisaoPage);
+     copy do 404 clara + link "Ir para a Trilha" (`PaginaEmBreve` → `PaginaNaoEncontrada`).
+  6. **Confirmação de saída na Revisão** (auditoria §3.3): o X (e a tecla `x`) da sessão de
+     revisão saíam direto; agora abrem o mesmo `DialogoSaida` do ExercicioPage (extraído para
+     `componentes/DialogoSaida.tsx`, usado pelas duas páginas). Mudança de comportamento
+     esperada: o teste "sai da sessão pelo botão X" foi atualizado para o fluxo com diálogo
+     (R14 — não é enfraquecimento, é o comportamento novo pedido pela auditoria; o teste
+     continua cobrindo saída + hub, agora também "Continuar aqui").
+  7. **Lote IMPORTANTE da auditoria** (§3.2): `cliente.test.ts` fixa o contrato com a API
+     (8 testes: sucesso, 204 em `buscar`/`buscarOpcional`, ProblemDetail 404/409, rede →
+     status 0, corpo quebrado); fluxos de erro em ExercicioPage (404 na carga + "Tentar de
+     novo"; 409 ao verificar) e RevisaoPage (rede ao verificar); trap de foco na folha da
+     TrilhaPage (Tab/Shift+Tab circulam dentro; foco entra ao abrir e **volta ao nó que
+     abriu** ao fechar — antes só Escape).
+  Evidências: frontend `npm test` **110/0** (22 arquivos; a baseline era 73 — +37 no passo:
+  9 cartão, 10 HojePage, 6 medidor e 12 do lote IMPORTANTE: 8 cliente, 2 exercício, 1 revisão
+  de rede, 1 trap; o teste de saída da revisão foi reescrito, não somado), `npm run lint` sem
+  achados, `npm run build` ✓; ao vivo `GET /hoje` (Vite) →
+  200; backend sem mudança desde o passo 5 (`mvnw test` 138/0 continua valendo). Conteúdo
+  real ainda sem cartões (`total=0` até o item 7). Commits: `eaefd46` (a), `3b016af` (b),
+  `c61b63c` (c), `3f5cbb9` (d), `76a16a4` (e), `4384efc`+`02c2b18` (f), `5b8f348` (g).

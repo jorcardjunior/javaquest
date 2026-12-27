@@ -157,13 +157,13 @@ independente do conteúdo real de `conteudo/` — justificativa em `docs/DECISOE
 cd backend; .\mvnw.cmd test
 ```
 
-Saída esperada: `Tests run: 109, Failures: 0` e `BUILD SUCCESS`.
+Saída esperada: `Tests run: 138, Failures: 0` e `BUILD SUCCESS`.
 
 ```powershell
 cd frontend; npm run lint; if ($?) { npm test }
 ```
 
-Saída esperada: lint sem achados; `Test Files 18 passed (18)` e `Tests 73 passed (73)`.
+Saída esperada: lint sem achados; `Test Files 22 passed (22)` e `Tests 110 passed (110)`.
 
 Conferir a revisão do dia (precisa de um item vencido no banco; o erro mais simples é errar um
 exercício pela API e envelhecer o item):

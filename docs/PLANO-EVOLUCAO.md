@@ -163,9 +163,20 @@ commitar), endpoints `GET /api/cartoes/hoje`, `POST /api/cartoes/{codigo}/respos
    (controller). Nota: 1ª rodada de testes falhou com `too many clients` por eu ter rodado sem
    parar o backend antes (desvio da rotina do README) — re-executada certo, verde, zero mudança
    de código.
-5. Frontend: rota "Hoje" (modo dia a dia), tela de cartão que vira (pergunta → resposta →
+5. ~~Frontend: rota "Hoje" (modo dia a dia), tela de cartão que vira (pergunta → resposta →
    errei/acertei), cartão `contextoMercado` na tela do módulo, resumo semanal, medidor de
-   empregabilidade + MENORs do frontend da auditoria (foco do diálogo da TrilhaPage etc.).
+   empregabilidade + MENORs do frontend da auditoria (foco do diálogo da TrilhaPage etc.).~~
+   **FEITO (2026-12-27):** `/hoje` + nav "Hoje" (sem badge) e `HojePage` compondo só chamadas
+   existentes (doc 03 §9.5); fluxo do `CartaoDeTeoria` = virar → declarar → POST → revelar
+   (**R9 é absoluta** — o "pergunta → resposta → errei/acertei" original foi corrigido; ver
+   DECISOES passo 6, divulgação ao Jorge); `contextoMercado` na folha do módulo (DTO + testes);
+   resumo semanal no fim da Hoje; `MedidorDeEmpregabilidade` (12 habilidades → módulos
+   concluídos) na Perfil; lotes MENOR e IMPORTANTE da auditoria todos tratados (código morto,
+   "Sequência", travamento em `verificando`, invalidação pós-resposta, `aria-live` nas dicas,
+   `formatarData` compartilhado, copy do 404, confirmação de saída na Revisão, `cliente.test.ts`,
+   fluxos 404/409/offline, trap de foco na TrilhaPage). Evidência: `npm test` **110/0**
+   (22 arquivos), lint limpo, build ✓; `/hoje` ao vivo → 200. Commits `eaefd46`..`5b8f348`
+   (um por subpasso a–g; docs no próximo commit).
 6. Conteúdo: 5–10 cartões + `contextoMercado` nos módulos do N1 e N2 primeiro (base do
    material da pesquisa — PLANO seção 2); N3–N5 depois; validador **APROVADO** na árvore
    inteira ao final (R15).

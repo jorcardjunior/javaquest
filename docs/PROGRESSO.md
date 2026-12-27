@@ -221,8 +221,22 @@ Fora do escopo desta fase (opcional do roadmap): teste de nivelamento `POST /mod
 5. ~~`RecapSemanal` (endpoint + testes).~~ **FEITO:** commits `db05866`/`cdfef1e`;
    `mvnw test` **138/0** (7 novos); ao vivo `GET /api/recap/semanal` → 200 com o shape exato
    do contrato (período 2026-12-21..27, percentual nulo sem respostas).
-6. Frontend: rota "Hoje" (modo dia a dia), tela de cartões que viram, cartão `contextoMercado`,
-   resumo semanal, medidor de empregabilidade + MENORs da auditoria.
+6. ~~Frontend: rota "Hoje" (modo dia a dia), tela de cartões que viram, cartão `contextoMercado`,
+   resumo semanal, medidor de empregabilidade + MENORs da auditoria.~~ **FEITO (2026-12-27):**
+   subpassos a–h, um commit cada — a) `eaefd46` `contextoMercado` no `ModuloDetalheDto`
+   (`@JsonInclude(NON_NULL)`; asserções em serviço + HTTP); b) `3b016af` tipos da API +
+   `CartaoDeTeoria` (virar → declarar → revelar — R9 absoluta, ver DECISOES) + 9 testes;
+   c) `c61b63c` `HojePage` (dose doc 03 §9.5) + rota `/hoje` + nav "Hoje" + 10 testes;
+   d) `3f5cbb9` cartão `contextoMercado` na folha do módulo; e) `76a16a4`
+   `MedidorDeEmpregabilidade` (12 habilidades → módulos concluídos) na Perfil;
+   f) `4384efc`+`02c2b18` lote MENOR da auditoria (código morto verificado sem imports,
+   "Streak"→"Sequência", opções travadas em `verificando`, invalidação pós-resposta,
+   `aria-live` nas dicas, `formatarData` compartilhado, copy do 404, confirmação de saída
+   na Revisão via `DialogoSaida` compartilhado); g) `5b8f348` lote IMPORTANTE (`cliente.test.ts`
+   8 contratos, fluxos 404/409/offline nas páginas de exercício/revisão, trap de foco +
+   restauração na folha da TrilhaPage). Evidência: `npm test` **110/0** (22 arquivos;
+   baseline 73), lint limpo, `npm run build` ✓, ao vivo `/hoje` → 200 (Vite). Conteúdo real
+   ainda sem cartões (`total=0` até o item 7). Detalhes em DECISOES (passo 6).
 7. Conteúdo: 5–10 cartões + `contextoMercado` nos módulos do N1/N2; validador APROVADO na
    árvore inteira.
 8. `PROGRESSO`/`DECISOES`/`PLANO-EVOLUCAO` atualizados + relatório §6.
