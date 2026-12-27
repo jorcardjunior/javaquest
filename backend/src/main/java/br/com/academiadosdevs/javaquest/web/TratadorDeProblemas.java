@@ -50,7 +50,7 @@ public class TratadorDeProblemas {
     @ExceptionHandler(RespostaInvalidaException.class)
     public ProblemDetail respostaInvalida(RespostaInvalidaException e) {
         log.warn("Respondendo 422: {}", e.getMessage());
-        return problema(HttpStatus.UNPROCESSABLE_ENTITY, "Resposta invalida",
+        return problema(HttpStatus.UNPROCESSABLE_CONTENT, "Resposta invalida",
                 "urn:javaquest:problema:resposta-invalida", e.getMessage());
     }
 
