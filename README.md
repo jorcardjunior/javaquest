@@ -148,7 +148,10 @@ banco com exercícios ainda sem resposta (ou com módulos desbloqueados). As cap
 
 ### Conferir a gamificação (Fase 6)
 
-Testes (banco limpo para o backend — ver "Rodar o backend" acima para a rotina de reset):
+Testes (banco limpo para o backend — ver "Rodar o backend" acima para a rotina de reset).
+Os testes de integração do backend rodam com um conteúdo fixo próprio
+(`backend/src/test/resources/conteudo-fixture/`: os 9 exemplos + o catálogo completo),
+independente do conteúdo real de `conteudo/` — justificativa em `docs/DECISOES.md`:
 
 ```powershell
 cd backend; .\mvnw.cmd test
@@ -160,7 +163,7 @@ Saída esperada: `Tests run: 109, Failures: 0` e `BUILD SUCCESS`.
 cd frontend; npm run lint; if ($?) { npm test }
 ```
 
-Saída esperada: lint sem achados; `Test Files 18 passed (18)` e `Tests 71 passed (71)`.
+Saída esperada: lint sem achados; `Test Files 18 passed (18)` e `Tests 73 passed (73)`.
 
 Conferir a revisão do dia (precisa de um item vencido no banco; o erro mais simples é errar um
 exercício pela API e envelhecer o item):

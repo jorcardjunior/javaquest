@@ -51,7 +51,7 @@ visual; (5) IA no fluxo de dev; (6) visão de progresso até a empregabilidade.
 
 | Fase | Escopo | Status |
 |---|---|---|
-| 0 — Rede de proteção | Consertar o que a auditoria achou (testes, validador, deprecation, docs) | **EM ANDAMENTO** |
+| 0 — Rede de proteção | Consertar o que a auditoria achou (testes, validador, deprecation, docs) | **CONCLUÍDA (2026-12-27)** |
 | 1 — Estudo que cola | Modo dia a dia, flashcards de teoria, contexto de mercado, recap semanal, medidor de empregabilidade | A FAZER |
 | 2 — Mão na massa | Judge0 via Docker (retestar F12), desafios de laboratório, mais LACUNA | A FAZER (prioridade do Jorge) |
 | 3 — Portfólio | 5 projetos capstone (um por nível) + seção "Meus projetos" no perfil | A FAZER |
@@ -63,7 +63,7 @@ visual; (5) IA no fluxo de dev; (6) visão de progresso até a empregabilidade.
 Base: auditoria em `docs/auditorias/GERAL-2026-12-27.md` (1 CRÍTICO, 4 IMPORTANTES, MENORs).
 
 - [x] Auditoria independente (backend manual + subagent frontend + checagens mecânicas).
-- [ ] **Testes de backend (CRÍTICO).** Causa provada: os testes de serviço são `@SpringBootTest`
+- [x] **Testes de backend (CRÍTICO).** Causa provada: os testes de serviço são `@SpringBootTest`
   no banco de dev compartilhado e foram escritos na F2–F6, quando `conteudo/` só tinha 9 exemplos;
   desde a F7, cada contexto de teste importa os 711 exercícios reais (`application.properties`
   tem `app.conteudo.importar=true`, `pasta=../conteudo`) e as fixtures/asserções colidem
@@ -77,23 +77,23 @@ Base: auditoria em `docs/auditorias/GERAL-2026-12-27.md` (1 CRÍTICO, 4 IMPORTAN
   `app.conteudo.incluir-exemplos=true`. **Próximo passo:** criar fixtures → parar backend →
   resetar schema → `cd backend; .\mvnw.cmd test` → esperado `Tests run: 109, Failures: 0`.
   Registrar em DECISOES (R14: corrigir teste exige justificativa).
-- [ ] **Deprecation.** `TratadorDeProblemas.java:53`: `HttpStatus.UNPROCESSABLE_ENTITY` →
+- [x] **Deprecation.** `TratadorDeProblemas.java:53`: `HttpStatus.UNPROCESSABLE_ENTITY` →
   `HttpStatus.UNPROCESSABLE_CONTENT` (migração oficial Spring Framework 7.0, recipe
   `UpgradeSpringFramework_7_0`; mesmo 422 no fio; doc 05 §respostas não muda; frontend não
   referencia 422 — verificado por grep).
-- [ ] **Validador (IMPORTANTE).** `ferramentas/validar_conteudo.py`: o hash de duplicidade usa só
+- [x] **Validador (IMPORTANTE).** `ferramentas/validar_conteudo.py`: o hash de duplicidade usa só
   `codigoFonte` normalizado → esqueletos genéricos de ORDENAR_LINHAS (`//__LINHAS__` vazio)
   colidem entre si (2 falsos positivos). Correção: incluir no hash os campos de conteúdo/resposta
   (`linhas`, `ordemCorreta`, `saidaEsperada`, `respostaCorreta`, `linhaDoBug`, `codigoCorrigido`,
   `opcoes` — nomes confirmados em `SeparadorDeGabarito.CAMPOS_PROIBIDOS_NO_PUBLICO`). Duplicidade
   real continua pega (é regra estritamente mais precisa, não enfraquecimento).
-- [ ] **Conteúdo (IMPORTANTE).** `conteudo/n1/N1-M01-variaveis-tipos.json`, exercício `N1-M01-002`
+- [x] **Conteúdo (IMPORTANTE).** `conteudo/n1/N1-M01-variaveis-tipos.json`, exercício `N1-M01-002`
   (SAIDA_DO_CODIGO): `codigoFonte` idêntico ao de `exemplos/N1-M02-001` (`int a=7; int b=2;
   println(a/b)`, saída 3). Trocar por `int a = 10; int b = 3; println(a / b)` → saída `2`;
   atualizar `saidaEsperada` ("2"), `opcoes` (A "2" correta; distratores "3.33" divisão float,
   "4" arredonda, "1" truncamento a menos) e a `explicacao`/dicas que citarem os números.
   O validador recompila e confere a saída de verdade (R15).
-- [ ] **Docs/README.** README: baseline frontend 71→73 testes; nota de que testes de backend usam
+- [x] **Docs/README.** README: baseline frontend 71→73 testes; nota de que testes de backend usam
   fixtures; rotina de reset mantida. PROGRESSO.md: entrada da sessão. DECISOES.md: fixtures de
   teste, hash do validador, constante Spring 7, prefixo de commit `evolucao-N:`, interpretação do
   bônus +200 em módulo BOSS (confirmar com o Jorge — doc 03 §6.5 diz "nível concluído +200";
@@ -101,6 +101,11 @@ Base: auditoria em `docs/auditorias/GERAL-2026-12-27.md` (1 CRÍTICO, 4 IMPORTAN
   amarrando o valor exato).
 - **Aceite da fase 0:** `mvnw test` 109/0 verde + `python ferramentas/validar_conteudo.py conteudo/`
   **APROVADO** + compilação sem warnings de deprecation + stack no ar ao final + commits feitos.
+- **Resultado (2026-12-27):** TUDO VERDE. `Tests run: 109, Failures: 0, Errors: 0, Skipped: 0` +
+  `BUILD SUCCESS`; validador completo `Arquivos: 61 | Exercícios: 720 | Erros: 0 | Avisos: 0 —
+  RESULTADO: APROVADO.` (exit 0); `mvnw compile` sem warnings; stack no ar: `/api/saude`
+  `{"status":"ok","banco":"ok"}`, 711 exercícios, R9 confere (200 sem gabarito), frontend 5173
+  status 200. Detalhes e evidências em `docs/PROGRESSO.md` (entrada EVOLUCAO-0).
 
 ### Fase 1 — Estudo que cola (próxima; começar pelo design)
 

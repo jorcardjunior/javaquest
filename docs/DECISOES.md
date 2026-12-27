@@ -448,3 +448,47 @@
   headless), não do app — o `bootup-time` do `index.js` é consistente (~540 ms CPU sob o
   throttle de 4× do Lighthouse). O item "code splitting do editor" é N/A nesta fase (o editor
   Monaco só existe na F12, adiada).
+- 2026-12-27 — EVOLUCAO-0 — Mapa e retomada de novas sessões: criado `docs/PLANO-EVOLUCAO.md`
+  (pedido do Jorge: salvar o estado a cada fase para uma janela nova continuar sem se perder).
+  Fases 0–5 aprovadas pelo Jorge em 2026-12-27 (missão: dev backend júnior empregável em 6–12
+  meses; "mão na massa" é a prioridade dele). Prefixo de commit deste trabalho: `evolucao-N:`
+  (as fases de roadmap F0–F13 já saíram; `fase-N` confundiria).
+- 2026-12-27 — EVOLUCAO-0 — Testes de integração do backend estavam quebrados desde a F7
+  (auditoria `docs/auditorias/GERAL-2026-12-27.md`, CRÍTICO). Causa: os testes são
+  `@SpringBootTest` no banco de dev compartilhado e foram escritos na F2–F6, quando `conteudo/`
+  só tinha 9 exemplos; desde a F7 cada contexto de teste importa os 711 exercícios reais
+  (`application.properties` principal: `importar=true`, `pasta=../conteudo`) e fixtures/asserções
+  colidem (`expected: <9> but was: <711>`; chave única `(modulo_codigo, ordem)=(N1-M01, 11)`).
+  Correção sem enfraquecer teste (R14) — devolveu-se a eles o ambiente para o qual foram
+  escritos: `backend/src/test/resources/application.properties` (sobrepõe o principal nos
+  testes) + `backend/src/test/resources/conteudo-fixture/` com os 5 JSONs de `conteudo/exemplos/`
+  + cópia do `catalogo.json` completo (`TrilhaServiceTest` exige 5 níveis/56 módulos — exatamente
+  o cenário F2–F6). Evidência: `Tests run: 109, Failures: 0, Errors: 0` + `BUILD SUCCESS`
+  (antes: 7 falhas + 4 erros). A rotina do README (backend parado + reset de schema) continua
+  necessária: os testes compartilham o banco de desenvolvimento.
+- 2026-12-27 — EVOLUCAO-0 — Validador (`ferramentas/validar_conteudo.py`): a regra de
+  duplicidade de `codigoFonte` fazia hash só do código normalizado → esqueletos genéricos de
+  ORDENAR_LINHAS (`//__LINHAS__` vazio) colidiam entre si (2 falsos positivos: N1-M01-006 e
+  N2-M05-006 vs `exemplos/N1-M04-003`). O hash agora inclui também os campos de conteúdo/
+  resposta do exercício (`CAMPOS_CONTEUDO_DUP`: `linhas`, `ordemCorreta`, `saidaEsperada`,
+  `respostaCorreta`, `linhaDoBug`, `codigoCorrigido`, `opcoes` — nomes conferidos em
+  `SeparadorDeGabarito.CAMPOS_PROIBIDOS_NO_PUBLICO`). Só reporta duplicidade quando código E
+  conteúdo batem: regra estritamente mais precisa, não enfraquecimento (R14). As auditorias
+  N1–N5 não pegaram porque rodaram por nível (`conteudo/nX/`), sem `exemplos/`.
+- 2026-12-27 — EVOLUCAO-0 — Duplicidade real no conteúdo: `N1-M01-002` tinha `codigoFonte`
+  idêntico ao de `exemplos/N1-M02-001` (`int a=7; int b=2; println(a/b)`). Trocado para
+  `int a=10; int b=3;` (saída `3`): `saidaEsperada`, opções (A "3" correta; B "3.33" divisão
+  float; C "4" arredonda para cima; D "1" confunde com o resto `10 % 3 = 1`), dica 3,
+  explicação e `erroComum` atualizados. O validador recompila e confere a saída real (R15).
+- 2026-12-27 — EVOLUCAO-0 — `TratadorDeProblemas`: `HttpStatus.UNPROCESSABLE_ENTITY` está
+  deprecado desde o Spring Framework 7.0 (migração oficial: recipe `UpgradeSpringFramework_7_0`
+  troca pela constante `UNPROCESSABLE_CONTENT`). Substituída; o fio continua 422 (doc 05 não
+  muda; frontend não referencia 422 — verificado por grep). Compilação sem warnings.
+- 2026-12-27 — EVOLUCAO-0 — **Pendente de confirmação do Jorge**: `RespostaService` concede
+  +200 (`BONUS_NIVEL`) ao concluir módulo do tipo BOSS e +50 (`BONUS_MODULO`) nos regulares;
+  o doc 03 §6.5 diz "módulo concluído +50; nível concluído +200". A leitura atual (boss =
+  guardião que fecha o nível) é coerente e os testes só exigem `>= 50`. Se o Jorge confirmar a
+  intenção, esta entrada é o registro; se não, corrige-se o código e a suíte.
+- 2026-12-27 — EVOLUCAO-0 — README: baseline do frontend 71→73 testes (2 testes entraram após
+  a F6 sem o README acompanhar); nota de que os testes de integração do backend rodam com
+  fixtures próprias (`backend/src/test/resources/conteudo-fixture/`).
