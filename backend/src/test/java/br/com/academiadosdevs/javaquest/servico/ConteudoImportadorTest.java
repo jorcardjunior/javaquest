@@ -1,7 +1,11 @@
 package br.com.academiadosdevs.javaquest.servico;
 
+import br.com.academiadosdevs.javaquest.dominio.Cartao;
 import br.com.academiadosdevs.javaquest.dominio.Exercicio;
+import br.com.academiadosdevs.javaquest.dominio.Modulo;
+import br.com.academiadosdevs.javaquest.repositorio.CartaoRepository;
 import br.com.academiadosdevs.javaquest.repositorio.ExercicioRepository;
+import br.com.academiadosdevs.javaquest.repositorio.ModuloRepository;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -10,6 +14,7 @@ import org.springframework.test.context.DynamicPropertySource;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
@@ -30,6 +35,12 @@ class ConteudoImportadorTest {
 
     @Autowired
     private ExercicioRepository exercicioRepository;
+
+    @Autowired
+    private CartaoRepository cartaoRepository;
+
+    @Autowired
+    private ModuloRepository moduloRepository;
 
     @Test
     void importarDuasVezesSeguidasNaoDuplicaNada() {
@@ -73,5 +84,31 @@ class ConteudoImportadorTest {
                     exercicio.getCodigo() + " sem enunciado no publico");
             assertTrue(exercicio.isAtivo(), exercicio.getCodigo() + " inativo");
         }
+    }
+
+    @Test
+    void cartoesVemDoExemploComPublicoEGabaritoDivididos() {
+        importador.run(null);
+        assertEquals(2, cartaoRepository.count(), "o exemplo N1-M01 da fixture deve trazer 2 cartoes");
+
+        Cartao cartao = cartaoRepository.findById("N1-M01-C01").orElseThrow();
+        assertEquals(1, cartao.getOrdem(), "ordem deve seguir a posição no arquivo");
+        assertTrue(cartao.isAtivo());
+        assertTrue(cartao.getPublico().contains("\"pergunta\""), "sem pergunta no publico");
+        assertTrue(cartao.getPublico().contains("\"conceitos\""), "sem conceitos no publico");
+        assertFalse(cartao.getPublico().contains("\"resposta\""), "resposta vazou para o publico");
+        assertTrue(cartao.getGabarito().contains("\"resposta\""), "sem resposta no gabarito");
+
+        importador.run(null);
+        assertEquals(2, cartaoRepository.count(), "reimportar nao pode duplicar cartoes");
+    }
+
+    @Test
+    void contextoMercadoVemDoArquivoDoModulo() {
+        importador.run(null);
+        Modulo modulo = moduloRepository.findById("N1-M01").orElseThrow();
+        assertNotNull(modulo.getContextoMercado(), "N1-M01 da fixture deve ter contextoMercado");
+        assertTrue(modulo.getContextoMercado().contains("entrevista"),
+                "contextoMercado inesperado: " + modulo.getContextoMercado());
     }
 }

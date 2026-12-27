@@ -3,6 +3,7 @@
   "nivel": 1,
   "titulo": "Variáveis, tipos e atribuição",
   "descricao": "Guardar valores na memória com o tipo certo.",
+  "contextoMercado": "Toda entrevista júnior cobra o básico: a diferença entre int e double, o que é uma variável e por que o código não compila. Saber explicar o porquê pesa mais do que decorar — e erro de tipo é o bug mais comum de quem está começando.",
   "exercicios": [
     {
       "codigo": "N1-M01-001",
@@ -68,6 +69,27 @@
         "conversão de tipos",
         "cast",
         "erro de compilação"
+      ]
+    }
+  ],
+  "cartoes": [
+    {
+      "codigo": "N1-M01-C01",
+      "pergunta": "O que é uma variável em Java?",
+      "resposta": "É um nome que dá a um valor guardado na memória, com um tipo definido: como uma caixa etiquetada, você guarda o valor nela e pode consultar ou trocar depois.",
+      "conceitos": [
+        "variável",
+        "atribuição"
+      ]
+    },
+    {
+      "codigo": "N1-M01-C02",
+      "pergunta": "Qual a diferença entre int e double?",
+      "resposta": "int guarda números inteiros, sem casas decimais; double guarda números com parte decimal. Guardar 3.5 em um int perderia informação, então o Java nem compila.",
+      "conceitos": [
+        "tipos primitivos",
+        "int",
+        "double"
       ]
     }
   ]

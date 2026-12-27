@@ -34,6 +34,13 @@ public final class SeparadorDeGabarito {
             "respostaCorreta", "explicacao", "saidaEsperada", "codigoCorrigido",
             "ordemCorreta", "linhaDoBug", "dicas");
 
+    /**
+     * Campos que podem aparecer no JSON público de um cartão de teoria
+     * (doc 05, seção 3). A resposta do cartão jamais entra aqui (R9).
+     */
+    public static final List<String> CAMPOS_PUBLICOS_DO_CARTAO = List.of(
+            "codigo", "pergunta", "conceitos");
+
     private static final ObjectMapper MAPPER = new ObjectMapper();
 
     private SeparadorDeGabarito() {
@@ -81,6 +88,42 @@ public final class SeparadorDeGabarito {
         String textoGabarito = MAPPER.writeValueAsString(gabarito);
 
         verificarVazamento(textoPublico);
+
+        return new Separacao(textoPublico, textoGabarito);
+    }
+
+    /**
+     * Separa o cartão de teoria (doc 03, seção 9.2; doc 05, seção 3): código,
+     * pergunta e conceitos vão para o público; a resposta jamais aparece antes
+     * de o usuário responder (R9). Tudo que não é campo público vai para o
+     * gabarito (nada se perde e nada vaza).
+     *
+     * @param cartao nó JSON do cartão
+     * @return os dois JSONs serializados
+     * @throws IllegalArgumentException se o cartão não for um objeto
+     */
+    public static Separacao separarCartao(JsonNode cartao) {
+        if (cartao == null || !cartao.isObject()) {
+            throw new IllegalArgumentException("Cartao deve ser um objeto JSON");
+        }
+
+        ObjectNode publico = MAPPER.createObjectNode();
+        ObjectNode gabarito = MAPPER.createObjectNode();
+
+        for (String campo : cartao.propertyNames()) {
+            if (CAMPOS_PUBLICOS_DO_CARTAO.contains(campo)) {
+                publico.set(campo, cartao.get(campo));
+            } else {
+                gabarito.set(campo, cartao.get(campo));
+            }
+        }
+
+        String textoPublico = MAPPER.writeValueAsString(publico);
+        String textoGabarito = MAPPER.writeValueAsString(gabarito);
+
+        if (publico.has("resposta")) {
+            throw new IllegalStateException("Campo 'resposta' vazou para o conteudo publico");
+        }
 
         return new Separacao(textoPublico, textoGabarito);
     }

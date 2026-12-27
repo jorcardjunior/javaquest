@@ -260,4 +260,40 @@ class SeparadorDeGabaritoTest {
         assertThrows(IllegalArgumentException.class,
                 () -> SeparadorDeGabarito.separar(MAPPER.readTree("\"texto\"")));
     }
+
+    @Test
+    void cartaoMandaRespostaParaOGabaritoEPerguntaParaOPublico() {
+        String json = """
+                {"codigo":"N1-M01-C01","pergunta":"O que é uma variável?","resposta":"Um nome para um valor.",
+                 "conceitos":["variável"]}
+                """;
+
+        SeparadorDeGabarito.Separacao s = SeparadorDeGabarito.separarCartao(exercicio(json));
+
+        assertEquals("N1-M01-C01", publico(s).get("codigo").asString());
+        assertEquals("O que é uma variável?", publico(s).get("pergunta").asString());
+        assertEquals(1, publico(s).get("conceitos").size());
+        assertNull(publico(s).get("resposta"));
+        assertEquals("Um nome para um valor.", gabarito(s).get("resposta").asString());
+    }
+
+    @Test
+    void cartaoComCampoDesconhecidoMandaParaOGabarito() {
+        String json = """
+                {"codigo":"N1-M01-C02","pergunta":"Pergunta?","resposta":"Resposta qualquer.",
+                 "conceitos":["a"],"campoFuturo":"valor-secreto"}
+                """;
+
+        SeparadorDeGabarito.Separacao s = SeparadorDeGabarito.separarCartao(exercicio(json));
+
+        assertFalse(s.publico().contains("valor-secreto"));
+        assertTrue(s.gabarito().contains("valor-secreto"));
+    }
+
+    @Test
+    void cartaoNuloOuNaoObjetoERejeitado() {
+        assertThrows(IllegalArgumentException.class, () -> SeparadorDeGabarito.separarCartao(null));
+        assertThrows(IllegalArgumentException.class,
+                () -> SeparadorDeGabarito.separarCartao(MAPPER.readTree("[1,2]")));
+    }
 }

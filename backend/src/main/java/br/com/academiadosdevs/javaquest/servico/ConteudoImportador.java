@@ -1,10 +1,12 @@
 package br.com.academiadosdevs.javaquest.servico;
 
+import br.com.academiadosdevs.javaquest.dominio.Cartao;
 import br.com.academiadosdevs.javaquest.dominio.Exercicio;
 import br.com.academiadosdevs.javaquest.dominio.Modulo;
 import br.com.academiadosdevs.javaquest.dominio.Nivel;
 import br.com.academiadosdevs.javaquest.dominio.TipoExercicio;
 import br.com.academiadosdevs.javaquest.dominio.TipoModulo;
+import br.com.academiadosdevs.javaquest.repositorio.CartaoRepository;
 import br.com.academiadosdevs.javaquest.repositorio.ExercicioRepository;
 import br.com.academiadosdevs.javaquest.repositorio.ModuloRepository;
 import br.com.academiadosdevs.javaquest.repositorio.NivelRepository;
@@ -35,7 +37,9 @@ import java.util.stream.Stream;
  * <p>Lê {@code catalogo.json} (níveis e módulos) e todos os arquivos JSON
  * de exercícios, em pastas. Faz upsert por {@code codigo}. O conteúdo
  * é dividido em {@code publico} e {@code gabarito} pelo
- * {@link SeparadorDeGabarito}.</p>
+ * {@link SeparadorDeGabarito}. Arquivos de módulo podem trazer também
+ * {@code cartoes} (flashcards de teoria, doc 03 seção 9) e
+ * {@code contextoMercado} (doc 03 seção 9.3).</p>
  *
  * <p>Executar de novo não duplica nada: é idempotente.</p>
  */
@@ -50,6 +54,7 @@ public class ConteudoImportador implements ApplicationRunner {
     private final NivelRepository nivelRepository;
     private final ModuloRepository moduloRepository;
     private final ExercicioRepository exercicioRepository;
+    private final CartaoRepository cartaoRepository;
     private final ObjectMapper mapper = new ObjectMapper();
 
     private final Path raiz;
@@ -58,11 +63,13 @@ public class ConteudoImportador implements ApplicationRunner {
     public ConteudoImportador(NivelRepository nivelRepository,
                               ModuloRepository moduloRepository,
                               ExercicioRepository exercicioRepository,
+                              CartaoRepository cartaoRepository,
                               @Value("${app.conteudo.pasta:../conteudo}") String pasta,
                               @Value("${app.conteudo.incluir-exemplos:false}") boolean incluirExemplos) {
         this.nivelRepository = nivelRepository;
         this.moduloRepository = moduloRepository;
         this.exercicioRepository = exercicioRepository;
+        this.cartaoRepository = cartaoRepository;
         this.raiz = Path.of(pasta).toAbsolutePath().normalize();
         this.incluirExemplos = incluirExemplos;
     }
@@ -79,12 +86,15 @@ public class ConteudoImportador implements ApplicationRunner {
         int niveis = importarCatalogo();
         List<String> arquivos = localizarArquivosDeExercicios();
         int exercicios = 0;
+        int cartoes = 0;
         for (String arquivo : arquivos) {
-            exercicios += importarArquivo(Path.of(arquivo));
+            Importacao imp = importarArquivo(Path.of(arquivo));
+            exercicios += imp.exercicios();
+            cartoes += imp.cartoes();
         }
 
-        log.info("Conteudo importado de {} | niveis: {} | arquivos: {} | exercicios: {}",
-                raiz, niveis, arquivos.size(), exercicios);
+        log.info("Conteudo importado de {} | niveis: {} | arquivos: {} | exercicios: {} | cartoes: {}",
+                raiz, niveis, arquivos.size(), exercicios, cartoes);
     }
 
     private int importarCatalogo() {
@@ -147,12 +157,22 @@ public class ConteudoImportador implements ApplicationRunner {
         return false;
     }
 
-    private int importarArquivo(Path arquivo) {
+    /** Contagem do que um arquivo de módulo trouxe na importação. */
+    private record Importacao(int exercicios, int cartoes) {
+    }
+
+    private Importacao importarArquivo(Path arquivo) {
         JsonNode doc = ler(arquivo);
         String codigoModulo = obrigatorio(doc, "modulo", arquivo);
         Modulo modulo = moduloRepository.findById(codigoModulo)
                 .orElseThrow(() -> new IllegalStateException(
                         "Modulo '" + codigoModulo + "' nao existe no catalogo (arquivo " + arquivo + ")"));
+
+        String contextoMercado = doc.path("contextoMercado").asString(null);
+        if (contextoMercado != null && !contextoMercado.isBlank()) {
+            modulo.setContextoMercado(contextoMercado);
+            moduloRepository.save(modulo);
+        }
 
         int ordem = 0;
         int importados = 0;
@@ -174,7 +194,33 @@ public class ConteudoImportador implements ApplicationRunner {
             exercicioRepository.save(exercicio);
             importados++;
         }
-        return importados;
+
+        int cartoes = importarCartoes(doc.path("cartoes"), modulo, arquivo);
+        return new Importacao(importados, cartoes);
+    }
+
+    private int importarCartoes(JsonNode cartoesJson, Modulo modulo, Path arquivo) {
+        if (!cartoesJson.isArray()) {
+            return 0;
+        }
+        int ordem = 0;
+        int cartoes = 0;
+        for (JsonNode cartaoJson : cartoesJson) {
+            ordem++;
+            String codigo = obrigatorio(cartaoJson, "codigo", arquivo);
+            Cartao cartao = cartaoRepository.findById(codigo).orElseGet(Cartao::new);
+            SeparadorDeGabarito.Separacao separacao = SeparadorDeGabarito.separarCartao(cartaoJson);
+
+            cartao.setCodigo(codigo);
+            cartao.setModulo(modulo);
+            cartao.setOrdem(ordem);
+            cartao.setPublico(separacao.publico());
+            cartao.setGabarito(separacao.gabarito());
+            cartao.setAtivo(true);
+            cartaoRepository.save(cartao);
+            cartoes++;
+        }
+        return cartoes;
     }
 
     private JsonNode ler(Path arquivo) {
