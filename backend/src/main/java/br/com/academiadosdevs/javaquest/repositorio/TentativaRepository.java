@@ -31,4 +31,8 @@ public interface TentativaRepository extends JpaRepository<Tentativa, Long> {
     /** Módulos com ao menos 1 resposta do usuário (cartões novos do dia, doc 03 9.5). */
     @Query("select distinct t.exercicio.modulo.codigo from Tentativa t where t.usuario.id = :usuarioId")
     List<String> modulosComRespostaDoUsuario(@Param("usuarioId") Long usuarioId);
+
+    /** Respostas a partir de um instante (inclusivo) — resumo semanal, doc 03 9.5. */
+    List<Tentativa> findByUsuarioIdAndCriadoEmGreaterThanEqualOrderByCriadoEmAscIdAsc(
+            Long usuarioId, OffsetDateTime de);
 }
