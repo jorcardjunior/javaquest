@@ -24,6 +24,8 @@ import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -137,6 +139,9 @@ class TrilhaServiceTest {
         assertEquals(StatusModulo.DISPONIVEL, detalhe.status());
         assertEquals(0, detalhe.respondidos());
         assertFalse(detalhe.bossAprovado());
+        assertNotNull(detalhe.contextoMercado(), "N1-M01 da fixture tem contextoMercado");
+        assertNull(trilhaService.detalheModulo("N1-M02").contextoMercado(),
+                "N1-M02 da fixture nao tem contextoMercado");
 
         assertThrows(NaoEncontradoException.class,
                 () -> trilhaService.detalheModulo("ZZZ-99"));

@@ -40,12 +40,13 @@ class ModuloControllerTest {
     @Test
     void detalheDoModuloResponde200() throws Exception {
         when(trilhaService.detalheModulo("N1-M01")).thenReturn(new ModuloDetalheDto(
-                "N1-M01", "Variaveis", "descricao", StatusModulo.DISPONIVEL,
-                0, 3, 0, false, false));
+                "N1-M01", "Variaveis", "descricao", "contexto de mercado",
+                StatusModulo.DISPONIVEL, 0, 3, 0, false, false));
 
         mockMvc.perform(get("/api/modulos/N1-M01"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.codigo").value("N1-M01"))
+                .andExpect(jsonPath("$.contextoMercado").value("contexto de mercado"))
                 .andExpect(jsonPath("$.status").value("DISPONIVEL"));
     }
 
@@ -108,10 +109,12 @@ class ModuloControllerTest {
     @Test
     void respostaJsonNaoVaiEmHtml() throws Exception {
         when(trilhaService.detalheModulo("N1-M01")).thenReturn(new ModuloDetalheDto(
-                "N1-M01", "Variaveis", null, StatusModulo.BLOQUEADO, 0, 0, 0, false, false));
+                "N1-M01", "Variaveis", null, null, StatusModulo.BLOQUEADO,
+                0, 0, 0, false, false));
 
         mockMvc.perform(get("/api/modulos/N1-M01").accept(MediaType.APPLICATION_JSON))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.descricao").doesNotExist());
+                .andExpect(jsonPath("$.descricao").doesNotExist())
+                .andExpect(jsonPath("$.contextoMercado").doesNotExist());
     }
 }

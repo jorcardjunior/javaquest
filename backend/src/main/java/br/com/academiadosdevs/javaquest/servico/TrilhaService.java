@@ -146,6 +146,7 @@ public class TrilhaService {
                 modulo.getCodigo(),
                 modulo.getTitulo(),
                 modulo.getDescricao(),
+                modulo.getContextoMercado(),
                 estado.status(),
                 estado.respondidos(),
                 estado.totalRegulares(),

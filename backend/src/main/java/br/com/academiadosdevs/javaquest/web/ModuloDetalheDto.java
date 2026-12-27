@@ -10,6 +10,7 @@ import com.fasterxml.jackson.annotation.JsonInclude;
 public record ModuloDetalheDto(String codigo,
                                String titulo,
                                String descricao,
+                               String contextoMercado,
                                StatusModulo status,
                                int respondidos,
                                int totalRegulares,
