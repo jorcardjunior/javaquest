@@ -177,10 +177,22 @@ commitar), endpoints `GET /api/cartoes/hoje`, `POST /api/cartoes/{codigo}/respos
    fluxos 404/409/offline, trap de foco na TrilhaPage). Evidência: `npm test` **110/0**
    (22 arquivos), lint limpo, build ✓; `/hoje` ao vivo → 200. Commits `eaefd46`..`5b8f348`
    (um por subpasso a–g; docs no próximo commit).
-6. Conteúdo: 5–10 cartões + `contextoMercado` nos módulos do N1 e N2 primeiro (base do
+6. ~~Conteúdo: 5–10 cartões + `contextoMercado` nos módulos do N1 e N2 primeiro (base do
    material da pesquisa — PLANO seção 2); N3–N5 depois; validador **APROVADO** na árvore
-   inteira ao final (R15).
-7. Atualizar `PROGRESSO`/`DECISOES`/este arquivo + relatório no formato do AGENTS.md §6.
+   inteira ao final (R15).~~
+   **FEITO (2026-12-27):** 305 cartões (6 por módulo NORMAL; N1-M05 com 5) + `contextoMercado`
+   nos 51 módulos de N1–N5; BOSS intocado. Cartões fiéis aos `conceitos` reais de cada módulo
+   (levantados antes da escrita). Árvore inteira: `Arquivos: 61 | Exercícios: 720 | Cartões:
+   307 | Erros: 0 | Avisos: 0 — APROVADO` (307 = 305 reais + 2 de `exemplos/`). N5-M01/M02
+   têm formatação compacta → inserção via texto (diff só com linhas novas; os outros 49
+   arquivos, round-trip JSON idêntico). Ao vivo pós-reinício: `/api/cartoes/hoje` → total 6
+   (`N1-M01-C01..C06`, fallback); `/api/modulos/N1-M01` com `contextoMercado`; banco com 305
+   cartões e 51 módulos com contexto. Commits `3b43eea` (N1/N2), `1314cf2` (N3), `b5d41e8`
+   (N4), `f76b9a4` (N5).
+7. ~~Atualizar `PROGRESSO`/`DECISOES`/este arquivo + relatório no formato do AGENTS.md §6.~~
+   **FEITO (2026-12-27):** docs neste commit (PROGRESSO itens 7–8 + log da sessão, DECISOES
+   passo 7, PLANO itens 6–7, README de cartões/importação); relatório §6 emitido ao Jorge —
+   EVOLUCAO-1 encerrada. Próxima: Fase 2 (Mão na massa).
 3. Frontend: modo "dia a dia" guiado (revisão de cartões + 3–5 exercícios + 1 desafio),
    recap semanal (mais forte/mais fraco/foco da semana), cartão "contexto de mercado" por módulo,
    medidor de empregabilidade (módulos → habilidades de vaga, % coberto).

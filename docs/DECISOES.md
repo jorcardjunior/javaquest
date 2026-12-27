@@ -638,3 +638,26 @@
   200; backend sem mudança desde o passo 5 (`mvnw test` 138/0 continua valendo). Conteúdo
   real ainda sem cartões (`total=0` até o item 7). Commits: `eaefd46` (a), `3b016af` (b),
   `c61b63c` (c), `3f5cbb9` (d), `76a16a4` (e), `4384efc`+`02c2b18` (f), `5b8f348` (g).
+- 2026-12-27 — EVOLUCAO-1 — **Passo 7 implementado** (conteúdo: cartões + contexto de
+  mercado; PLANO item 6). Decisões:
+  1. **6 cartões por módulo NORMAL** (faixa do PLANO: 5–10). N1-M05 (rastreio de código)
+     ficou com 5 — menos conceitos de teoria distintos. BOSS sem cartão (decisão da fase 1
+     mantida).
+  2. **Fidelidade do conteúdo:** antes de escrever, levantou-se os `conceitos` dos exercícios
+     reais de cada módulo; cartões e `contextoMercado` (olhar de mercado/entrevista, PLANO §2)
+     só tratam do que o módulo ensina — sem teoria genérica solta.
+  3. **N5-M01 e N5-M02 inseridos via texto:** os dois arquivos têm formatação compacta em
+     arrays de exercício (`{ "id": "A", ... }` numa linha); reescrita integral com
+     `json.dumps(indent=2)` reformata conteúdo existente (86 linhas de diff fora do escopo —
+     R6). Solução: inserir só linhas novas (`contextoMercado` após `descricao`; `cartoes`
+     após `exercicios`), preservando o restante byte a byte. Nos outros 49 arquivos o
+     round-trip JSON foi conferido como idêntico (reescrita não muda caractere algum do
+     conteúdo existente). Evidência: `git diff --numstat` nos 51 arquivos com **0 deleções**.
+  Evidências: validador da árvore inteira `Arquivos: 61 | Exercícios: 720 | Cartões: 307 |
+  Erros: 0 | Avisos: 0 — RESULTADO: APROVADO` (307 = 305 de n1–n5 + 2 de `exemplos/`); banco
+  após reinício do backend (`ApplicationRunner` reimporta): 305 cartões, 51 módulos com
+  `contexto_mercado`; `GET /api/cartoes/hoje` → total 6 (`N1-M01-C01..C06` — fallback sem
+  módulo em andamento); `GET /api/modulos/N1-M01` com `contextoMercado`. Pendências do passo
+  6 seguem abertas para o Jorge: fluxo de revelação estilo Anki (decisão de contrato) e o
+  bônus +200 em BOSS. Commits: `3b43eea` (N1/N2), `1314cf2` (N3), `b5d41e8` (N4), `f76b9a4`
+  (N5) + docs.

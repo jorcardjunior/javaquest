@@ -206,12 +206,15 @@ python ferramentas/validar_conteudo.py conteudo/
 
 Linux/macOS: `python3 ferramentas/validar_conteudo.py conteudo/`.
 
-Saída esperada: `APROVADO`.
+Saída esperada: `RESULTADO: APROVADO` com o resumo `Arquivos: 61 | Exercícios: 720 |
+Cartões: 307 | Erros: 0 | Avisos: 0` (307 = 305 de n1–n5 + 2 de `exemplos/`).
 
 ### Importar o conteúdo para o banco
 
 Na subida, o backend lê `conteudo/catalogo.json` e todos os JSONs de exercícios e faz upsert
-por código (rodar de novo não duplica nada). Por padrão os exemplos ficam de fora
+por código (rodar de novo não duplica nada). Os JSONs de módulo também podem trazer
+`contextoMercado` (contexto de mercado) e `cartoes` (cartões de teoria, doc 03 §9) — entram
+juntos na importação. Por padrão os exemplos ficam de fora
 (`app.conteudo.incluir-exemplos=false`); para importá-los:
 
 ```powershell
@@ -230,6 +233,15 @@ docker exec javaquest-pg psql -U postgres -d postgres -c "select count(*) from j
 Resultado esperado: `711` (todo o conteúdo real de `conteudo/n1/` a `conteudo/n5/`). Com
 `APP_CONTEUDO_INCLUIR_EXEMPLOS=true`, `720` (711 + os 9 de `conteudo/exemplos/`). Repetir o
 comando depois de subir o app de novo: o número não muda (upsert por código).
+
+Os cartões se conferem do mesmo jeito:
+
+```powershell
+docker exec javaquest-pg psql -U postgres -d postgres -c "select count(*) from javaquest.cartao;"
+```
+
+Resultado esperado: `305` (cartões de teoria dos 51 módulos NORMAL; N1-M05 tem 5, os demais
+6; os BOSS não têm).
 
 ## Backup e restauração do banco
 
