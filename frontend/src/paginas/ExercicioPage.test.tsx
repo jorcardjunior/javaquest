@@ -421,4 +421,58 @@ describe('ExercicioPage', () => {
       await screen.findByRole('heading', { level: 1, name: 'Complete a lacuna do código.' }),
     ).toBeInTheDocument()
   })
+
+  it('revisitando o módulo com as questões regulares esgotadas mostra o cartão do chefe', async () => {
+    const usuario = userEvent.setup()
+    buscarOpcionalMock.mockReset()
+    buscarOpcionalMock.mockResolvedValue(null)
+    buscarMock.mockImplementation((caminho: string) => {
+      if (caminho.includes('/respostas')) return Promise.resolve(RESULTADO_CERTO)
+      return Promise.resolve(MODULO_CHEFE)
+    })
+    montar()
+
+    expect(await screen.findByRole('heading', { name: 'Chefe do módulo' })).toBeInTheDocument()
+    expect(
+      screen.queryByRole('heading', { level: 1, name: 'Sessão concluída' }),
+    ).not.toBeInTheDocument()
+    expect(
+      screen.getByText('5 questões seguidas. Sem dicas. 4 acertos para vencer.'),
+    ).toBeInTheDocument()
+
+    await usuario.click(screen.getByRole('button', { name: 'Enfrentar o chefe' }))
+    expect(navigateMock).toHaveBeenCalledWith('/modulos/N1-M04?fase=BOSS')
+  })
+
+  it('termina a sessão com o chefe pendente e mostra o banner para enfrentá-lo', async () => {
+    const usuario = userEvent.setup()
+    buscarOpcionalMock.mockReset()
+    let buscas = 0
+    buscarOpcionalMock.mockImplementation(() => {
+      buscas += 1
+      return Promise.resolve(buscas === 1 ? EXERCICIO_1 : null)
+    })
+    buscarMock.mockImplementation((caminho: string) => {
+      if (caminho.includes('/respostas')) return Promise.resolve(RESULTADO_CERTO)
+      return Promise.resolve(MODULO_CHEFE)
+    })
+    montar()
+
+    await screen.findByRole('heading', { level: 1, name: 'O que o programa imprime?' })
+    await usuario.click(opcaoComTexto('3'))
+    await usuario.click(screen.getByRole('button', { name: 'Verificar' }))
+    await screen.findByRole('status')
+    await usuario.click(screen.getByRole('button', { name: 'Continuar' }))
+
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Sessão concluída' }),
+    ).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Chefe do módulo liberado' })).toBeInTheDocument()
+    expect(
+      screen.getByText('Derrote o chefe para concluir o módulo e desbloquear o próximo.'),
+    ).toBeInTheDocument()
+
+    await usuario.click(screen.getByRole('button', { name: 'Enfrentar o chefe' }))
+    expect(navigateMock).toHaveBeenCalledWith('/modulos/N1-M04?fase=BOSS')
+  })
 })

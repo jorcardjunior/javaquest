@@ -77,6 +77,55 @@ function DialogoSaida({
   )
 }
 
+function CartaoEntradaBoss({
+  corNivel,
+  codigo,
+  titulo,
+  descricao,
+  vidas,
+  aoEnfrentar,
+}: {
+  corNivel: string
+  codigo: string
+  titulo: string
+  descricao: string
+  vidas: number
+  aoEnfrentar: () => void
+}) {
+  return (
+    <section
+      aria-labelledby="titulo-entrada-boss"
+      className="mx-auto w-full max-w-3xl rounded-md border border-border bg-surface p-6"
+    >
+      <div className="flex items-center gap-3">
+        <span
+          className={`inline-flex size-12 items-center justify-center rounded-md ${corNivel}`}
+        >
+          <Swords className="size-6 text-bg" aria-hidden="true" focusable="false" />
+        </span>
+        <div className="min-w-0">
+          <p className="text-sm text-muted">{codigo}</p>
+          <h1 id="titulo-entrada-boss" className="text-xl font-bold text-text">
+            {titulo}
+          </h1>
+        </div>
+      </div>
+      <p className="mt-4 text-base text-text">{descricao}</p>
+      <ul
+        aria-label={`Vidas: ${vidas} de ${vidas}`}
+        className="m-0 mt-4 flex list-none gap-2 p-0"
+      >
+        {Array.from({ length: vidas }, (_, indice) => (
+          <li key={indice} aria-hidden="true" className="size-3 rounded-full bg-danger" />
+        ))}
+      </ul>
+      <Botao className="mt-6 w-full" onClick={aoEnfrentar}>
+        Enfrentar o chefe
+      </Botao>
+    </section>
+  )
+}
+
 export function ExercicioPage() {
   const { codigo: codigoModulo = '' } = useParams<{ codigo: string }>()
   const [parametrosDeBusca] = useSearchParams()
@@ -399,7 +448,37 @@ export function ExercicioPage() {
     )
   }
 
+  const nivelDaTrilha = codigoModulo.slice(0, 2)
+  const corDoNivel = CORES_NIVEL[nivelDaTrilha] ?? 'bg-surface-2'
+  const tituloChefe = bossDeNivel ? 'Chefe do nível' : 'Chefe do módulo'
+  const descricaoChefe = `${totalBoss} questões seguidas. Sem dicas. ${acertosNecessarios} acertos para vencer.`
+  const chefePendente =
+    !bossDeNivel && Boolean(modulo.data?.bossLiberado) && !modulo.data?.bossAprovado
+
+  // Questões regulares esgotadas: o módulo só conclui depois do chefe. Em vez
+  // de um resumo vazio, guiar direto para a luta (navega para a fase BOSS já
+  // iniciada — o cartão de entrada mostraria as mesmas regras uma segunda vez).
+  function irParaChefe() {
+    setConcluida(false)
+    setSemProximo(false)
+    setBossIniciado(true)
+    setCarregando(true)
+    navigate(`/modulos/${codigoModulo}?fase=BOSS`)
+  }
+
   if (concluida) {
+    if (chefePendente && respondidos === 0) {
+      return (
+        <CartaoEntradaBoss
+          corNivel={corDoNivel}
+          codigo={codigoModulo}
+          titulo={tituloChefe}
+          descricao={descricaoChefe}
+          vidas={totalBoss}
+          aoEnfrentar={irParaChefe}
+        />
+      )
+    }
     return (
       <div className="mx-auto w-full max-w-3xl px-4 py-6">
         <ResumoDaSessao
@@ -413,6 +492,22 @@ export function ExercicioPage() {
           aoProximaSessao={reiniciarSessao}
           aoVoltarATrilha={() => navigate('/')}
         />
+        {chefePendente && respondidos > 0 && (
+          <section
+            aria-labelledby="titulo-chefe-pendente"
+            className="mt-4 rounded-md border border-border bg-surface p-4"
+          >
+            <h2 id="titulo-chefe-pendente" className="text-base font-semibold text-text">
+              {tituloChefe} liberado
+            </h2>
+            <p className="mt-1 text-sm text-muted">
+              Derrote o chefe para concluir o módulo e desbloquear o próximo.
+            </p>
+            <Botao className="mt-3" onClick={irParaChefe}>
+              Enfrentar o chefe
+            </Botao>
+          </section>
+        )}
       </div>
     )
   }
@@ -433,48 +528,18 @@ export function ExercicioPage() {
   }
 
   if (emBoss && !bossIniciado) {
-    const nivel = codigoModulo.slice(0, 2)
     return (
-      <section
-        aria-labelledby="titulo-entrada-boss"
-        className="mx-auto w-full max-w-3xl rounded-md border border-border bg-surface p-6"
-      >
-        <div className="flex items-center gap-3">
-          <span
-            className={`inline-flex size-12 items-center justify-center rounded-md ${
-              CORES_NIVEL[nivel] ?? 'bg-surface-2'
-            }`}
-          >
-            <Swords className="size-6 text-bg" aria-hidden="true" focusable="false" />
-          </span>
-          <div className="min-w-0">
-            <p className="text-sm text-muted">{codigoModulo}</p>
-            <h1 id="titulo-entrada-boss" className="text-xl font-bold text-text">
-              {bossDeNivel ? 'Chefe do nível' : 'Chefe do módulo'}
-            </h1>
-          </div>
-        </div>
-        <p className="mt-4 text-base text-text">
-          {totalBoss} questões seguidas. Sem dicas. {acertosNecessarios} acertos para vencer.
-        </p>
-        <ul
-          aria-label={`Vidas: ${totalBoss} de ${totalBoss}`}
-          className="m-0 mt-4 flex list-none gap-2 p-0"
-        >
-          {Array.from({ length: totalBoss }, (_, indice) => (
-            <li key={indice} aria-hidden="true" className="size-3 rounded-full bg-danger" />
-          ))}
-        </ul>
-        <Botao
-          className="mt-6 w-full"
-          onClick={() => {
-            setBossIniciado(true)
-            setCarregando(true)
-          }}
-        >
-          Enfrentar o chefe
-        </Botao>
-      </section>
+      <CartaoEntradaBoss
+        corNivel={corDoNivel}
+        codigo={codigoModulo}
+        titulo={tituloChefe}
+        descricao={descricaoChefe}
+        vidas={totalBoss}
+        aoEnfrentar={() => {
+          setBossIniciado(true)
+          setCarregando(true)
+        }}
+      />
     )
   }
 
