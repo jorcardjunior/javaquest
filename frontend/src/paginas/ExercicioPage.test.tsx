@@ -2,6 +2,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { ErroDeApi } from '../api/cliente'
 import type { ExercicioDto, ModuloDetalhe, Resultado } from '../api/tipos'
 import ExercicioPage from './ExercicioPage'
 
@@ -271,6 +272,45 @@ describe('ExercicioPage', () => {
     expect(await screen.findByText('Dica 1 de 3')).toBeInTheDocument()
     expect(screen.getByText('Use println para imprimir.')).toBeInTheDocument()
     expect(buscarMock).toHaveBeenCalledWith('/api/exercicios/N1-M04-001/dicas/1')
+  })
+
+  it('falha ao carregar o exercicio mostra o erro e Tentar de novo recarrega', async () => {
+    const usuario = userEvent.setup()
+    buscarOpcionalMock.mockReset()
+    buscarOpcionalMock
+      .mockRejectedValueOnce(
+        new ErroDeApi(404, 'Módulo não encontrado', 'O código N1-M04 não existe.'),
+      )
+      .mockResolvedValueOnce(EXERCICIO_1)
+    montar()
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('O código N1-M04 não existe.')
+
+    await usuario.click(screen.getByRole('button', { name: 'Tentar de novo' }))
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'O que o programa imprime?' }),
+    ).toBeInTheDocument()
+  })
+
+  it('409 ao verificar mostra o alerta e deixa tentar de novo', async () => {
+    const usuario = userEvent.setup()
+    montar()
+    await screen.findByRole('heading', { level: 1, name: 'O que o programa imprime?' })
+    await usuario.click(opcaoComTexto('3'))
+
+    buscarMock.mockImplementationOnce(() =>
+      Promise.reject(
+        new ErroDeApi(409, 'Conflito', 'Já existe uma resposta para este exercício.'),
+      ),
+    )
+    await usuario.click(screen.getByRole('button', { name: 'Verificar' }))
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Já existe uma resposta para este exercício.',
+    )
+
+    // A resposta continua selecionada: a segunda tentativa funciona.
+    await usuario.click(screen.getByRole('button', { name: 'Verificar' }))
+    expect(await screen.findByRole('status')).toBeInTheDocument()
   })
 
   it('abre a confirmação de saída com X e sai para a trilha', async () => {

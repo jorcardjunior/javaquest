@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
 import { Briefcase, Lock, Swords, X } from 'lucide-react'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { buscar } from '../api/cliente'
 import type { ModuloDetalhe, NivelTrilha, StatusModulo, Trilha } from '../api/tipos'
@@ -202,14 +202,49 @@ function FolhaDoModulo({
         : requisitoDoNivel(niveis, indiceNivel)
       : undefined
 
+  // Diálogo acessível (doc 04 seção 6): o foco entra na folha ao abrir,
+  // Tab/Shift+Tab circulam só dentro dela, Escape fecha e, ao fechar, o
+  // foco volta para o nó que abriu a folha.
+  const folha = useRef<HTMLDivElement>(null)
   useEffect(() => {
+    const quemAbriu = document.activeElement as HTMLElement | null
+
     function aoPressionar(evento: KeyboardEvent) {
       if (evento.key === 'Escape') {
         aoFechar()
+        return
+      }
+      if (evento.key !== 'Tab' || !folha.current) return
+
+      const focaveis = Array.from(
+        folha.current.querySelectorAll<HTMLElement>(
+          'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])',
+        ),
+      ).filter((elemento) => !elemento.hasAttribute('disabled'))
+      if (focaveis.length === 0) return
+
+      const primeiro = focaveis[0]
+      const ultimo = focaveis[focaveis.length - 1]
+      const ativo = document.activeElement
+      const dentroDaFolha = ativo instanceof HTMLElement && folha.current.contains(ativo)
+
+      if (evento.shiftKey) {
+        if (!dentroDaFolha || ativo === primeiro) {
+          evento.preventDefault()
+          ultimo.focus()
+        }
+      } else if (!dentroDaFolha || ativo === ultimo) {
+        evento.preventDefault()
+        primeiro.focus()
       }
     }
+
+    folha.current?.focus()
     window.addEventListener('keydown', aoPressionar)
-    return () => window.removeEventListener('keydown', aoPressionar)
+    return () => {
+      window.removeEventListener('keydown', aoPressionar)
+      quemAbriu?.focus()
+    }
   }, [aoFechar])
 
   const detalhe = consulta.data
@@ -220,7 +255,9 @@ function FolhaDoModulo({
       onClick={aoFechar}
     >
       <div
+        ref={folha}
         role="dialog"
+        tabIndex={-1}
         aria-modal="true"
         aria-labelledby="titulo-da-folha"
         onClick={(evento) => evento.stopPropagation()}

@@ -234,6 +234,58 @@ describe('TrilhaPage', () => {
     expect(screen.getByRole('button', { name: 'Começar' })).toBeInTheDocument()
   })
 
+  it('a folha prende o foco com Tab e o devolve ao no ao fechar', async () => {
+    const usuario = userEvent.setup()
+    travarFetch((caminho) => {
+      if (caminho.includes('/api/modulos/N1-M02')) {
+        return resposta({
+          codigo: 'N1-M02',
+          titulo: 'Operadores',
+          descricao: 'Aritméticos e relacionais',
+          status: 'DISPONIVEL',
+          respondidos: 0,
+          totalRegulares: 2,
+          percentualAcerto: 0,
+          bossLiberado: false,
+          bossAprovado: false,
+        })
+      }
+      if (caminho.includes('/api/trilha')) {
+        return resposta(TRILHA)
+      }
+      return resposta({})
+    })
+
+    renderizar()
+
+    const no = await screen.findByRole('button', { name: 'M02, disponivel' })
+    await usuario.click(no)
+    const dialogo = await screen.findByRole('dialog')
+
+    // Ao abrir, o foco entra na folha (não fica atrás do overlay).
+    expect(dialogo.contains(document.activeElement)).toBe(true)
+
+    // Focáveis da folha: Fechar (primeiro) e Começar (último).
+    const botaoFechar = within(dialogo).getByRole('button', { name: 'Fechar' })
+    const botaoComecar = within(dialogo).getByRole('button', { name: 'Começar' })
+
+    // Tab no último focável dá a volta para o primeiro.
+    botaoComecar.focus()
+    window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Tab', bubbles: true }))
+    expect(document.activeElement).toBe(botaoFechar)
+
+    // Shift+Tab no primeiro focável dá a volta para o último.
+    window.dispatchEvent(
+      new KeyboardEvent('keydown', { key: 'Tab', shiftKey: true, bubbles: true }),
+    )
+    expect(document.activeElement).toBe(botaoComecar)
+
+    // Escape fecha a folha e o foco volta para o nó que a abriu.
+    await usuario.keyboard('{Escape}')
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    expect(document.activeElement).toBe(no)
+  })
+
   it('a folha de um no bloqueado explica o que falta e esconde Comecar', async () => {
     const usuario = userEvent.setup()
     travarFetch((caminho) => {

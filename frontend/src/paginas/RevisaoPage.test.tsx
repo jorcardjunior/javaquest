@@ -225,6 +225,28 @@ describe('RevisaoPage', () => {
     expect(await screen.findByRole('heading', { level: 1, name: 'Revisão de hoje' })).toBeInTheDocument()
   })
 
+  it('falha de rede ao verificar mostra o alerta e deixa tentar de novo', async () => {
+    const usuario = userEvent.setup()
+    configurarBuscas({ total: 1, itens: [EXERCICIO_1] }, CADERNO)
+    montar()
+
+    await usuario.click(await screen.findByRole('button', { name: 'Revisar agora' }))
+    await screen.findByRole('heading', { level: 1, name: 'O que é uma variável?' })
+
+    await usuario.keyboard('1')
+    buscarMock.mockImplementationOnce(() =>
+      Promise.reject(new Error('Não consegui falar com o servidor.')),
+    )
+    await usuario.keyboard('{Enter}')
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Não consegui falar com o servidor.',
+    )
+
+    // A resposta continua selecionada: a segunda tentativa funciona.
+    await usuario.keyboard('{Enter}')
+    expect(await screen.findByRole('status')).toBeInTheDocument()
+  })
+
   it('celebra a subida de nível e encerra a revisão no resumo', async () => {
     const usuario = userEvent.setup()
     configurarBuscas({ total: 1, itens: [EXERCICIO_1] }, CADERNO)
