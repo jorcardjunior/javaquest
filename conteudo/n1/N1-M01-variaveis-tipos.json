@@ -46,7 +46,7 @@
       "tipo": "SAIDA_DO_CODIGO",
       "dificuldade": 2,
       "enunciado": "O que o programa imprime?",
-      "codigoFonte": "public class Main {\n    public static void main(String[] args) {\n        int a = 7;\n        int b = 2;\n        System.out.println(a / b);\n    }\n}",
+      "codigoFonte": "public class Main {\n    public static void main(String[] args) {\n        int a = 10;\n        int b = 3;\n        System.out.println(a / b);\n    }\n}",
       "saidaEsperada": "3",
       "opcoes": [
         {
@@ -55,7 +55,7 @@
         },
         {
           "id": "B",
-          "texto": "3.5"
+          "texto": "3.33"
         },
         {
           "id": "C",
@@ -70,10 +70,10 @@
       "dicas": [
         "Os dois operandos da divisão são do tipo int.",
         "A divisão entre int resulta em int: a parte decimal é descartada.",
-        "7 dividido por 2 é 3,5 — mas o que sobra depois de descartar o .5?"
+        "10 dividido por 3 é 3,33... — mas o que sobra depois de descartar a parte decimal?"
       ],
-      "explicacao": "Divisão entre int resulta em int: o resultado é truncado para baixo. 7 / 2 vale 3. Para obter 3,5 seria preciso pelo menos um operando double, por exemplo 7.0 / 2.",
-      "erroComum": "Esperar 3.5 porque a conta tem parte decimal.",
+      "explicacao": "Divisão entre int resulta em int: o resultado é truncado para baixo. 10 / 3 vale 3. Para obter 3,33... seria preciso pelo menos um operando double, por exemplo 10.0 / 3.",
+      "erroComum": "Esperar 3.33 porque a conta tem parte decimal.",
       "conceitos": [
         "divisão inteira",
         "tipos primitivos"
