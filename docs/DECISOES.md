@@ -347,3 +347,42 @@
   (framework) MULT 70/VF 30 com código só em `trecho`. Escada dos regulares por módulo:
   M01–M04+M10 = [d1 1, d2 1, d3 2, d4 2, d5 1]; M05–M09 = [d1 1, d2 2, d3 2, d4 2, d5 0];
   boss [3,3,4,4,5]; N4-BOSS d3–d5 = [3,3,3,4,4,4,4,5,5,5].
+- 2026-12-27 — F11 — Auditoria do doc 06 §4 executada com subagente sem contexto
+  (`docs/auditorias/N5.md`, nota 6.0/10): 4 CRÍTICO, 5 IMPORTANTE e 14 MENOR —
+  **todos corrigidos, zero pendências** (mesmo padrão da F10). Correções: (a) 4
+  gabaritos ambíguos fechados — M05-001 (C e D reescritos: não existe ordem entre
+  partições, e a explicação antiga negava a ordem por partição que o Kafka garante),
+  M08-003 (A: leituras "nunca" ao líder promovido), M10-008 (A: duas cópias de
+  registro protegem contra falha, não contra a corrida) e BOSS-009 (restrição
+  "sem ponto único de gravação" no enunciado e no trecho); (b) 18 `trecho`
+  conclusivos (12 fortes + 6 moderados) reescritos como contexto; (c) 9 dicas que
+  fechavam a alternativa por matching viraram critério decisivo sem concluir;
+  (d) M01-005 virou afirmação falsa verificável (G1 + MaxGCPauseMillis, V→F),
+  M02-007 alinhou lambda e enunciado ((a,b)->1), M06-003 teve o trecho reescrito
+  conforme o enunciado (800ms/3 retries/CB → 10s/sem limite/sem breaker);
+  (e) 16 pares sobrepostos com o ângulo de um dos lados variado (M01-007
+  introspecção de classe, M01-008 cadeia numérica, M01-009 JIT, M01-010 vazamento
+  — estes dois fecham os gêmeos com M02-009/010 de virtual threads; M05-002
+  auto.offset.reset; BOSS-001/003/005/006/007); (f) 7 distratores fracos
+  plausibilizados; (g) 4 d5 de reconhecimento reescritos como síntese (M07-005,
+  M09-005, M09-010, M10-005); (h) 6 problemas de português/formulação (M02-007,
+  M04-002, M04-007 com causalidade da intercalação corrigida, M05-003, M07-004-C,
+  M07-006); (i) nota de atualidade JEP 491 (JDK 24) na explicação de M02-009 —
+  o projeto segue em Java 21. A escada por módulo (1 faixa a −15 p.p. nos 11
+  módulos) NÃO foi alterada: arredondamento inevitável com 5 regulares, cláusula
+  "arredonde" do doc 03 §2, nível inteiro dentro de ±10 (d4 a −9,5). Nenhuma
+  correção mudou `tipo`, `dificuldade`, `boss`, `ordemCorreta`, `linhaDoBug`
+  nem `saidaEsperada`; revalidação: 120 ex, 0 erros, APROVADO; escada NENHUMA
+  FALHA; 12/12 sequências distintas; letras máx. 33,3%.
+- 2026-12-27 — F11 — Planos em `docs/plano-modulos/N5-*.md` documentam a GERAÇÃO
+  original (protocolo do doc 07). Após as correções da auditoria, o conteúdo
+  definitivo é o de `conteudo/n5/*.json`: em caso de divergência, vale o JSON
+  (fonte da verdade da máquina) e não o plano.
+- 2026-12-27 — F11 — Mistura do N5 seguiu o doc 03 §3: M01–M02 (Java puro)
+  SAIDA 20/LACUNA 10/ACHE 10/ORDENAR 10/MULT 30/VF 20 (implementado 2/1/1/1/3/2
+  = 20/10/10/10/30/20, dentro de ±10 p.p. do alvo 20/10/15/5/35/15); M03–M11 e
+  N5-BOSS MULT 70/VF 30 com código só em `trecho`. Escada dos 55 regulares:
+  M01/M02/M03/M06/M07/M09/M10/M11 = [d2 1, d3 2, d4 1, d5 1]; M04/M05/M08 =
+  [d2 0, d3 2, d4 2, d5 1]; boss de módulo [3,3,4,4,5]; N5-BOSS
+  [3,3,3,4,4,4,4,5,5,5]; nível [0,8,47,40,25]/120 = 0/6,7/39,2/33,3/20,8% (todas
+  ±10 p.p.).
