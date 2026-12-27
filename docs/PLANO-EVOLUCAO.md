@@ -150,7 +150,19 @@ commitar), endpoints `GET /api/cartoes/hoje`, `POST /api/cartoes/{codigo}/respos
    `TratadorDeProblemas`). Evidência: `mvnw test` **131/0** (12 de serviço + 5 HTTP); ao vivo
    `hoje` → 200 `total=0` (o conteúdo real ganha cartões no item 6) e POST em cartão
    inexistente → 404. Commits `6d241b8` (DTOs), `af7b434` (serviço), `f38b4bd` (controller).
-4. `RecapSemanal` (serviço + endpoint + testes; consultas de 7 dias em `tentativa`).
+4. ~~`RecapSemanal` (serviço + endpoint + testes; consultas de 7 dias em `tentativa`).~~
+   **FEITO (2026-12-27):** `RecapService.semanal()` = últimos 7 dias (inclusive hoje) vs os 7
+   anteriores; uma consulta só (`TentativaRepository.findByUsuarioIdAndCriadoEmGreaterThanEqual…`)
+   a partir do início do período antigo, com baldes por dia local do fuso do projeto.
+   Percentual na convenção da trilha (0..100 truncado; nulo sem respostas); `porModulo` só com
+   módulos que tenham resposta no período (ordenados por código, título do catálogo);
+   `destaqueForte`/`destaqueFraco` com empate por mais respostas e, ainda assim, por código.
+   `RecapController`: `GET /api/recap/semanal`. Evidência: `mvnw test` **138/0** (5 de serviço
+   + 2 HTTP); ao vivo → 200 `{"inicio":"2026-12-21","fim":"2026-12-27","respondidas":0,
+   "percentualAcerto":null,…}` (banco dev zerado). Commits `db05866` (serviço), `cdfef1e`
+   (controller). Nota: 1ª rodada de testes falhou com `too many clients` por eu ter rodado sem
+   parar o backend antes (desvio da rotina do README) — re-executada certo, verde, zero mudança
+   de código.
 5. Frontend: rota "Hoje" (modo dia a dia), tela de cartão que vira (pergunta → resposta →
    errei/acertei), cartão `contextoMercado` na tela do módulo, resumo semanal, medidor de
    empregabilidade + MENORs do frontend da auditoria (foco do diálogo da TrilhaPage etc.).

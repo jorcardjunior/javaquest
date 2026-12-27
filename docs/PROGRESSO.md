@@ -218,7 +218,9 @@ Fora do escopo desta fase (opcional do roadmap): teste de nivelamento `POST /mod
    **FEITO:** commits `6d241b8`/`af7b434`/`f38b4bd`; `mvnw test` **131/0** (17 novos: 12 de
    serviço + 5 HTTP); ao vivo `GET /api/cartoes/hoje` → 200 `total=0` (conteúdo vem no item 7)
    e POST em cartão inexistente → 404; R9 intacto.
-5. `RecapSemanal` (endpoint + testes).
+5. ~~`RecapSemanal` (endpoint + testes).~~ **FEITO:** commits `db05866`/`cdfef1e`;
+   `mvnw test` **138/0** (7 novos); ao vivo `GET /api/recap/semanal` → 200 com o shape exato
+   do contrato (período 2026-12-21..27, percentual nulo sem respostas).
 6. Frontend: rota "Hoje" (modo dia a dia), tela de cartões que viram, cartão `contextoMercado`,
    resumo semanal, medidor de empregabilidade + MENORs da auditoria.
 7. Conteúdo: 5–10 cartões + `contextoMercado` nos módulos do N1/N2; validador APROVADO na

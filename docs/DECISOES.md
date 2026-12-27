@@ -563,3 +563,28 @@
   Evidências: `mvnw test` **131/0** (12 `CartaoServiceTest` + 5 `CartaoControllerTest`);
   ao vivo: `GET /api/cartoes/hoje` → 200 `total=0` (o conteúdo real ganha cartões no item 6
   do PLANO), `POST /api/cartoes/N1-M01-C01/resposta` → 404 ProblemDetail; 711 exercícios, R9 ok.
+- 2026-12-27 — EVOLUCAO-1 — **Passo 5 implementado** (`RecapService` + `RecapController`).
+  Detalhes sem-surpresa:
+  1. Período = últimos 7 dias **inclusive hoje** vs os 7 anteriores (doc 05 §4). Uma consulta
+     só (`findByUsuarioIdAndCriadoEmGreaterThanEqualOrderByCriadoEmAscIdAsc`, nova em
+     `TentativaRepository`) a partir do início do período antigo; os baldes são por dia local
+     no fuso do projeto (`atZoneSameInstant(zona)`), igual ao resto do app.
+  2. `percentualAcerto`/`percentual` seguem a convenção da trilha (`TrilhaService`:
+     `(int) ((long) acertos * 100 / respondidos)`, 0..100 truncado) e são **nulos** sem
+     respostas no período — sem divisão por zero (doc 05 §4).
+  3. `porModulo`: só módulos com ≥1 resposta no período (módulo zerado não aparece), ordenados
+     por código; `titulo` vem do catálogo (mesma fonte da trilha).
+  4. `destaqueForte`/`destaqueFraco`: só entre módulos com ≥1 resposta; empate no percentual →
+     mais respostas; ainda assim → código (determinístico). Com um único módulo no período ele
+     é o mais forte e o mais fraco ao mesmo tempo — o contrato não define essa combinação,
+     leitura mais natural registrada aqui.
+  5. O doc 03 §9.5 fala em "foco da próxima semana", mas o contrato do doc 05 §4 não tem campo
+     próprio para isso: o `destaqueFraco` cumpre esse papel (contrato manda).
+  6. Incidente de processo (sem mudança de código): a 1ª rodada de testes falhou com
+     `FATAL: sorry, too many clients already` porque o backend foi deixado rodando — a rotina
+     do README manda pará-lo antes do `mvnw test`. Re-executada certo: verde.
+  Evidências: `mvnw test` **138/0** (5 `RecapServiceTest` + 2 `RecapControllerTest`); ao vivo:
+  `GET /api/recap/semanal` → 200 `{"inicio":"2026-12-21","fim":"2026-12-27","respondidas":0,
+  "acertos":0,"percentualAcerto":null,"porModulo":[],"destaqueForte":null,"destaqueFraco":null,
+  "anterior":{"respondidas":0,"percentualAcerto":null}}` (banco dev zerado pelo reset);
+  711 exercícios, R9 ok.
