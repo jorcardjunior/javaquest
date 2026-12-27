@@ -40,10 +40,15 @@ export function NoDaTrilha({
   aoClicar,
 }: Props) {
   const cores = CORES[nivel]
-  const legendaDoNo = boss ? 'chefe do mundo' : codigo
-  const rotulo = `${legendaDoNo}, ${LEGENDAS[estado]}${
-    estado === 'em_andamento' ? `, ${Math.trunc(progresso)} por cento` : ''
-  }`
+  const legendaDoNo = boss ? 'Chefe do mundo' : codigo
+  // WCAG 2.5.3 (label-content-name-mismatch): o nome acessível precisa conter o texto
+  // visível completo, na mesma ordem. No "em andamento" o texto visível é o percentual
+  // ("60%") seguido do código ("M04"), então o rótulo começa por eles; nos demais
+  // estados o texto visível é só o código (ou "Chefe do mundo").
+  const rotulo =
+    estado === 'em_andamento'
+      ? `${Math.trunc(progresso)}% ${legendaDoNo}, ${LEGENDAS[estado]}`
+      : `${legendaDoNo}, ${LEGENDAS[estado]}`
 
   const forma = boss
     ? 'size-14 shrink-0'

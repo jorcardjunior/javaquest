@@ -24,7 +24,7 @@ describe('NoDaTrilha', () => {
   it('mostra o estado em andamento com o percentual', () => {
     render(<NoDaTrilha codigo="M04" estado="em_andamento" nivel="n1" progresso={60.7} />)
 
-    expect(screen.getByRole('button', { name: 'M04, em andamento, 60 por cento' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: '60% M04, em andamento' })).toBeInTheDocument()
     expect(screen.getByText('60%')).toBeInTheDocument()
   })
 
@@ -41,7 +41,7 @@ describe('NoDaTrilha', () => {
       <NoDaTrilha codigo="N1-BOSS" estado="disponivel" nivel="n1" boss />,
     )
 
-    const no = screen.getByRole('button', { name: 'chefe do mundo, disponivel' })
+    const no = screen.getByRole('button', { name: 'Chefe do mundo, disponivel' })
     expect(no).toBeInTheDocument()
     expect(screen.getByText('Chefe do mundo')).toBeInTheDocument()
     expect(container.querySelector('[style*="clip-path"]')).toBeInTheDocument()

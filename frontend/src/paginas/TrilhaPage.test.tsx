@@ -141,9 +141,9 @@ describe('TrilhaPage', () => {
       await screen.findByRole('button', { name: 'M01, concluido' }),
     ).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'M02, disponivel' })).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'M03, em andamento, 50 por cento' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: '50% M03, em andamento' })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'M01, bloqueado' })).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'chefe do mundo, bloqueado' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Chefe do mundo, bloqueado' })).toBeInTheDocument()
 
     expect(screen.getByRole('heading', { name: 'Fundamentos de Lógica' })).toBeInTheDocument()
     expect(screen.getByText('1 de 4 módulos')).toBeInTheDocument()
@@ -254,7 +254,7 @@ describe('TrilhaPage', () => {
 
     renderizar()
 
-    await usuario.click(await screen.findByRole('button', { name: 'chefe do mundo, bloqueado' }))
+    await usuario.click(await screen.findByRole('button', { name: 'Chefe do mundo, bloqueado' }))
 
     expect(await screen.findByRole('dialog')).toBeInTheDocument()
     expect(screen.getByText('Conclua Condicionais para liberar.')).toBeInTheDocument()
