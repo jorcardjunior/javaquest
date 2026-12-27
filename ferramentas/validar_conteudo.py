@@ -25,6 +25,20 @@ import tempfile
 import threading
 from pathlib import Path
 
+# Campos de conteúdo/resposta que distinguem dois exercícios com o mesmo
+# codigoFonte (ex.: esqueleto genérico de ORDENAR_LINHAS com //__LINHAS__).
+# Entram no hash de duplicidade: só é duplicado de verdade quem repete o
+# código E o conteúdo. Nomes conferidos em SeparadorDeGabarito.CAMPOS_PROIBIDOS_NO_PUBLICO.
+CAMPOS_CONTEUDO_DUP = (
+    "linhas",
+    "ordemCorreta",
+    "saidaEsperada",
+    "respostaCorreta",
+    "linhaDoBug",
+    "codigoCorrigido",
+    "opcoes",
+)
+
 TIPOS = {
     "MULTIPLA_ESCOLHA", "VERDADEIRO_FALSO", "SAIDA_DO_CODIGO",
     "LACUNA", "ACHE_O_BUG", "ORDENAR_LINHAS",
@@ -393,9 +407,17 @@ def main():
                         enunciados[enun] = ex.get("codigo")
                     src = ex.get("codigoFonte")
                     if isinstance(src, str):
-                        h = hashlib.sha1(normalizar(src).encode()).hexdigest()
+                        # Hash de duplicidade inclui o conteúdo do exercício:
+                        # esqueletos genéricos (ex.: //__LINHAS__ vazio dos
+                        # ORDENAR_LINHAS) deixam de colidir entre si, e só é
+                        # reportado quem repete código E conteúdo. Decisão em
+                        # docs/DECISOES.md e docs/PLANO-EVOLUCAO.md (fase 0).
+                        miolo = json.dumps(
+                            {chave: ex[chave] for chave in CAMPOS_CONTEUDO_DUP if chave in ex},
+                            sort_keys=True, ensure_ascii=False)
+                        h = hashlib.sha1((normalizar(src) + "\n" + miolo).encode()).hexdigest()
                         if h in fontes and fontes[h] != ex.get("codigo"):
-                            problemas.append(f"{ex.get('codigo')}: codigoFonte idêntico ao de {fontes[h]}")
+                            problemas.append(f"{ex.get('codigo')}: codigoFonte e conteúdo idênticos ao de {fontes[h]}")
                         fontes.setdefault(h, ex.get("codigo"))
             for cod, erros in resultados:
                 for e in erros:
