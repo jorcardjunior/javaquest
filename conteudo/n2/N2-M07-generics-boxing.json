@@ -3,6 +3,7 @@
   "nivel": 2,
   "titulo": "Generics, boxing e imutabilidade",
   "descricao": "generics, wildcards básicos, wrappers, autoboxing, cache de Integer, String pool",
+  "contextoMercado": "Generics estão em toda assinatura de API Java (List<String>) e a assinatura limpa é avaliada em entrevista. A pegadinha do cache de Integer (-128 a 127) é favorita de entrevistador: separa quem entende boxing de quem decora.",
   "exercicios": [
     {
       "codigo": "N2-M07-001",
@@ -515,6 +516,68 @@
         "generics",
         "unboxing",
         "boxing"
+      ]
+    }
+  ],
+  "cartoes": [
+    {
+      "codigo": "N2-M07-C01",
+      "pergunta": "Para que servem generics (List<String>)?",
+      "resposta": "Para segurança de tipo em tempo de compilação: o erro é pego na hora de compilar, não com ClassCastException na execução. List<String> só aceita String — sem cast na leitura.",
+      "conceitos": [
+        "generics",
+        "wrapper",
+        "compilação"
+      ]
+    },
+    {
+      "codigo": "N2-M07-C02",
+      "pergunta": "O que é autoboxing e onde ele cobra um preço?",
+      "resposta": "Conversão automática primitivo e wrapper (int vira Integer). O preço: cada boxing cria um objeto — em laço com milhões de iterações, primitive é melhor para performance.",
+      "conceitos": [
+        "autoboxing",
+        "wrapper",
+        "performance"
+      ]
+    },
+    {
+      "codigo": "N2-M07-C03",
+      "pergunta": "Por que Integer a = 1000 e Integer b = 1000 com a == b pode ser falso?",
+      "resposta": "Porque == em Integer compara referência. O Java guarda em cache objetos de -128 a 127 (mesmo objeto); acima disso cada boxing cria um novo. Regra: compare wrapper com equals.",
+      "conceitos": [
+        "cache de Integer",
+        "==",
+        "autoboxing"
+      ]
+    },
+    {
+      "codigo": "N2-M07-C04",
+      "pergunta": "O que é o String pool?",
+      "resposta": "É a área da memória onde o Java reaproveita Strings literais: duas literais iguais apontam para o mesmo objeto (== dá true). new String força objeto novo — == falso. Mais um motivo para sempre usar equals.",
+      "conceitos": [
+        "String pool",
+        "== x equals",
+        "referência"
+      ]
+    },
+    {
+      "codigo": "N2-M07-C05",
+      "pergunta": "O que significam ? extends T e ? super T?",
+      "resposta": "extends: lê qualquer subtipo de T (produtor de valores); super: escreve qualquer supertipo de T (consumidor). Mnemônico PECS: Producer Extends, Consumer Super.",
+      "conceitos": [
+        "wildcards",
+        "generics",
+        "PECS"
+      ]
+    },
+    {
+      "codigo": "N2-M07-C06",
+      "pergunta": "Por que não dá para fazer new T() numa classe genérica?",
+      "resposta": "Por causa da apagagem (erasure): em tempo de execução o T não existe — foi apagado. new T() é impossível; use um parâmetro Class<T> ou uma fábrica.",
+      "conceitos": [
+        "generics",
+        "erasure",
+        "wrapper"
       ]
     }
   ]

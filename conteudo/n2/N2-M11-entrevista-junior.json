@@ -3,6 +3,7 @@
   "nivel": 2,
   "titulo": "Problemas de entrevista júnior",
   "descricao": "two sum, palíndromo, fizzbuzz, fibonacci, kadane, busca binária, product except self",
+  "contextoMercado": "Estes são os problemas que caem de verdade em entrevista júnior (teste online e entrevista ao vivo). O que o entrevistador avalia é o processo: força bruta primeiro, depois otimização, explicando a complexidade em cada passo.",
   "exercicios": [
     {
       "codigo": "N2-M11-001",
@@ -636,6 +637,68 @@
         "matriz",
         "diagonal",
         "laço"
+      ]
+    }
+  ],
+  "cartoes": [
+    {
+      "codigo": "N2-M11-C01",
+      "pergunta": "Qual a abordagem do Two Sum com hashmap?",
+      "resposta": "Percorra o array: para cada número, veja se (alvo - atual) já está no mapa; se não, guarde atual com seu índice. Um laço, O(n) — versus O(n²) dos laços aninhados. Explique a troca antes de codar.",
+      "conceitos": [
+        "two sum",
+        "Map",
+        "complexidade"
+      ]
+    },
+    {
+      "codigo": "N2-M11-C02",
+      "pergunta": "Como verificar se uma string é palíndromo?",
+      "resposta": "Compare do início e do fim andando para o centro (two pointers) ou inverta e compare. Combine com o entrevistador sobre caixa e espaços antes de codar — caso de borda é parte da resposta.",
+      "conceitos": [
+        "palíndromo",
+        "índices",
+        "caso de borda"
+      ]
+    },
+    {
+      "codigo": "N2-M11-C03",
+      "pergunta": "Qual a lógica do FizzBuzz?",
+      "resposta": "De 1 a n: divisível por 15 imprima FizzBuzz; por 3, Fizz; por 5, Buzz; senão o número. Testar 15 primeiro (ou usar % 15 == 0) é o ponto do exercício — a ordem das condições importa.",
+      "conceitos": [
+        "fizzbuzz",
+        "resto",
+        "condicional"
+      ]
+    },
+    {
+      "codigo": "N2-M11-C04",
+      "pergunta": "Como calcular Fibonacci sem explodir o tempo?",
+      "resposta": "Recursão sem memorização é exponencial — a partir de 30-40 o tempo já explode. Iterativa com duas variáveis (anterior e atual) é linear e com memória constante. Em entrevista: mostre a força bruta e otimize.",
+      "conceitos": [
+        "fibonacci",
+        "recursão",
+        "complexidade"
+      ]
+    },
+    {
+      "codigo": "N2-M11-C05",
+      "pergunta": "O que o algoritmo de Kadane resolve?",
+      "resposta": "A maior soma de subarray contíguo: a cada posição, decide entre estender o subarray atual ou recomeçar (atual = max(v[i], atual + v[i])). O(n) — versus O(n²) de testar todos os pares.",
+      "conceitos": [
+        "kadane",
+        "laço",
+        "complexidade"
+      ]
+    },
+    {
+      "codigo": "N2-M11-C06",
+      "pergunta": "Como estruturar a resposta numa entrevista de código?",
+      "resposta": "Reformule o problema e pergunte por casos de borda; explique a abordagem e a complexidade; code enquanto narra; teste com exemplos (inclusive os extremos). Comunicação vale tanto quanto código.",
+      "conceitos": [
+        "entrevista",
+        "comunicação",
+        "caso de borda"
       ]
     }
   ]

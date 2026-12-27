@@ -3,6 +3,7 @@
   "nivel": 1,
   "titulo": "Condicionais",
   "descricao": "if/else if/else, switch (clássico e expressão), ternário, condições compostas, valores de fronteira",
+  "contextoMercado": "Toda regra de negócio do backend é um condicional: quem valida cadastro, quem calcula frete, quem aplica desconto. Valores de fronteira (>= versus >) são a fonte número um de bug em produção — e switch expression e ternário aparecem em toda code review moderna.",
   "exercicios": [
     {
       "codigo": "N1-M03-001",
@@ -555,6 +556,68 @@
         "curto-circuito",
         "pós-incremento",
         "condição composta"
+      ]
+    }
+  ],
+  "cartoes": [
+    {
+      "codigo": "N1-M03-C01",
+      "pergunta": "Quando usar else if em vez de if soltos?",
+      "resposta": "Quando os ramos são exclusivos: o else if só roda se nenhuma condição anterior foi verdadeira. Com if soltos, vários blocos podem executar na mesma passada — nem sempre é o que você quer.",
+      "conceitos": [
+        "if/else if",
+        "ramos exclusivos",
+        "condicional"
+      ]
+    },
+    {
+      "codigo": "N1-M03-C02",
+      "pergunta": "Qual a diferença entre >= e > num teste de fronteira?",
+      "resposta": "O >= inclui o valor da fronteira; o > exclui. 'Idade mínima 18' é idade >= 18. Bugs de um a mais ou a menos (off-by-one) quase sempre vêm de escolher o errado.",
+      "conceitos": [
+        "condicional",
+        "caso de borda",
+        "limiares"
+      ]
+    },
+    {
+      "codigo": "N1-M03-C03",
+      "pergunta": "O que faz o break no switch clássico?",
+      "resposta": "Encerra o switch ali. Sem ele, a execução escorrega (fall-through) para o case seguinte e executa também — esquecimento de break é o bug clássico do switch clássico.",
+      "conceitos": [
+        "switch",
+        "fall-through",
+        "break"
+      ]
+    },
+    {
+      "codigo": "N1-M03-C04",
+      "pergunta": "O que mudou com o switch expression?",
+      "resposta": "Ele passa a atribuir um valor, usa seta -> (sem break e sem fall-through) e pode ser exhaustivo. Exemplo: int dias = switch (mes) { case 2 -> 28; default -> 30; };",
+      "conceitos": [
+        "switch",
+        "switch expression",
+        "seta"
+      ]
+    },
+    {
+      "codigo": "N1-M03-C05",
+      "pergunta": "Quando o operador ternário é indicado?",
+      "resposta": "Em decisões simples e curtas que geram um valor: String r = nota >= 7 ? aprovado : reprovado;. Regra com vários ramos ou efeitos deve ficar em if/else — legibilidade primeiro.",
+      "conceitos": [
+        "ternário",
+        "condicional",
+        "legibilidade"
+      ]
+    },
+    {
+      "codigo": "N1-M03-C06",
+      "pergunta": "Como combinar duas condições com && e com ||?",
+      "resposta": "&& exige as duas verdadeiras; || exige pelo menos uma verdadeira. Entre 10 e 20 é x >= 10 && x <= 20 — escrever x >= 10 || x <= 20 seria verdadeiro para qualquer x.",
+      "conceitos": [
+        "condição composta",
+        "operadores lógicos",
+        "limiares"
       ]
     }
   ]

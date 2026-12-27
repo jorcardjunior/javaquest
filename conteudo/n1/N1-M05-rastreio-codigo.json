@@ -3,6 +3,7 @@
   "nivel": 1,
   "titulo": "Rastreio de código",
   "descricao": "Rastreio: prever a saída rastreando o valor das variáveis linha a linha e volta a volta",
+  "contextoMercado": "Rastrear saída de código é o formato de exercício mais comum em entrevista técnica (quadro ou editor compartilhado). A habilidade treinada aqui — ler o código antes de executá-lo — é exatamente o que separa quem debuga de quem chuta.",
   "exercicios": [
     {
       "codigo": "N1-M05-001",
@@ -550,6 +551,58 @@
         "rastreio de laço",
         "condição",
         "acumulador"
+      ]
+    }
+  ],
+  "cartoes": [
+    {
+      "codigo": "N1-M05-C01",
+      "pergunta": "Qual a primeira atitude ao rastrear a saída de um código?",
+      "resposta": "Montar uma tabela das variáveis e seguir o código linha a linha, atualizando os valores. Não chute de memória: rastreio feito é rastreio conferido.",
+      "conceitos": [
+        "rastreio",
+        "organização",
+        "ordem de execução"
+      ]
+    },
+    {
+      "codigo": "N1-M05-C02",
+      "pergunta": "Por que rastrear laço volta a volta é melhor que prever a saída?",
+      "resposta": "Porque chute cai nas armadilhas de off-by-one e do último passo. Volta a volta (i, condição, valores das variáveis) o rastreio mostra exatamente onde o laço para.",
+      "conceitos": [
+        "rastreio de laço",
+        "passo",
+        "condição"
+      ]
+    },
+    {
+      "codigo": "N1-M05-C03",
+      "pergunta": "O que observar na condição de um laço antes de prever a saída?",
+      "resposta": "A condição exata de parada (< ou <=, && ou ||) e se o corpo altera a variável da condição. É a condição que decide quantas voltas o laço dá.",
+      "conceitos": [
+        "rastreio de laço",
+        "condição",
+        "ordem de execução"
+      ]
+    },
+    {
+      "codigo": "N1-M05-C04",
+      "pergunta": "Como acompanhar o valor final de uma variável temporária no rastreio?",
+      "resposta": "Seguindo cada reatribuição em ordem: o valor final é a última atribuição antes da impressão. Variável temporária dentro de laço é reutilizada a cada volta — rastreie volta a volta.",
+      "conceitos": [
+        "variável temporária",
+        "atribuição",
+        "rastreio"
+      ]
+    },
+    {
+      "codigo": "N1-M05-C05",
+      "pergunta": "Por que concatenação de string dentro de laço exige atenção no rastreio?",
+      "resposta": "Porque cada volta acrescenta ao resultado anterior: ordem e separador importam. O rastreio deve mostrar a string crescendo passo a passo, não pulando para a conclusão.",
+      "conceitos": [
+        "concatenação",
+        "rastreio",
+        "laço"
       ]
     }
   ]

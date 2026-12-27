@@ -3,6 +3,7 @@
   "nivel": 2,
   "titulo": "Lambdas, Streams e Optional",
   "descricao": "interfaces funcionais, map/filter/reduce/collect, groupingBy, Optional, method reference",
+  "contextoMercado": "Stream é o que code review moderno procura no lugar do laço tradicionalmente imperativo. Lambda e Optional separam o Java antigo do Java atual; groupingBy e collect aparecem em quase todo exercício de relatório em entrevista.",
   "exercicios": [
     {
       "codigo": "N2-M08-001",
@@ -515,6 +516,68 @@
         "filter",
         "max",
         "mapToInt"
+      ]
+    }
+  ],
+  "cartoes": [
+    {
+      "codigo": "N2-M08-C01",
+      "pergunta": "O que é uma lambda em Java?",
+      "resposta": "É uma função sem nome: (parâmetro) -> corpo. Ela implementa uma interface funcional (um único método abstrato) — Runnable, Comparator, Function. Deixa o código declarativo: diz o que fazer, sem o passo a passo.",
+      "conceitos": [
+        "lambda",
+        "interface funcional",
+        "Function"
+      ]
+    },
+    {
+      "codigo": "N2-M08-C02",
+      "pergunta": "Qual a diferença entre map e filter num stream?",
+      "resposta": "filter escolhe elementos que satisfazem um predicado (mantém ou descarta); map transforma cada elemento (um entra, um sai). Encadeie: filter para filtrar, map para transformar.",
+      "conceitos": [
+        "stream",
+        "map",
+        "filter"
+      ]
+    },
+    {
+      "codigo": "N2-M08-C03",
+      "pergunta": "O que fazem reduce e collect?",
+      "resposta": "reduce agrega a um único valor (soma, máximo); collect acumula em coleção ou resultado (toList, groupingBy, joining). São operações terminais que fecham o pipeline.",
+      "conceitos": [
+        "stream",
+        "reduce",
+        "collect"
+      ]
+    },
+    {
+      "codigo": "N2-M08-C04",
+      "pergunta": "Para que serve o Optional?",
+      "resposta": "Para expressar pode não haver valor no tipo, em vez de devolver null. Força a pensar no caso vazio: orElse, ifPresent, map. Evite como parâmetro e campo — é tipo de retorno.",
+      "conceitos": [
+        "Optional",
+        "null",
+        "método"
+      ]
+    },
+    {
+      "codigo": "N2-M08-C05",
+      "pergunta": "O que é method reference (Pessoa::getNome)?",
+      "resposta": "Sintaxe compacta para lambda que só chama um método: lista.stream().map(Pessoa::getNome) em vez de p -> p.getNome(). Fica mais legível quando a lambda é só uma chamada de método.",
+      "conceitos": [
+        "method reference",
+        "lambda",
+        "stream"
+      ]
+    },
+    {
+      "codigo": "N2-M08-C06",
+      "pergunta": "Um stream pode ser reutilizado?",
+      "resposta": "Não: stream se consome uma vez — operação terminal esgota ele. Segundo uso lança IllegalStateException; para reprocessar, crie um novo stream a partir da coleção.",
+      "conceitos": [
+        "stream",
+        "pipeline",
+        "estado"
       ]
     }
   ]

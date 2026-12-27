@@ -3,6 +3,7 @@
   "nivel": 1,
   "titulo": "Padrões clássicos de lógica",
   "descricao": "Contador, acumulador, maior/menor, busca, validação, troca — os padrões que resolvem a maioria dos exercícios",
+  "contextoMercado": "Esses padrões (contador, acumulador, maior/menor, busca, validação) são o vocabulário das entrevistas de algoritmo e do dia a dia: relatório, lote, validação de formulário. Quem reconhece o padrão resolve mais rápido e explica melhor a solução.",
   "exercicios": [
     {
       "codigo": "N1-M09-001",
@@ -630,6 +631,68 @@
         "array",
         "índice",
         "inversão"
+      ]
+    }
+  ],
+  "cartoes": [
+    {
+      "codigo": "N1-M09-C01",
+      "pergunta": "Como encontrar o maior elemento de um array?",
+      "resposta": "Comece com o primeiro como campeão e compare com cada próximo: if (v[i] > maior) maior = v[i];. Inicialize com v[0] (e não com 0) para funcionar com números negativos.",
+      "conceitos": [
+        "padrão maior",
+        "laço",
+        "inicialização"
+      ]
+    },
+    {
+      "codigo": "N1-M09-C02",
+      "pergunta": "Qual o padrão para verificar se um valor existe no array?",
+      "resposta": "Flag booleana que começa falsa e vira verdadeira quando o laço encontra (opcional break), ou return direto dentro do laço. Escolha um estilo e mantenha — consistência ganha entrevista.",
+      "conceitos": [
+        "validação",
+        "laço",
+        "padrão busca"
+      ]
+    },
+    {
+      "codigo": "N1-M09-C03",
+      "pergunta": "Como trocar (swap) o conteúdo de duas variáveis?",
+      "resposta": "Com variável temporária: tmp = a; a = b; b = tmp;. Truques aritméticos ou XOR são frágeis (overflow) e obscuros — a temporária é a solução profissional.",
+      "conceitos": [
+        "troca",
+        "variável temporária",
+        "atribuição"
+      ]
+    },
+    {
+      "codigo": "N1-M09-C04",
+      "pergunta": "Como validar entrada repetindo até ser válida?",
+      "resposta": "Estrutura while com a negação da validação (enquanto não é válido, repita) ou do-while que lê e testa. É o padrão de menu e de entrada de dados.",
+      "conceitos": [
+        "validação",
+        "while",
+        "laço"
+      ]
+    },
+    {
+      "codigo": "N1-M09-C05",
+      "pergunta": "Quando usar contador e quando usar acumulador?",
+      "resposta": "Contador conta ocorrências (quantos são pares); acumulador soma valores (soma dos pares). Muitos problemas pedem os dois — leia o enunciado duas vezes antes de codar.",
+      "conceitos": [
+        "contador",
+        "acumulador",
+        "padrões"
+      ]
+    },
+    {
+      "codigo": "N1-M09-C06",
+      "pergunta": "Por que inicializar as variáveis do padrão antes do laço?",
+      "resposta": "Porque o Java não inicializa locais: usar antes de atribuir é erro de compilação. E inicializar com valor coerente (maior = v[0], soma = 0) faz parte do padrão.",
+      "conceitos": [
+        "inicialização",
+        "laço",
+        "compilação"
       ]
     }
   ]

@@ -3,6 +3,7 @@
   "nivel": 2,
   "titulo": "Collections",
   "descricao": "List/ArrayList/LinkedList, Set, Map/HashMap/TreeMap, Queue/Deque, equals/hashCode, Comparable/Comparator",
+  "contextoMercado": "Collection é o pão de cada dia do backend: buscar, agregar, cachear, ordenar. HashMap e a danada equals/hashCode são as perguntas mais feitas de collection em entrevista; saber QUAL estrutura usar é o que separa níveis.",
   "exercicios": [
     {
       "codigo": "N2-M06-001",
@@ -586,6 +587,68 @@
         "Comparator",
         "sort",
         "lambda"
+      ]
+    }
+  ],
+  "cartoes": [
+    {
+      "codigo": "N2-M06-C01",
+      "pergunta": "Qual a diferença entre List, Set e Map?",
+      "resposta": "List: coleção ordenada com duplicatas (acesso por índice); Set: sem duplicatas; Map: par chave-valor. Escolha pela pergunta: importa ordem? duplicata? busca por chave?",
+      "conceitos": [
+        "List",
+        "Set",
+        "Map"
+      ]
+    },
+    {
+      "codigo": "N2-M06-C02",
+      "pergunta": "Por que HashSet costuma ser mais rápido que ArrayList para busca?",
+      "resposta": "Porque o HashSet usa hash: localiza o elemento direto (custo ~constante); o ArrayList compara elemento a elemento (custo linear). Troca: HashSet não garante ordem e não aceita duplicata.",
+      "conceitos": [
+        "HashSet",
+        "ArrayList",
+        "busca"
+      ]
+    },
+    {
+      "codigo": "N2-M06-C03",
+      "pergunta": "O que equals e hashCode têm a ver um com o outro?",
+      "resposta": "Contrato: objetos iguais (equals verdadeiro) precisam ter hashCode igual. Se você quebra (sobrescreve equals sem hashCode), HashSet e HashMap perdem objetos — bug clássico e silencioso.",
+      "conceitos": [
+        "equals",
+        "hashCode",
+        "HashSet"
+      ]
+    },
+    {
+      "codigo": "N2-M06-C04",
+      "pergunta": "Quando usar TreeMap em vez de HashMap?",
+      "resposta": "Quando precisa de ordem ordenada pela chave: o TreeMap mantém tudo ordenado (busca ~log n). O HashMap é mais rápido (~constante) mas sem ordem; para regra própria, TreeMap com Comparator.",
+      "conceitos": [
+        "TreeMap",
+        "HashMap",
+        "ordenação"
+      ]
+    },
+    {
+      "codigo": "N2-M06-C05",
+      "pergunta": "O que fazem Comparable e Comparator?",
+      "resposta": "Comparable: ordenação natural da própria classe (implements Comparable<Pessoa>, compareTo). Comparator: ordenação externa (Comparator.comparing(Pessoa::getNome)) — uma classe pode ter vários comparators.",
+      "conceitos": [
+        "Comparable",
+        "Comparator",
+        "sort"
+      ]
+    },
+    {
+      "codigo": "N2-M06-C06",
+      "pergunta": "Por que não remover elemento durante o for-each da collection?",
+      "resposta": "Porque o iterador detecta modificação estrutural e lança ConcurrentModificationException. Use removeIf, iterador explícito ou monte uma coleção nova.",
+      "conceitos": [
+        "iterador",
+        "ConcurrentModificationException",
+        "List"
       ]
     }
   ]

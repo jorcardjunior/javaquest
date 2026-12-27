@@ -3,6 +3,7 @@
   "nivel": 1,
   "titulo": "Operadores e expressões",
   "descricao": "aritméticos, divisão inteira, %, ++/--, relacionais, lógicos, curto-circuito, precedência",
+  "contextoMercado": "Precedência e curto-circuito caem em toda entrevista de lógica: são a base de todo código condicional que a vaga pede. Divisão inteira e resto (%) são as armadilhas clássicas de teste — e saber quando && e || pulam a segunda parte evita avaliação desnecessária (ou perigosa).",
   "exercicios": [
     {
       "codigo": "N1-M02-001",
@@ -587,6 +588,67 @@
         "divisão inteira",
         "resto",
         "tipos"
+      ]
+    }
+  ],
+  "cartoes": [
+    {
+      "codigo": "N1-M02-C01",
+      "pergunta": "Qual a diferença entre = e == em Java?",
+      "resposta": "= atribui um valor à variável; == compara e devolve boolean. x = 5 coloca o 5 dentro de x; x == 5 pergunta se x vale 5.",
+      "conceitos": [
+        "atribuição",
+        "operadores relacionais"
+      ]
+    },
+    {
+      "codigo": "N1-M02-C02",
+      "pergunta": "Quanto valem 7 / 2 e 7 % 2?",
+      "resposta": "7 / 2 vale 3 (divisão inteira descarta a decimal) e 7 % 2 vale 1 (o resto). O % serve para testar divisibilidade: n % 2 == 0 significa que n é par.",
+      "conceitos": [
+        "divisão inteira",
+        "operador %",
+        "aritmética"
+      ]
+    },
+    {
+      "codigo": "N1-M02-C03",
+      "pergunta": "Como funciona o curto-circuito no && e no ||?",
+      "resposta": "No &&, se a primeira parte for falsa, a segunda nem é avaliada; no ||, se a primeira for verdadeira, a segunda é pulada. Útil para evitar erro: x != null && x > 0.",
+      "conceitos": [
+        "operadores lógicos",
+        "curto-circuito",
+        "ordem de avaliação"
+      ]
+    },
+    {
+      "codigo": "N1-M02-C04",
+      "pergunta": "Qual a precedência entre parênteses, multiplicação e soma?",
+      "resposta": "Parênteses primeiro; depois * / %; por último + -. Por isso 2 + 3 * 4 vale 14, e não 20. Na dúvida, use parênteses — legibilidade vale mais que decoração.",
+      "conceitos": [
+        "precedência",
+        "aritmética",
+        "expressão"
+      ]
+    },
+    {
+      "codigo": "N1-M02-C05",
+      "pergunta": "Qual a diferença entre i++ e ++i?",
+      "resposta": "Os dois somam 1 a i. A diferença aparece dentro de expressões: i++ usa o valor antigo e depois incrementa; ++i incrementa antes de usar. Sozinhos, numa linha própria, são equivalentes.",
+      "conceitos": [
+        "incremento",
+        "++/--",
+        "expressão"
+      ]
+    },
+    {
+      "codigo": "N1-M02-C06",
+      "pergunta": "Por que 1 < 2 < 3 não funciona como na matemática?",
+      "resposta": "Porque 1 < 2 é true, e true < 3 compara boolean com int — erro de compilação. O Java não faz comparações encadeadas: escreva 1 < 2 && 2 < 3.",
+      "conceitos": [
+        "operadores relacionais",
+        "operadores lógicos",
+        "erro de compilação"
       ]
     }
   ]

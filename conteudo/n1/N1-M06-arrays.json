@@ -3,6 +3,7 @@
   "nivel": 1,
   "titulo": "Arrays",
   "descricao": "Declaração, inicialização, índice, tamanho, iteração, erros comuns de array",
+  "contextoMercado": "Array é a base de toda estrutura de dado e aparece em quase toda entrevista de lógica (percorrer, achar maior, inverter). Controlar índice e fronteira é o que separa quem entrega de quem quebra em produção — ArrayIndexOutOfBoundsException é o erro mais comum de iniciante.",
   "exercicios": [
     {
       "codigo": "N1-M06-001",
@@ -591,6 +592,68 @@
         "padrão menor",
         "array",
         "laço"
+      ]
+    }
+  ],
+  "cartoes": [
+    {
+      "codigo": "N1-M06-C01",
+      "pergunta": "Por que o primeiro índice de um array é 0?",
+      "resposta": "Porque índice é o deslocamento a partir do início do bloco na memória: o índice 0 aponta para o primeiro elemento. É a convenção do Java (e do C) — não é arbitrário.",
+      "conceitos": [
+        "base 0",
+        "índice",
+        "array"
+      ]
+    },
+    {
+      "codigo": "N1-M06-C02",
+      "pergunta": "Como saber o tamanho de um array e o último índice válido?",
+      "resposta": "v.length dá o tamanho; o último índice válido é v.length - 1. Acessar v[v.length] está fora do intervalo — ArrayIndexOutOfBoundsException na hora da execução.",
+      "conceitos": [
+        "v.length",
+        "último índice",
+        "limites do array"
+      ]
+    },
+    {
+      "codigo": "N1-M06-C03",
+      "pergunta": "O que causa ArrayIndexOutOfBoundsException?",
+      "resposta": "Acessar o array com índice menor que 0 ou maior ou igual ao length. É erro de execução, não de compilação: o código compila e quebra quando chega na linha.",
+      "conceitos": [
+        "array",
+        "erro de execução",
+        "índice"
+      ]
+    },
+    {
+      "codigo": "N1-M06-C04",
+      "pergunta": "O que acontece ao atribuir um array a outra variável?",
+      "resposta": "As duas variáveis passam a apontar para o mesmo array na memória (referência): mudar por uma muda o que a outra vê. Para cópia de verdade, use Arrays.copyOf ou um laço.",
+      "conceitos": [
+        "referência",
+        "array",
+        "cópia"
+      ]
+    },
+    {
+      "codigo": "N1-M06-C05",
+      "pergunta": "Como inicializar um array com valores conhecidos?",
+      "resposta": "Com inicialização: int[] notas = {7, 8, 9};. Sem ela (new int[3]), o Java zera os elementos — números ficam 0, boolean fica false e referências ficam null.",
+      "conceitos": [
+        "inicialização",
+        "array",
+        "valor padrão"
+      ]
+    },
+    {
+      "codigo": "N1-M06-C06",
+      "pergunta": "Como percorrer um array com laço de índice?",
+      "resposta": "for (int i = 0; i < v.length; i++) acessa v[0] até v[length - 1]. O laço começa em 0 e para antes do length — os dois extremos errados geram exception.",
+      "conceitos": [
+        "laço com índice",
+        "array",
+        "limites do array"
       ]
     }
   ]

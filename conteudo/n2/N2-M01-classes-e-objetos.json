@@ -3,6 +3,7 @@
   "nivel": 2,
   "titulo": "Classes e objetos",
   "descricao": "atributos, construtores, this, static x instância, toString, referências, null",
+  "contextoMercado": "POO é a pergunta central de entrevista júnior de Java: static versus instância e referência versus valor são o que mais derruba candidato. toString bem feito é sinal de quem já debugou código alheio.",
   "exercicios": [
     {
       "codigo": "N2-M01-001",
@@ -513,6 +514,68 @@
         "referência",
         "aliasing",
         "static final"
+      ]
+    }
+  ],
+  "cartoes": [
+    {
+      "codigo": "N2-M01-C01",
+      "pergunta": "Qual a diferença entre membro static e membro de instância?",
+      "resposta": "static pertence à classe (uma cópia para todos, acessada pela Classe.membro); de instância pertence a cada objeto (cada um tem a sua). static é para constantes e comportamentos que não dependem de estado.",
+      "conceitos": [
+        "static",
+        "instância",
+        "atributos"
+      ]
+    },
+    {
+      "codigo": "N2-M01-C02",
+      "pergunta": "O que faz o construtor de uma classe?",
+      "resposta": "Inicializa o objeto novo: roda quando o new é chamado, recebe dados iniciais e atribui aos atributos. Se você não declara nenhum, o Java gera um construtor vazio padrão.",
+      "conceitos": [
+        "construtor",
+        "new",
+        "objeto"
+      ]
+    },
+    {
+      "codigo": "N2-M01-C03",
+      "pergunta": "Para que serve o this?",
+      "resposta": "Aponta para o objeto em curso: distingue atributo de parâmetro (this.nome = nome) e chama outros construtores (this(...)). Sem ele, nome = nome atribui o parâmetro a ele mesmo.",
+      "conceitos": [
+        "this",
+        "construtor",
+        "atributos"
+      ]
+    },
+    {
+      "codigo": "N2-M01-C04",
+      "pergunta": "O que acontece com Conta b = a quando a aponta para um objeto?",
+      "resposta": "b e a passam a apontar para o MESMO objeto: modificar por b muda o que a vê. Variáveis de objeto guardam referência, não o objeto em si.",
+      "conceitos": [
+        "referência",
+        "objeto",
+        "new"
+      ]
+    },
+    {
+      "codigo": "N2-M01-C05",
+      "pergunta": "Por que um atributo de referência pode ser null e que cuidado isso exige?",
+      "resposta": "Porque referência pode ficar sem apontar para nada até alguma atribuição. Todo código que a usa precisa prever null (ou garantir atribuição no construtor) — NullPointerException é o erro clássico.",
+      "conceitos": [
+        "null",
+        "referência",
+        "atributos"
+      ]
+    },
+    {
+      "codigo": "N2-M01-C06",
+      "pergunta": "Para que serve o toString()?",
+      "resposta": "Devolver a representação em texto do objeto — usado em impressão e concatenação. Sobrescrevê-lo deixa log e depuração legíveis; sem ele, o Java imprime nome da classe e hash.",
+      "conceitos": [
+        "toString",
+        "objeto",
+        "referência"
       ]
     }
   ]

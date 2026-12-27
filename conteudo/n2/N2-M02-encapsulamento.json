@@ -3,6 +3,7 @@
   "nivel": 2,
   "titulo": "Encapsulamento",
   "descricao": "private/public/protected, getters/setters, invariantes, imutabilidade, final",
+  "contextoMercado": "Encapsulamento é pilar de código sustentável e pergunta certa de entrevista de POO. Setter que não valida quebra invariante — caso clássico de code review — e objeto imutável é cada vez mais o padrão em API moderna.",
   "exercicios": [
     {
       "codigo": "N2-M02-001",
@@ -549,6 +550,68 @@
         "imutabilidade",
         "final",
         "encapsulamento"
+      ]
+    }
+  ],
+  "cartoes": [
+    {
+      "codigo": "N2-M02-C01",
+      "pergunta": "Por que atributos são private e o acesso passa por getter/setter?",
+      "resposta": "Para proteger a invariante: a classe controla como o estado dela muda. Atributo público permite que qualquer código coloque o objeto em estado inconsistente, sem chance de a classe reagir.",
+      "conceitos": [
+        "encapsulamento",
+        "private",
+        "getter"
+      ]
+    },
+    {
+      "codigo": "N2-M02-C02",
+      "pergunta": "O que é uma invariante e como protegê-la?",
+      "resposta": "É a regra que precisa sempre valer (saldo nunca negativo). Protege-se validando no construtor e no setter: se a regra for quebrada, lança-se exceção ou recusa-se a mudança.",
+      "conceitos": [
+        "invariante",
+        "setter",
+        "validação"
+      ]
+    },
+    {
+      "codigo": "N2-M02-C03",
+      "pergunta": "Quando um atributo deve ser final?",
+      "resposta": "Quando não pode mudar depois da construção: atribuído no construtor e nunca reatribuído. Id, data de criação e configurações são exemplos típicos de objeto imutável.",
+      "conceitos": [
+        "final",
+        "imutabilidade",
+        "atributos"
+      ]
+    },
+    {
+      "codigo": "N2-M02-C04",
+      "pergunta": "O que significa não ter setter para um atributo?",
+      "resposta": "Que ele só pode ser definido na construção — o objeto nasce válido e permanece assim. Menos setter significa objeto mais previsível e menos superfície de bug.",
+      "conceitos": [
+        "setter",
+        "imutabilidade",
+        "invariante"
+      ]
+    },
+    {
+      "codigo": "N2-M02-C05",
+      "pergunta": "Qual a diferença entre private, protected e public?",
+      "resposta": "private: só dentro da classe; protected: classe, subclasses e o mesmo pacote; public: de qualquer lugar. Sem modificador (default): só o pacote. Comece private e abra conforme a necessidade.",
+      "conceitos": [
+        "private",
+        "protected",
+        "encapsulamento"
+      ]
+    },
+    {
+      "codigo": "N2-M02-C06",
+      "pergunta": "Getter sempre deve devolver o atributo diretamente?",
+      "resposta": "Nem sempre: pode calcular, filtrar ou devolver uma cópia (array mutável devolvido direto vaza o estado interno). A regra: o getter não quebra invariante e não surpreende quem chama.",
+      "conceitos": [
+        "getter",
+        "encapsulamento",
+        "referência"
       ]
     }
   ]

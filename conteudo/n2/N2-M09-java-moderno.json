@@ -3,6 +3,7 @@
   "nivel": 2,
   "titulo": "Java moderno (17 a 21)",
   "descricao": "records, enums, switch expressions, pattern matching, sealed, text blocks, var, virtual threads",
+  "contextoMercado": "Vaga moderna já pede Java 17+: record e switch expression são a cara do código atual e saem em teste técnico. Virtual threads (21) é o assunto do momento em entrevista de backend — saber o que resolvem pesa.",
   "exercicios": [
     {
       "codigo": "N2-M09-001",
@@ -629,6 +630,68 @@
         "virtual threads",
         "Java 21",
         "concorrência"
+      ]
+    }
+  ],
+  "cartoes": [
+    {
+      "codigo": "N2-M09-C01",
+      "pergunta": "O que é um record e quando usar?",
+      "resposta": "É classe de dado imutável: record Ponto(int x, int y) gera construtor, equals, hashCode e toString. Use para transportar dados (DTO); comportamento e estado que muda pedem classe.",
+      "conceitos": [
+        "record",
+        "imutabilidade",
+        "classes de dados"
+      ]
+    },
+    {
+      "codigo": "N2-M09-C02",
+      "pergunta": "O que o switch expression trouxe de novo?",
+      "resposta": "Atribuir valor, usar seta -> (sem fall-through), checar exaustividade e casar padrões. int dias = switch (mes) { case FEV -> 28; default -> 30; }; — compacto e seguro.",
+      "conceitos": [
+        "switch expression",
+        "enum",
+        "pattern matching"
+      ]
+    },
+    {
+      "codigo": "N2-M09-C03",
+      "pergunta": "Para que servem os text blocks?",
+      "resposta": "Strings de várias linhas delimitadas por três aspas duplas, sem concatenação nem escapamento: JSON, SQL e HTML ficam legíveis. Isso chegou no Java 15.",
+      "conceitos": [
+        "text blocks",
+        "string",
+        "legibilidade"
+      ]
+    },
+    {
+      "codigo": "N2-M09-C04",
+      "pergunta": "Para que serve uma classe sealed?",
+      "resposta": "Limita quem pode estender ou implementar (lista permits): hierarquia fechada que o switch consegue verificar de forma exhaustiva. Todas as variantes viram casos do switch (Pagamento: Cartao, Boleto, Pix...).",
+      "conceitos": [
+        "sealed",
+        "pattern matching",
+        "herança"
+      ]
+    },
+    {
+      "codigo": "N2-M09-C05",
+      "pergunta": "O que são virtual threads no Java 21?",
+      "resposta": "Threads leves gerenciadas pela JVM: milhares em paralelo sem o custo de thread de sistema. Ideais para espera de I/O (chamada de API, query) — a grande novidade do backend no 21.",
+      "conceitos": [
+        "virtual threads",
+        "concorrência",
+        "performance"
+      ]
+    },
+    {
+      "codigo": "N2-M09-C06",
+      "pergunta": "Quando o var ajuda e quando atrapalha a leitura?",
+      "resposta": "Ajuda quando o tipo é evidente na direita (var lista = new ArrayList<Item>();); atrapalha quando esconde (var x = service.buscar();). Regra: se precisa caçar o tipo, não use var.",
+      "conceitos": [
+        "var",
+        "legibilidade",
+        "declaração"
       ]
     }
   ]

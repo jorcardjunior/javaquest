@@ -3,6 +3,7 @@
   "nivel": 1,
   "titulo": "Métodos",
   "descricao": "Declaração, parâmetros, return, void x valor, chamadas, efeitos e escopo",
+  "contextoMercado": "Método é a unidade de todo programa e de toda code review: clareza de parâmetros e retorno é o que separa júnior de iniciante. Entender escopo e efeito colateral evita o bug que aparece longe de onde foi causado.",
   "exercicios": [
     {
       "codigo": "N1-M08-001",
@@ -587,6 +588,68 @@
         "sobrecarga",
         "assinatura",
         "métodos"
+      ]
+    }
+  ],
+  "cartoes": [
+    {
+      "codigo": "N1-M08-C01",
+      "pergunta": "Qual a diferença entre método void e método com retorno?",
+      "resposta": "void só executa (imprimir, modificar); com retorno, entrega um valor para quem chamou. Se o chamador precisa do resultado, o método deve devolvê-lo — não imprimi-lo.",
+      "conceitos": [
+        "método void",
+        "return",
+        "método"
+      ]
+    },
+    {
+      "codigo": "N1-M08-C02",
+      "pergunta": "O que acontece se um método com retorno não executar nenhum return?",
+      "resposta": "Erro de compilação: missing return statement. O compilador exige que todo caminho possível devolva um valor (ou lance exceção).",
+      "conceitos": [
+        "return",
+        "return condicional",
+        "erro de compilação"
+      ]
+    },
+    {
+      "codigo": "N1-M08-C03",
+      "pergunta": "Parâmetro de método é cópia ou referência?",
+      "resposta": "Primitivo é copiado por valor; objeto (inclusive array e String) passa a referência por valor: o método pode modificar o conteúdo do objeto, mas não reatribuir a variável de quem chamou.",
+      "conceitos": [
+        "parâmetro",
+        "referência",
+        "chamada"
+      ]
+    },
+    {
+      "codigo": "N1-M08-C04",
+      "pergunta": "O que é escopo de variável local?",
+      "resposta": "É onde a variável existe: do ponto de declaração até o fim do bloco {}. Usar fora do bloco é erro de compilação; cada chamada de método cria variáveis locais novas.",
+      "conceitos": [
+        "escopo",
+        "método",
+        "variável"
+      ]
+    },
+    {
+      "codigo": "N1-M08-C05",
+      "pergunta": "Por que métodos pequenos com um só papel são preferidos?",
+      "resposta": "Porque ficam fáceis de testar, reaproveitar e depurar (responsabilidade única). Método que calcula, imprime e valida ao mesmo tempo força o chamador a combinações estranhas.",
+      "conceitos": [
+        "método",
+        "legibilidade",
+        "clean code"
+      ]
+    },
+    {
+      "codigo": "N1-M08-C06",
+      "pergunta": "O que é sobrecarga (overload) de métodos?",
+      "resposta": "Vários métodos com o mesmo nome e assinaturas diferentes (quantidade/tipo/ordem de parâmetros) na mesma classe. O Java escolhe pelo argumento da chamada: soma(1, 2) ou soma(1.0, 2.0).",
+      "conceitos": [
+        "sobrecarga",
+        "parâmetros",
+        "método"
       ]
     }
   ]

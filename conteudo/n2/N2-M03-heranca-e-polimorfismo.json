@@ -3,6 +3,7 @@
   "nivel": 2,
   "titulo": "Herança e polimorfismo",
   "descricao": "extends, super, @Override, upcast/downcast, ligação dinâmica",
+  "contextoMercado": "Polimorfismo é o coração dos framework OO: o Spring te serve por interface o tempo todo. Ligação dinâmica e super são pergunta recorrente de entrevista; downcast sem instanceof é code smell que reviewer pega na hora.",
   "exercicios": [
     {
       "codigo": "N2-M03-001",
@@ -513,6 +514,68 @@
         "downcast",
         "ligação dinâmica",
         "hierarquia"
+      ]
+    }
+  ],
+  "cartoes": [
+    {
+      "codigo": "N2-M03-C01",
+      "pergunta": "O que é herança em Java e como se declara?",
+      "resposta": "Uma classe estender outra com extends: class Gol extends Carro. O Java tem herança simples: uma classe estende apenas uma (interfaces são ilimitadas — o contrato fica com elas).",
+      "conceitos": [
+        "herança",
+        "extends",
+        "subclasse"
+      ]
+    },
+    {
+      "codigo": "N2-M03-C02",
+      "pergunta": "Para que serve o super?",
+      "resposta": "Acessar a versão do pai: super(...) chama o construtor do pai (precisa ser a primeira linha) e super.metodo() chama o método sobrescrito. Serve para estender comportamento sem perder o original.",
+      "conceitos": [
+        "super",
+        "herança",
+        "construtor"
+      ]
+    },
+    {
+      "codigo": "N2-M03-C03",
+      "pergunta": "O que a anotação @Override garante?",
+      "resposta": "Que o método realmente sobrescreve algo do pai ou da interface. Se a assinatura estiver errada, o compilador avisa — evita o clássico erro de achar que sobrescreveu quando criou um método novo.",
+      "conceitos": [
+        "override",
+        "herança",
+        "compilação"
+      ]
+    },
+    {
+      "codigo": "N2-M03-C04",
+      "pergunta": "O que é upcast e por que ele é seguro?",
+      "resposta": "Atribuir a variável da subclasse a um tipo do pai: Carro c = new Gol(). Sempre seguro porque Gol É UM Carro. O inverso (downcast) pode falhar na execução — precisa de instanceof antes.",
+      "conceitos": [
+        "upcast",
+        "downcast",
+        "herança"
+      ]
+    },
+    {
+      "codigo": "N2-M03-C05",
+      "pergunta": "O que é ligação dinâmica (dynamic binding)?",
+      "resposta": "É a JVM escolher a implementação pelo tipo REAL do objeto, não pelo tipo da variável: c.frear() roda a versão do Gol se c aponta para um Gol. É a base do polimorfismo.",
+      "conceitos": [
+        "polimorfismo",
+        "ligação dinâmica",
+        "herança"
+      ]
+    },
+    {
+      "codigo": "N2-M03-C06",
+      "pergunta": "Uma subclasse pode sobrescrever qualquer método do pai?",
+      "resposta": "Quase: método final não pode ser sobrescrito, método private não é herdado e construtor não se sobrescreve. O @Override e o compilador protegem contra erro de assinatura.",
+      "conceitos": [
+        "override",
+        "final",
+        "herança"
       ]
     }
   ]

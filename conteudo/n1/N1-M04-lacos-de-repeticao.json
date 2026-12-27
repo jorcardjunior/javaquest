@@ -3,6 +3,7 @@
   "nivel": 1,
   "titulo": "Laços de repetição",
   "descricao": "while, do-while, for, for-each, break/continue, contadores, acumuladores",
+  "contextoMercado": "Laço é a espinha dorsal do backend: processar lista, lote, página de resultado — tudo é repetição. Laço infinito e off-by-one são as causas mais comuns de reprovação em entrevista; for-each é o jeito padrão de percorrer quando o índice não importa.",
   "exercicios": [
     {
       "codigo": "N1-M04-001",
@@ -628,6 +629,68 @@
         "for-each",
         "array",
         "acumulador"
+      ]
+    }
+  ],
+  "cartoes": [
+    {
+      "codigo": "N1-M04-C01",
+      "pergunta": "Quais são as três partes do for e em que ordem executam?",
+      "resposta": "Inicialização, condição e incremento: for (int i = 0; i < 10; i++). Ordem: inicializa uma vez, testa a condição, executa o corpo, incrementa e testa de novo.",
+      "conceitos": [
+        "for",
+        "sintaxe",
+        "ordem de execução"
+      ]
+    },
+    {
+      "codigo": "N1-M04-C02",
+      "pergunta": "Qual a diferença entre while e do-while?",
+      "resposta": "O while testa antes (pode executar zero vezes); o do-while executa o corpo primeiro e só depois testa (garante uma execução). do-while é o laço de menus que precisam aparecer ao menos uma vez.",
+      "conceitos": [
+        "while",
+        "do-while",
+        "ordem do teste"
+      ]
+    },
+    {
+      "codigo": "N1-M04-C03",
+      "pergunta": "O que fazem break e continue dentro de um laço?",
+      "resposta": "break sai do laço na hora; continue pula o resto da iteração atual e vai para a próxima. Use com moderação: laço que depende de continue/break costuma ficar confuso.",
+      "conceitos": [
+        "break",
+        "continue",
+        "laço"
+      ]
+    },
+    {
+      "codigo": "N1-M04-C04",
+      "pergunta": "Por que for (int i = 0; i <= n; i++) costuma dar erro?",
+      "resposta": "Se n é o tamanho de um array, o último índice válido é n - 1; com <= n o laço acessa posição fora do array (ArrayIndexOutOfBoundsException). O padrão é i < n.",
+      "conceitos": [
+        "for",
+        "limite exclusivo",
+        "índice"
+      ]
+    },
+    {
+      "codigo": "N1-M04-C05",
+      "pergunta": "Quando usar for-each em vez de for com índice?",
+      "resposta": "Quando só precisa ler cada elemento e o índice não importa: for (String nome : nomes). Mantenha o for com índice quando precisa da posição ou de modificar a coleção durante o laço.",
+      "conceitos": [
+        "for-each",
+        "laço",
+        "índice"
+      ]
+    },
+    {
+      "codigo": "N1-M04-C06",
+      "pergunta": "Como montar um contador e um acumulador num laço?",
+      "resposta": "Contador soma 1 por evento (total++); acumulador soma valores (soma += valor). Os dois começam em 0 antes do laço — esquecer a inicialização é o erro clássico.",
+      "conceitos": [
+        "contador",
+        "acumulador",
+        "inicialização"
       ]
     }
   ]

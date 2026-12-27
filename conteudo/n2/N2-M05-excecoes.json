@@ -3,6 +3,7 @@
   "nivel": 2,
   "titulo": "Exceções",
   "descricao": "try/catch/finally, checked x unchecked, throw/throws, exceção customizada, try-with-resources, ordem dos catch",
+  "contextoMercado": "Tratamento de exceção separa código de teste de código de produção: integração falha, banco cai, arquivo não existe. Checked versus unchecked, ordem dos catch e finally são pergunta recorrente; try-with-resources é o que code review moderno procura.",
   "exercicios": [
     {
       "codigo": "N2-M05-001",
@@ -593,6 +594,68 @@
         "try-with-resources",
         "AutoCloseable",
         "close"
+      ]
+    }
+  ],
+  "cartoes": [
+    {
+      "codigo": "N2-M05-C01",
+      "pergunta": "Qual a diferença entre exceção checked e unchecked?",
+      "resposta": "Checked (extends Exception, fora de RuntimeException) obriga declaration throws ou catch — o compilador cobra. Unchecked (RuntimeException) é bug de programação (null, índice) e não tem obrigação.",
+      "conceitos": [
+        "exceção",
+        "checked",
+        "unchecked"
+      ]
+    },
+    {
+      "codigo": "N2-M05-C02",
+      "pergunta": "O que fazem throw e throws?",
+      "resposta": "throw instancia e lança a exceção agora (throw new IllegalArgumentException(...)); throws na assinatura declara que o método pode propagar para o chamador. Um é ação, o outro é declaração.",
+      "conceitos": [
+        "throw",
+        "throws",
+        "exceção"
+      ]
+    },
+    {
+      "codigo": "N2-M05-C03",
+      "pergunta": "O bloco finally sempre executa?",
+      "resposta": "Quase sempre: roda com ou sem exceção — é o lugar de liberar recurso. Não roda se a JVM morre (System.exit); e return dentro do finally engole exceção (anti padrão).",
+      "conceitos": [
+        "finally",
+        "fluxo",
+        "exceção"
+      ]
+    },
+    {
+      "codigo": "N2-M05-C04",
+      "pergunta": "Qual a ordem correta de vários catch?",
+      "resposta": "Do mais específico para o mais genérico: catch (NumberFormatException) antes de catch (Exception). Se o genérico vier primeiro, os específicos ficam inatingíveis — erro de compilação.",
+      "conceitos": [
+        "catch",
+        "ordem de execução",
+        "exceção"
+      ]
+    },
+    {
+      "codigo": "N2-M05-C05",
+      "pergunta": "Para que serve o try-with-resources?",
+      "resposta": "try (var r = abrir()) { ... } fecha automaticamente tudo que implementa AutoCloseable no fim, mesmo com exceção no meio. Elimina o esquecimento de close no finally.",
+      "conceitos": [
+        "try-with-resources",
+        "finally",
+        "recurso"
+      ]
+    },
+    {
+      "codigo": "N2-M05-C06",
+      "pergunta": "Quando criar uma exceção customizada?",
+      "resposta": "Quando o domínio merece um tipo de erro próprio (SaldoInsuficienteException): a mensagem e o tratamento ficam explícitos. Costuma estender RuntimeException — mantém a API limpa, sem throws forçado.",
+      "conceitos": [
+        "exceção customizada",
+        "throw",
+        "domínio"
       ]
     }
   ]

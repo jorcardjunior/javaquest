@@ -3,6 +3,7 @@
   "nivel": 1,
   "titulo": "Variáveis, tipos e atribuição",
   "descricao": "int, double, boolean, char, String; declarar x atribuir; final; var; cast; overflow básico; nomes válidos",
+  "contextoMercado": "Toda entrevista júnior cobra o básico: tipos primitivos, conversões e por que o código não compila. Saber explicar o porquê (como a divisão inteira descartar a parte decimal) pesa mais do que decorar — e erro de tipo é o bug mais comum de quem está começando.",
   "exercicios": [
     {
       "codigo": "N1-M01-001",
@@ -543,6 +544,69 @@
         "overflow",
         "Integer.MAX_VALUE",
         "limites do tipo"
+      ]
+    }
+  ],
+  "cartoes": [
+    {
+      "codigo": "N1-M01-C01",
+      "pergunta": "Qual a diferença entre declarar e atribuir uma variável?",
+      "resposta": "Declarar informa o tipo e o nome ao Java (int x;); atribuir coloca um valor dentro (x = 5;). Variável declarada sem atribuição não pode ser usada — o compilador recusa.",
+      "conceitos": [
+        "declaração",
+        "atribuição",
+        "variável"
+      ]
+    },
+    {
+      "codigo": "N1-M01-C02",
+      "pergunta": "Por que o Java não compila int x = 3.5?",
+      "resposta": "Porque 3.5 é um double e guardar esse valor num int perderia a parte decimal. Para forçar seria preciso um cast explícito: int x = (int) 3.5; — e o resultado seria 3.",
+      "conceitos": [
+        "tipos primitivos",
+        "int",
+        "double",
+        "cast"
+      ]
+    },
+    {
+      "codigo": "N1-M01-C03",
+      "pergunta": "Quanto valem 7 / 2 e por quê?",
+      "resposta": "Vale 3: dividindo dois int, o Java descarta a parte decimal do resultado. Para obter 3.5, um dos operandos precisa ser double (7 / 2.0).",
+      "conceitos": [
+        "divisão inteira",
+        "tipos primitivos",
+        "expressão"
+      ]
+    },
+    {
+      "codigo": "N1-M01-C04",
+      "pergunta": "Para que serve a palavra-chave final em uma variável?",
+      "resposta": "Torna o valor impossível de ser reatribuído: depois de final int x = 5;, a linha x = 6; vira erro de compilação. É usada em constantes e para deixar a intenção clara.",
+      "conceitos": [
+        "final",
+        "constante",
+        "atribuição"
+      ]
+    },
+    {
+      "codigo": "N1-M01-C05",
+      "pergunta": "O que o var faz na declaração de uma variável?",
+      "resposta": "Faz o Java deduzir o tipo pelo valor atribuído: var x = 10; cria um int. O tipo fica decidido na declaração e não muda depois — var não torna o Java dinâmico.",
+      "conceitos": [
+        "var",
+        "tipos primitivos",
+        "declaração"
+      ]
+    },
+    {
+      "codigo": "N1-M01-C06",
+      "pergunta": "Quais caracteres são permitidos em um nome de variável?",
+      "resposta": "Letras, dígitos, underscore (_) e cifrão ($), sem começar com dígito. Por convenção, começa-se com minúscula e camelCase: totalDeVendas.",
+      "conceitos": [
+        "nomes válidos",
+        "identificadores",
+        "convenção"
       ]
     }
   ]

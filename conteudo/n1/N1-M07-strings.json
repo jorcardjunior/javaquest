@@ -3,6 +3,7 @@
   "nivel": 1,
   "titulo": "Strings",
   "descricao": "Concatenação, métodos básicos (length, charAt, equals, substring, indexOf), imutabilidade, == x equals",
+  "contextoMercado": "String é o tipo mais manipulado do backend (validação, formatação, integração) e de toda entrevista (palíndromo, inverter, buscar). == versus equals é a pegadinha clássica; a imutabilidade explica por que existe StringBuilder no dia a dia.",
   "exercicios": [
     {
       "codigo": "N1-M07-001",
@@ -585,6 +586,69 @@
         "StringBuilder",
         "append",
         "concatenação"
+      ]
+    }
+  ],
+  "cartoes": [
+    {
+      "codigo": "N1-M07-C01",
+      "pergunta": "Por que comparar String com equals e não com ==?",
+      "resposta": "Porque == compara referência (se é o mesmo objeto na memória) e equals compara conteúdo. Dois objetos diferentes com o mesmo texto podem ser == falso e equals verdadeiro.",
+      "conceitos": [
+        "== x equals",
+        "referência",
+        "String"
+      ]
+    },
+    {
+      "codigo": "N1-M07-C02",
+      "pergunta": "String é imutável — o que isso significa na prática?",
+      "resposta": "Métodos como toUpperCase() não alteram a original: devolvem uma nova string. Chamar s.toUpperCase(); sozinho não faz nada — é preciso guardar o resultado.",
+      "conceitos": [
+        "imutabilidade",
+        "String",
+        "método"
+      ]
+    },
+    {
+      "codigo": "N1-M07-C03",
+      "pergunta": "O que fazem length(), charAt(i) e substring(a, b)?",
+      "resposta": "length() dá a quantidade de caracteres; charAt(i) dá o caractere da posição i; substring(a, b) recorta do a (inclusivo) até o b (exclusivo). O fim exclusivo é a pegadinha clássica.",
+      "conceitos": [
+        "length",
+        "charAt",
+        "substring",
+        "limites"
+      ]
+    },
+    {
+      "codigo": "N1-M07-C04",
+      "pergunta": "Como percorrer caractere a caractere de uma String?",
+      "resposta": "Com laço de índice: for (int i = 0; i < s.length(); i++) s.charAt(i), ou for-each sobre s.toCharArray(). O índice vai até length() - 1.",
+      "conceitos": [
+        "String",
+        "laço",
+        "charAt"
+      ]
+    },
+    {
+      "codigo": "N1-M07-C05",
+      "pergunta": "O que o indexOf devolve quando o texto não existe?",
+      "resposta": "Devolve -1. Para testar existência use s.indexOf(x) >= 0 (ou contains em código moderno) — comparar com 0 significaria encontrado no começo, não encontrado.",
+      "conceitos": [
+        "indexOf",
+        "retorno de método",
+        "String"
+      ]
+    },
+    {
+      "codigo": "N1-M07-C06",
+      "pergunta": "Por que concatenar com + dentro de laço é desencorajado?",
+      "resposta": "Porque cada + cria uma String nova: em laço grande o custo vira quadrático. No dia a dia usa-se StringBuilder; em entrevista, explique o problema antes de otimizar.",
+      "conceitos": [
+        "concatenação",
+        "imutabilidade",
+        "StringBuilder"
       ]
     }
   ]

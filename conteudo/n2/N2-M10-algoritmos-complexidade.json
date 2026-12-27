@@ -3,6 +3,7 @@
   "nivel": 2,
   "titulo": "Algoritmos e complexidade",
   "descricao": "busca, ordenação manual, recursão simples, big-O básico",
+  "contextoMercado": "Complexidade é o que entrevista técnica avalia: explicar por que sua solução é O(n) e não O(n²) vale mais que codar rápido. Busca binária e recursão são obrigatórias em teste júnior; big-O no dia a dia é escolher estrutura e índice.",
   "exercicios": [
     {
       "codigo": "N2-M10-001",
@@ -595,6 +596,68 @@
         "mapa de frequência",
         "getOrDefault",
         "HashMap"
+      ]
+    }
+  ],
+  "cartoes": [
+    {
+      "codigo": "N2-M10-C01",
+      "pergunta": "O que significa O(n) versus O(n²) na prática?",
+      "resposta": "O(n): o tempo cresce na mesma proporção da entrada (um laço). O(n²): laços aninhados — dado 10x maior custa 100x mais trabalho. Com milhão de itens, a diferença é de minutos para nunca.",
+      "conceitos": [
+        "big-O",
+        "complexidade",
+        "laço"
+      ]
+    },
+    {
+      "codigo": "N2-M10-C02",
+      "pergunta": "Como funciona a busca binária e quando ela não vale?",
+      "resposta": "Divide ao meio um array ORDENADO, compara com o do meio e descarta metade — O(log n): milhão de itens em ~20 passos. Em array desordenado o resultado é errado: ordenar antes (ou usar hash).",
+      "conceitos": [
+        "busca binária",
+        "big-O",
+        "ordenação"
+      ]
+    },
+    {
+      "codigo": "N2-M10-C03",
+      "pergunta": "O que são caso-base e chamada recursiva numa recursão?",
+      "resposta": "Caso-base: quando parar (sem ele, recursão infinita até StackOverflowError). Chamada recursiva: o mesmo problema em versão menor. Recursão bem escrita tem os dois explícitos.",
+      "conceitos": [
+        "recursão",
+        "caso-base",
+        "StackOverflowError"
+      ]
+    },
+    {
+      "codigo": "N2-M10-C04",
+      "pergunta": "Por que bubble sort só aparece em ensino?",
+      "resposta": "Porque é O(n²) e faz trocas bobas; biblioteca real usa O(n log n) (TimSort no sort do Java). Ele vale como escola: torna comparação e otimização intuitivas.",
+      "conceitos": [
+        "bubble sort",
+        "complexidade",
+        "ordenação"
+      ]
+    },
+    {
+      "codigo": "N2-M10-C05",
+      "pergunta": "Como estimar a complexidade de um código com laços?",
+      "resposta": "Laços em sequência somam (O(n) + O(m) = O(n+m)); aninhados multiplicam (O(n·m)). Um laço só é O(n); constante e termo pequeno se descarta na notação.",
+      "conceitos": [
+        "big-O",
+        "laço",
+        "complexidade"
+      ]
+    },
+    {
+      "codigo": "N2-M10-C06",
+      "pergunta": "Quando vale otimizar com estrutura de dados?",
+      "resposta": "Quando a medição mostra gargalo E o volume exige: HashSet transforma busca linear em ~constante. Otimização prematura custa legibilidade — primeiro meça, depois troque.",
+      "conceitos": [
+        "performance",
+        "big-O",
+        "estrutura"
       ]
     }
   ]

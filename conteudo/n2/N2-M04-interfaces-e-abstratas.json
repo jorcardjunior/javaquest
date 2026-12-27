@@ -3,6 +3,7 @@
   "nivel": 2,
   "titulo": "Interfaces e classes abstratas",
   "descricao": "contratos, default methods, abstract, composição x herança",
+  "contextoMercado": "Interface é como o Spring funciona: você injeta implementações e o código depende do contrato. Interface versus classe abstrata é pergunta certa de entrevista; composição em vez de herança é conselho de ouro em code review.",
   "exercicios": [
     {
       "codigo": "N2-M04-001",
@@ -552,6 +553,68 @@
         "composição",
         "herança",
         "modelagem"
+      ]
+    }
+  ],
+  "cartoes": [
+    {
+      "codigo": "N2-M04-C01",
+      "pergunta": "O que é uma interface e para que serve?",
+      "resposta": "É um contrato: declara o que precisa ser feito (métodos) sem dizer como. Quem implements assume o compromisso — e qualquer código que usa a interface funciona com qualquer implementação.",
+      "conceitos": [
+        "interface",
+        "contrato",
+        "implements"
+      ]
+    },
+    {
+      "codigo": "N2-M04-C02",
+      "pergunta": "Qual a diferença entre interface e classe abstrata?",
+      "resposta": "Classe abstrata pode ter estado (atributos, construtor concreto) e serve para família é-um; interface é contrato (com default methods desde o Java 8). Uma classe estende UMA abstrata mas implementa VÁRIAS interfaces.",
+      "conceitos": [
+        "interface",
+        "abstract",
+        "herança"
+      ]
+    },
+    {
+      "codigo": "N2-M04-C03",
+      "pergunta": "O que são default methods em interfaces?",
+      "resposta": "Métodos da interface com corpo (default void x() {...}): não quebram quem implementa. Servem para evoluir a interface sem romper implementadores — Collection.stream() é um exemplo.",
+      "conceitos": [
+        "interface",
+        "default",
+        "contrato"
+      ]
+    },
+    {
+      "codigo": "N2-M04-C04",
+      "pergunta": "Por que programar para interface e não para a implementação?",
+      "resposta": "Porque desacopla: o código depende do contrato e a implementação pode ser trocada sem mexer nos chamadores. É o princípio da injeção de dependência — o Spring faz exatamente isso.",
+      "conceitos": [
+        "interface",
+        "contrato",
+        "desacoplamento"
+      ]
+    },
+    {
+      "codigo": "N2-M04-C05",
+      "pergunta": "Quando compor em vez de herdar?",
+      "resposta": "Quando a relação é tem-um e não é-um: Carro TEM UM Motor (composição) é flexível; herdar Motor como classe base não faz sentido. Herança fica para hierarquia de verdade (é-um).",
+      "conceitos": [
+        "composição",
+        "herança",
+        "design"
+      ]
+    },
+    {
+      "codigo": "N2-M04-C06",
+      "pergunta": "O que uma classe abstrata não pode ter?",
+      "resposta": "Não pode ser instanciada com new — é por isso que é abstrata. Ela pode ter métodos concretos, atributos e construtor (chamado pelas subclasses via super).",
+      "conceitos": [
+        "abstract",
+        "herança",
+        "subclasse"
       ]
     }
   ]
