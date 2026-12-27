@@ -118,8 +118,14 @@ commitar), endpoints `GET /api/cartoes/hoje`, `POST /api/cartoes/{codigo}/respos
 
 **Próximos passos (implementação; um commit por passo, R12):**
 
-1. Copiar V4 para `backend/src/main/resources/db/migration/` + entidades `Cartao`,
-   `CartaoRevisao` + repositórios (seguir o padrão de `Exercicio`/`RevisaoItem`).
+1. ~~Copiar V4 para `backend/src/main/resources/db/migration/` + entidades `Cartao`,
+   `CartaoRevisao` + repositórios~~ **FEITO (2026-12-27):** V4 copiada byte a byte
+   (hash idêntico à de `docs/sql/`), entidades `Cartao`/`CartaoRevisao` + `CartaoRevisaoId`
+   (espelhando `Exercicio`/`RevisaoItem`/`RevisaoItemId`), campo `contextoMercado` em
+   `Modulo`, repositórios `CartaoRepository`/`CartaoRevisaoRepository`. Evidência:
+   `mvnw test` **109/0 verde**; banco novo com Flyway V1→V4 `success=t`; colunas e tabelas
+   `cartao`/`cartao_revisao` conferidas via `information_schema`. Commits `284fb5f`,
+   `20de741`, `e57cf1f`.
 2. `ConteudoImportador` importa `cartoes` (divisão público/gabarito do doc 05 seção 3) e a
    coluna `contexto_mercado`; validador confere cartões (doc 03 seção 9.2 — formato de
    código, unicidade, mínimos; sem compilação de Java).

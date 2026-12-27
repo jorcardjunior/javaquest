@@ -208,7 +208,9 @@ Fora do escopo desta fase (opcional do roadmap): teste de nivelamento `POST /mod
 1. ~~Contrato~~ **FEITO (2026-12-27):** doc 03 seção 5/9 + doc 05 seções 2.1/3/4/6 +
    `docs/sql/V4__cartoes.sql` (validado contra banco descartável) + DECISOES (9 decisões de
    design) + PLANO-EVOLUCAO. Commit `evolucao-1`.
-2. Migração V4 no backend + entidades `Cartao`/`CartaoRevisao` + repositórios.
+2. ~~Migração V4 no backend + entidades `Cartao`/`CartaoRevisao` + repositórios.~~ **FEITO
+   (2026-12-27):** commits `284fb5f`/`20de741`/`e57cf1f`; Flyway V1→V4 `success=t`;
+   `mvnw test` 109/0 verde; stack reiniciada e conferida ao vivo (711 exercícios, R9 ok).
 3. Importador (`cartoes` + `contexto_mercado`) + validador de cartões.
 4. `CartaoService`/`CartaoController` (Leitner com autoavaliação; streak; sem XP) + testes.
 5. `RecapSemanal` (endpoint + testes).
