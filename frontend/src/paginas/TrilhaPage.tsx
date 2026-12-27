@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
-import { Lock, Swords, X } from 'lucide-react'
+import { Briefcase, Lock, Swords, X } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { buscar } from '../api/cliente'
@@ -254,6 +254,16 @@ function FolhaDoModulo({
               <p className="text-sm font-semibold uppercase text-muted">Tópicos</p>
               <p className="mt-1 text-base text-muted">{detalhe.descricao}</p>
             </div>
+
+            {detalhe.contextoMercado && (
+              <div className="rounded-md border border-info/40 bg-info/10 p-3">
+                <p className="flex items-center gap-2 text-sm font-semibold uppercase text-info">
+                  <Briefcase className="size-4 shrink-0" aria-hidden="true" focusable="false" />
+                  Contexto de mercado
+                </p>
+                <p className="mt-1 text-base text-text">{detalhe.contextoMercado}</p>
+              </div>
+            )}
 
             <BarraDeProgresso
               valor={detalhe.respondidos}

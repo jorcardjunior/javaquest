@@ -205,6 +205,8 @@ describe('TrilhaPage', () => {
           codigo: 'N1-M02',
           titulo: 'Operadores',
           descricao: 'Aritméticos e relacionais',
+          contextoMercado:
+            'Precedência e curto-circuito caem em toda entrevista de lógica: são a base de todo código condicional que a vaga pede.',
           status: 'DISPONIVEL',
           respondidos: 0,
           totalRegulares: 2,
@@ -227,6 +229,8 @@ describe('TrilhaPage', () => {
     expect(screen.getByRole('heading', { name: 'Operadores' })).toBeInTheDocument()
     expect(screen.getByText('Tópicos')).toBeInTheDocument()
     expect(screen.getByText('Aritméticos e relacionais')).toBeInTheDocument()
+    expect(screen.getByText('Contexto de mercado')).toBeInTheDocument()
+    expect(screen.getByText(/Precedência e curto-circuito/)).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Começar' })).toBeInTheDocument()
   })
 
@@ -292,5 +296,6 @@ describe('TrilhaPage', () => {
       within(dialogo).getByText('Conclua Chefe: Guardião da Lógica para liberar.'),
     ).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Começar' })).not.toBeInTheDocument()
+    expect(within(dialogo).queryByText('Contexto de mercado')).not.toBeInTheDocument()
   })
 })
