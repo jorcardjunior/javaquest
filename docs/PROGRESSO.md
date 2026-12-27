@@ -214,7 +214,10 @@ Fora do escopo desta fase (opcional do roadmap): teste de nivelamento `POST /mod
 3. ~~Importador (`cartoes` + `contexto_mercado`) + validador de cartões.~~ **FEITO:**
    commit `cf37ea4` (importador + separador + 5 testes; `mvnw test` 114/0) + validador
    (checkes de cartão provados em scratch + fixture APROVADO + árvore inteira).
-4. `CartaoService`/`CartaoController` (Leitner com autoavaliação; streak; sem XP) + testes.
+4. ~~`CartaoService`/`CartaoController` (Leitner com autoavaliação; streak; sem XP) + testes.~~
+   **FEITO:** commits `6d241b8`/`af7b434`/`f38b4bd`; `mvnw test` **131/0** (17 novos: 12 de
+   serviço + 5 HTTP); ao vivo `GET /api/cartoes/hoje` → 200 `total=0` (conteúdo vem no item 7)
+   e POST em cartão inexistente → 404; R9 intacto.
 5. `RecapSemanal` (endpoint + testes).
 6. Frontend: rota "Hoje" (modo dia a dia), tela de cartões que viram, cartão `contextoMercado`,
    resumo semanal, medidor de empregabilidade + MENORs da auditoria.

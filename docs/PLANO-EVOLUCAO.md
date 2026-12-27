@@ -139,8 +139,17 @@ commitar), endpoints `GET /api/cartoes/hoje`, `POST /api/cartoes/{codigo}/respos
    dispararam; fixture **APROVADO** (9 exercícios + 2 cartões); árvore inteira
    **APROVADO** (`61 arquivos | 720 exercícios | 2 cartões | 0 erros`, exit 0);
    stack no ar (711 exercícios, R9 ok). Commits `cf37ea4` (importador) + validador.
-3. `CartaoService` (Leitner com autoavaliação, doc 03 9.4; streak via `RegrasDeStreak`;
-   **sem XP**) + `CartaoController` + testes com cartões na fixture de teste.
+3. ~~`CartaoService` (Leitner com autoavaliação, doc 03 9.4; streak via `RegrasDeStreak`;
+   **sem XP**) + `CartaoController` + testes com cartões na fixture de teste.~~ **FEITO
+   (2026-12-27):** `CartaoService.hoje()` = vencidos (mais antigos primeiro) + novos de
+   módulos iniciados (≥1 resposta via nova `TentativaRepository.modulosComRespostaDoUsuario`;
+   fallback `N1-M01`), teto 10; `responder()` reaproveita `CaixasLeitner` (novo+errado→caixa 1,
+   novo+certo→caixa 2, errado→caixa 1, certo→sobe, caixa 5 certa→dominado/sai) + streak via
+   `RegrasDeStreak` + `ConquistaService.verificarNovas`; **sem XP**. `CartaoController`:
+   `GET /api/cartoes/hoje` + `POST /api/cartoes/{codigo}/resposta` (404/422 pelo
+   `TratadorDeProblemas`). Evidência: `mvnw test` **131/0** (12 de serviço + 5 HTTP); ao vivo
+   `hoje` → 200 `total=0` (o conteúdo real ganha cartões no item 6) e POST em cartão
+   inexistente → 404. Commits `6d241b8` (DTOs), `af7b434` (serviço), `f38b4bd` (controller).
 4. `RecapSemanal` (serviço + endpoint + testes; consultas de 7 dias em `tentativa`).
 5. Frontend: rota "Hoje" (modo dia a dia), tela de cartão que vira (pergunta → resposta →
    errei/acertei), cartão `contextoMercado` na tela do módulo, resumo semanal, medidor de

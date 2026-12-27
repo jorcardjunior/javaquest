@@ -539,3 +539,27 @@
      idêntica (hash conferido). Evidências: `mvnw test` **114/0**; scratch com cartões
      ruins disparou todas as checias; fixture e árvore inteira **APROVADO**
      (`61 arquivos | 720 exercícios | 2 cartões | 0 erros`).
+- 2026-12-27 — EVOLUCAO-1 — **Passo 4 implementado** (`CartaoService` + `CartaoController`).
+  Detalhes sem-surpresa:
+  1. `hoje()` lê todas as `cartao_revisao` do usuário de uma vez: vencidos (≤ hoje) saem
+     primeiro, em ordem; as vagas restantes são completadas com cartões **novos** (sem
+     revisão) de módulos iniciados (≥1 `tentativa` — consulta nova
+     `TentativaRepository.modulosComRespostaDoUsuario`), ordenados por `moduloCodigo` +
+     `ordem`; sem módulo iniciado, de `N1-M01` (doc 03 9.5). Teto 10, a mesma regra dos
+     exercícios (doc 03 6.8).
+  2. `responder()` reaproveita `CaixasLeitner` sem alterá-la: errado → `erro(hoje)` (caixa 1);
+     cartão novo certo → `acerto(hoje, 1)` (caixa 2); em revisão certo → `acerto(hoje, caixa)`;
+     caixa 5 certa → linha apagada (`dominado=true`, `caixa=5`, `proximaRevisao=null` no DTO —
+     o contrato doc 05 §4 não define essa combinação; leitura mais natural registrada aqui).
+  3. Responder cartão **não toca `xp_total`**, mas atualiza streak/maior streak e chama
+     `ConquistaService.verificarNovas` — conquistas de streak (SEQ_3/7/30) têm de disparar
+     também em dia só de cartões (doc 03 9.4: "conta como dia de estudo"). O
+     `CartaoResultadoDto` não tem campo de conquistas; elas aparecem no `/api/perfil`.
+  4. `CartaoRespostaRequest.acertou` é `Boolean` (embrulhado) para distinguir "não informou"
+     (422) de "errei" (`false`). O controller usa `@RequestBody(required = false)`: corpo
+     ausente também cai em 422 (o contrato lista 200/404/422 — sem 400).
+  5. R9: `GET /hoje` só carrega `pergunta`/`conceitos` do `publico`; `resposta` só sai no
+     `CartaoResultadoDto`, depois de responder. Comprovado por teste (`doesNotExist` no JSON).
+  Evidências: `mvnw test` **131/0** (12 `CartaoServiceTest` + 5 `CartaoControllerTest`);
+  ao vivo: `GET /api/cartoes/hoje` → 200 `total=0` (o conteúdo real ganha cartões no item 6
+  do PLANO), `POST /api/cartoes/N1-M01-C01/resposta` → 404 ProblemDetail; 711 exercícios, R9 ok.
