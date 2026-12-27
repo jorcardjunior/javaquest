@@ -133,6 +133,17 @@ describe('PerfilPage', () => {
     expect(screen.getByText('Chegou ao nível 5 da trilha')).toBeInTheDocument()
   })
 
+  it('mostra o medidor de empregabilidade com a cobertura parcial da trilha', async () => {
+    montar()
+
+    expect(
+      await screen.findByRole('heading', { name: 'Medidor de empregabilidade' }),
+    ).toBeInTheDocument()
+    expect(screen.getByText('0% coberto · 0 de 12 habilidades')).toBeInTheDocument()
+    expect(screen.getByText('Lógica de programação')).toBeInTheDocument()
+    expect(screen.getByText('1/5 módulos')).toBeInTheDocument()
+  })
+
   it('mostra o estado de erro quando o servidor não responde', async () => {
     buscarMock.mockRejectedValue(new Error('boom'))
     montar()

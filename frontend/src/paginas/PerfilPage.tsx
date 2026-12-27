@@ -6,6 +6,7 @@ import type { Perfil, Trilha } from '../api/tipos'
 import BarraDeProgresso from '../componentes/BarraDeProgresso'
 import EstadoDeErro from '../componentes/EstadoDeErro'
 import Esqueleto from '../componentes/Esqueleto'
+import MedidorDeEmpregabilidade from '../componentes/MedidorDeEmpregabilidade'
 
 function pluralDeDias(quantidade: number): string {
   return quantidade === 1 ? 'dia' : 'dias'
@@ -163,6 +164,29 @@ export function PerfilPage() {
               </p>
             </div>
           </div>
+        )}
+      </section>
+
+      <section
+        aria-labelledby="titulo-medidor"
+        className="rounded-md border border-border bg-surface p-4"
+      >
+        <h2 id="titulo-medidor" className="text-lg font-bold text-text">
+          Medidor de empregabilidade
+        </h2>
+        <p className="mt-1 text-sm text-muted">
+          O quanto a trilha já cobre do que vaga júnior de Java pede.
+        </p>
+        {trilha.isPending ? (
+          <div className="mt-3" aria-busy="true">
+            <Esqueleto className="h-20 w-full" />
+          </div>
+        ) : trilha.isError ? (
+          <p className="mt-3 text-sm text-muted">Sem dados da trilha no momento.</p>
+        ) : (
+          <MedidorDeEmpregabilidade
+            modulos={(trilha.data?.niveis ?? []).flatMap((nivel) => nivel.modulos)}
+          />
         )}
       </section>
 
