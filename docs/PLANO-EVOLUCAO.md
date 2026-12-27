@@ -1,0 +1,173 @@
+# PLANO-EVOLUCAO — JavaQuest rumo a "dev júnior empregável em 6–12 meses"
+
+> ## ⚠️ PARA QUEM FOR CONTINUAR — LEIA ISTO PRIMEIRO
+>
+> 1. Leia o `AGENTS.md` inteiro (regras R1–R15), depois `docs/PROGRESSO.md`, `docs/DECISOES.md` e `docs/BLOQUEIOS.md`.
+> 2. Este arquivo é o mapa. Procure em **"3. Status das fases"** a fase `EM ANDAMENTO` (ou a próxima `A FAZER`) e execute o **"Próximo passo"** dela.
+> 3. **"4. Estado do ambiente"** tem comandos, portas, rotina de reset do banco e armadilhas conhecidas. Não pule.
+> 4. Não refaça o que está marcado `CONCLUÍDA`. Um commit por passo concluído (R12), prefixo `evolucao-N:`.
+> 5. Ao terminar cada fase: atualize este arquivo (status + evidências), atualize `PROGRESSO.md`/`DECISOES.md`, commite e emita o relatório no formato do AGENTS.md §6 — com saída REAL dos comandos (R4). Se não rodou, escreva NÃO VERIFICADO.
+> 6. Contexto de quem pediu: o Jorge. Mensagens com ele em PT-BR casual, direto e encorajador.
+
+## 1. Missão (aprovada pelo Jorge em 2026-12-27)
+
+O Jorge tem ~2 meses de prática em Java, quer virar **desenvolvedor backend**, tem dificuldade de
+memorizar conceitos/bases e desanima quando trav. Criou o JavaQuest para estudar todos os dias.
+O plano aprovado:
+
+- Material que realmente funcione para estudo diário → base forte → emprego em 6–12 meses.
+- **"Mão na massa" (escrever código) é a prioridade número 1 dele** ("é o que vai me salvar").
+- Conteúdo conectado com o mercado de trabalho (pesquisa real, vaga por vaga).
+- Explicações lúdicas, visuais (diagramas/imagens) onde fizer diferença.
+- Foco no Jorge; oferecer a outros estudantes só no final (fase de autenticação).
+- **Salvar estado a cada fase** para qualquer janela/sessão nova continuar sem se perder.
+
+## 2. Pesquisa de mercado (2026-12-27, resumo com fontes)
+
+O que as vagas brasileiras de **Java júnior/backend** realmente pedem (eu.dev.br 07/2026, vagas
+Sólides/Netvagas/Recrutei 2026, guias globais 2026):
+
+- **Java core**: POO, Collections, Stream, Optional, exceções, generics, noções de threads.
+- **Spring Boot**: injeção de dependência, REST, Spring Data JPA, validação, `@ControllerAdvice`.
+- **JPA/Hibernate**: entidades, relacionamentos, **problema N+1** (clássico de entrevista).
+- **SQL na mão**: PostgreSQL/MySQL, JOIN, índice, modelo relacional (não só `save`/`findById`).
+- **Git de verdade**: branch, commit, PR, code review. **Testes**: JUnit 5 + Mockito.
+- **Maven** e noção de deploy; **Docker básico** roda o banco local.
+- NÃO se espera de júnior: Kafka avançado, Kubernetes, arquitetura hexagonal, padrões decorativos.
+- **Portfólio que abre vaga**: código que roda + teste + README explicando decisões
+  (3 projetos: API REST com testes/migration; conserto de N+1 documentado; job de importação em lote).
+- **Tendências 2026**: IA no fluxo de dev (68% dos profissionais de TI dizem que dominar IA é
+  requisito básico; vagas citam spec-driven development, MCPs), virtual threads (Java 21+),
+  observabilidade, Testcontainers/WireMock, Java 25 LTS como alvo de novos projetos.
+- Timeline honesta de quem estuda com regularidade: mês 1 Java core → mês 2 SQL+Git →
+  mês 3 Spring+JPA → mês 4 testes+projeto → meses 5–6 portfólio+candidaturas.
+
+**Diagnóstico:** o currículo do JavaQuest (56 módulos, N1 Lógica → N5 Sênior) já cobre muito bem
+essa lista. Os gaps reais são de **produto/pedagogia**, não de temas: (1) escrever código no site
+(F12/Judge0 adiada); (2) projetos de portfólio; (3) retenção de teoria (flashcards); (4) material
+visual; (5) IA no fluxo de dev; (6) visão de progresso até a empregabilidade.
+
+## 3. Status das fases
+
+| Fase | Escopo | Status |
+|---|---|---|
+| 0 — Rede de proteção | Consertar o que a auditoria achou (testes, validador, deprecation, docs) | **EM ANDAMENTO** |
+| 1 — Estudo que cola | Modo dia a dia, flashcards de teoria, contexto de mercado, recap semanal, medidor de empregabilidade | A FAZER |
+| 2 — Mão na massa | Judge0 via Docker (retestar F12), desafios de laboratório, mais LACUNA | A FAZER (prioridade do Jorge) |
+| 3 — Portfólio | 5 projetos capstone (um por nível) + seção "Meus projetos" no perfil | A FAZER |
+| 4 — Visual e lúdico | Diagramas SVG por conceito, guia de analogias, piloto de ilustrações | A FAZER |
+| 5 — Compartilhar | Autenticação, rate limit, deploy, licença | A FAZER (só quando amadurecer) |
+
+### Fase 0 — Rede de proteção (detalhe)
+
+Base: auditoria em `docs/auditorias/GERAL-2026-12-27.md` (1 CRÍTICO, 4 IMPORTANTES, MENORs).
+
+- [x] Auditoria independente (backend manual + subagent frontend + checagens mecânicas).
+- [ ] **Testes de backend (CRÍTICO).** Causa provada: os testes de serviço são `@SpringBootTest`
+  no banco de dev compartilhado e foram escritos na F2–F6, quando `conteudo/` só tinha 9 exemplos;
+  desde a F7, cada contexto de teste importa os 711 exercícios reais (`application.properties`
+  tem `app.conteudo.importar=true`, `pasta=../conteudo`) e as fixtures/asserções colidem
+  (evidência: `expected: <9> but was: <711>`; `expected: <2> but was: <10>`; chave duplicada
+  `(N1-M01, 11)`). **Correção:** criar `backend/src/test/resources/conteudo-fixture/` com cópia
+  dos 5 JSONs de `conteudo/exemplos/` + o `catalogo.json` completo (o
+  `TrilhaServiceTest.trilhaTemCincoNiveisE56Modulos` exige 5 níveis/56 módulos — o catálogo real
+  inteiro, com 51 módulos vazios, exatamente como era na F6 quando os testes passavam) e um
+  `backend/src/test/resources/application.properties` que sobrepõe o principal apontando
+  `app.conteudo.pasta=src/test/resources/conteudo-fixture` e
+  `app.conteudo.incluir-exemplos=true`. **Próximo passo:** criar fixtures → parar backend →
+  resetar schema → `cd backend; .\mvnw.cmd test` → esperado `Tests run: 109, Failures: 0`.
+  Registrar em DECISOES (R14: corrigir teste exige justificativa).
+- [ ] **Deprecation.** `TratadorDeProblemas.java:53`: `HttpStatus.UNPROCESSABLE_ENTITY` →
+  `HttpStatus.UNPROCESSABLE_CONTENT` (migração oficial Spring Framework 7.0, recipe
+  `UpgradeSpringFramework_7_0`; mesmo 422 no fio; doc 05 §respostas não muda; frontend não
+  referencia 422 — verificado por grep).
+- [ ] **Validador (IMPORTANTE).** `ferramentas/validar_conteudo.py`: o hash de duplicidade usa só
+  `codigoFonte` normalizado → esqueletos genéricos de ORDENAR_LINHAS (`//__LINHAS__` vazio)
+  colidem entre si (2 falsos positivos). Correção: incluir no hash os campos de conteúdo/resposta
+  (`linhas`, `ordemCorreta`, `saidaEsperada`, `respostaCorreta`, `linhaDoBug`, `codigoCorrigido`,
+  `opcoes` — nomes confirmados em `SeparadorDeGabarito.CAMPOS_PROIBIDOS_NO_PUBLICO`). Duplicidade
+  real continua pega (é regra estritamente mais precisa, não enfraquecimento).
+- [ ] **Conteúdo (IMPORTANTE).** `conteudo/n1/N1-M01-variaveis-tipos.json`, exercício `N1-M01-002`
+  (SAIDA_DO_CODIGO): `codigoFonte` idêntico ao de `exemplos/N1-M02-001` (`int a=7; int b=2;
+  println(a/b)`, saída 3). Trocar por `int a = 10; int b = 3; println(a / b)` → saída `2`;
+  atualizar `saidaEsperada` ("2"), `opcoes` (A "2" correta; distratores "3.33" divisão float,
+  "4" arredonda, "1" truncamento a menos) e a `explicacao`/dicas que citarem os números.
+  O validador recompila e confere a saída de verdade (R15).
+- [ ] **Docs/README.** README: baseline frontend 71→73 testes; nota de que testes de backend usam
+  fixtures; rotina de reset mantida. PROGRESSO.md: entrada da sessão. DECISOES.md: fixtures de
+  teste, hash do validador, constante Spring 7, prefixo de commit `evolucao-N:`, interpretação do
+  bônus +200 em módulo BOSS (confirmar com o Jorge — doc 03 §6.5 diz "nível concluído +200";
+  código dá +200 ao concluir módulo do tipo BOSS; testes só exigem `>= 50`, então não há teste
+  amarrando o valor exato).
+- **Aceite da fase 0:** `mvnw test` 109/0 verde + `python ferramentas/validar_conteudo.py conteudo/`
+  **APROVADO** + compilação sem warnings de deprecation + stack no ar ao final + commits feitos.
+
+### Fase 1 — Estudo que cola (próxima; começar pelo design)
+
+1. Novo tipo de conteúdo `cartao` (flashcard de teoria: pergunta/resposta por módulo).
+   **Mudança de contrato** → atualizar docs 03/05 + DECISOES antes de codar (R6/§7).
+2. Backend: motor Leitner/revisão já existe — reaproveitar para cartões
+   (ex.: `GET /api/cartoes/hoje` ou extensão de `/api/revisao/hoje`; decidir no design).
+3. Frontend: modo "dia a dia" guiado (revisão de cartões + 3–5 exercícios + 1 desafio),
+   recap semanal (mais forte/mais fraco/foco da semana), cartão "contexto de mercado" por módulo,
+   medidor de empregabilidade (módulos → habilidades de vaga, % coberto).
+4. Conteúdo: cartões de teoria + "contexto de mercado" para os módulos do N1/N2 primeiro
+   (base do material da pesquisa da seção 2).
+5. MENORs do frontend da auditoria podem ser resolvidos em lote aqui (foco do diálogo da
+   TrilhaPage, "Streak"→"Sequência", opções clicáveis durante `verificando`, `aria-live`, etc.).
+
+### Fase 2 — Mão na massa (prioridade declarada do Jorge)
+
+- Retestar **F12/Judge0** com o ambiente atual (Docker Desktop + WSL2; o bloqueio antigo era
+  cgroup v1/Windows — o ambiente mudou). R8: execução de código de usuário **somente** via sandbox.
+- Se Judge0 não subir: desafios de laboratório com critérios de aceite exatos (entrada/saída)
+  para resolver no VS Code + validação assistida; mais LACUNA (complete o código) como complemento.
+- Metas: todo nível ganha ao menos 1 formato de "escreva você" por módulo.
+
+### Fase 3 — Portfólio (capstones)
+
+- N1: app console de tarefas/banco (laços, métodos, strings). N2: sistema de biblioteca com
+  POO + collections + exceções + persistência em arquivo. N3: **VagaTrack** — API REST de
+  acompanhamento de vagas (Spring Boot + JPA + PostgreSQL + Flyway + testes + Docker + README
+  explicando decisões; o próprio backend do JavaQuest serve de modelo de código). N4: a mesma API
+  evoluindo (SOLID, padrões, CI com GitHub Actions, cache). N5: versão distribuída/resiliente/observável.
+- Perfil: seção "Meus projetos" + checklist na visão do recrutador (roda? tem teste? README explica?).
+
+### Fase 4 — Visual e lúdico
+
+- Diagramas SVG por conceito-chave: caixa etiquetada (variável), stack × heap, referência vs valor,
+  barramento do HashMap, N+1 com queries repetidas, JVM, fluxo Kafka.
+- Guia de analogias para o conteúdo (extensão do tom do doc 03 §9): "variável é caixa etiquetada",
+  "GC é o zelador", "interface é Tomada".
+- Piloto de ilustrações geradas por IA (2–3 conceitos) pendente de aceite do Jorge.
+
+### Fase 5 — Compartilhar (só quando amadurecer)
+
+- Autenticação + multiusuário + rate limit (doc 06 §6). Deploy já pesquisado: Cloudflare Pages +
+  Railway Free + Supabase Free (não publicado — gated nesta fase). Licença do conteúdo.
+
+## 4. Estado do ambiente (2026-12-27)
+
+- Repo: `C:\Users\JORCARD_DEV\javaquest` (branch `main`). Identidade git local configurada como
+  `Jorge Cardoso <drumjorge@gmail.com>` (mesma do histórico).
+- Stack: Docker Desktop (engine 29.x) + container `javaquest-pg` (postgres:17,
+  `--restart unless-stopped`); backend Spring Boot na porta **8080**; frontend Vite na **5173**;
+  atalho de desktop `JavaQuest.lnk` → `C:\Users\JORCARD_DEV\iniciar-javaquest.ps1` (idempotente:
+  Docker → container → backend → frontend → abre navegador).
+- Banco: credenciais no `.env` da raiz do repo — **nunca imprimir** (R7). Schema `javaquest`
+  (Flyway V1–V3 + `ConteudoImportador` na subida: 711 exercícios reais; `APP_CONTEUDO_INCLUIR_EXEMPLOS=true`
+  somaria 9 exemplos → 720). **O progresso do Jorge foi zerado em 2026-12-27** pelo reset de schema
+  da rotina de testes (procedimento documentado do README) — XP 0 de novo.
+- Rotina de testes de backend (README §testes): parar backend →
+  `docker exec javaquest-pg psql -U postgres -c "DROP SCHEMA IF EXISTS javaquest CASCADE;" -c "CREATE SCHEMA javaquest;"` →
+  `cd backend; .\mvnw.cmd test` (~1 min) → resetar de novo → subir a stack (`iniciar-javaquest.ps1`).
+- Validador: `python ferramentas/validar_conteudo.py conteudo/` leva ~6 min (compila e roda o Java
+  de cada exercício; 720 exercícios). Saída esperada: APROVADO.
+- Máquina: ~32 GB RAM mas processos pesados frequentes — **evitar subagentes paralelos** (um morreu
+  por RAM nesta auditoria); rodar Maven/validador sequencialmente.
+- Armadilha: exemplos do README usam a porta 8081 em alguns trechos; a stack local roda em 8080.
+
+## 5. Registro de decisões
+
+Tudo em `docs/DECISOES.md` (entradas de 2026-12-27: fixtures de teste, hash do validador,
+constante Spring 7, prefixo de commit, bônus BOSS pendente de confirmação).
