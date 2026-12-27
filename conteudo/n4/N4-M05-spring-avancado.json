@@ -3,6 +3,7 @@
   "nivel": 4,
   "titulo": "Spring avançado",
   "descricao": "AOP, @Transactional (armadilhas), cache, eventos, @ConfigurationProperties, Actuator, ciclo de vida dos beans",
+  "contextoMercado": "Spring avançado é onde sênior se separa de pleno: armadilhas do @Transactional, proxy e cache. A pergunta 'por que minha transação não deu rollback?' é clássica de entrevista — e bug clássico de produção.",
   "exercicios": [
     {
       "codigo": "N4-M05-001",
@@ -424,6 +425,68 @@
       ],
       "trecho": "@Transactional\npublic void emitir(Nota n) {\n    notaRepository.save(n);\n    eventos.publishEvent(new NotaEmitidaEvent(n));\n}\n\n@TransactionalEventListener(phase = AFTER_COMMIT)\npublic void assinar(NotaEmitidaEvent e) { fisco.assinar(e); }",
       "linguagem": "java"
+    }
+  ],
+  "cartoes": [
+    {
+      "codigo": "N4-M05-C01",
+      "pergunta": "Por que @Transactional não funciona em método privado?",
+      "resposta": "Porque o Spring aplica transação por proxy: a anotação só vale em método público chamado de fora do bean. Chamada interna (this.metodo()) pula o proxy — e a transação nunca começa.",
+      "conceitos": [
+        "@Transactional",
+        "proxy",
+        "AOP"
+      ]
+    },
+    {
+      "codigo": "N4-M05-C02",
+      "pergunta": "O que é AOP no Spring?",
+      "resposta": "Programação orientada a aspecto: comportamento transversal (transação, log, segurança) entra por proxy em volta dos beans. Pointcut seleciona onde aplicar; advice é o código que aplica.",
+      "conceitos": [
+        "AOP",
+        "pointcut",
+        "advice"
+      ]
+    },
+    {
+      "codigo": "N4-M05-C03",
+      "pergunta": "Quais armadilhas o @Transactional tem?",
+      "resposta": "Rollback padrão só com runtime exception (checked exige rollbackFor); método privado ou auto-invocação ignora a anotação; transação longa segura conexão e trava concorrência. Leia o proxy antes de culpar o banco.",
+      "conceitos": [
+        "@Transactional",
+        "rollback",
+        "propagação"
+      ]
+    },
+    {
+      "codigo": "N4-M05-C04",
+      "pergunta": "Como funciona o cache do Spring (@Cacheable)?",
+      "resposta": "O proxy verifica a chave antes de executar o método: acerta, devolve o cache; erra, executa e guarda. @CacheEvict e @CachePut atualizam — chave errada ou evict esquecido gera dado velho (stale).",
+      "conceitos": [
+        "cache",
+        "@Cacheable",
+        "invalidação"
+      ]
+    },
+    {
+      "codigo": "N4-M05-C05",
+      "pergunta": "O que faz o @TransactionalEventListener?",
+      "resposta": "Dispara o listener só depois do commit da transação que publicou o evento (AFTER_COMMIT é o padrão): evita processar dado que foi rollback. Se ouvir em fase anterior ao commit (BEFORE_COMMIT), você reage a negócio que ainda pode dar rollback.",
+      "conceitos": [
+        "eventos",
+        "@TransactionalEventListener",
+        "commit"
+      ]
+    },
+    {
+      "codigo": "N4-M05-C06",
+      "pergunta": "Para que serve o @ConfigurationProperties?",
+      "resposta": "Mapeia um bloco de configuração (prefix) para um objeto tipado e validável: application.yaml vira classe Java com tipos e autocomplete. Melhor que @Value espalhado quando a configuração cresce.",
+      "conceitos": [
+        "@ConfigurationProperties",
+        "configuração",
+        "tipos"
+      ]
     }
   ]
 }

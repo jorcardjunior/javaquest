@@ -3,6 +3,7 @@
   "nivel": 4,
   "titulo": "Padrões de projeto",
   "descricao": "Strategy, Factory, Builder, Observer, Decorator, Adapter e Singleton com seus problemas, em Java puro.",
+  "contextoMercado": "Padrões de projeto aparecem de dois jeitos: 'o que é Strategy/Observer?' na entrevista e 'por que esse código é difícil de mudar?' no dia a dia. Saber quando cada padrão resolve um problema real (e quando é excesso) é o que conta.",
   "exercicios": [
     {
       "codigo": "N4-M02-001",
@@ -453,6 +454,68 @@
       ],
       "trecho": "interface RegraGatilho { boolean disparar(Ativo a); }\nclass FabricaRegras { RegraGatilho para(String tipoAtivo) { ... } }\nclass MotorDeAlertas {\n    private final List<OuvinteAlerta> inscritos = new ArrayList<>();\n    void processar(Ativo a) {\n        RegraGatilho regra = fabrica.para(a.getTipo());\n        if (regra.disparar(a)) { inscritos.forEach(o -> o.alertar(a)); }\n    }\n}",
       "linguagem": "java"
+    }
+  ],
+  "cartoes": [
+    {
+      "codigo": "N4-M02-C01",
+      "pergunta": "Que problema o padrão Strategy resolve?",
+      "resposta": "Algoritmos intercambiáveis: o contexto recebe uma interface de estratégia e delega; trocar a regra em runtime vira trocar de objeto, não de if/else. Exemplo clássico: formas de cálculo de frete.",
+      "conceitos": [
+        "Strategy",
+        "polimorfismo",
+        "estratégia em runtime"
+      ]
+    },
+    {
+      "codigo": "N4-M02-C02",
+      "pergunta": "O que o padrão Factory encapsula?",
+      "resposta": "A criação de objetos: quem chama pede 'um produto do tipo X' e a fábrica decide como instanciar. Esconder o new espalha menos detalhe e facilita trocar a implementação depois.",
+      "conceitos": [
+        "Factory",
+        "criação",
+        "encapsulamento"
+      ]
+    },
+    {
+      "codigo": "N4-M02-C03",
+      "pergunta": "Para que serve o padrão Builder?",
+      "resposta": "Construir objetos complexos passo a passo com construção fluente: .builder().nome(...).preco(...).build(). Elimina construtor telescópico e objeto em estado inválido no meio do caminho.",
+      "conceitos": [
+        "Builder",
+        "construção fluente",
+        "imutabilidade"
+      ]
+    },
+    {
+      "codigo": "N4-M02-C04",
+      "pergunta": "Como funciona o padrão Observer?",
+      "resposta": "Relação um-para-muitos: o sujeito notifica os observadores inscritos quando muda de estado. É a base de eventos — e do coração reativo de frameworks.",
+      "conceitos": [
+        "Observer",
+        "eventos",
+        "pub-sub"
+      ]
+    },
+    {
+      "codigo": "N4-M02-C05",
+      "pergunta": "Quando o Singleton é legítimo?",
+      "resposta": "Quando existe um ponto único de acesso global. Em projeto Spring, porém, prefira o bean do container: o escopo singleton do Spring já resolve — e mantém a classe testável.",
+      "conceitos": [
+        "Singleton",
+        "escopo",
+        "bean"
+      ]
+    },
+    {
+      "codigo": "N4-M02-C06",
+      "pergunta": "Para que serve o padrão Adapter?",
+      "resposta": "Converter a interface de um objeto em outra que o cliente espera: sistemas que não falam nativamente entre si ganham um tradutor na borda. É assim que integração antiga conversa com código novo.",
+      "conceitos": [
+        "Adapter",
+        "integração",
+        "interface"
+      ]
     }
   ]
 }

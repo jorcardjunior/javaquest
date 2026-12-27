@@ -3,6 +3,7 @@
   "nivel": 4,
   "titulo": "Collections e Streams avançados",
   "descricao": "Complexidade das coleções, ConcurrentHashMap, coleções imutáveis, collectors e armadilhas de streams.",
+  "contextoMercado": "Collections e streams avançados são o que code review moderno procura: groupingBy, lazy evaluation e armadilhas de thread-safety. Saber qual operação consome o stream e quando um collector é melhor que um laço é cobrado em teste técnico.",
   "exercicios": [
     {
       "codigo": "N4-M04-001",
@@ -439,6 +440,68 @@
       ],
       "trecho": "List<Pedido> externa = new ArrayList<>();\nlong total = 0;\n\npedidos.parallelStream().forEach(p -> {\n    externa.add(p);      // ArrayList nao e thread-safe\n    total += p.valor();  // race condition\n});",
       "linguagem": "java"
+    }
+  ],
+  "cartoes": [
+    {
+      "codigo": "N4-M04-C01",
+      "pergunta": "Qual a diferença entre operações intermediárias e terminais?",
+      "resposta": "Intermediárias (filter, map, sorted) são lazy e devolvem stream — nada roda até chegar numa terminal. Terminais (collect, count, forEach) executam o pipeline e consomem o stream.",
+      "conceitos": [
+        "stream",
+        "lazy evaluation",
+        "operação terminal"
+      ]
+    },
+    {
+      "codigo": "N4-M04-C02",
+      "pergunta": "O que faz o Collectors.groupingBy?",
+      "resposta": "Agrupa elementos numa chave: Map<chave, List<elemento>>. Com um collector secundário (downstream) você conta, mapeia ou junta: groupingBy(Pessoa::getEstado, counting()) dá contagem por estado.",
+      "conceitos": [
+        "groupingBy",
+        "Collectors",
+        "agrupamento"
+      ]
+    },
+    {
+      "codigo": "N4-M04-C03",
+      "pergunta": "O que significa lazy evaluation nos streams?",
+      "resposta": "As operações intermediárias só executam quando uma terminal dispara — e podem pular o resto: findFirst percorre até achar e para. Stream grande com filter + findFirst não percorre tudo.",
+      "conceitos": [
+        "lazy evaluation",
+        "stream",
+        "curto-circuito"
+      ]
+    },
+    {
+      "codigo": "N4-M04-C04",
+      "pergunta": "Por que não dá para reutilizar um stream?",
+      "resposta": "Operação terminal consome o pipeline: um segundo uso lança IllegalStateException. Para reprocessar, crie um novo stream a partir da coleção — stream é descartável por design.",
+      "conceitos": [
+        "stream",
+        "operação terminal",
+        "estado"
+      ]
+    },
+    {
+      "codigo": "N4-M04-C05",
+      "pergunta": "Quando usar ConcurrentHashMap?",
+      "resposta": "Quando threads diferentes acessam o mesmo mapa: ele coordena o acesso por bucket sem travar o mapa inteiro (synchronized map trava tudo). HashMap compartilhado entre threads é corrupção esperando para acontecer.",
+      "conceitos": [
+        "ConcurrentHashMap",
+        "thread-safety",
+        "Map"
+      ]
+    },
+    {
+      "codigo": "N4-M04-C06",
+      "pergunta": "Para que servem coleções imutáveis (List.of, Map.of)?",
+      "resposta": "Criam coleções que lançam exceção se alguém tentar modificar: constantes e dados compartilhados ficam à prova de alteração acidental. Para cenários que exigem mutabilidade, use coleção comum e deixe explícito quem é dono da modificação.",
+      "conceitos": [
+        "coleções imutáveis",
+        "List.of",
+        "imutabilidade defensiva"
+      ]
     }
   ]
 }

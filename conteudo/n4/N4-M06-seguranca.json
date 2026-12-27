@@ -3,6 +3,7 @@
   "nivel": 4,
   "titulo": "Segurança",
   "descricao": "Spring Security, autenticação x autorização, JWT, OAuth2/OIDC, OWASP, SQL injection, CORS/CSRF e BCrypt em cenários de backend.",
+  "contextoMercado": "Segurança deixou de ser 'problema dos outro': Spring Security, JWT e noções de OWASP são cobrados até em vaga júnior (especialmente em produto). Saber por que BCrypt tem salt e o que é SQL injection é moeda mínima de conversa.",
   "exercicios": [
     {
       "codigo": "N4-M06-001",
@@ -424,6 +425,68 @@
       ],
       "trecho": "# SecurityConfig da API: JWT só em Authorization: Bearer, sem cookie de sessão\nhttp.csrf(csrf -> csrf.disable())\n    .cors(withDefaults());",
       "linguagem": "java"
+    }
+  ],
+  "cartoes": [
+    {
+      "codigo": "N4-M06-C01",
+      "pergunta": "Qual a diferença entre autenticação e autorização?",
+      "resposta": "Autenticação responde 'quem é você?' (login, credencial); autorização responde 'o que você pode fazer?' (roles, permissões). Errar essa fronteira é o bug de segurança mais básico — e mais cobrado.",
+      "conceitos": [
+        "autenticação",
+        "autorização",
+        "Spring Security"
+      ]
+    },
+    {
+      "codigo": "N4-M06-C02",
+      "pergunta": "Por que senha se guarda com BCrypt e não com hash simples?",
+      "resposta": "BCrypt inclui salt (cada senha igual vira hash diferente) e é deliberadamente lento (cost): rainbow table e força bruta ficam inviáveis. Hash rápido como MD5/SHA sem salt é condenado.",
+      "conceitos": [
+        "BCrypt",
+        "salt",
+        "hash de senha"
+      ]
+    },
+    {
+      "codigo": "N4-M06-C03",
+      "pergunta": "O que é JWT e que cuidados ele exige?",
+      "resposta": "Token assinado com claims (quem, papel, expiração): o servidor confia na assinatura, não guarda estado. Cuidados: expiração curta, nunca confiar em claim não validado e cuidado com storage no navegador.",
+      "conceitos": [
+        "JWT",
+        "claims",
+        "expiração"
+      ]
+    },
+    {
+      "codigo": "N4-M06-C04",
+      "pergunta": "O que é CSRF e quando ele se aplica?",
+      "resposta": "Cross-Site Request Forgery: site malicioso faz o navegador do usuário logado disparar requisição autenticada. Aplica-se a fluxo com cookie de sessão; API com token bearer via header é majoritariamente imune — mas CORS mal configurado reabre a porta.",
+      "conceitos": [
+        "CSRF",
+        "cookie",
+        "CORS"
+      ]
+    },
+    {
+      "codigo": "N4-M06-C05",
+      "pergunta": "O que é SQL injection e como se previne?",
+      "resposta": "Entrada do usuário virando parte da query ('; DROP TABLE...'). Prevenção: prepared statement e parâmetros (no JPA, parâmetros nominais) — nunca concatenação de string SQL. OR 1=1 é o clássico de teste.",
+      "conceitos": [
+        "SQL injection",
+        "prepared statement",
+        "OWASP"
+      ]
+    },
+    {
+      "codigo": "N4-M06-C06",
+      "pergunta": "O que é o princípio do menor privilégio em segurança?",
+      "resposta": "Cada componente (usuário, serviço, chave de API) recebe só as permissões mínimas que precisa: comprometeu um, o estrago fica contido. No Spring Security, nega por padrão e abre o que é necessário.",
+      "conceitos": [
+        "menor privilégio",
+        "permissões",
+        "Spring Security"
+      ]
     }
   ]
 }

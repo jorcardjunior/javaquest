@@ -3,6 +3,7 @@
   "nivel": 4,
   "titulo": "Docker e CI/CD",
   "descricao": "Dockerfile, compose, camadas de imagem, pipelines (GitHub Actions/Jenkins), variáveis de ambiente e ambientes (dev/homolog/prod)",
+  "contextoMercado": "Docker e CI/CD estão em quase toda vaga Java: 'experiência com containers e pipelines' aparece até para júnior. Entender camada, imagem imutável e configuração por ambiente mostra que você sabe como software é entregue hoje.",
   "exercicios": [
     {
       "codigo": "N4-M08-001",
@@ -424,6 +425,70 @@
       ],
       "trecho": "docker build -t javaquest-api:1.4 .\ndocker push ghcr.io/javaquest/javaquest-api:1.4\n# deploy da tag 1.4 em dev, homolog e prod",
       "linguagem": "bash"
+    }
+  ],
+  "cartoes": [
+    {
+      "codigo": "N4-M08-C01",
+      "pergunta": "Qual a diferença entre container e VM?",
+      "resposta": "Container compartilha o kernel do host e isola com namespaces e cgroups: leve e sobe em segundos. VM virtualiza hardware e carrega um SO inteiro: mais pesado, isolamento mais forte.",
+      "conceitos": [
+        "container",
+        "VM",
+        "namespaces",
+        "cgroups"
+      ]
+    },
+    {
+      "codigo": "N4-M08-C02",
+      "pergunta": "Quais instruções do Dockerfile importam?",
+      "resposta": "FROM (imagem base), COPY (traz arquivo pro build), RUN (executa e congela a camada) e CMD (o que roda quando o container sobe). RUN é build-time; CMD é run-time — confundir é o erro clássico.",
+      "conceitos": [
+        "Dockerfile",
+        "FROM",
+        "RUN",
+        "CMD"
+      ]
+    },
+    {
+      "codigo": "N4-M08-C03",
+      "pergunta": "Por que camadas de imagem importam?",
+      "resposta": "Cada instrução cria uma camada cacheável: rebuild reaproveita o que não mudou. Ordem das instruções vai do que muda menos para o que muda mais (dependências antes do código): quanto mais camada reusada, mais rápido o rebuild.",
+      "conceitos": [
+        "camadas",
+        "cache",
+        "Dockerfile"
+      ]
+    },
+    {
+      "codigo": "N4-M08-C04",
+      "pergunta": "Por que a imagem deve ser imutável?",
+      "resposta": "A mesma imagem roda igual em dev, homolog e produção: configuração entra por variável de ambiente (12-fator), nunca editando container vivo. Subiu versão? Troca-se a imagem, não se remenda o que está rodando.",
+      "conceitos": [
+        "imagem imutável",
+        "variáveis de ambiente",
+        "12-fator"
+      ]
+    },
+    {
+      "codigo": "N4-M08-C05",
+      "pergunta": "O que faz o docker-compose?",
+      "resposta": "Orquestra vários containers (app + banco + fila) num ambiente só: rede entre eles, volumes para dados e sobe tudo com um comando. É o padrão de ambiente local e de homolog.",
+      "conceitos": [
+        "docker-compose",
+        "orquestração",
+        "ambientes"
+      ]
+    },
+    {
+      "codigo": "N4-M08-C06",
+      "pergunta": "O que é um pipeline de CI/CD?",
+      "resposta": "Etapas automatizadas a cada push/PR: build, teste, análise e (no CD) deploy. Máquina verifica antes de merge — ninguém entrega quebrado porque 'na minha máquina funciona'.",
+      "conceitos": [
+        "CI/CD",
+        "pipeline",
+        "automação"
+      ]
     }
   ]
 }

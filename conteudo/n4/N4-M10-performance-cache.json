@@ -3,6 +3,7 @@
   "nivel": 4,
   "titulo": "Performance, cache e qualidade",
   "descricao": "Big-O aplicado, gargalos de API, Redis, estratégias de cache, perfilamento, Sonar, TDD e revisão de código",
+  "contextoMercado": "Performance e qualidade separam o que 'funciona' do que 'funciona em produção': Big-O aplicado, cache e medição por etapa. A pergunta 'como você encontraria o gargalo dessa API?' em entrevista avalia método, não resposta decorada.",
   "exercicios": [
     {
       "codigo": "N4-M10-001",
@@ -424,6 +425,68 @@
       ],
       "trecho": "@Cacheable(\"produtos\")\npublic Optional<Produto> buscarPorId(Long id) { ... }\n\n@Transactional\n@PutMapping(\"/produtos/{id}\")\npublic void atualizar(Long id, AtualizaProdutoDTO dto) {\n    produtoRepository.update(id, dto);   // escrita nao remove a chave\n}\n// TTL de 5 min: janela de dado velho apos o PUT",
       "linguagem": "java"
+    }
+  ],
+  "cartoes": [
+    {
+      "codigo": "N4-M10-C01",
+      "pergunta": "Como encontrar o gargalo de uma API?",
+      "resposta": "Medindo por etapa (tracing, log de tempo por camada): o dado aponta se o custo está no banco, numa chamada externa ou no próprio código. Otimizar sem medir é chute — e chute vira refactor caro.",
+      "conceitos": [
+        "gargalo",
+        "medição",
+        "tracing"
+      ]
+    },
+    {
+      "codigo": "N4-M10-C02",
+      "pergunta": "Quais estratégias de cache existem?",
+      "resposta": "Cache-aside (a aplicação lê e escreve no cache), write-through (grava junto no cache e no banco) e TTL com invalidação por evento. Cada uma troca consistência, complexidade e custo de lugar diferente.",
+      "conceitos": [
+        "cache",
+        "cache-aside",
+        "TTL"
+      ]
+    },
+    {
+      "codigo": "N4-M10-C03",
+      "pergunta": "O que é invalidação de cache e por que é difícil?",
+      "resposta": "É remover/atualizar entrada quando o dado muda: dado velho piora que cache ausente. Strategies: invalidar por evento da mudança, TTL curto ou versão na chave — escolha conforme quanto de stale é tolerável.",
+      "conceitos": [
+        "invalidação",
+        "cache",
+        "stale"
+      ]
+    },
+    {
+      "codigo": "N4-M10-C04",
+      "pergunta": "Como Big-O ajuda no dia a dia?",
+      "resposta": "Prevê crescimento: laço aninhado sobre volume grande é O(n²) esperando para virar timeout; hash resolve busca linear. Estrutura de dados certa é otimização mais barata que truque de código.",
+      "conceitos": [
+        "Big-O",
+        "complexidade",
+        "estrutura"
+      ]
+    },
+    {
+      "codigo": "N4-M10-C05",
+      "pergunta": "O que procurar numa revisão de código?",
+      "resposta": "Correta primeiro (lógica, caso de borda, segurança), depois leitura (nome, tamanho, duplicação) e por último estilo (linter resolve). Review é ensino e prevenção de risco; briga por formatação é desperdício de tempo humano.",
+      "conceitos": [
+        "revisão de código",
+        "qualidade",
+        "segurança"
+      ]
+    },
+    {
+      "codigo": "N4-M10-C06",
+      "pergunta": "O que é TDD na prática?",
+      "resposta": "Red (teste falha), Green (passa o teste), Refactor (melhora sem quebrar): o teste força o design antes do código e vira documentação viva. Na empresa real, aplique onde regra de negócio é crítica — não em toda linha.",
+      "conceitos": [
+        "TDD",
+        "red green refactor",
+        "testes"
+      ]
     }
   ]
 }

@@ -3,6 +3,7 @@
   "nivel": 4,
   "titulo": "Persistência avançada",
   "descricao": "Isolamento de transações, lock otimista e pessimista, paginação, N+1, EXPLAIN, índices e Testcontainers.",
+  "contextoMercado": "Persistência avançada é o backend em produção: lock, paginação e EXPLAIN são o que aparece quando o sistema cresce. Lock otimista versus pessimista e paginação keyset são respostas que diferenciam em entrevista sênior.",
   "exercicios": [
     {
       "codigo": "N4-M07-001",
@@ -424,6 +425,68 @@
       ],
       "trecho": "-- feed: página 1\nSELECT * FROM feed ORDER BY criado_em LIMIT 20;\n\n-- feed: página 2 pela última chave vista\nSELECT * FROM feed WHERE criado_em > '2026-12-24 10:00:00' ORDER BY criado_em LIMIT 20;",
       "linguagem": "sql"
+    }
+  ],
+  "cartoes": [
+    {
+      "codigo": "N4-M07-C01",
+      "pergunta": "O que é lock otimista (@Version)?",
+      "resposta": "Coluna de versão detecta atualização concorrente: quem salvar com versão velha recebe exceção em vez de sobrescrever o outro. Ideal quando conflito é raro; o usuário refaz a operação com dados novos.",
+      "conceitos": [
+        "lock otimista",
+        "@Version",
+        "concorrência"
+      ]
+    },
+    {
+      "codigo": "N4-M07-C02",
+      "pergunta": "Quando usar lock pessimista?",
+      "resposta": "Quando conflito é frequente e caro: SELECT ... FOR UPDATE trava a linha até o fim da transação, impedindo que outro entre. Custo: throughput menor e risco de deadlock — use com critério.",
+      "conceitos": [
+        "lock pessimista",
+        "FOR UPDATE",
+        "deadlock"
+      ]
+    },
+    {
+      "codigo": "N4-M07-C03",
+      "pergunta": "Por que paginar em vez de carregar tudo?",
+      "resposta": "LIMIT/OFFSET traz só a fatia necessária: memória, latência e round-trip caiem. Em tabela grande e página profunda, OFFSET decora (o banco varre e descarta) — e aí entra o keyset.",
+      "conceitos": [
+        "paginação",
+        "LIMIT",
+        "performance"
+      ]
+    },
+    {
+      "codigo": "N4-M07-C04",
+      "pergunta": "O que é paginação keyset (cursor)?",
+      "resposta": "Filtra pela última chave vista em vez de pular linhas: WHERE id > ultimo ORDER BY id LIMIT n. Custo constante mesmo na página 10.000 — exige índice na chave de ordenação.",
+      "conceitos": [
+        "keyset",
+        "paginação",
+        "índice"
+      ]
+    },
+    {
+      "codigo": "N4-M07-C05",
+      "pergunta": "Como diagnosticar N+1 na prática?",
+      "resposta": "Conte as queries: 1 da lista + N dos filhos = N+1 (log de SQL ou EXPLAIN mostram). Corrija com JOIN FETCH, EntityGraph ou batch size — e desconfie de lazy loading dentro de laço.",
+      "conceitos": [
+        "N+1",
+        "EXPLAIN",
+        "diagnóstico"
+      ]
+    },
+    {
+      "codigo": "N4-M07-C06",
+      "pergunta": "Quando um índice deixa de ajudar?",
+      "resposta": "Função ou conversão sobre a coluna, LIKE com % no início, coluna com pouca seletividade (estado 'ativo' com 99% iguais) ou tabela minúscula: o otimizador ignora o índice ou varre tudo mesmo.",
+      "conceitos": [
+        "índice",
+        "seletividade",
+        "otimizador"
+      ]
     }
   ]
 }

@@ -3,6 +3,7 @@
   "nivel": 4,
   "titulo": "SOLID",
   "descricao": "SRP, OCP, LSP, ISP e DIP aplicados em código.",
+  "contextoMercado": "SOLID é a pergunta teórica mais clássica de entrevista Java — e a que mais aparece em code review de verdade. O segredo não é decorar as siglas, e reconhecer a violação no código e propor a correção pragmática (sem over-engineering).",
   "exercicios": [
     {
       "codigo": "N4-M01-001",
@@ -445,6 +446,68 @@
         "SRP",
         "OCP",
         "DIP"
+      ]
+    }
+  ],
+  "cartoes": [
+    {
+      "codigo": "N4-M01-C01",
+      "pergunta": "O que diz o princípio da responsabilidade única (SRP)?",
+      "resposta": "Uma classe deve ter um, e somente um, motivo para mudar: uma responsabilidade bem nomeada. Classe que valida, calcula e persiste é refém de qualquer mudança alheia.",
+      "conceitos": [
+        "SRP",
+        "responsabilidade única",
+        "SOLID"
+      ]
+    },
+    {
+      "codigo": "N4-M01-C02",
+      "pergunta": "O que OCP propõe na prática?",
+      "resposta": "Aberto para extensão, fechado para modificação: comportamento novo entra por extensão (polimorfismo, estratégia, novo tipo) em vez de editar código que já funciona. If/else que cresce a cada regra é o antipadrão.",
+      "conceitos": [
+        "OCP",
+        "extensão",
+        "polimorfismo"
+      ]
+    },
+    {
+      "codigo": "N4-M01-C03",
+      "pergunta": "O que diz o Liskov Substitution Principle (LSP)?",
+      "resposta": "Subtipo deve poder substituir o supertype sem quebrar o programa: se a classe-mãe promete X, a subclasse não pode apertar as premissas nem enfraquecer as garantias. Herança que quebra expectativa é herança errada.",
+      "conceitos": [
+        "LSP",
+        "herança",
+        "substituição"
+      ]
+    },
+    {
+      "codigo": "N4-M01-C04",
+      "pergunta": "O que diz o ISP (interface segregada)?",
+      "resposta": "Várias interfaces específicas são melhores que uma interface genérica: ninguém deve ser forçado a implementar método que não usa. Divida contratos por quem consome, não por quem implementa.",
+      "conceitos": [
+        "ISP",
+        "interfaces",
+        "contratos"
+      ]
+    },
+    {
+      "codigo": "N4-M01-C05",
+      "pergunta": "O que diz o DIP (inversão de dependências)?",
+      "resposta": "Módulos de alto nível dependem de abstrações, não de detalhes: o serviço depende da interface do repositório, e a implementação entra por injeção. Trocar JPA por outra coisa vira detalhe local.",
+      "conceitos": [
+        "DIP",
+        "abstração",
+        "injeção"
+      ]
+    },
+    {
+      "codigo": "N4-M01-C06",
+      "pergunta": "SOLID deve ser aplicado desde o primeiro dia?",
+      "resposta": "Não de forma dogmática: SOLID é direção para refatorar, não prescrição para pré-abstrair. Um if/else simples hoje pode ser mais honesto que 5 classes — extraia quando a mudança custar caro.",
+      "conceitos": [
+        "SOLID",
+        "pragmatismo",
+        "refatoração"
       ]
     }
   ]

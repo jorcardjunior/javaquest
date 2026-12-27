@@ -3,6 +3,7 @@
   "nivel": 4,
   "titulo": "Concorrência",
   "descricao": "Threads, sincronização, race conditions, deadlock e API assíncrona (ExecutorService e CompletableFuture) no Java 21.",
+  "contextoMercado": "Concorrência é o diferencial que leva a nível pleno: race condition, synchronized e CompletableFuture são perguntados em entrevista de backend. Virtual threads (Java 21) são o assunto do momento — saber o que resolvem mostra que você acompanha a evolução da linguagem.",
   "exercicios": [
     {
       "codigo": "N4-M03-001",
@@ -462,6 +463,68 @@
       ],
       "trecho": "void relatorio() {\n    rede.enviarTodas();      // (1) 5 mil chamadas bloqueantes\n    processarBase();         // (2) 20 milhoes de itens, CPU\n    agenda.agendar(tarefa);  // (3) tarefa em background na UI\n}",
       "linguagem": "java"
+    }
+  ],
+  "cartoes": [
+    {
+      "codigo": "N4-M03-C01",
+      "pergunta": "O que é race condition?",
+      "resposta": "Duas threads leem, modificam e escrevem a mesma coisa ao mesmo tempo, e uma atualização se perde: total++ não é atômico (lê, soma, escreve em 3 passos). Solução: lock, atômico ou eliminar o compartilhamento.",
+      "conceitos": [
+        "race condition",
+        "threads",
+        "atomicidade"
+      ]
+    },
+    {
+      "codigo": "N4-M03-C02",
+      "pergunta": "O que faz o synchronized?",
+      "resposta": "Exclusão mútua: só uma thread por vez entra na seção crítica protegida pelo monitor do objeto. Protege estado compartilhado — ao custo de contenção se houver disputa constante.",
+      "conceitos": [
+        "synchronized",
+        "exclusão mútua",
+        "seção crítica"
+      ]
+    },
+    {
+      "codigo": "N4-M03-C03",
+      "pergunta": "Para que serve o ExecutorService?",
+      "resposta": "Pool de threads: você submete tarefas (submit/execute) e ele decide quando e onde rodar, reaproveitando threads e limitando concorrência. Criar thread na mão a cada request é caminho para esgotar a máquina.",
+      "conceitos": [
+        "ExecutorService",
+        "thread pool",
+        "concorrência"
+      ]
+    },
+    {
+      "codigo": "N4-M03-C04",
+      "pergunta": "O que é CompletableFuture e para que serve?",
+      "resposta": "Representa um valor futuro e permite encadear passos assíncronos: thenApply transforma, thenCompose encadeia, allOf espera todos. O fluxo não bloqueia uma thread esperando I/O.",
+      "conceitos": [
+        "CompletableFuture",
+        "thenApply",
+        "programação assíncrona"
+      ]
+    },
+    {
+      "codigo": "N4-M03-C05",
+      "pergunta": "Qual a diferença entre get() e join()?",
+      "resposta": "Os dois esperam o resultado; get() lança checked exceptions (obriga try/catch ou throws) e join() lança unchecked — por isso join é o que se usa em cadeias de CompletableFuture.",
+      "conceitos": [
+        "get",
+        "join",
+        "CompletableFuture"
+      ]
+    },
+    {
+      "codigo": "N4-M03-C06",
+      "pergunta": "O que são virtual threads no Java 21?",
+      "resposta": "Threads leves gerenciadas pela JVM: baratas de criar e de bloquear em I/O, sem o custo de thread de sistema. Ideais para alto volume de espera (chamada de API, query); CPU-pesado continua com platform threads.",
+      "conceitos": [
+        "virtual threads",
+        "Java 21",
+        "I/O"
+      ]
     }
   ]
 }

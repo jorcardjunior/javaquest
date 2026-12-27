@@ -3,6 +3,7 @@
   "nivel": 4,
   "titulo": "Mensageria e integracoes",
   "descricao": "filas, RabbitMQ/Kafka (conceitos), idempotência, retry, REST clients, contratos",
+  "contextoMercado": "Mensageria é a resposta para 'como integrar dois sistemas sem acoplar?': fila, pub-sub e idempotência são perguntados em entrevista de backend. Saber quando REST síncrono é melhor que mensagem vale tanto quanto saber usar broker.",
   "exercicios": [
     {
       "codigo": "N4-M09-001",
@@ -424,6 +425,68 @@
       ],
       "trecho": "spring:\n  kafka:\n    producer:\n      acks: all\n      properties:\n        enable.idempotence: true\n# consumidor: EventoProcessadoListener",
       "linguagem": "yaml"
+    }
+  ],
+  "cartoes": [
+    {
+      "codigo": "N4-M09-C01",
+      "pergunta": "Que problema um broker de mensagens resolve?",
+      "resposta": "Desacopla produtor e consumidor: pico de requisições é absorvido pela fila, consumidor processa no seu ritmo e queda de um lado não derruba o outro. Integração vira conversa assíncrona, não ligação telefônica.",
+      "conceitos": [
+        "broker",
+        "desacoplamento",
+        "fila"
+      ]
+    },
+    {
+      "codigo": "N4-M09-C02",
+      "pergunta": "Qual a diferença entre fila e tópico?",
+      "resposta": "Fila: cada mensagem vai para um consumidor apenas (distribui carga). Tópico (pub-sub): a mensagem vai para todos os inscritos (broadcast). Trabalhar com fila é repartir; com tópico é irradiar.",
+      "conceitos": [
+        "fila",
+        "tópico",
+        "pub-sub"
+      ]
+    },
+    {
+      "codigo": "N4-M09-C03",
+      "pergunta": "O que são competing consumers?",
+      "resposta": "Vários consumidores na mesma fila dividindo as mensagens: mais volume = mais consumidores, sem mudar produtor. É o caminho horizontal de escalar processamento assíncrono.",
+      "conceitos": [
+        "competing consumers",
+        "escalabilidade",
+        "fila"
+      ]
+    },
+    {
+      "codigo": "N4-M09-C04",
+      "pergunta": "O que significa entrega ao menos uma vez?",
+      "resposta": "O broker garante envio, não consumo único: duplicata pode acontecer (retry, rebalanceamento). Logo, todo consumidor precisa ser idempotente — processar duas vezes não pode cobrar duas vezes.",
+      "conceitos": [
+        "entrega ao menos uma vez",
+        "idempotência",
+        "retry"
+      ]
+    },
+    {
+      "codigo": "N4-M09-C05",
+      "pergunta": "O que é retry com backoff exponencial?",
+      "resposta": "Tentar de novo esperando cada vez mais (1s, 2s, 4s... com jitter): serviço fora do ar não vira alvo de martelada de retries. E depois de N falhas, a mensagem vai para DLQ em vez de travar a fila.",
+      "conceitos": [
+        "backoff exponencial",
+        "retry",
+        "DLQ"
+      ]
+    },
+    {
+      "codigo": "N4-M09-C06",
+      "pergunta": "Quando REST síncrono é melhor que mensagem?",
+      "resposta": "Quando quem chama precisa da resposta na hora (consulta, validação) e o contrato é simples. Mensagem brilha em fluxo assíncrono, evento de negócio e integração eventual — não substitui consulta síncrona.",
+      "conceitos": [
+        "REST",
+        "síncrono",
+        "assíncrono"
+      ]
     }
   ]
 }
