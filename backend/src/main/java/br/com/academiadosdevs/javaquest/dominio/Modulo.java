@@ -41,6 +41,10 @@ public class Modulo {
     @Column(name = "descricao")
     private String descricao;
 
+    /** Onde o conteúdo do módulo aparece em vaga (doc 03, seção 9.3). Opcional. */
+    @Column(name = "contexto_mercado")
+    private String contextoMercado;
+
     public Modulo() {
     }
 
@@ -90,5 +94,13 @@ public class Modulo {
 
     public void setDescricao(String descricao) {
         this.descricao = descricao;
+    }
+
+    public String getContextoMercado() {
+        return contextoMercado;
+    }
+
+    public void setContextoMercado(String contextoMercado) {
+        this.contextoMercado = contextoMercado;
     }
 }
