@@ -57,15 +57,20 @@ def get_api(caminho):
 
 
 def carregar_gabarito(modulo):
-    """Mapa enunciado normalizado -> exercício do módulo escolhido (conteúdo versionado)."""
-    for arquivo in sorted((RAIZ / "conteudo" / "exemplos").glob("*.json")):
+    """Mapa enunciado normalizado -> exercício do módulo escolhido (conteúdo versionado).
+
+    Percorre todas as pastas de conteúdo (exemplos e níveis n1..n5). Em ordem alfabética
+    os níveis vêm depois dos exemplos, então o conteúdo real sobrescreve o exemplo quando
+    o enunciado se repete.
+    """
+    mapa = {}
+    for arquivo in sorted((RAIZ / "conteudo").glob("*/*.json")):
         dados = json.loads(arquivo.read_text(encoding="utf-8"))
-        if dados.get("modulo") == modulo:
-            return {
-                normalizar(exercicio.get("enunciado")): exercicio
-                for exercicio in dados.get("exercicios", [])
-            }
-    return {}
+        if dados.get("modulo") != modulo:
+            continue
+        for exercicio in dados.get("exercicios", []):
+            mapa[normalizar(exercicio.get("enunciado"))] = exercicio
+    return mapa
 
 
 def escolher_modulo():
@@ -78,7 +83,7 @@ def escolher_modulo():
 
 def achar_botao_de_opcao(pagina, texto):
     """Botão de opção cujo nome acessível termina em ') <texto>' (atalho numérico)."""
-    sufixo = f") {texto}"
+    sufixo = f") {normalizar(texto)}"
     for botao in pagina.locator("button").all():
         if botao.is_disabled():
             continue
@@ -164,6 +169,22 @@ try:
             resposta_certa = exercicio.get("respostaCorreta")
             if exercicio["tipo"] == "VERDADEIRO_FALSO":
                 pagina.keyboard.press(str(resposta_certa).lower())
+            elif exercicio["tipo"] == "ORDENAR_LINHAS":
+                # Sem atalho numérico: foca o botão "Subir linha N" e aperta Enter,
+                # simulando a ordenção com o teclado (o clique no botão é o caminho
+                # acessível; arrastar é alternativa do mouse).
+                linhas = exercicio.get("linhas", [])
+                alvo = exercicio.get("ordemCorreta", [])
+                ordem = list(range(len(linhas)))
+                for posicao in range(len(alvo)):
+                    atual = ordem.index(alvo[posicao])
+                    while atual > posicao:
+                        botao = pagina.locator(f'button[aria-label="Subir linha {atual + 1}"]')
+                        botao.focus()
+                        pagina.keyboard.press("Enter")
+                        item = ordem.pop(atual)
+                        ordem.insert(atual - 1, item)
+                        atual -= 1
             elif isinstance(resposta_certa, list):
                 falha(f"{exercicio['tipo']} não previsto no roteiro do teclado")
                 break
