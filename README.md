@@ -17,7 +17,27 @@ Especificação completa em `AGENTS.md` e `docs/`.
 ## Configurar o `.env`
 
 Na **raiz** do repositório, crie o arquivo `.env` (ele está no `.gitignore` e nunca deve ser
-versionado nem enviado em chat):
+versionado nem enviado em chat).
+
+**Banco local com Docker** (recomendado para desenvolver na sua máquina): primeiro crie o
+container — se ainda não existir:
+
+```powershell
+docker run --name javaquest-pg -e POSTGRES_PASSWORD=postgres -e POSTGRES_DB=postgres -p 5432:5432 -d postgres:17
+```
+
+Linux/macOS: mesmo comando. Se o container já existir (está parado), é só
+`docker start javaquest-pg`.
+
+Depois, no `.env`, use:
+
+```
+DB_URL=jdbc:postgresql://localhost:5432/postgres
+DB_USER=postgres
+DB_PASSWORD=postgres
+```
+
+**Supabase (produção)**, em vez disso:
 
 ```
 DB_URL=jdbc:postgresql://<HOST_DO_SESSION_POOLER>:5432/postgres?sslmode=require
