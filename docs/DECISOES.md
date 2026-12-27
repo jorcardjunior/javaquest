@@ -386,3 +386,13 @@
   [d2 0, d3 2, d4 2, d5 1]; boss de módulo [3,3,4,4,5]; N5-BOSS
   [3,3,3,4,4,4,4,5,5,5]; nível [0,8,47,40,25]/120 = 0/6,7/39,2/33,3/20,8% (todas
   ±10 p.p.).
+
+- 2026-12-27 — F13 — Ordem das fases invertida pelo usuário: F13 (polimento/a11y/
+  deploy) antes da F12 (opcional, Judge0). F12 é a fase mais arriscada (Judge0
+  1.13.x exige cgroup v1, problemático no Windows/WSL2) e é opcional — o produto
+  funciona sem ela com os 711 exercícios dos 6 tipos atuais. F12 fica para uma
+  sessão dedicada depois do F13.
+- 2026-12-27 — F13 — Item "code splitting do editor" do passo 3 do roadmap N/A
+  nesta fase: o editor Monaco só existe na F12 (adiada). O Lighthouse da Trilha
+  vale por si; quando a F12 existir, o code splitting do editor entra no aceite
+  dela.

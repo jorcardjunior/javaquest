@@ -35,7 +35,22 @@
 ## Plano da sessão atual
 
 1. ~~F0~~–~~F11~~ concluídas.
-2. Depois: F12 (opcional, Judge0) e F13 (polimento/deploy).
+2. Depois: F13 (polimento/a11y/deploy) **primeiro** — F12 (opcional, Judge0) adiada
+   para sessão dedicada, na ordem inversa do roadmap, a pedido do Jorge (2026-12-27).
+
+## Plano da sessão (F13 — polimento, acessibilidade e deploy)
+
+1. Auditoria de acessibilidade (axe) em Trilha, Exercício, Revisão e Perfil;
+   corrigir tudo que for "serious"/"critical" e anexar relatório em `docs/evidencias/`.
+2. Tema claro opcional (`prefers-color-scheme`, tokens do doc 04) — avaliar escopo;
+   se simplificado, registrar em `DECISOES`.
+3. Desempenho: Lighthouse mobile ≥ 90 em Performance na Trilha; "code splitting do
+   editor" N/A — o editor Monaco só existe na F12 (adiada); registrar em `DECISOES`.
+4. Backup: script `pg_dump` do schema `javaquest` + instruções de restauração no README.
+5. Deploy: pesquisar preços/limites atuais (hospedagem estática + contêiner), escolher
+   e registrar em `DECISOES.md` (não publicar agora: sem autenticação, usuário único).
+6. Aceite: clone limpo seguindo só o `README.md` (comandos colados no relatório);
+   relatórios axe/Lighthouse anexados; `PROGRESSO`/`DECISOES` + relatório final.
 
 ## Plano da sessão (F11 — conteúdo Nível 5)
 
