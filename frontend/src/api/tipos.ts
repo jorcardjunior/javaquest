@@ -42,6 +42,8 @@ export interface ModuloDetalhe {
   codigo: string
   titulo: string
   descricao: string
+  /** Onde o conteúdo aparece em vaga real (doc 03 §9.3); ausente quando o módulo não declara. */
+  contextoMercado?: string | null
   status: StatusModulo
   respondidos: number
   totalRegulares: number
@@ -94,6 +96,68 @@ export interface Perfil {
 export interface RevisaoHoje {
   total: number
   itens: ExercicioDto[]
+}
+
+/**
+ * Cartão de teoria na dose de hoje (doc 05 §4). A resposta nunca vem aqui
+ * (R9): só é revelada no `CartaoResultado`, depois da declaração.
+ */
+export interface CartaoHoje {
+  codigo: string
+  moduloCodigo: string
+  pergunta: string
+  conceitos: string[]
+  novo: boolean
+  caixa?: number | null
+  proximaRevisao?: string | null
+}
+
+export interface CartoesHoje {
+  total: number
+  itens: CartaoHoje[]
+}
+
+/** Resultado da autoavaliação (doc 05 §4): a resposta aparece só aqui. */
+export interface CartaoResultado {
+  codigo: string
+  correto: boolean
+  resposta: string
+  caixa: number
+  dominado: boolean
+  proximaRevisao?: string | null
+  streakAtual: number
+}
+
+/** Resumo semanal (doc 05 §4): últimos 7 dias (inclusive hoje) vs os 7 anteriores. */
+export interface RecapSemanal {
+  inicio: string
+  fim: string
+  respondidas: number
+  acertos: number
+  percentualAcerto?: number | null
+  porModulo: RecapPorModulo[]
+  destaqueForte?: RecapDestaque | null
+  destaqueFraco?: RecapDestaque | null
+  anterior: RecapPeriodoAnterior
+}
+
+export interface RecapPorModulo {
+  codigo: string
+  titulo: string
+  respondidas: number
+  acertos: number
+  percentual: number
+}
+
+export interface RecapDestaque {
+  codigo: string
+  titulo: string
+  percentual?: number | null
+}
+
+export interface RecapPeriodoAnterior {
+  respondidas: number
+  percentualAcerto?: number | null
 }
 
 /** Item do Caderno de erros (doc 05 §4). */
