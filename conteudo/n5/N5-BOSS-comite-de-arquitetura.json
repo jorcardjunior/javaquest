@@ -9,11 +9,11 @@
       "tipo": "MULTIPLA_ESCOLHA",
       "dificuldade": 3,
       "boss": true,
-      "enunciado": "Durante o pico de acesso ao javaquest-api, o log registra OutOfMemoryError: Metaspace com a heap em 45% e o G1 recuperando espaço normalmente; cada requisição carrega classes novas por inquilino. Como o comitê deve encarar o estouro?",
+      "enunciado": "No pico de acesso ao javaquest-api, o log registra OutOfMemoryError: Metaspace com a heap em 45% e o G1 recuperando espaço normalmente; o time descobriu que cada inquilino ganha um classloader próprio e os de inquilinos cancelados nunca são encerrados. Qual reparo o comitê aprova para conter os metadados?",
       "opcoes": [
         {
           "id": "A",
-          "texto": "Os metadados de classes moram fora da heap, na Metaspace, então aumentar -Xmx não mexe no limite atingido: o caminho é revisar o carregamento dinâmico e descartar os classloaders que não servem mais."
+          "texto": "Encerrar o classloader de cada inquilino cancelado e descartar as classes que ele carregou, porque os metadados só são liberados quando o carregador que os trouxe deixa de existir."
         },
         {
           "id": "B",
@@ -21,7 +21,7 @@
         },
         {
           "id": "C",
-          "texto": "O estouro vem do coletor não devolver as classes já usadas, então trocar o G1 por ZGC resolve, porque o ZGC recicla o metadado junto com os objetos a cada ciclo de coleta."
+          "texto": "Ligar a desalocação de classes do G1 e manter os classloaders ativos, porque o coletor devolve os metadados de toda classe que não está em uso."
         },
         {
           "id": "D",
@@ -30,14 +30,14 @@
       ],
       "respostaCorreta": "A",
       "dicas": [],
-      "explicacao": "Os metadados de classes carregadas vivem na Metaspace, área nativa fora da heap, então aumentar -Xmx não mexe no limite atingido — por isso a resposta certa manda revisar o carregamento dinâmico e descartar os classloaders que não servem mais. A heap em 45% só confirma que o problema não é de objetos, trocar o coletor não devolve metadado sem descartar o carregador da classe, e reduzir -Xmx devolve memória à heap, não ao espaço nativo da Metaspace.",
+      "explicacao": "Os metadados de classes carregadas vivem na Metaspace, área nativa fora da heap, e só são liberados quando o classloader que as carregou é descartado — por isso o reparo é encerrar os classloaders dos inquilinos cancelados e descartar as classes deles. Aumentar -Xmx não mexe no limite atingido, ligar a desalocação de classes não libera nada enquanto os carregadores seguem vivos, e reduzir -Xmx devolve memória à heap, não ao espaço nativo da Metaspace.",
       "erroComum": "Achar que heap em 45% prova falta de heap e que aumentar -Xmx libera espaço para as classes.",
       "conceitos": [
         "Metaspace",
         "carregamento de classes",
         "memória nativa"
       ],
-      "trecho": "# javaquest-api no pico de acesso\nException in thread \"main\" java.lang.OutOfMemoryError: Metaspace\n# heap em 45% e G1 recuperando espaço normalmente\n# cada requisição carrega classes novas por inquilino",
+      "trecho": "# javaquest-api no pico de acesso\nException in thread \"main\" java.lang.OutOfMemoryError: Metaspace\n# heap em 45% e G1 recuperando espaço normalmente\n# inquilinos cancelados mantem o classloader carregado",
       "linguagem": "bash"
     },
     {
@@ -45,7 +45,7 @@
       "tipo": "MULTIPLA_ESCOLHA",
       "dificuldade": 3,
       "boss": true,
-      "enunciado": "No javaquest-ranking, AtualizadorPontuacao soma pontos com `int parcial = contador.get(); contador.set(parcial + pontos);` em quatro threads e o total final fica menor que a soma apurada. Como eliminar a perda sem mudar o tipo do campo?",
+      "enunciado": "No javaquest-ranking, AtualizadorPontuacao soma pontos com `int parcial = contador.get(); contador.set(parcial + pontos);` em quatro threads e o total final fica menor que a soma apurada. Como eliminar a perda de pontos?",
       "opcoes": [
         {
           "id": "A",
@@ -81,7 +81,7 @@
       "tipo": "VERDADEIRO_FALSO",
       "dificuldade": 3,
       "boss": true,
-      "enunciado": "Na reunião do comitê do javaquest-notificacao, o time relê o ADR-012, que escolheu outbox porque banco e tópico não compartilham transação. Um participante defende que a ADR aprovada só perde validade quando o sistema é reescrito por completo e, até lá, permanece como está mesmo quando o contexto da decisão muda. O comitê adota essa regra de revisão. A adoção está correta?",
+      "enunciado": "Na reunião do comitê do javaquest-notificacao, o time relê o ADR-012, que escolheu outbox porque banco e tópico não compartilham transação. Um participante propõe substituir as ADRs por um único documento de design reescrito a cada mudança de arquitetura, porque assim não sobram decisões antigas para confundir quem chega depois. A substituição preserva o papel do registro de decisão?",
       "opcoes": [
         {
           "id": "V",
@@ -94,12 +94,12 @@
       ],
       "respostaCorreta": "F",
       "dicas": [],
-      "explicacao": "Uma ADR registra contexto, alternativas e consequências de uma escolha feita naquele momento; quando o contexto muda, o procedimento é gravar uma nova decisão que substitui a anterior mantendo o histórico legível, e não manter o documento intocado até uma reescrita completa do sistema. Por isso a regra adotada pelo comitê está incorreta e a resposta é Falso.",
-      "erroComum": "Tratar a ADR como documento intocado e esquecer que a decisão vale enquanto vale o contexto dela.",
+      "explicacao": "O papel do registro de decisão é guardar o contexto, as alternativas e as consequências da escolha daquele momento em um histórico legível e imutável; um documento de design reescrito a cada mudança apaga justamente esse rastro e obriga o time a reconstruir por que as coisas são como são. Por isso a substituição não preserva o papel da ADR e a resposta é Falso.",
+      "erroComum": "Achar que um documento de design reescrito a cada mudança substitui o registro, sem perceber que ele apaga o histórico do porquê.",
       "conceitos": [
         "ADR",
         "registro de decisão",
-        "mudança de contexto"
+        "histórico de decisões"
       ],
       "trecho": "# ADR-012 - notificacao por outbox\n# contexto: banco e topico nao compartilham transacao\n# decisao: gravar a intencao no outbox e publicar depois do commit\nstatus: aprovado\nrevisoes: []",
       "linguagem": "yaml"
@@ -117,7 +117,7 @@
         },
         {
           "id": "B",
-          "texto": "Trocar a saga por uma transação distribuída com dois fatores de confirmação, porque um commit único elimina qualquer estado intermediário entre os serviços envolvidos."
+          "texto": "Trocar a saga por uma transação distribuída com protocolo de duas fases (2PC), porque um commit único elimina qualquer estado intermediário entre os serviços envolvidos."
         },
         {
           "id": "C",
@@ -130,7 +130,7 @@
       ],
       "respostaCorreta": "C",
       "dicas": [],
-      "explicacao": "A duplicação nasce do reprocesso de uma etapa externa sem memória: a chave de idempotência dá ao provedor como reconhecer a cobrança já feita e o outbox garante que a intenção fica registrada no banco antes da chamada, sobrevivendo a um crash entre gravar e chamar — é o que faz o reprocesso pular a cobrança já confirmada. Aumentar o timeout não muda a semântica da reexecução, transação distribuída não fecha o ciclo entre serviços distintos e lock no orquestrador não sobrevive ao timeout que disparou a repetição.",
+      "explicacao": "A duplicação nasce do reprocesso de uma etapa externa sem memória: a chave de idempotência dá ao provedor como reconhecer a cobrança já feita e o outbox garante que a intenção fica registrada no banco antes da chamada, sobrevivendo a um crash entre gravar e chamar — é o que faz o reprocesso pular a cobrança já confirmada. Aumentar o timeout não muda a semântica da reexecução, uma transação distribuída de duas fases não fecha o ciclo entre serviços que não compartilham transação e ainda soma overhead e latência a cada etapa da saga, e lock no orquestrador não sobrevive ao timeout que disparou a repetição.",
       "erroComum": "Achar que travar o registro ou aumentar o timeout evita a segunda execução de uma etapa externa.",
       "conceitos": [
         "idempotência",
@@ -145,35 +145,35 @@
       "tipo": "MULTIPLA_ESCOLHA",
       "dificuldade": 4,
       "boss": true,
-      "enunciado": "No javaquest-estoque, o tópico estoque-eventos tem 12 partições e um consumer group com 3 consumidores; uma mensagem malformada reprocessa sem parar e a partição 7 não avança há 20 minutos. O que o time faz para destravar sem perder as demais mensagens?",
+      "enunciado": "No javaquest-estoque, o tópico estoque-eventos tem 12 partições e um consumer group com 3 consumidores; uma mensagem malformada da partição 7 esgotou as tentativas e foi desviada para a DLQ, e o consumo voltou a avançar. Qual procedimento o comitê aprova para tratar a mensagem desviada?",
       "opcoes": [
         {
           "id": "A",
-          "texto": "Aumentar max.poll.records para 500 e deixar o reprocesso seguir, porque consumir mais mensagens por lote encurta o tempo em que a partição fica parada."
+          "texto": "Reprocessar a DLQ em loop até a mensagem passar, porque o desvio só adia o problema enquanto a correção não for aplicada ao fluxo principal."
         },
         {
           "id": "B",
-          "texto": "Recriar o tópico com uma partição só e um consumidor, porque a ordem fica garantida e a mensagem envenenada deixa de travar os demais consumidores do grupo."
+          "texto": "Apagar a DLQ assim que o consumo do tópico principal voltar ao normal, porque a entrada inválida não deve sobreviver no ambiente."
         },
         {
           "id": "C",
-          "texto": "Zerar o consumer group e voltar ao offset inicial, porque reprocessar tudo do começo recupera o estado correto e não deixa nenhuma mensagem para trás no tópico."
+          "texto": "Devolver a mensagem para a partição 7 do tópico original e retomar o consumo de onde parou, porque a ordem das entradas fica preservada."
         },
         {
           "id": "D",
-          "texto": "Limitar as tentativas de cada mensagem, mandar para uma DLQ a que esgotar, seguir consumindo as demais e corrigir o produtor depois do destravamento."
+          "texto": "Mantê-la na DLQ, corrigir o produtor que a gerou e reprocessar só as mensagens desviadas depois da correção, porque o restante do tópico segue sem sofrer com a entrada quebrada."
         }
       ],
       "respostaCorreta": "D",
       "dicas": [],
-      "explicacao": "Uma mensagem envenenada reprocessa sem parar porque o offset não avança: limitar as tentativas, mandar para uma DLQ e seguir consumindo destrava a partição e preserva as demais mensagens, com o produtor corrigido depois — o que é exatamente o plano da resposta certa. Ampliar o lote não muda o reprocesso infinito, recriar o tópico com uma partição só troca a escala por ordem e não elimina a mensagem, e zerar o grupo reprocessa tudo do zero sem corrigir a causa.",
-      "erroComum": "Achar que recriar o tópico ou zerar o grupo resolve o envenenamento sem tirar a mensagem do caminho.",
+      "explicacao": "Manter a mensagem na DLQ, corrigir o produtor e reprocessar só as mensagens desviadas devolve o dado corrigido ao fluxo sem voltar a travar a partição — é o procedimento descrito na resposta certa. Reprocessar a DLQ em loop sem corrigir a origem repete a mesma falha, apagar a fila morta perde o registro do incidente e devolver a entrada para o tópico original reinsere o veneno exatamente onde ele travou o consumo.",
+      "erroComum": "Achar que apagar ou devolver a DLQ resolve o envenenamento sem corrigir quem gerou a mensagem.",
       "conceitos": [
-        "partição do Kafka",
         "DLQ",
-        "consumer group"
+        "mensagem envenenada",
+        "reprocessamento seletivo"
       ],
-      "trecho": "# estoque-eventos: 12 particoes, consumer group estoque-svc com 3 consumidores\nkafka-consumer-groups --describe --group estoque-svc\n# particao 7 sem avancar ha 20 minutos\n# mensagem malformada reprocessando sem parar",
+      "trecho": "# estoque-eventos: 12 particoes, consumer group estoque-svc com 3 consumidores\nkafka-consumer-groups --describe --group estoque-svc\n# particao 7 voltou a avancar apos o desvio\n# dlq-estoque: 1 mensagem malformada aguardando tratamento",
       "linguagem": "bash"
     },
     {
@@ -181,35 +181,35 @@
       "tipo": "MULTIPLA_ESCOLHA",
       "dificuldade": 4,
       "boss": true,
-      "enunciado": "O javaquest-recomendacao chama o javaquest-perfil com retry imediato em 3 tentativas; durante uma degradação do perfil, o dobro de chamadas chega em até 2 s e enche o pool do recomendador. Como o cliente deve se comportar diante da falha?",
+      "enunciado": "O javaquest-recomendacao chama o javaquest-perfil com retry imediato em 3 tentativas; durante uma degradação do perfil, o dobro de chamadas chega em até 2 s e enche o pool do recomendador. O circuit breaker (disjuntor) do cliente já existe e acabou de abrir. Como o cliente deve se comportar enquanto ele estiver aberto?",
       "opcoes": [
         {
           "id": "A",
-          "texto": "Aplicar backoff exponencial com jitter no retry e abrir o disjuntor depois de uma taxa de falhas alta, para parar de martelar o serviço já sobrecarregado."
+          "texto": "Devolver falha rápida ao chamador e liberar uma única sonda depois do intervalo de espera, reabrindo só quando a sonda confirmar que o perfil voltou, assim o pool deixa de encher enquanto o destino está em sofrimento."
         },
         {
           "id": "B",
-          "texto": "Manter retry imediato e aumentar o timeout para 60 segundos, porque a lentidão é passageira e a espera longa evita descartar qualquer requisição do cliente."
+          "texto": "Manter o retry imediato nas 3 tentativas enquanto o circuit breaker estiver aberto, porque a recuperação precisa do mesmo volume de tráfego para ser detectada."
         },
         {
           "id": "C",
-          "texto": "Remover o retry e propagar o erro para o chamador, porque qualquer nova tentativa durante a degradação só acrescenta carga ao serviço que já está caído."
+          "texto": "Aumentar o timeout para 60 segundos durante a abertura, porque a espera longa garante que a resposta chegue antes de o circuit breaker cortar de novo."
         },
         {
           "id": "D",
-          "texto": "Reduzir o pool do cliente para duas conexões e manter retry com atraso fixo de 1 s, porque menos conexões e espera constante equilibram a fila de chamadas."
+          "texto": "Fechar o circuit breaker assim que a taxa de falhas subir, porque a abertura automática só piora a fila no lado do cliente."
         }
       ],
       "respostaCorreta": "A",
       "dicas": [],
-      "explicacao": "Backoff exponencial com jitter espalha as novas tentativas no tempo e o disjuntor corta a chamada enquanto a taxa de falhas está alta: o cliente para de martelar o serviço já sobrecarregado, como descreve a resposta certa. Retry imediato com timeout maior só adia a fila, remover o retry abandona a recuperação de falha transitória sem proteger o pool, e atraso fixo com pool minúsculo ainda concentra as tentativas no mesmo instante.",
-      "erroComum": "Achar que retry imediato com timeout maior é suficiente durante a degradação do serviço chamado.",
+      "explicacao": "Com o circuit breaker aberto, o cliente devolve falha rápida ao chamador e libera uma única sonda depois do intervalo, reabrindo só quando a sonda confirma a recuperação — é o comportamento descrito na resposta certa, e é ele que impede o pool de encher de novo. Manter o retry imediato durante a abertura segue martelando o destino em sofrimento, aumentar o timeout só acumula espera na fila do cliente e fechar o circuit breaker à mão devolve tráfego a um serviço que ainda não voltou.",
+      "erroComum": "Achar que, com o circuit breaker aberto, manter o retry imediato acelera a descoberta de que o serviço voltou.",
       "conceitos": [
-        "backoff exponencial",
-        "disjuntor",
-        "jitter"
+        "circuit breaker",
+        "estado meio-aberto",
+        "falha rápida"
       ],
-      "trecho": "class PerfilClient {\n    // tres tentativas imediatas ao chamar javaquest-perfil\n    Response chamar(String usuarioId) {\n        for (int t = 1; t <= 3; t++) {\n            try { return http.get(usuarioId); }\n            catch (TimeoutException e) { /* tenta de novo */ }\n        }\n        throw new PerfilIndisponivel();\n    }\n}\n// na degradacao o dobro de chamadas chega em 2s e o pool do recomendador enche",
+      "trecho": "class PerfilClient {\n    // tres tentativas imediatas ao chamar javaquest-perfil\n    Response chamar(String usuarioId) {\n        for (int t = 1; t <= 3; t++) {\n            try { return http.get(usuarioId); }\n            catch (TimeoutException e) { /* tenta de novo */ }\n        }\n        throw new PerfilIndisponivel();\n    }\n}\n// circuit breaker do destino abriu na degradacao\n// pool do recomendador cheio em 2s",
       "linguagem": "java"
     },
     {
@@ -217,7 +217,7 @@
       "tipo": "VERDADEIRO_FALSO",
       "dificuldade": 4,
       "boss": true,
-      "enunciado": "No javaquest-observabilidade, o time define SLI de latência p99 e de erro 5xx da API pública, um SLO de 99,9% no mês e um alerta que dispara quando o consumo do orçamento de erro acelera, mesmo com a CPU dos pods em 40%; a justificativa registrada é que alertar pelo sintoma percebido pelo usuário antecipa o impacto antes de qualquer causa interna. A justificativa está correta?",
+      "enunciado": "No javaquest-observabilidade, o time define SLI de latência p99 e de erro 5xx da API pública e um SLO de 99,9% no mês; em vez de esperar o mês fechar no vermelho, o alerta dispara quando o ritmo de consumo do orçamento de erro acelera, mesmo com a CPU dos pods em 40% e nenhuma fila crescendo. A justificativa registrada é que alertar pelo ritmo de consumo antecipa o impacto sem depender de métrica de infraestrutura estar ruim. A justificativa está correta?",
       "opcoes": [
         {
           "id": "V",
@@ -230,7 +230,7 @@
       ],
       "respostaCorreta": "V",
       "dicas": [],
-      "explicacao": "SLI e SLO medem a experiência do usuário, e alertar quando o orçamento de erro acelera dispara sobre o sintoma que o cliente sente — mesmo com CPU em 40%, o impacto na latência e nos 5xx já está acontecendo e o SLO está sendo consumido. A justificativa registrada está correta e a resposta é Verdadeiro: esperar a causa interna para alertar atrasa a detecção enquanto o orçamento se esgota.",
+      "explicacao": "SLI e SLO medem a experiência do usuário, e alertar quando o orçamento de erro acelera avisa sobre o ritmo de consumo antes de o mês fechar no vermelho — mesmo com CPU em 40% e fila estável, o impacto na latência e nos 5xx já está acontecendo. A justificativa registrada está correta e a resposta é Verdadeiro: esperar a causa interna para alertar atrasa a detecção enquanto o orçamento se esgota.",
       "erroComum": "Esperar a causa interna (CPU, pod, fila) disparar o alerta, mesmo com o SLO sendo consumido.",
       "conceitos": [
         "SLI e SLO",

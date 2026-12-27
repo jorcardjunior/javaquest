@@ -64,7 +64,7 @@
         },
         {
           "id": "D",
-          "texto": "Aceita metade das novas, porque a janela deslizante divide o limite entre as duas levas mais próximas."
+          "texto": "Aceita as 100 novas, porque a janela comporta até 100 registros e os da primeira leva são descartados quando a nova leva chega."
         }
       ],
       "respostaCorreta": "C",
@@ -73,7 +73,7 @@
         "As 100 primeiras foram enviadas três segundos antes da segunda leva.",
         "O que decide é a idade das requisições já contadas na hora em que a nova leva chega."
       ],
-      "explicacao": "Na janela deslizante, cada chegada é confrontada com os registros dos últimos 60 segundos: como as 100 de 10:59:58 foram feitas três segundos antes, elas seguem contando às 11:00:01 e nenhuma das novas é aceita até que saiam da janela; zerar a contagem na virada do minuto é o comportamento da janela fixa, contar por média em vez de registros confunde o algoritmo com um cálculo de taxa e repartir o limite entre as levas não corresponde a nenhum dos dois desenhos.",
+      "explicacao": "Na janela deslizante, cada chegada é confrontada com os registros dos últimos 60 segundos: como as 100 de 10:59:58 foram feitas três segundos antes, elas seguem contando às 11:00:01 e nenhuma das novas é aceita até que saiam da janela; zerar a contagem na virada do minuto é o comportamento da janela fixa, contar por média em vez de registros confunde o algoritmo com um cálculo de taxa, e a janela não é um balde de tamanho fixo: os registros saem por idade, não por ocupar espaço, então nenhum dos antigos é descartado para dar lugar à leva nova.",
       "erroComum": "Aplicar ao limiter de janela deslizante o comportamento da janela fixa, que zera na virada do minuto.",
       "conceitos": [
         "rate limiter",
@@ -168,7 +168,7 @@
       "codigo": "N5-M10-005",
       "tipo": "VERDADEIRO_FALSO",
       "dificuldade": 5,
-      "enunciado": "No javaquest-notificacoes, cada aviso sai com chave única, é reenviado até o canal confirmar e o estado da entrega fica registrado para reprocessar as falhas; com isso o time declara que a entrega segue sendo tentativa, mas a confiabilidade passa a ser medida e recuperável. Essa avaliação está correta?",
+      "enunciado": "O time do javaquest-notificacoes precisa atender três exigências ao mesmo tempo: avisos repetidos não podem chegar em duplicidade ao usuário, a equipe tem de saber o que ficou pendente e reprocessá-lo, e a política não pode transformar o envio em entrega garantida. Com a política atual de chave única, reenvio até o canal confirmar e estado registrado, as três exigências ficam atendidas?",
       "opcoes": [
         {
           "id": "V",
@@ -181,11 +181,11 @@
       ],
       "respostaCorreta": "V",
       "dicas": [
-        "Reenviar até o canal confirmar mantém cada envio como tentativa, que pode falhar de novo.",
-        "O estado registrado é o que permite saber depois o que ficou pendente.",
-        "Pergunte o que a política cobre: o envio repetido, o registro do resultado ou os dois juntos."
+        "Separe as três exigências e veja qual mecanismo da política responde por cada uma.",
+        "Imagine um envio que falhou no meio da noite: o que a política deixa gravado para a equipe encontrar na manhã seguinte?",
+        "O que decide é se os três mecanismos, juntos, cobrem as exigências sem que a tentativa vire garantia."
       ],
-      "explicacao": "Reenviar até o canal confirmar mantém cada envio como tentativa, porque pode falhar de novo, e é a chave única que evita duplicar o aviso na repetição; o estado registrado permite medir o que ficou pendente e reprocessar as falhas. É justamente essa combinação de tentativa repetida, chave que impede duplicidade e estado que torna a falha visível e recuperável que faz a avaliação de que a entrega segue sendo tentativa e a confiabilidade passa a ser medida e recuperável estar correta.",
+      "explicacao": "A chave única cobre a repetição, porque o reenvio reutiliza a mesma chave e o aviso não chega em duplicidade ao usuário; o estado registrado cobre a medição e o reprocessamento, porque é nele que a equipe vê o que ficou pendente e reprocessa a falha; e o reenvio até o aceite do canal mantém cada envio como tentativa, já que o aceite certifica o recebimento pelo provedor, não a chegada ao usuário nem a ausência de nova falha. Como cada mecanismo responde por uma parte diferente do ciclo, as três exigências ficam atendidas.",
       "erroComum": "Achar que o reenvio automático transforma a entrega em garantia, como se nenhuma tentativa pudesse falhar.",
       "conceitos": [
         "entrega tentativa",
@@ -304,36 +304,36 @@
       "tipo": "MULTIPLA_ESCOLHA",
       "dificuldade": 4,
       "boss": true,
-      "enunciado": "O javaquest-feed montou todas as timelines na abertura para evitar gravação, mas a página inicial passou a consultar 300 seguidores por visita e o tempo de resposta triplicou, mantendo três contas de alcance enorme. Qual desenho corrige o custo sem devolver a amplificação de escrita?",
+      "enunciado": "No javaquest-feed, as timelines materializadas são paginadas pela posição da mensagem na lista: a segunda página parte da 50ª entrada. Os usuários relatam mensagens repetidas e outras sumindo ao rolar a página, com mais frequência nas contas de alcance grande, cuja lista recebe gravações a cada segundo. O que resolve o problema?",
       "opcoes": [
         {
           "id": "A",
-          "texto": "Manter a montagem na abertura e consultar menos seguidores por página, porque o tempo cai sem trocar a estratégia."
+          "texto": "Reduzir o tamanho da página, porque a lista desloca menos entre uma página e a seguinte quando cada uma traz poucas mensagens."
         },
         {
           "id": "B",
-          "texto": "Voltar ao fan-out on write para todos os seguidores, porque gravar por destinatário deixa a abertura sem consulta nenhuma."
+          "texto": "Manter a paginação por posição e ordenar a lista por id de gravação, porque a numeração fixa mantém cada mensagem na mesma posição."
         },
         {
           "id": "C",
-          "texto": "Gravar nas timelines das contas de alcance pequeno e montar na leitura só o recorte das contas de alcance enorme."
+          "texto": "Paginar pela marca da última mensagem vista, usando o timestamp e o id da entrada, porque as gravações novas não deslocam o ponto em que a leitura parou."
         },
         {
           "id": "D",
-          "texto": "Aumentar o cache de timeline por usuário, porque a lista pronta elimina a consulta sem mudar o custo de gravação."
+          "texto": "Deduplicar no cliente as mensagens já exibidas, porque a repetição some quando o navegador descarta o que já apareceu."
         }
       ],
       "respostaCorreta": "C",
       "dicas": [],
-      "explicacao": "Montar tudo na leitura trocou a amplificação de escrita por 300 consultas em cada abertura; gravar nas timelines das contas de alcance pequeno é barato, porque cada post alcança poucos seguidores, e montar na leitura só o recorte das contas de alcance enorme mantém a abertura enxuta sem gerar 2 milhões de gravações. Consultar menos seguidores por página deixa posts de fora do feed, voltar ao fan-out universal devolve a amplificação do pico das celebridades e aumentar o cache exige construir e invalidar justamente a lista mais cara.",
-      "erroComum": "Resolver a lentidão da leitura voltando ao fan-out on write para todos, esquecendo o pico de gravação das contas de alcance enorme.",
+      "explicacao": "Na lista materializada toda gravação nova entra no começo e desloca as entradas seguintes, então um offset calculado na primeira página já aponta para outra entrada na segunda — daí mensagens repetidas e outras sumindo ao rolar. Paginar pela marca da última mensagem vista, com timestamp e id, mantém o ponto de leitura estável, porque a gravação nova não desloca uma marca já registrada; reduzir a página só encurta o intervalo sem tirar o deslocamento, ordenar por id deixa a posição de cada entrada dependente das gravações que chegam antes dela e deduplicar no cliente esconde a repetição sem recuperar as mensagens que sumiram.",
+      "erroComum": "Achar que reduzir a página ou deduplicar no cliente resolve, quando o que desloca as entradas é a gravação nova que entra no começo da lista.",
       "conceitos": [
         "feed",
-        "fan-out on read",
-        "fan-out on write",
-        "estratégia híbrida"
+        "timeline materializada",
+        "paginação por marcação",
+        "cursor estável"
       ],
-      "trecho": "# medicao da abertura do feed nos ultimos 14 dias\nestrategia-atual: fan-out-on-read\nseguidores-consultados: 300\ntempo-abertura: 1200ms\ncontas-alcance-maior: 3\n# uma publicacao dessas contas alcanca 2000000 de seguidores",
+      "trecho": "# paginacao da timeline materializada do javaquest-feed\npagina-tamanho: 50\nmetodo: posicao\nlista: ordenada-por-data-desc\n# a segunda pagina parte da 50a entrada da lista",
       "linguagem": "yaml"
     },
     {

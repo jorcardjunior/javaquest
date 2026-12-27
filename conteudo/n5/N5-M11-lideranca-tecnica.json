@@ -40,7 +40,7 @@
         "risco de comportamento",
         "prioridade de revisão"
       ],
-      "trecho": "// PR 412 — ranking da temporada\nList<Jogador> jogadores = repositorio.buscarTodos();\nvar tmp = jogadores.get(0);\nint pontos = tmp.pontos();\n// pipeline: build verde, 4 testes passando",
+      "trecho": "// PR 412 — ranking da temporada\n// arquivos: CalcularRanking, RankingController, RankingTest\nList<Jogador> jogadores = repositorio.buscarTop10(temporada);\nvar tmp = ordenarRanking(jogadores);\nint total = tmp.size();\n// revisao: primeiro comentario pendente",
       "linguagem": "java"
     },
     {
@@ -217,7 +217,7 @@
       ],
       "respostaCorreta": "D",
       "dicas": [],
-      "explicacao": "'Dizer a nova data (terça), oferecer escopo reduzido para entregar na sexta e apontar o impacto no lançamento.' entrega ao produto o que ele precisa para decidir: novo prazo, alternativa e consequência. Desculpa depois da sexta, aviso sem data e culpa ao parceiro deixam a decisão sem base e transferem o problema para quem não pode resolvê-lo.",
+      "explicacao": "'Dizer a nova data (terça), oferecer escopo reduzido para entregar na sexta e apontar o impacto no lançamento.' entrega ao produto o que ele precisa para decidir: novo prazo, escopo reduzido e consequência. Desculpa depois da sexta, aviso sem data e culpa ao parceiro deixam a decisão sem base e transferem o problema para quem não pode resolvê-lo.",
       "erroComum": "Comunicar só quando o atraso vira fato consumado, achando que avisar cedo demais gera preocupação desnecessária.",
       "conceitos": [
         "comunicação de atraso",
@@ -296,36 +296,36 @@
       "tipo": "MULTIPLA_ESCOLHA",
       "dificuldade": 4,
       "boss": true,
-      "enunciado": "No PR 587 o estilo segue o guia do time, os testes estão verdes e os nomes dos métodos foram aprovados; a mudança altera o formato do campo pontuacao devolvido pela API, consumido por dois aplicativos móveis. Qual comentário deve bloquear a mesclagem?",
+      "enunciado": "O PR 587 juntou a troca do esquema do banco, a busca do ranking e a atualização do README em 42 arquivos e mais de três mil linhas; os testes estão verdes e a entrega é prometida para amanhã. Como conduzir a revisão?",
       "opcoes": [
         {
           "id": "A",
-          "texto": "Extrair a montagem da resposta para um método próprio, como manda o guia de estilo do projeto."
+          "texto": "Revisar as três mil linhas de uma vez hoje, porque dividir o PR de novo atrasaria a entrega."
         },
         {
           "id": "B",
-          "texto": "Aprovado: testes verdes e código no padrão; o ajuste de formato pode ficar para o próximo ciclo."
+          "texto": "Ler só os arquivos do módulo de ranking e dar o restante do PR como revisado."
         },
         {
           "id": "C",
-          "texto": "O campo pontuacao muda de formato para dois apps que já consomem a API: alinhar o contrato antes de mesclar."
+          "texto": "Pedir para dividir o PR em partes revisáveis e revisar cada uma com a profundidade que o diff pede."
         },
         {
           "id": "D",
-          "texto": "Acrescentar um caso de teste do caminho feliz para a cobertura do controller subir dois pontos."
+          "texto": "Mesclar agora e deixar a leitura do diff para depois, quando a fila de revisão apertar."
         }
       ],
       "respostaCorreta": "C",
       "dicas": [],
-      "explicacao": "'O campo pontuacao muda de formato para dois apps que já consomem a API: alinhar a versão do contrato antes de mesclar.' trata o risco de comportamento para quem já está em produção, que é o que pode quebrar depois da mesclagem. Extrair método é estilo, cobertura do caminho feliz não enxerga o consumidor externo e testes verdes do próprio repositório não cobrem os aplicativos.",
-      "erroComum": "Fechar a revisão pelo guia de estilo e pela cobertura, esquecendo que o contrato público mudou para quem já consome.",
+      "explicacao": "'Pedir para dividir o PR em partes revisáveis e revisar cada uma com a profundidade que o diff pede.' mantém a revisão profunda possível dentro do prazo, porque cada pedaço entra na fila com um tamanho que um revisor consegue cobrir. Revisar três mil linhas de uma vez, ler só o módulo de ranking ou mesclar antes de ler trocam cobertura por velocidade e fazem a revisão virar formalidade.",
+      "erroComum": "Achar que a pressa do prazo autoriza revisar em superfície, cobrindo um PR grande inteiro de uma olhada só.",
       "conceitos": [
         "code review",
-        "contrato de API",
-        "mudança incompatível"
+        "revisão em partes",
+        "tamanho de pull request"
       ],
-      "trecho": "GET /api/ranking/temporada-atual HTTP/1.1\nHost: api.javaquest.dev\n\nHTTP/1.1 200 OK\n{ \"jogador\": \"ana\", \"pontuacao\": 1280 }\n# dois apps moveis leem este campo desde a v1",
-      "linguagem": "http"
+      "trecho": "$ git diff --stat main...pr-587 | tail -1\n 42 files changed, 2871 insertions(+), 418 deletions(-)\n# commits: 7 — migracao do banco, ranking, docs\n# testes: 128 verdes · revisao: nenhum comentario",
+      "linguagem": "bash"
     },
     {
       "codigo": "N5-M11-010",
