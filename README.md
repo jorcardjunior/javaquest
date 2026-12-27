@@ -204,8 +204,42 @@ Conferir no banco (com o container `javaquest-pg` rodando):
 docker exec javaquest-pg psql -U postgres -d postgres -c "select count(*) from javaquest.exercicio;"
 ```
 
-Resultado esperado: `9` (os exercícios de `conteudo/exemplos/`). Repetir o comando depois de
-subir o app de novo: continua `9`.
+Resultado esperado: `711` (todo o conteúdo real de `conteudo/n1/` a `conteudo/n5/`). Com
+`APP_CONTEUDO_INCLUIR_EXEMPLOS=true`, `720` (711 + os 9 de `conteudo/exemplos/`). Repetir o
+comando depois de subir o app de novo: o número não muda (upsert por código).
+
+## Backup e restauração do banco
+
+O container local `javaquest-pg` guarda o schema `javaquest`. Para exportar tudo em um arquivo:
+
+```powershell
+# Windows PowerShell
+.\ferramentas\backup.ps1
+```
+
+```sh
+# Linux/macOS
+sh ferramentas/backup.sh
+```
+
+O dump binário (`pg_dump -Fc`) fica em `backups/javaquest-<data-hora>.dump` (pasta ignorada
+pelo Git). Para restaurar — **atenção:** `--clean` apaga e recria todo o schema `javaquest`:
+
+```powershell
+# Windows PowerShell (substitua pelo nome do arquivo gerado)
+docker cp "backups\javaquest-20261227-023335.dump" javaquest-pg:/tmp/bkp.dump
+docker exec javaquest-pg pg_restore -U postgres -d postgres --clean --if-exists -n javaquest /tmp/bkp.dump
+```
+
+```sh
+# Linux/macOS
+docker cp "backups/javaquest-20261227-023335.dump" javaquest-pg:/tmp/bkp.dump
+docker exec javaquest-pg pg_restore -U postgres -d postgres --clean --if-exists -n javaquest /tmp/bkp.dump
+```
+
+Se o backend estiver rodando, suba de novo depois do restore (o Flyway confere o esquema na
+subida). No Supabase, o mesmo dump restaura com `pg_restore` apontando para o Session pooler
+(use o `DB_URL` do `.env`, sem imprimir a senha).
 
 ## API (Fase 3 — motor do jogo)
 

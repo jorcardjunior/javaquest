@@ -22,3 +22,7 @@ Thumbs.db
 # Logs e temporários
 *.log
 tmp/
+__pycache__/
+
+# Backups do banco (gerados por ferramentas/backup.ps1|backup.sh)
+backups/
