@@ -1,0 +1,83 @@
+{
+  "modulo": "N1-M02",
+  "nivel": 1,
+  "titulo": "Operadores e expressões",
+  "descricao": "Aritmética, divisão inteira, módulo e precedência.",
+  "exercicios": [
+    {
+      "codigo": "N1-M02-001",
+      "tipo": "SAIDA_DO_CODIGO",
+      "dificuldade": 1,
+      "enunciado": "O que o programa imprime?",
+      "codigoFonte": "public class Main {\n    public static void main(String[] args) {\n        int a = 7;\n        int b = 2;\n        System.out.println(a / b);\n    }\n}",
+      "saidaEsperada": "3",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "3.5"
+        },
+        {
+          "id": "B",
+          "texto": "3"
+        },
+        {
+          "id": "C",
+          "texto": "4"
+        },
+        {
+          "id": "D",
+          "texto": "3.0"
+        }
+      ],
+      "respostaCorreta": "B",
+      "dicas": [
+        "Observe o tipo das duas variáveis.",
+        "Quando os dois operandos são int, o resultado também é int.",
+        "A divisão entre inteiros descarta a parte decimal (não arredonda)."
+      ],
+      "explicacao": "Divisão entre dois int resulta em int: 7 / 2 dá 3, e a parte decimal (0.5) é descartada sem arredondar.",
+      "erroComum": "Responder 3.5 por usar a matemática do papel em vez das regras de tipo do Java.",
+      "conceitos": [
+        "divisão inteira",
+        "operadores"
+      ]
+    },
+    {
+      "codigo": "N1-M02-002",
+      "tipo": "SAIDA_DO_CODIGO",
+      "dificuldade": 2,
+      "enunciado": "O que o programa imprime?",
+      "codigoFonte": "public class Main {\n    public static void main(String[] args) {\n        int resultado = 2 + 3 * 4 % 5;\n        System.out.println(resultado);\n    }\n}",
+      "saidaEsperada": "4",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "14"
+        },
+        {
+          "id": "B",
+          "texto": "20"
+        },
+        {
+          "id": "C",
+          "texto": "2"
+        },
+        {
+          "id": "D",
+          "texto": "4"
+        }
+      ],
+      "respostaCorreta": "D",
+      "dicas": [
+        "Antes de somar, descubra quais operadores têm precedência sobre o +.",
+        "* e % têm a mesma precedência e são avaliados da esquerda para a direita.",
+        "Calcule 3 * 4 primeiro, depois o resto da divisão por 5, e por fim some 2."
+      ],
+      "explicacao": "A conta é 2 + ((3 * 4) % 5). Primeiro 3 * 4 = 12, depois 12 % 5 = 2 (o resto), e por fim 2 + 2 = 4.",
+      "conceitos": [
+        "precedência de operadores",
+        "módulo"
+      ]
+    }
+  ]
+}

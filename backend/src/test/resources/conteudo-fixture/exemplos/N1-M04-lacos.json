@@ -1,0 +1,118 @@
+{
+  "modulo": "N1-M04",
+  "nivel": 1,
+  "titulo": "Laços de repetição (for, while)",
+  "descricao": "Repetir ações e acumular resultados.",
+  "exercicios": [
+    {
+      "codigo": "N1-M04-001",
+      "tipo": "SAIDA_DO_CODIGO",
+      "dificuldade": 2,
+      "enunciado": "O que o programa imprime?",
+      "codigoFonte": "public class Main {\n    public static void main(String[] args) {\n        int soma = 0;\n        for (int i = 1; i <= 4; i++) {\n            soma += i;\n        }\n        System.out.println(soma);\n    }\n}",
+      "saidaEsperada": "10",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "10"
+        },
+        {
+          "id": "B",
+          "texto": "9"
+        },
+        {
+          "id": "C",
+          "texto": "4"
+        },
+        {
+          "id": "D",
+          "texto": "6"
+        }
+      ],
+      "respostaCorreta": "A",
+      "dicas": [
+        "Anote o valor de i e de soma a cada volta do laço.",
+        "O laço roda para i = 1, 2, 3 e 4 (o <= inclui o 4).",
+        "soma vai de 0 para 1, depois 3, depois 6 e por fim 10."
+      ],
+      "explicacao": "Cada volta soma o valor de i em soma: 0+1=1, 1+2=3, 3+3=6, 6+4=10. Como a condição é i <= 4, o 4 entra na soma.",
+      "conceitos": [
+        "for",
+        "acumulador",
+        "rastreio de código"
+      ]
+    },
+    {
+      "codigo": "N1-M04-002",
+      "tipo": "LACUNA",
+      "dificuldade": 2,
+      "enunciado": "Complete a condição do laço para que o programa imprima 1 2 3.",
+      "codigoFonte": "public class Main {\n    public static void main(String[] args) {\n        for (int i = 1; i ___ 3; i++) {\n            System.out.print(i + \" \");\n        }\n    }\n}",
+      "saidaEsperada": "1 2 3",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "<"
+        },
+        {
+          "id": "B",
+          "texto": "<="
+        },
+        {
+          "id": "C",
+          "texto": "=="
+        },
+        {
+          "id": "D",
+          "texto": "!="
+        }
+      ],
+      "respostaCorreta": "B",
+      "dicas": [
+        "Veja até qual valor de i o laço precisa continuar rodando.",
+        "O 3 também precisa ser impresso, então o laço deve rodar quando i vale 3.",
+        "Qual operador é verdadeiro quando i é menor OU igual a 3?"
+      ],
+      "explicacao": "O laço só continua enquanto a condição for verdadeira. Para imprimir também o 3, a condição precisa ser verdadeira quando i vale 3, ou seja, i <= 3.",
+      "erroComum": "Usar < e esquecer que o último valor fica de fora.",
+      "conceitos": [
+        "for",
+        "condição de parada",
+        "off-by-one"
+      ]
+    },
+    {
+      "codigo": "N1-M04-003",
+      "tipo": "ORDENAR_LINHAS",
+      "dificuldade": 2,
+      "enunciado": "Coloque as linhas na ordem certa para o programa imprimir 6 (a soma de 1 + 2 + 3).",
+      "codigoFonte": "public class Main {\n    public static void main(String[] args) {\n        //__LINHAS__\n    }\n}",
+      "linhas": [
+        "        }",
+        "        int soma = 0;",
+        "        System.out.println(soma);",
+        "            soma += i;",
+        "        for (int i = 1; i <= 3; i++) {"
+      ],
+      "ordemCorreta": [
+        1,
+        4,
+        3,
+        0,
+        2
+      ],
+      "saidaEsperada": "6",
+      "dicas": [
+        "Uma variável precisa ser declarada antes de ser usada.",
+        "O acumulador começa em zero antes do laço e o resultado é impresso depois dele.",
+        "A ordem é: declarar soma, abrir o for, somar i, fechar o for, imprimir."
+      ],
+      "explicacao": "soma precisa existir antes do laço. Dentro do for acumulamos i. Só depois que o laço fecha é que o resultado final pode ser impresso.",
+      "conceitos": [
+        "for",
+        "acumulador",
+        "ordem de execução"
+      ]
+    }
+  ]
+}

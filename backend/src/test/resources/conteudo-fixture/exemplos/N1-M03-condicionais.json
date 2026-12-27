@@ -1,0 +1,49 @@
+{
+  "modulo": "N1-M03",
+  "nivel": 1,
+  "titulo": "Condicionais (if, else, switch)",
+  "descricao": "Tomar decisões no código.",
+  "exercicios": [
+    {
+      "codigo": "N1-M03-001",
+      "tipo": "ACHE_O_BUG",
+      "dificuldade": 2,
+      "enunciado": "Quem tem exatamente 18 anos deve ser considerado maior de idade, mas o programa imprime outra coisa. Em qual linha está o erro?",
+      "codigoFonte": "public class Main {\n    public static void main(String[] args) {\n        int idade = 18;\n        if (idade > 18) {\n            System.out.println(\"Maior de idade\");\n        } else {\n            System.out.println(\"Menor de idade\");\n        }\n    }\n}",
+      "codigoCorrigido": "public class Main {\n    public static void main(String[] args) {\n        int idade = 18;\n        if (idade >= 18) {\n            System.out.println(\"Maior de idade\");\n        } else {\n            System.out.println(\"Menor de idade\");\n        }\n    }\n}",
+      "linhaDoBug": 4,
+      "saidaEsperada": "Maior de idade",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "Linha 3"
+        },
+        {
+          "id": "B",
+          "texto": "Linha 4"
+        },
+        {
+          "id": "C",
+          "texto": "Linha 6"
+        },
+        {
+          "id": "D",
+          "texto": "Linha 8"
+        }
+      ],
+      "respostaCorreta": "B",
+      "dicas": [
+        "Rode o programa de cabeça com idade = 18 e veja qual ramo é executado.",
+        "O problema está na condição que decide o ramo, não nas mensagens.",
+        "Quem tem exatamente 18 anos não é maior que 18. Qual operador inclui o valor 18?"
+      ],
+      "explicacao": "A condição idade > 18 deixa de fora quem tem exatamente 18. O correto é idade >= 18. É o clássico erro de limite (off-by-one).",
+      "erroComum": "Procurar o erro nas mensagens impressas em vez de testar o valor de fronteira.",
+      "conceitos": [
+        "if/else",
+        "operadores relacionais",
+        "valores de fronteira"
+      ]
+    }
+  ]
+}
