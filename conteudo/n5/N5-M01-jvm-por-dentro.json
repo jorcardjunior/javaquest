@@ -82,7 +82,7 @@
         { "id": "A", "texto": "O heap foi configurado pequeno demais e o GC não devolveu memória ao sistema operacional a tempo." },
         { "id": "B", "texto": "Classes criadas em loop por um gerador dinâmico nunca são descartadas e os metadados crescem sem limite." },
         { "id": "C", "texto": "O número máximo de processos do sistema foi atingido, porque cada thread criada reserva memória nativa." },
-        { "id": "D", "texto": "O disco em que a JVM grava os dados encheu e ela não conseguiu expandir a área de metadados." }
+        { "id": "D", "texto": "A aplicação abriu tantos arquivos de classe no classpath que o sistema operacional recusou a leitura dos novos, e a JVM reporta isso como falta de memória de metadados." }
       ],
       "respostaCorreta": "B",
       "dicas": [
