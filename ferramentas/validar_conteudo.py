@@ -10,6 +10,10 @@ Uso:
 Requisitos: Python 3.9+ e JDK 17+ (javac e java no PATH).
 Saída: lista de erros por exercício. Código de saída 0 = tudo certo, 1 = há erros.
 
+Arquivos de módulo podem trazer "cartoes" (flashcards de teoria, doc 03 seção 9):
+o validador confere estrutura e campos (código, pergunta, resposta, conceitos).
+Cartão não tem código Java, então nada é compilado por ele.
+
 IMPORTANTE: este script compila e executa código Java que vem dos arquivos JSON.
 Ele recusa trechos perigosos (lista em PROIBIDOS) e usa limite de tempo e memória,
 mas rode apenas conteúdo que você mesmo gerou ou revisou.
@@ -46,6 +50,7 @@ TIPOS = {
 TIPOS_COM_CODIGO_OBRIGATORIO = {"SAIDA_DO_CODIGO", "LACUNA", "ACHE_O_BUG", "ORDENAR_LINHAS"}
 LINGUAGENS = {"java", "sql", "yaml", "properties", "json", "bash", "dockerfile", "http", "xml"}
 REGEX_CODIGO = re.compile(r"^N[1-5]-(M\d{2}|BOSS)-\d{3}$")
+REGEX_CODIGO_CARTAO = re.compile(r"^N[1-5]-M\d{2}-C(0[1-9]|[1-9]\d)$")  # doc 03, seção 9.2
 REGEX_MODULO = re.compile(r"^N[1-5]-(M\d{2}|BOSS)$")
 PROIBIDOS = re.compile(
     r"System\.exit|Runtime\b|ProcessBuilder|java\.io\.File|java\.nio\.file|java\.net|"
@@ -212,6 +217,30 @@ def checar_esquema(ex, modulo_cod, erros):
                 erro(f'ACHE_O_BUG: opcao deve ser do tipo "Linha N", achei "{t}"')
 
 
+def checar_cartao(ct, modulo_cod, erros):
+    """Estrutura do cartão de teoria (doc 03, seção 9.2). Sem código Java: não executa."""
+    def erro(msg):
+        erros.append(msg)
+
+    cod = ct.get("codigo", "?")
+    if not isinstance(cod, str) or not REGEX_CODIGO_CARTAO.match(cod):
+        erro(f"código de cartão inválido (esperado N1-M03-C01): {cod}")
+    elif not cod.startswith(modulo_cod + "-"):
+        erro(f"código {cod} não pertence ao módulo {modulo_cod}")
+    pergunta = ct.get("pergunta")
+    if not isinstance(pergunta, str) or len(pergunta.strip()) < 10:
+        erro("pergunta ausente ou curta demais (mín. 10 caracteres)")
+    elif not pergunta.strip().endswith("?"):
+        erro("pergunta deve terminar com interrogação")
+    resposta = ct.get("resposta")
+    if not isinstance(resposta, str) or len(resposta.strip()) < 10:
+        erro("resposta ausente ou curta demais (mín. 10 caracteres)")
+    conceitos = ct.get("conceitos")
+    if (not isinstance(conceitos, list) or not 1 <= len(conceitos) <= 4
+            or not all(isinstance(c, str) and c.strip() for c in conceitos)):
+        erro("conceitos deve ser lista com 1 a 4 textos não vazios")
+
+
 # ---------------------------------------------------------------- execução
 def checar_execucao(ex, erros):
     def erro(msg):
@@ -315,10 +344,10 @@ def validar_arquivo(caminho, so_esquema, pool, catalogo=None):
     try:
         dados = json.loads(Path(caminho).read_text(encoding="utf-8"))
     except Exception as e:  # noqa: BLE001
-        return [f"JSON inválido: {e}"], [], [], 0
+        return [f"JSON inválido: {e}"], [], [], 0, 0
     modulo = dados.get("modulo")
     if not isinstance(modulo, str) or not REGEX_MODULO.match(modulo):
-        return [f"campo 'modulo' inválido (ex.: N1-M03 ou N1-BOSS): {modulo}"], [], [], 0
+        return [f"campo 'modulo' inválido (ex.: N1-M03 ou N1-BOSS): {modulo}"], [], [], 0, 0
     if catalogo is not None and modulo not in catalogo:
         erros_arquivo.append(f"módulo {modulo} não existe em catalogo.json")
     if dados.get("nivel") != int(modulo[1]):
@@ -327,7 +356,7 @@ def validar_arquivo(caminho, so_esquema, pool, catalogo=None):
         erros_arquivo.append("campo 'titulo' ausente")
     exercicios = dados.get("exercicios")
     if not isinstance(exercicios, list) or not exercicios:
-        return erros_arquivo + ["campo 'exercicios' deve ser lista não vazia"], [], [], 0
+        return erros_arquivo + ["campo 'exercicios' deve ser lista não vazia"], [], [], 0, 0
 
     resultados = []  # (codigo, [erros])
     codigos = set()
@@ -348,6 +377,29 @@ def validar_arquivo(caminho, so_esquema, pool, catalogo=None):
     for f in concurrent.futures.as_completed(futuros):
         f.result()
 
+    # cartões de teoria (doc 03, seção 9.2): estrutura conferida; sem execução Java
+    cartoes = dados.get("cartoes")
+    n_cartoes = 0
+    if cartoes is not None:
+        if not isinstance(cartoes, list):
+            erros_arquivo.append("campo 'cartoes' deve ser lista")
+        elif "BOSS" in modulo:
+            erros_arquivo.append("módulo BOSS não tem cartões (doc 03, seção 9.2)")
+        else:
+            codigos_cartao = set()
+            for ct in cartoes:
+                if not isinstance(ct, dict):
+                    erros_arquivo.append("item de 'cartoes' não é objeto")
+                    continue
+                cod = ct.get("codigo", "?")
+                if cod in codigos_cartao:
+                    resultados.append((cod, ["código de cartão duplicado no arquivo"]))
+                codigos_cartao.add(cod)
+                n_cartoes += 1
+                erros_cartao = []
+                checar_cartao(ct, modulo, erros_cartao)
+                resultados.append((cod, erros_cartao))
+
     # avisos de equilíbrio
     letras = [e.get("respostaCorreta") for e in exercicios
               if isinstance(e, dict) and e.get("respostaCorreta") in ("A", "B", "C", "D")]
@@ -355,7 +407,7 @@ def validar_arquivo(caminho, so_esquema, pool, catalogo=None):
         mais = max(set(letras), key=letras.count)
         if letras.count(mais) / len(letras) > 0.45:
             avisos.append(f"resposta correta concentrada na letra {mais} ({letras.count(mais)}/{len(letras)}): distribua melhor")
-    return erros_arquivo, resultados, avisos, len(exercicios), exercicios
+    return erros_arquivo, resultados, avisos, len(exercicios), n_cartoes, exercicios
 
 
 def main():
@@ -380,20 +432,20 @@ def main():
                 print(f"ERRO: '{ferramenta}' não encontrado no PATH. Instale o JDK 17+ ou use --so-esquema.")
                 return 1
 
-    total_ex, total_erros, total_avisos = 0, 0, 0
+    total_ex, total_cartoes, total_erros, total_avisos = 0, 0, 0, 0
     por_tipo = {}
     enunciados, fontes = {}, {}
     with concurrent.futures.ThreadPoolExecutor(max_workers=args.jobs) as pool:
         for arq in arquivos:
             ret = validar_arquivo(arq, args.so_esquema, pool, catalogo)
-            if len(ret) == 4:  # falha cedo
-                erros_arq, _, _, _ = ret
+            if len(ret) == 5:  # falha cedo
+                erros_arq, _, _, _, _ = ret
                 print(f"[ERRO] {arq}")
                 for e in erros_arq:
                     print(f"   - {e}")
                 total_erros += len(erros_arq)
                 continue
-            erros_arq, resultados, avisos, n, exercicios = ret
+            erros_arq, resultados, avisos, n, n_cart, exercicios = ret
             problemas = list(erros_arq)
             for ex in exercicios:
                 if isinstance(ex, dict):
@@ -423,19 +475,21 @@ def main():
                 for e in erros:
                     problemas.append(f"{cod}: {e}")
             total_ex += n
+            total_cartoes += n_cart
             if problemas:
                 print(f"[ERRO] {arq}")
                 for p in problemas:
                     print(f"   - {p}")
                 total_erros += len(problemas)
             else:
-                print(f"[ok]   {arq}  ({n} exercícios)")
+                detalhe = f"{n} exercícios" + (f" + {n_cart} cartões" if n_cart else "")
+                print(f"[ok]   {arq}  ({detalhe})")
             for a in avisos:
                 print(f"   ! AVISO: {a}")
                 total_avisos += 1
 
     print("-" * 60)
-    print(f"Arquivos: {len(arquivos)} | Exercícios: {total_ex} | Erros: {total_erros} | Avisos: {total_avisos}")
+    print(f"Arquivos: {len(arquivos)} | Exercícios: {total_ex} | Cartões: {total_cartoes} | Erros: {total_erros} | Avisos: {total_avisos}")
     print("Por tipo:", ", ".join(f"{k}={v}" for k, v in sorted(por_tipo.items())))
     if total_erros:
         print("RESULTADO: REPROVADO. Corrija os erros acima e rode de novo.")
