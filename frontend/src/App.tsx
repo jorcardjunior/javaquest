@@ -3,6 +3,7 @@ import { lazy, Suspense } from 'react'
 import { BrowserRouter, Route, Routes } from 'react-router-dom'
 import Layout from './layout/Layout'
 
+const HojePage = lazy(() => import('./paginas/HojePage'))
 const TrilhaPage = lazy(() => import('./paginas/TrilhaPage'))
 const RevisaoPage = lazy(() => import('./paginas/RevisaoPage'))
 const PerfilPage = lazy(() => import('./paginas/PerfilPage'))
@@ -35,6 +36,14 @@ function App() {
       <BrowserRouter>
         <Routes>
           <Route element={<Layout />}>
+            <Route
+              path="/hoje"
+              element={
+                <Suspense fallback={<Carregando />}>
+                  <HojePage />
+                </Suspense>
+              }
+            />
             <Route
               path="/"
               element={

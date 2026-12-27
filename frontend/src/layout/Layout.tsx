@@ -1,4 +1,4 @@
-import { Flame, Map, RotateCcw, User, Zap } from 'lucide-react'
+import { Flame, Map, RotateCcw, Sun, User, Zap } from 'lucide-react'
 import { NavLink, Outlet, useLocation } from 'react-router-dom'
 import { buscar } from '../api/cliente'
 import type { Perfil, RevisaoHoje } from '../api/tipos'
@@ -6,6 +6,7 @@ import Chip from '../componentes/Chip'
 import { useQuery } from '@tanstack/react-query'
 
 const ITENS_DE_NAVEGACAO = [
+  { para: '/hoje', rotulo: 'Hoje', icone: Sun },
   { para: '/', rotulo: 'Trilha', icone: Map },
   { para: '/revisao', rotulo: 'Revisão', icone: RotateCcw },
   { para: '/perfil', rotulo: 'Perfil', icone: User },
