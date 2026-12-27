@@ -211,7 +211,9 @@ Fora do escopo desta fase (opcional do roadmap): teste de nivelamento `POST /mod
 2. ~~Migração V4 no backend + entidades `Cartao`/`CartaoRevisao` + repositórios.~~ **FEITO
    (2026-12-27):** commits `284fb5f`/`20de741`/`e57cf1f`; Flyway V1→V4 `success=t`;
    `mvnw test` 109/0 verde; stack reiniciada e conferida ao vivo (711 exercícios, R9 ok).
-3. Importador (`cartoes` + `contexto_mercado`) + validador de cartões.
+3. ~~Importador (`cartoes` + `contexto_mercado`) + validador de cartões.~~ **FEITO:**
+   commit `cf37ea4` (importador + separador + 5 testes; `mvnw test` 114/0) + validador
+   (checkes de cartão provados em scratch + fixture APROVADO + árvore inteira).
 4. `CartaoService`/`CartaoController` (Leitner com autoavaliação; streak; sem XP) + testes.
 5. `RecapSemanal` (endpoint + testes).
 6. Frontend: rota "Hoje" (modo dia a dia), tela de cartões que viram, cartão `contextoMercado`,

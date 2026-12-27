@@ -126,9 +126,19 @@ commitar), endpoints `GET /api/cartoes/hoje`, `POST /api/cartoes/{codigo}/respos
    `mvnw test` **109/0 verde**; banco novo com Flyway V1→V4 `success=t`; colunas e tabelas
    `cartao`/`cartao_revisao` conferidas via `information_schema`. Commits `284fb5f`,
    `20de741`, `e57cf1f`.
-2. `ConteudoImportador` importa `cartoes` (divisão público/gabarito do doc 05 seção 3) e a
-   coluna `contexto_mercado`; validador confere cartões (doc 03 seção 9.2 — formato de
-   código, unicidade, mínimos; sem compilação de Java).
+2. ~~`ConteudoImportador` importa `cartoes` + `contexto_mercado`; validador confere
+   cartões~~ **FEITO (2026-12-27):** importador faz upsert de `cartoes` (novo
+   `SeparadorDeGabarito.separarCartao`: `codigo`/`pergunta`/`conceitos` → público,
+   `resposta` → gabarito, R9) e do `contextoMercado` → `modulo.contexto_mercado`
+   (gravado **só quando declarado no arquivo**, pra um arquivo não apagar o valor do
+   outro quando `APP_CONTEUDO_INCLUIR_EXEMPLOS=true`); log de subida agora reporta
+   `cartoes: N`. Validador: código `NX-MYY-C##` (01–99), pertencimento ao módulo,
+   unicidade no arquivo, mínimos (10) + interrogação na pergunta, conceitos 1–4,
+   BOSS não tem cartões; resumo agora reporta `Cartões: N`. Evidência: `mvnw test`
+   **114/0** (5 testes novos); scratch com cartões ruins → todas as checias
+   dispararam; fixture **APROVADO** (9 exercícios + 2 cartões); árvore inteira
+   **APROVADO** (`61 arquivos | 720 exercícios | 2 cartões | 0 erros`, exit 0);
+   stack no ar (711 exercícios, R9 ok). Commits `cf37ea4` (importador) + validador.
 3. `CartaoService` (Leitner com autoavaliação, doc 03 9.4; streak via `RegrasDeStreak`;
    **sem XP**) + `CartaoController` + testes com cartões na fixture de teste.
 4. `RecapSemanal` (serviço + endpoint + testes; consultas de 7 dias em `tentativa`).

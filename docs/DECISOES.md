@@ -518,3 +518,24 @@
      base no doc 03 seção 8 + pesquisa do PLANO seção 2); nenhum endpoint novo.
   9. Códigos de cartão `NX-MYY-C##` nunca colidem com exercícios (`NX-MYY-NNN`); `resposta`
      do cartão é campo de gabarito (R9): só sai no `POST .../resposta`, depois de responder.
+- 2026-12-27 — EVOLUCAO-1 — **Passo 3 implementado** (importador + validador de cartões).
+  Detalhes sem-surpresa:
+  1. `SeparadorDeGabarito.separarCartao` (novo): `codigo`/`pergunta`/`conceitos` → público;
+     tudo que não é público (hoje: só `resposta`) → gabarito; defesa dupla se `resposta`
+     aparecer no público → `IllegalStateException` na subida (mesma filosofia do
+     `verificarVazamento` dos exercícios). `ConteudoImportador` faz upsert por `codigo`
+     (idempotente) e o log de subida passou a reportar `cartoes: N`.
+  2. `contextoMercado` do arquivo do módulo é gravado em `modulo.contexto_mercado`
+     **somente quando declarado** (string não vazia): se um arquivo não trouxer o campo,
+     o valor anterior é mantido — evita que a ordem de importação (`exemplos/` antes de
+     `n1/`) apague contexto de outro arquivo quando `APP_CONTEUDO_INCLUIR_EXEMPLOS=true`.
+  3. Validador (`validar_conteudo.py`): cartões conferem estrutura (código `NX-MYY-C##`
+     com 01–99, pertencimento ao módulo, unicidade no arquivo, `pergunta`/`resposta` com
+     mínimo 10 caracteres, pergunta terminando em interrogação, `conceitos` 1–4
+     não vazios); módulo BOSS não pode ter cartões; **nada é compilado** (cartão não tem
+     Java). Resumo passou a imprimir `Cartões: N` e, por arquivo, `+ N cartões`.
+  4. Conteúdo de exemplo: `conteudo/exemplos/N1-M01-variaveis-tipos.json` ganhou
+     `contextoMercado` + 2 cartões (`N1-M01-C01/C02`) e a cópia na fixture de teste é
+     idêntica (hash conferido). Evidências: `mvnw test` **114/0**; scratch com cartões
+     ruins disparou todas as checias; fixture e árvore inteira **APROVADO**
+     (`61 arquivos | 720 exercícios | 2 cartões | 0 erros`).
