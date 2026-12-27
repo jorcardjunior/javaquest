@@ -23,8 +23,3 @@ export function embaralhar<T>(itens: readonly T[]): T[] {
   }
   return copia
 }
-
-/** Opção escolhida pelo id, para mostrar a resposta correta no feedback. */
-export function opcaoPorId(opcoes: readonly Opcao[], id?: string): Opcao | undefined {
-  return opcoes.find((opcao) => opcao.id === id)
-}

@@ -28,23 +28,4 @@ export function Chip({ children, tom = 'neutro', icone }: Props) {
   )
 }
 
-export function ChipDificuldade({ dificuldade }: { dificuldade: number }) {
-  const limitada = Math.min(Math.max(Math.trunc(dificuldade), 0), 5)
-  return (
-    <span
-      className="inline-flex items-center gap-1"
-      role="img"
-      aria-label={`Dificuldade ${limitada} de 5`}
-    >
-      {[1, 2, 3, 4, 5].map((ponto) => (
-        <span
-          key={ponto}
-          aria-hidden="true"
-          className={`size-2 rounded-full ${ponto <= limitada ? 'bg-primary' : 'bg-border'}`}
-        />
-      ))}
-    </span>
-  )
-}
-
 export default Chip

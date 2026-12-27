@@ -68,7 +68,7 @@ export function ResumoDaSessao({
           <dd className="m-0 text-xl font-semibold text-text">{formatarTempo(tempoMs)}</dd>
         </div>
         <div>
-          <dt className="text-sm text-muted">Streak</dt>
+          <dt className="text-sm text-muted">Sequência</dt>
           <dd className="m-0 text-xl font-semibold text-text">{streakAtual}</dd>
         </div>
       </dl>
