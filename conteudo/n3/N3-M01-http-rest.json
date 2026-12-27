@@ -3,6 +3,7 @@
   "nivel": 3,
   "titulo": "HTTP e REST",
   "descricao": "Verbos, status, headers, idempotência e contratos REST.",
+  "contextoMercado": "REST é a linguagem das APIs de backend: verbos, status e idempotência caem em toda entrevista júnior e aparecem em toda code review. Saber quando usar POST versus PUT/PATCH e qual status devolver separa quem construiu API de verdade de quem só consumiu.",
   "exercicios": [
     {
       "codigo": "N3-M01-001",
@@ -418,6 +419,69 @@
       "erroComum": "Achar que POST nunca pode ser idempotente, sem conhecer a chave de idempotência.",
       "trecho": "POST /pedidos HTTP/1.1\nIdempotency-Key: 5f0a9c...\n\nHTTP/1.1 201 Created   // 1ª vez\nHTTP/1.1 200 OK        // retry com a mesma chave: mesmo resultado, sem novo pedido",
       "linguagem": "http"
+    }
+  ],
+  "cartoes": [
+    {
+      "codigo": "N3-M01-C01",
+      "pergunta": "Quais verbos HTTP o REST usa e para que serve cada um?",
+      "resposta": "GET lê (não altera), POST cria, PUT substitui/atualiza, PATCH atualiza parcialmente e DELETE remove. O verbo diz a intenção; o status diz o resultado.",
+      "conceitos": [
+        "verbos HTTP",
+        "GET",
+        "POST",
+        "PUT"
+      ]
+    },
+    {
+      "codigo": "N3-M01-C02",
+      "pergunta": "O que significa idempotente em HTTP?",
+      "resposta": "Significa que repetir a mesma requisição tem o mesmo efeito que executá-la uma vez. GET, PUT e DELETE são idempotentes; POST não: repetir cria de novo.",
+      "conceitos": [
+        "idempotência",
+        "PUT",
+        "POST"
+      ]
+    },
+    {
+      "codigo": "N3-M01-C03",
+      "pergunta": "Qual status uma criação bem-sucedida devolve?",
+      "resposta": "201 Created, com o header Location apontando para o recurso novo (ex.: /api/pedidos/42). 200 OK é sucesso sem criação; 204 é sucesso sem corpo.",
+      "conceitos": [
+        "201 Created",
+        "Location",
+        "status HTTP"
+      ]
+    },
+    {
+      "codigo": "N3-M01-C04",
+      "pergunta": "Qual a diferença entre PUT e PATCH?",
+      "resposta": "PUT substitui o recurso inteiro (quem envia manda o estado completo); PATCH atualiza só os campos enviados. Para 'marcar como pago', PATCH é o mais indicado.",
+      "conceitos": [
+        "PUT",
+        "PATCH",
+        "atualização"
+      ]
+    },
+    {
+      "codigo": "N3-M01-C05",
+      "pergunta": "Quando usar 400, 404 e 409?",
+      "resposta": "400 quando a requisição está inválida (corpo malformado, campo obrigatório faltando); 404 quando o recurso não existe; 409 quando há conflito de estado (duplicidade, versão concorrente).",
+      "conceitos": [
+        "400 Bad Request",
+        "404",
+        "409 Conflict"
+      ]
+    },
+    {
+      "codigo": "N3-M01-C06",
+      "pergunta": "Para que servem os headers numa API REST?",
+      "resposta": "Carregam metadados da troca: Content-Type e Accept dizem o formato do corpo, Authorization leva a credencial e Location aponta recursos criados. O contrato vive neles tanto quanto no corpo.",
+      "conceitos": [
+        "headers HTTP",
+        "Content-Type",
+        "Authorization"
+      ]
     }
   ]
 }

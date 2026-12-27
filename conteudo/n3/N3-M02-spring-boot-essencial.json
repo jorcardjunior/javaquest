@@ -3,6 +3,7 @@
   "nivel": 3,
   "titulo": "Spring Boot essencial",
   "descricao": "IoC, beans, estereótipos, camadas, profiles, starters e auto-configuração.",
+  "contextoMercado": "Spring Boot é o framework mais pedido em vaga de Java: IoC, beans e camadas são o vocabulário mínimo para produzir num codebase real. A auto-configuração é plus em entrevista: entender por que 'só funciona' separa quem copia tutorial de quem entende o framework.",
   "exercicios": [
     {
       "codigo": "N3-M02-001",
@@ -420,6 +421,68 @@
       "erroComum": "Achar que application.properties, por ser o arquivo do projeto, sempre vence.",
       "trecho": "# precedência (maior para menor):\n# 1. --app.saudacao=Oi        (linha de comando)\n# 2. export APP_SAUDAÇÃO=...  (variável de ambiente)\n# 3. app.saudacao=Olá         (application.properties)",
       "linguagem": "properties"
+    }
+  ],
+  "cartoes": [
+    {
+      "codigo": "N3-M02-C01",
+      "pergunta": "O que é inversão de controle (IoC)?",
+      "resposta": "É o container Spring criar e montar os objetos da aplicação: você declara o que precisa e ele entrega, em vez de você instanciar com new. O controle do ciclo de vida sai do seu código.",
+      "conceitos": [
+        "IoC",
+        "container Spring",
+        "injeção"
+      ]
+    },
+    {
+      "codigo": "N3-M02-C02",
+      "pergunta": "Como funciona a injeção de dependência na prática?",
+      "resposta": "A dependência chega pelo construtor (ou setter): o Spring monta a classe com tudo que ela declara. Teste fica fácil: é passar um mock no construtor em vez de mexer em estático.",
+      "conceitos": [
+        "injeção de dependência",
+        "construtor",
+        "teste"
+      ]
+    },
+    {
+      "codigo": "N3-M02-C03",
+      "pergunta": "O que fazem as anotações de estereótipo (@Service, @Repository, @Controller)?",
+      "resposta": "Marcam o papel da classe na camada (regra de negócio, acesso a dados, web) e a transformam em bean gerenciado pelo scan de componentes. Também comunicam a arquitetura para quem lê.",
+      "conceitos": [
+        "estereótipos",
+        "camadas",
+        "bean"
+      ]
+    },
+    {
+      "codigo": "N3-M02-C04",
+      "pergunta": "O que significa escopo singleton no Spring?",
+      "resposta": "Uma única instância do bean por container, compartilhada por todos que o injetam. Não é 'uma por classe Java' nem 'uma por JVM': é uma por contexto Spring — e por convenção ela é stateless.",
+      "conceitos": [
+        "singleton",
+        "escopo",
+        "bean"
+      ]
+    },
+    {
+      "codigo": "N3-M02-C05",
+      "pergunta": "O que é auto-configuração do Spring Boot?",
+      "resposta": "O Boot infere configuração pelo que está no classpath: com driver e URL de banco, monta o DataSource sem você escrever nada. Starters reúnem as dependências certas de cada recurso.",
+      "conceitos": [
+        "auto-configuração",
+        "starter",
+        "classpath"
+      ]
+    },
+    {
+      "codigo": "N3-M02-C06",
+      "pergunta": "Para que servem os profiles?",
+      "resposta": "Permitem configuração por ambiente: application-dev e application-prod trocam banco, portas e logs conforme o profile ativo. Segredo de produção vem de variável de ambiente, nunca de arquivo versionado.",
+      "conceitos": [
+        "profiles",
+        "configuração",
+        "ambientes"
+      ]
     }
   ]
 }

@@ -3,6 +3,7 @@
   "nivel": 3,
   "titulo": "Testes",
   "descricao": "Pirâmide, JUnit 5, AAA, Mockito, @WebMvcTest e @DataJpaTest.",
+  "contextoMercado": "Teste é diferencial em processo seletivo júnior: a maioria não testa, quem testa se destaca. JUnit 5, Mockito e a ideia de testar controller sem servidor são o que mais cai em teste técnico e no dia a dia do time.",
   "exercicios": [
     {
       "codigo": "N3-M07-001",
@@ -420,6 +421,68 @@
       "erroComum": "Assumir que todo slice do Spring monta a aplicação inteira com H2 por baixo.",
       "trecho": "@WebMvcTest(PedidoController.class)\nclass PedidoControllerTest {\n    @MockitoBean                 // sem isto: NoSuchBeanDefinitionException\n    private PedidoService service;\n}",
       "linguagem": "java"
+    }
+  ],
+  "cartoes": [
+    {
+      "codigo": "N3-M07-C01",
+      "pergunta": "O que é o padrão AAA em testes?",
+      "resposta": "Arrange (monta o cenário), Act (executa a ação testada) e Assert (confirma o resultado). Um teste por comportamento, com blocos claros: quem lê entende na hora o que está garantido.",
+      "conceitos": [
+        "AAA",
+        "teste",
+        "organização"
+      ]
+    },
+    {
+      "codigo": "N3-M07-C02",
+      "pergunta": "O que o @WebMvcTest testa?",
+      "resposta": "Só a camada web: o controller real, o Jackson e o MockMvc — sem banco e sem services (que entram como @MockBean). Sobe rápido e falha perto da causa: rota, serialização e status.",
+      "conceitos": [
+        "@WebMvcTest",
+        "MockMvc",
+        "camada web"
+      ]
+    },
+    {
+      "codigo": "N3-M07-C03",
+      "pergunta": "O que é um mock e para que serve o verify?",
+      "resposta": "Mock é objeto falso que substitui uma dependência e grava as chamadas. verify confirma que o método esperado foi chamado com os argumentos certos — testar interação, não só resultado.",
+      "conceitos": [
+        "Mockito",
+        "verify",
+        "mock"
+      ]
+    },
+    {
+      "codigo": "N3-M07-C04",
+      "pergunta": "O que vem no spring-boot-starter-test?",
+      "resposta": "JUnit 5, Mockito, AssertJ, MockMvc e suporte a @SpringBootTest: o kit oficial de testes do Boot. Uma dependência com escopo test cobre a suíte inteira do projeto.",
+      "conceitos": [
+        "spring-boot-starter-test",
+        "JUnit 5",
+        "escopo test"
+      ]
+    },
+    {
+      "codigo": "N3-M07-C05",
+      "pergunta": "Por que testar controller com MockMvc em vez de subir servidor?",
+      "resposta": "MockMvc chama a API em processo, sem porta de rede: teste de integração web roda em segundos e falha com stack trace limpo. Servidor de ponta a ponta fica para os poucos testes E2E.",
+      "conceitos": [
+        "MockMvc",
+        "teste de integração",
+        "velocidade"
+      ]
+    },
+    {
+      "codigo": "N3-M07-C06",
+      "pergunta": "O que é a pirâmide de testes?",
+      "resposta": "Muitos testes unitários (rápidos, isolados), menos de integração (banco, web) e poucos E2E (fluxo completo). Inverter a pirâmide (muito E2E) gera suíte lenta e frágil.",
+      "conceitos": [
+        "pirâmide de testes",
+        "testes unitários",
+        "E2E"
+      ]
     }
   ]
 }

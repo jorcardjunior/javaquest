@@ -3,6 +3,7 @@
   "nivel": 3,
   "titulo": "Git, Maven e ambiente",
   "descricao": "Branches, commits, PR, merge x rebase, segredos, 12-fator e escopos Maven.",
+  "contextoMercado": "Git é pré-requisito em qualquer vaga (e em qualquer time): branch, commit, PR e merge/rebase são do dia a dia. Escopo do Maven e 12-fator mostram que você entende como o projeto Java é construído e entregue — não só escrito.",
   "exercicios": [
     {
       "codigo": "N3-M08-001",
@@ -420,6 +421,68 @@
       "erroComum": "Gerar jar-dev e jar-prod com propriedades diferentes, achando que é flexibilidade.",
       "trecho": "# errado: mvn package -Pprod com segredo no jar\n# certo:  mesmo app.jar + DB_URL/SECRET do ambiente",
       "linguagem": "bash"
+    }
+  ],
+  "cartoes": [
+    {
+      "codigo": "N3-M08-C01",
+      "pergunta": "Para que serve o .gitignore?",
+      "resposta": "Lista arquivos que o Git não deve versionar: target/, node_modules/, .env. Evita sujar o histórico com build e, principalmente, evita commitar segredo por acidente.",
+      "conceitos": [
+        ".gitignore",
+        "Git",
+        "segredos"
+      ]
+    },
+    {
+      "codigo": "N3-M08-C02",
+      "pergunta": "Por que segredo nunca pode ir para o Git?",
+      "resposta": "Porque histórico é para sempre: apagar num commit novo não remove das versões antigas — e robô varre repositório público em minutos. Segredo vive em variável de ambiente (.env fora do Git).",
+      "conceitos": [
+        "segredos",
+        "histórico",
+        "12-fator"
+      ]
+    },
+    {
+      "codigo": "N3-M08-C03",
+      "pergunta": "Qual a diferença entre merge e rebase?",
+      "resposta": "Merge cria um commit de merge e preserva a história real das branches; rebase rejoga seus commits por cima da base, gerando histórico linear (mas reescreve commits). Regra de ouro: não rebase branch compartilhada.",
+      "conceitos": [
+        "merge",
+        "rebase",
+        "histórico"
+      ]
+    },
+    {
+      "codigo": "N3-M08-C04",
+      "pergunta": "O que é a metodologia 12-fator?",
+      "resposta": "Princípios para software em nuvem: código declarativo, dependências explícitas, configuração em ambiente, processos stateless e portabilidade. É a base de por que o app roda em qualquer lugar.",
+      "conceitos": [
+        "12-fator",
+        "configuração",
+        "nuvem"
+      ]
+    },
+    {
+      "codigo": "N3-M08-C05",
+      "pergunta": "Para que servem os escopos no Maven?",
+      "resposta": "Definem quando a dependência está disponível: compile (padrão), test (só nos testes, não vai a produção), provided (no container, não no pacote) e runtime (uso em execução, não na compilação). Escopo certo = build menor e menos surpresa.",
+      "conceitos": [
+        "Maven",
+        "escopo",
+        "dependências"
+      ]
+    },
+    {
+      "codigo": "N3-M08-C06",
+      "pergunta": "O que faz um bom commit?",
+      "resposta": "Uma mudança lógica por vez, mensagem que diz o porquê (não só o quê) e código que compila e passa nos testes. Commit pequeno facilita review, revert e o git bisect.",
+      "conceitos": [
+        "commit",
+        "histórico",
+        "revisão"
+      ]
     }
   ]
 }

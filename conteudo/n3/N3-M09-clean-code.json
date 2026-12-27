@@ -3,6 +3,7 @@
   "nivel": 3,
   "titulo": "Clean Code",
   "descricao": "Nomes, funções pequenas, comentários, DRY/KISS/YAGNI, code smells e refatoração.",
+  "contextoMercado": "Clean Code é a linguagem silenciosa do code review: nomes, funções pequenas e DRY são o que o reviewer percebe primeiro. Refatorar com teste por perto é o que permite ao time evoluir sem medo — perguntado em entrevista sênior e praticado todo dia por júnior.",
   "exercicios": [
     {
       "codigo": "N3-M09-001",
@@ -425,6 +426,68 @@
       "dicas": [],
       "explicacao": "Juntas, as mudanças impedem o revisor de verificar a premissa central da refatoração — o comportamento não mudou. Se o teste falhar, ninguém sabe se foi a limpeza ou a nova regra; e um revert desfaz as duas. O caminho seguro é PR de refatoração preservando comportamento (com a suíte verde) seguido do PR da mudança, protegidos por testes.",
       "erroComum": "Achar que revisar tudo de uma vez é mais eficiente do que separar os riscos."
+    }
+  ],
+  "cartoes": [
+    {
+      "codigo": "N3-M09-C01",
+      "pergunta": "O que torna um nome de método bom?",
+      "resposta": "Diz exatamente o que ele faz ou devolve, sem adivinhação: calcularTotalDeVendas em vez de calc ou processar. Nome de intenção elimina comentário que explica o óbvio.",
+      "conceitos": [
+        "nomes de intenção",
+        "legibilidade",
+        "clean code"
+      ]
+    },
+    {
+      "codigo": "N3-M09-C02",
+      "pergunta": "O que é o princípio DRY?",
+      "resposta": "Don't Repeat Yourself: todo conhecimento tem um lugar autoritário no sistema. Lógica duplicada quebra nas duas metades — e quem conserta uma esquece da outra.",
+      "conceitos": [
+        "DRY",
+        "duplicação",
+        "manutenção"
+      ]
+    },
+    {
+      "codigo": "N3-M09-C03",
+      "pergunta": "O que significa YAGNI?",
+      "resposta": "You Aren't Gonna Need It: não implemente recurso que não é necessário agora. Complexidade especulativa é custo certo com benefício incerto — implemente quando a necessidade aparecer.",
+      "conceitos": [
+        "YAGNI",
+        "simplicidade",
+        "escopo"
+      ]
+    },
+    {
+      "codigo": "N3-M09-C04",
+      "pergunta": "Quando extrair um método?",
+      "resposta": "Quando um bloco do código mereceu um nome ('validarCpf'), quando a função faz mais de uma coisa ou quando há comentário separando 'seções'. Extração é refatoração: comportamento igual, estrutura melhor.",
+      "conceitos": [
+        "extração de método",
+        "refatoração",
+        "funções pequenas"
+      ]
+    },
+    {
+      "codigo": "N3-M09-C05",
+      "pergunta": "O que é efeito colateral e por que assusta?",
+      "resposta": "É quando um método modifica algo fora dele (estado global, banco, arquivo) além de devolver valor. Função que só calcula e devolve é previsível; função que misteriosamente 'faz também X' vira bug distante.",
+      "conceitos": [
+        "efeito colateral",
+        "estado compartilhado",
+        "previsibilidade"
+      ]
+    },
+    {
+      "codigo": "N3-M09-C06",
+      "pergunta": "O que é refatoração e qual a regra de ouro?",
+      "resposta": "Mudar a estrutura do código sem mudar o comportamento externo. Regra de ouro: só refatore com teste por perto — verde antes, verde depois; sem rede de segurança é só arriscar com nome bonito.",
+      "conceitos": [
+        "refatoração",
+        "testes",
+        "qualidade"
+      ]
     }
   ]
 }

@@ -3,6 +3,7 @@
   "nivel": 3,
   "titulo": "Tratamento de erros em APIs",
   "descricao": "@ControllerAdvice, ProblemDetail, mapeamento de status e mensagens seguras.",
+  "contextoMercado": "API que erra bem gera confiança: ProblemDetail, status correto e mensagem segura são avaliados em code review e em integração. Tratamento centralizado (@ControllerAdvice) é padrão em todo projeto Spring sério.",
   "exercicios": [
     {
       "codigo": "N3-M06-001",
@@ -422,6 +423,68 @@
       "erroComum": "Reordenar métodos no advice achando que a posição controla a precedência.",
       "trecho": "@RestControllerAdvice\nclass ErrosApi {\n    @ExceptionHandler(EntidadeNaoEncontrada.class)  // vence sempre\n    ResponseEntity<ProblemDetail> naoEncontrada(...) { ... }\n    @ExceptionHandler(Exception.class)             // só o que sobrar\n    ResponseEntity<ProblemDetail> generica(...) { ... }\n}",
       "linguagem": "java"
+    }
+  ],
+  "cartoes": [
+    {
+      "codigo": "N3-M06-C01",
+      "pergunta": "O que faz o @ControllerAdvice?",
+      "resposta": "Centraliza o tratamento de exceções de todos os controllers: um @ExceptionHandler ali vale para a API inteira. Sem ele, cada controller repete try/catch e as respostas divergem.",
+      "conceitos": [
+        "@ControllerAdvice",
+        "@ExceptionHandler",
+        "centralização"
+      ]
+    },
+    {
+      "codigo": "N3-M06-C02",
+      "pergunta": "O que é ProblemDetail?",
+      "resposta": "É o formato padrão de erro da API (RFC 7807): type, title, status, detail e campos extras. O cliente passa a ler erro de qualquer endpoint do mesmo jeito — contrato, não improviso.",
+      "conceitos": [
+        "ProblemDetail",
+        "RFC 7807",
+        "erros"
+      ]
+    },
+    {
+      "codigo": "N3-M06-C03",
+      "pergunta": "Por que não vazar stack trace para o cliente?",
+      "resposta": "Por segurança (revela a estrutura interna) e por clareza: o cliente precisa de mensagem útil, não de 40 linhas de Java. O detalhe técnico fica no log, com traceId para localizar.",
+      "conceitos": [
+        "mensagens seguras",
+        "stack trace",
+        "log"
+      ]
+    },
+    {
+      "codigo": "N3-M06-C04",
+      "pergunta": "Qual status para 'não encontrado' e qual para 'erro do servidor'?",
+      "resposta": "404 quando o recurso não existe (ou o usuário não tem acesso e você não quer revelar); 500 para bug inesperado. 400 é culpa da requisição, 500 é culpa do servidor — quem erra muda.",
+      "conceitos": [
+        "404",
+        "500",
+        "status HTTP"
+      ]
+    },
+    {
+      "codigo": "N3-M06-C05",
+      "pergunta": "Para que serve um traceId?",
+      "resposta": "É um id único por requisição, registrado em todo log e devolvido no erro: quando o usuário diz 'deu erro', você acha todos os logs daquele pedido em segundos. Sem ele, depurar é arqueologia.",
+      "conceitos": [
+        "traceId",
+        "correlação",
+        "logs"
+      ]
+    },
+    {
+      "codigo": "N3-M06-C06",
+      "pergunta": "Quando um @ExceptionHandler é acionado?",
+      "resposta": "Quando a exceção sobe do controller e chega ao dispatcher sem tratamento local. O Spring escolhe o handler mais específico do tipo; o genérico (Exception) fica por último — se vier primeiro, engole os demais.",
+      "conceitos": [
+        "@ExceptionHandler",
+        "ordem",
+        "exceção"
+      ]
     }
   ]
 }

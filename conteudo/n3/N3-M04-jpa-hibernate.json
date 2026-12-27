@@ -3,6 +3,7 @@
   "nivel": 3,
   "titulo": "JPA e Hibernate",
   "descricao": "Entidades, chaves, relacionamentos, fetch, N+1, transações e migrações.",
+  "contextoMercado": "JPA/Hibernate está em praticamente toda vaga Java: entidade, relacionamento e transação são obrigatórios em teste técnico. O N+1 é a pergunta de performance mais feita sobre ORM — e a que mais aparece em code review de código real.",
   "exercicios": [
     {
       "codigo": "N3-M04-001",
@@ -420,6 +421,68 @@
       "erroComum": "Mudar um objeto obtido em uma requisição e esperar que 'sozinho' vá para o banco depois.",
       "trecho": "Pedido p = repository.findById(42).get();  // dentro da transação\np.setTotal(99);                           // dirty check rastreia\n// transação fecha → fora da sessão, mudanças futuras NÃO são gravadas",
       "linguagem": "java"
+    }
+  ],
+  "cartoes": [
+    {
+      "codigo": "N3-M04-C01",
+      "pergunta": "O que torna uma classe uma entidade JPA?",
+      "resposta": "A anotação @Entity (com @Id no identificador) mapeia a classe para uma tabela: o Hibernate gera e executa o SQL. A classe passa a ser gerenciada pelo persistence context.",
+      "conceitos": [
+        "@Entity",
+        "JPA",
+        "Hibernate"
+      ]
+    },
+    {
+      "codigo": "N3-M04-C02",
+      "pergunta": "Como gerar a chave primária no JPA?",
+      "resposta": "Com @GeneratedValue na coluna id. No PostgreSQL o padrão recomendado é IDENTITY (coluna identity do banco): o valor vem do servidor a cada insert, simples e portável.",
+      "conceitos": [
+        "@GeneratedValue",
+        "IDENTITY",
+        "chave primária"
+      ]
+    },
+    {
+      "codigo": "N3-M04-C03",
+      "pergunta": "O que é o problema N+1 e como resolvê-lo?",
+      "resposta": "Listar 10 pedidos e depois acessar o cliente de cada um dispara 1 + 10 consultas. Resolva com JOIN FETCH na query, EntityGraph ou batch: traga tudo de uma vez, não gota a gota.",
+      "conceitos": [
+        "N+1",
+        "JOIN FETCH",
+        "performance"
+      ]
+    },
+    {
+      "codigo": "N3-M04-C04",
+      "pergunta": "Qual a diferença entre fetch EAGER e LAZY?",
+      "resposta": "EAGER carrega o relacionamento junto com a entidade; LAZY só busca quando acessado. Prefira LAZY (evita carga que talvez você não use) e force o carregamento quando souber que vai precisar.",
+      "conceitos": [
+        "fetch",
+        "LAZY",
+        "EAGER"
+      ]
+    },
+    {
+      "codigo": "N3-M04-C05",
+      "pergunta": "Para que serve o Flyway?",
+      "resposta": "Migrações versionadas em SQL (V1__cria_tabela.sql, V2__...): o esquema evolui junto com o código, de forma repetível e rastreável. Em produção o Hibernate fica com ddl-auto=validate: ele confere, não altera.",
+      "conceitos": [
+        "Flyway",
+        "migrações",
+        "esquema"
+      ]
+    },
+    {
+      "codigo": "N3-M04-C06",
+      "pergunta": "O que faz @Transactional?",
+      "resposta": "Define uma unidade de trabalho: no fim do método, commit; se lanzar runtime exception, rollback de tudo. Sem ele, cada operação vira uma transação própria e você perde atomicidade entre passos.",
+      "conceitos": [
+        "@Transactional",
+        "transação",
+        "rollback"
+      ]
     }
   ]
 }

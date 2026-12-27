@@ -3,6 +3,7 @@
   "nivel": 3,
   "titulo": "SQL",
   "descricao": "SELECT, JOIN, agregação, subconsultas, índices, ACID e normalização.",
+  "contextoMercado": "SQL não sai de entrevista: JOIN, GROUP BY e índice são cobrados em praticamente todo teste técnico de backend. Saber quando um índice ajuda (e quando atrapalha) é o que separa quem escreve relatório de quem otimiza consulta.",
   "exercicios": [
     {
       "codigo": "N3-M05-001",
@@ -420,6 +421,68 @@
       "erroComum": "Assumir que criar índice elimina o custo de qualquer ORDER BY.",
       "trecho": "SELECT id FROM pedidos ORDER BY total DESC;\n-- usa índice em (total) se existir e casar; senão, sort temporário",
       "linguagem": "sql"
+    }
+  ],
+  "cartoes": [
+    {
+      "codigo": "N3-M05-C01",
+      "pergunta": "Qual a diferença entre WHERE e HAVING?",
+      "resposta": "WHERE filtra linhas antes de agrupar; HAVING filtra os grupos depois do GROUP BY. 'Pedidos com mais de 3 itens' precisa de HAVING: COUNT é agregado, não existe linha a linha.",
+      "conceitos": [
+        "WHERE",
+        "HAVING",
+        "GROUP BY"
+      ]
+    },
+    {
+      "codigo": "N3-M05-C02",
+      "pergunta": "O que fazem INNER JOIN e LEFT JOIN?",
+      "resposta": "INNER JOIN mantém só as linhas com correspondência nas duas tabelas; LEFT JOIN mantém todas as da esquerda e preenche NULL onde não há par. Para 'todos os clientes com ou sem pedido', LEFT é o caminho.",
+      "conceitos": [
+        "JOIN",
+        "INNER",
+        "LEFT"
+      ]
+    },
+    {
+      "codigo": "N3-M05-C03",
+      "pergunta": "Quando COUNT(*) e COUNT(coluna) dão resultados diferentes?",
+      "resposta": "COUNT(*) conta linhas; COUNT(coluna) ignora NULL. Com coluna nullable, COUNT(coluna) pode ser menor — e COUNT(DISTINCT col) conta apenas valores únicos.",
+      "conceitos": [
+        "COUNT",
+        "NULL",
+        "agregação"
+      ]
+    },
+    {
+      "codigo": "N3-M05-C04",
+      "pergunta": "Para que serve um índice e quando ele atrapalha?",
+      "resposta": "É uma estrutura extra (B-tree na maioria dos bancos) que acelera a busca por coluna: SELECT ganha, mas INSERT/UPDATE ficam mais lentos e o índice ocupa espaço. Função sobre a coluna ou LIKE com % no início anulam o índice.",
+      "conceitos": [
+        "índice",
+        "performance",
+        "SELECT"
+      ]
+    },
+    {
+      "codigo": "N3-M05-C05",
+      "pergunta": "O que significa ACID?",
+      "resposta": "Atomicidade (tudo ou nada), Consistência (regras sempre válidas), Isolamento (transações não se interferem) e Durabilidade (commit sobrevive a queda). É o contrato de uma transação de banco.",
+      "conceitos": [
+        "ACID",
+        "transação",
+        "banco"
+      ]
+    },
+    {
+      "codigo": "N3-M05-C06",
+      "pergunta": "O que o GROUP BY faz?",
+      "resposta": "Agrupa as linhas pelo valor da coluna e aplica agregação por grupo: SELECT cliente, COUNT(*) FROM pedidos GROUP BY cliente. No SELECT só podem vir colunas agrupadas ou agregados.",
+      "conceitos": [
+        "GROUP BY",
+        "agregação",
+        "COUNT"
+      ]
     }
   ]
 }

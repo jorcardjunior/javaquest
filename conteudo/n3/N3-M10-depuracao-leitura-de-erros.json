@@ -3,6 +3,7 @@
   "nivel": 3,
   "titulo": "Depuração e leitura de erros",
   "descricao": "Stack trace, logs, causa raiz e o ciclo reproduzir → isolar → corrigir.",
+  "contextoMercado": "Depuração é a habilidade que mais separa júnior na prática: ler stack trace, ponto de lançamento e o ciclo reproduzir → isolar → corrigir. Em entrevista, 'como você depura?' pesa tanto quanto 'como você programa?'.",
   "exercicios": [
     {
       "codigo": "N3-M10-001",
@@ -416,6 +417,68 @@
       "erroComum": "Ligar DEBUG em tudo durante incidente e depois não achar o evento no meio do volume.",
       "trecho": "DEBUG c.e.api - processando pedido 42 (trace=9f3a)   # escopo + contexto\n// x  aplicar DEBUG global sem traceId",
       "linguagem": "bash"
+    }
+  ],
+  "cartoes": [
+    {
+      "codigo": "N3-M10-C01",
+      "pergunta": "Como ler uma stack trace?",
+      "resposta": "De cima para baixo é a cadeia de chamadas no momento do erro: a primeira linha diz o tipo e a mensagem; os frames mostram a pilha. Procure o primeiro frame que é do SEU código — o resto é infraestrutura.",
+      "conceitos": [
+        "stack trace",
+        "frames",
+        "diagnóstico"
+      ]
+    },
+    {
+      "codigo": "N3-M10-C02",
+      "pergunta": "Para que serve um ponto de lançamento (breakpoint)?",
+      "resposta": "Pausa a execução numa linha exata para inspecionar variáveis e avançar passo a passo. Depurar com breakpoint vale mais que dez prints espalhados: você vê o estado real, não o que imaginava.",
+      "conceitos": [
+        "depuração",
+        "breakpoint",
+        "estado"
+      ]
+    },
+    {
+      "codigo": "N3-M10-C03",
+      "pergunta": "Quais são os níveis de log e quando usar cada um?",
+      "resposta": "TRACE/DEBUG para detalhe de diagnóstico, INFO para marcos do negócio, WARN para suspeito que se resolveu sozinho e ERROR para o que exige ação. Produção costuma rodar em INFO ou WARN.",
+      "conceitos": [
+        "níveis de log",
+        "diagnóstico",
+        "produção"
+      ]
+    },
+    {
+      "codigo": "N3-M10-C04",
+      "pergunta": "Qual é o ciclo de depuração?",
+      "resposta": "Reproduzir (garantir o bug de novo), isolar (reduzir até a causa), corrigir e verificar (com teste que falhava antes). Pular a reprodução é chutar: sem reproduzir, você não sabe se resolveu.",
+      "conceitos": [
+        "ciclo de depuração",
+        "reprodução",
+        "causa raiz"
+      ]
+    },
+    {
+      "codigo": "N3-M10-C05",
+      "pergunta": "O que uma NullPointerException te diz — e o que não diz?",
+      "resposta": "Ela diz que em tal linha algo esperado era null; não diz quem colocou null ali. A causa raramente está no ponto do erro: rastreie a origem da referência (retorno não tratado, campo não inicializado).",
+      "conceitos": [
+        "NullPointerException",
+        "causa raiz",
+        "exceção"
+      ]
+    },
+    {
+      "codigo": "N3-M10-C06",
+      "pergunta": "Por que ler a mensagem de erro inteira antes de procurar a solução?",
+      "resposta": "Porque ela normalmente diz o que está errado (campo X obrigatório, tipo esperado Y recebido Z) e onde. Ler 10 segundos economiza 10 minutos de chute — e a primeira linha raramente é a última relevante.",
+      "conceitos": [
+        "mensagem de erro",
+        "diagnóstico",
+        "método"
+      ]
     }
   ]
 }

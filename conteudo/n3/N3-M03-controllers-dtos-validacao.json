@@ -3,6 +3,7 @@
   "nivel": 3,
   "titulo": "Controllers, DTOs e validação",
   "descricao": "Bindings de requisição, ResponseEntity, DTO e Bean Validation.",
+  "contextoMercado": "Montar controller é o dia a dia: bindings, DTO e validação são o que o júnior faz desde a primeira semana. Bean Validation e status correto (400 quando o corpo está errado) são a cara da sua API em integração — e tema clássico de entrevista.",
   "exercicios": [
     {
       "codigo": "N3-M03-001",
@@ -422,6 +423,68 @@
       "erroComum": "Copiar @Valid para todos os parâmetros achando que ele é universal.",
       "trecho": "@Validated                     // na CLASSE do controller\n@RestController\nclass BuscaController {\n    @GetMapping(\"/buscas\")\n    Page buscar(@RequestParam @Positive int page) { ... }\n}",
       "linguagem": "java"
+    }
+  ],
+  "cartoes": [
+    {
+      "codigo": "N3-M03-C01",
+      "pergunta": "Qual a diferença entre @RequestBody, @PathVariable e @RequestParam?",
+      "resposta": "@RequestBody lê o corpo JSON da requisição; @PathVariable pega um pedaço da rota (/pedidos/{id}); @RequestParam lê parâmetro da query (?pagina=2). Cada um tem um lugar no contrato.",
+      "conceitos": [
+        "@RequestBody",
+        "@PathVariable",
+        "@RequestParam"
+      ]
+    },
+    {
+      "codigo": "N3-M03-C02",
+      "pergunta": "Por que usar DTO em vez da entidade JPA na API?",
+      "resposta": "O DTO é o contrato público: você controla o que entra e sai, não vaza campo interno e não depende do estado do JPA (lazy loading, proxy). Entidade é detalhe do banco; DTO é a cara da API.",
+      "conceitos": [
+        "DTO",
+        "Jackson",
+        "contrato"
+      ]
+    },
+    {
+      "codigo": "N3-M03-C03",
+      "pergunta": "O que faz @Valid num parâmetro de controller?",
+      "resposta": "Dispara a Bean Validation do DTO antes do método executar: campo inválido gera MethodArgumentNotValidException, que você mapeia para 400 com a lista de erros. Sem @Valid, as anotações são decorativas.",
+      "conceitos": [
+        "Bean Validation",
+        "@Valid",
+        "400"
+      ]
+    },
+    {
+      "codigo": "N3-M03-C04",
+      "pergunta": "Como o Jackson transforma JSON em objeto?",
+      "resposta": "Via HttpMessageConverter: o @RequestBody desserializa o JSON recebido no objeto do parâmetro e, na resposta, o objeto devolvido é serializado em JSON. É por isso que o nome do campo do DTO é contrato.",
+      "conceitos": [
+        "Jackson",
+        "HttpMessageConverter",
+        "serialização"
+      ]
+    },
+    {
+      "codigo": "N3-M03-C05",
+      "pergunta": "Quais anotações de Bean Validation são mais usadas?",
+      "resposta": "@NotBlank e @NotNull para presença, @Size para tamanho, @Email para formato, @Min/@Max para número, @Positive para valor. Aplicadas nos campos do DTO, viram regra de entrada da API.",
+      "conceitos": [
+        "Bean Validation",
+        "@NotBlank",
+        "@Size"
+      ]
+    },
+    {
+      "codigo": "N3-M03-C06",
+      "pergunta": "Qual status devolver quando a validação falha?",
+      "resposta": "400 Bad Request, com o corpo no formato ProblemDetail listando quais campos falharam. O cliente precisa saber o que corrigir; 500 é só para erro inesperado do servidor.",
+      "conceitos": [
+        "400 Bad Request",
+        "ProblemDetail",
+        "validação"
+      ]
     }
   ]
 }
