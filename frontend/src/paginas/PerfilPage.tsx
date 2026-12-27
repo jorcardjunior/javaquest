@@ -183,7 +183,7 @@ export function PerfilPage() {
                 <li
                   key={conquista.codigo}
                   className={`rounded-md border p-3 ${
-                    obtida ? 'border-warning/40 bg-warning/10' : 'border-border bg-bg opacity-70'
+                    obtida ? 'border-warning/40 bg-warning/10' : 'border-border bg-bg opacity-85'
                   }`}
                 >
                   <div className="flex items-start gap-3">

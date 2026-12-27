@@ -17,9 +17,9 @@ export function Layout() {
   // Na tela de exercício a barra e a navegação ficam escondidas (doc 04 §4.2).
   if (pathname.startsWith('/modulos/')) {
     return (
-      <div className="min-h-dvh bg-bg">
+      <main className="min-h-dvh bg-bg">
         <Outlet />
-      </div>
+      </main>
     )
   }
 

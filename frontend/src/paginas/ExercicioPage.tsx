@@ -540,6 +540,7 @@ export function ExercicioPage() {
           <div className="flex flex-wrap items-center gap-3">
             <Chip tom="info">{ROTULOS_DE_TIPO[exercicio.tipo]}</Chip>
             <span
+              role="img"
               aria-label={`Dificuldade ${exercicio.dificuldade} de 5`}
               className="text-sm tracking-wide"
             >

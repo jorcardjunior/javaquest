@@ -123,7 +123,7 @@ function Mundo({
   return (
     <section
       aria-labelledby={`mundo-${nivel.codigo}`}
-      className={`rounded-md border border-border bg-surface p-4 ${bloqueado ? 'opacity-60' : ''}`}
+      className={`rounded-md border border-border bg-surface p-4 ${bloqueado ? 'opacity-85' : ''}`}
     >
       <p className={`text-sm font-semibold uppercase ${TEXTOS[nivel.codigo] ?? 'text-muted'}`}>
         Mundo {nivel.ordem} · {nivel.faixa}
