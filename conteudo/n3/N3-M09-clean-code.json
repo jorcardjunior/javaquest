@@ -426,6 +426,43 @@
       "dicas": [],
       "explicacao": "Juntas, as mudanças impedem o revisor de verificar a premissa central da refatoração — o comportamento não mudou. Se o teste falhar, ninguém sabe se foi a limpeza ou a nova regra; e um revert desfaz as duas. O caminho seguro é PR de refatoração preservando comportamento (com a suíte verde) seguido do PR da mudança, protegidos por testes.",
       "erroComum": "Achar que revisar tudo de uma vez é mais eficiente do que separar os riscos."
+    },
+    {
+      "codigo": "N3-M09-013",
+      "tipo": "CODIGO",
+      "dificuldade": 2,
+      "enunciado": "Leia dois inteiros. Organize o código em dois métodos com nomes claros: somar(a, b) e media(a, b). Imprima a soma na primeira linha e a média na segunda.",
+      "esqueleto": "import java.util.Scanner;\n\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        int a = sc.nextInt();\n        int b = sc.nextInt();\n\n        System.out.println(somar(a, b));\n        System.out.println(media(a, b));\n    }\n\n    // Complete: troque os return 0 pelos calculos de cada metodo.\n    static int somar(int a, int b) {\n        return 0;\n    }\n\n    static int media(int a, int b) {\n        return 0;\n    }\n}",
+      "casos": [
+        {
+          "entrada": "4 6",
+          "saidaEsperada": "10\n5",
+          "visivel": true
+        },
+        {
+          "entrada": "7 7",
+          "saidaEsperada": "14\n7",
+          "visivel": true
+        },
+        {
+          "entrada": "1 2",
+          "saidaEsperada": "3\n1",
+          "visivel": false
+        }
+      ],
+      "solucaoReferencia": "import java.util.Scanner;\n\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        int a = sc.nextInt();\n        int b = sc.nextInt();\n\n        System.out.println(somar(a, b));\n        System.out.println(media(a, b));\n    }\n\n    static int somar(int a, int b) {\n        return a + b;\n    }\n\n    static int media(int a, int b) {\n        return (a + b) / 2;\n    }\n}",
+      "dicas": [
+        "Cada método faz uma coisa só e o nome diz qual: somar soma, media calcula a média.",
+        "A média de dois inteiros em Java é a soma dividida por 2 com divisão inteira.",
+        "Em somar, devolva a + b; em media, devolva (a + b) / 2."
+      ],
+      "explicacao": "Nomes claros deixam o main legível: ele só chama somar e media e imprime o resultado. A média sai com divisão inteira: para 1 e 2, a soma é 3 e 3 / 2 vale 1 — o resto é descartado.",
+      "erroComum": "Copiar e colar a mesma conta nos dois lugares em vez de extrair métodos (código duplicado).",
+      "conceitos": [
+        "clean code",
+        "método",
+        "nome claro"
+      ]
     }
   ],
   "cartoes": [

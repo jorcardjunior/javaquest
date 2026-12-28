@@ -440,6 +440,43 @@
       ],
       "trecho": "List<Pedido> externa = new ArrayList<>();\nlong total = 0;\n\npedidos.parallelStream().forEach(p -> {\n    externa.add(p);      // ArrayList nao e thread-safe\n    total += p.valor();  // race condition\n});",
       "linguagem": "java"
+    },
+    {
+      "codigo": "N4-M04-013",
+      "tipo": "CODIGO",
+      "dificuldade": 4,
+      "enunciado": "Leia um inteiro n e depois n inteiros. Imprima os valores distintos em ordem decrescente, um por linha.",
+      "esqueleto": "import java.util.ArrayList;\nimport java.util.Scanner;\n\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        int n = sc.nextInt();\n        ArrayList<Integer> numeros = new ArrayList<>();\n        for (int i = 0; i < n; i++) {\n            numeros.add(sc.nextInt());\n        }\n\n        // Complete: imprima os valores distintos em ordem\n        // decrescente usando stream.\n    }\n}",
+      "casos": [
+        {
+          "entrada": "5\n3 1 3 2 1",
+          "saidaEsperada": "3\n2\n1",
+          "visivel": true
+        },
+        {
+          "entrada": "4\n-2 -2 0 -2",
+          "saidaEsperada": "0\n-2",
+          "visivel": true
+        },
+        {
+          "entrada": "1\n5",
+          "saidaEsperada": "5",
+          "visivel": false
+        }
+      ],
+      "solucaoReferencia": "import java.util.ArrayList;\nimport java.util.Comparator;\nimport java.util.Scanner;\n\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        int n = sc.nextInt();\n        ArrayList<Integer> numeros = new ArrayList<>();\n        for (int i = 0; i < n; i++) {\n            numeros.add(sc.nextInt());\n        }\n\n        numeros.stream()\n                .distinct()\n                .sorted(Comparator.reverseOrder())\n                .forEach(System.out::println);\n    }\n}",
+      "dicas": [
+        "Distinct remove repetidos; a ordenação vem depois, do maior para o menor.",
+        "Comparator.reverseOrder() inverte a ordem natural dos Integer.",
+        "Encadeie distinct(), sorted(Comparator.reverseOrder()) e feche com forEach(System.out::println)."
+      ],
+      "explicacao": "O stream recebe a lista e os operadores distintos e sorted preparam o fluxo: primeiro cada valor aparece uma vez, depois vem do maior para o menor. O forEach imprime cada um com println. Para 3, 1, 3, 2 e 1, a saída é 3, 2 e 1.",
+      "erroComum": "Esquecer o Comparator.reverseOrder() (a saída viria em ordem crescente) ou ordenar antes do distinct (trabalho repetido).",
+      "conceitos": [
+        "stream",
+        "Comparator",
+        "distinct"
+      ]
     }
   ],
   "cartoes": [

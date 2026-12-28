@@ -447,6 +447,43 @@
         "OCP",
         "DIP"
       ]
+    },
+    {
+      "codigo": "N4-M01-013",
+      "tipo": "CODIGO",
+      "dificuldade": 3,
+      "enunciado": "Leia um inteiro n e depois n inteiros. Imprima em duas linhas quantos são positivos e quantos são negativos (o zero não conta para nenhum dos dois).",
+      "esqueleto": "import java.util.Scanner;\n\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        int n = sc.nextInt();\n        int[] valores = new int[n];\n        for (int i = 0; i < n; i++) {\n            valores[i] = sc.nextInt();\n        }\n\n        // Complete: conte positivos e negativos separadamente\n        // e imprima cada contagem em uma linha.\n    }\n}",
+      "casos": [
+        {
+          "entrada": "5\n1 -2 3 -4 5",
+          "saidaEsperada": "3\n2",
+          "visivel": true
+        },
+        {
+          "entrada": "3\n0 0 0",
+          "saidaEsperada": "0\n0",
+          "visivel": true
+        },
+        {
+          "entrada": "1\n-7",
+          "saidaEsperada": "0\n1",
+          "visivel": false
+        }
+      ],
+      "solucaoReferencia": "import java.util.Scanner;\n\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        int n = sc.nextInt();\n        int[] valores = new int[n];\n        for (int i = 0; i < n; i++) {\n            valores[i] = sc.nextInt();\n        }\n\n        int positivos = 0;\n        int negativos = 0;\n        for (int i = 0; i < n; i++) {\n            if (valores[i] > 0) {\n                positivos++;\n            } else if (valores[i] < 0) {\n                negativos++;\n            }\n        }\n\n        System.out.println(positivos);\n        System.out.println(negativos);\n    }\n}",
+      "dicas": [
+        "Cada contagem é uma responsabilidade: positivos não dependem de negativos.",
+        "Percorra o array uma vez testando > 0 e < 0; o zero não entra em nenhum dos dois.",
+        "Use dois contadores e no fim imprima cada um em um println separado."
+      ],
+      "explicacao": "Separação de responsabilidades simples: ler os dados, contar cada grupo e imprimir são tarefas distintas. Um único laço com if/else if conta os dois grupos sem misturar lógica. Para 1, -2, 3, -4 e 5, saem 3 positivos e 2 negativos.",
+      "erroComum": "Contar o zero como positivo (testar >= 0) ou misturar as duas contagens em uma variável só.",
+      "conceitos": [
+        "SRP",
+        "laço",
+        "condicional"
+      ]
     }
   ],
   "cartoes": [

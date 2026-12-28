@@ -631,6 +631,43 @@
         "Java 21",
         "concorrência"
       ]
+    },
+    {
+      "codigo": "N2-M09-018",
+      "tipo": "CODIGO",
+      "dificuldade": 2,
+      "enunciado": "Leia uma linha de texto. Imprima a linha sem os espaços das pontas ou vazio se a linha só tiver espaços.",
+      "esqueleto": "import java.util.Scanner;\n\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        String linha = sc.nextLine();\n\n        // Complete: se a linha for so espacos, imprima vazio.\n        // Se nao, imprima a linha sem os espacos do comeco e do fim.\n    }\n}",
+      "casos": [
+        {
+          "entrada": "  java  ",
+          "saidaEsperada": "java",
+          "visivel": true
+        },
+        {
+          "entrada": "   ",
+          "saidaEsperada": "vazio",
+          "visivel": true
+        },
+        {
+          "entrada": "\t",
+          "saidaEsperada": "vazio",
+          "visivel": false
+        }
+      ],
+      "solucaoReferencia": "import java.util.Scanner;\n\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        String linha = sc.nextLine();\n\n        if (linha.isBlank()) {\n            System.out.println(\"vazio\");\n        } else {\n            System.out.println(linha.strip());\n        }\n    }\n}",
+      "dicas": [
+        "Java moderno tem métodos prontos para espaço sobrando: isBlank e strip.",
+        "isBlank devolve true quando a string só tem espaço (inclusive tab).",
+        "Use if (linha.isBlank()) imprimindo vazio e no else imprima linha.strip()."
+      ],
+      "explicacao": "strip remove os espaços do começo e do fim sem mexer no miolo do texto. isBlank cobre o caso de só ter espaço (ou nada), que o trim antigo tratava pior. Com entrada só de tab, isBlank devolve true e o programa imprime vazio.",
+      "erroComum": "Usar só strip e imprimir linha vazia quando a entrada é só espaços (sem testar isBlank primeiro).",
+      "conceitos": [
+        "string",
+        "isBlank",
+        "strip"
+      ]
     }
   ],
   "cartoes": [

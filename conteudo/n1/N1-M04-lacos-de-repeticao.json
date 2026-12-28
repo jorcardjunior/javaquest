@@ -630,6 +630,43 @@
         "array",
         "acumulador"
       ]
+    },
+    {
+      "codigo": "N1-M04-018",
+      "tipo": "CODIGO",
+      "dificuldade": 3,
+      "enunciado": "Leia um inteiro n maior ou igual a 0 e imprima o fatorial de n.",
+      "esqueleto": "import java.util.Scanner;\n\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        int n = sc.nextInt();\n\n        int fat = 1;\n        // Complete: multiplique fat por cada numero de 1 ate n.\n\n        System.out.println(fat);\n    }\n}",
+      "casos": [
+        {
+          "entrada": "5",
+          "saidaEsperada": "120",
+          "visivel": true
+        },
+        {
+          "entrada": "3",
+          "saidaEsperada": "6",
+          "visivel": true
+        },
+        {
+          "entrada": "0",
+          "saidaEsperada": "1",
+          "visivel": false
+        }
+      ],
+      "solucaoReferencia": "import java.util.Scanner;\n\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        int n = sc.nextInt();\n\n        int fat = 1;\n        for (int i = 1; i <= n; i++) {\n            fat *= i;\n        }\n\n        System.out.println(fat);\n    }\n}",
+      "dicas": [
+        "Fatorial é o produto dos números de 1 até n: 4! vale 24.",
+        "O acumulador do produto começa em 1 (começar em 0 zeraria tudo).",
+        "Dentro do for, escreva fat *= i; e deixe o laço ir de 1 até n."
+      ],
+      "explicacao": "O laço vai de 1 até n multiplicando o acumulador a cada volta. Para n = 5: 1x2x3x4x5 = 120. Quando n = 0 o laço não roda nenhuma vez e fat continua valendo 1, que é o valor correto do fatorial de 0.",
+      "erroComum": "Começar o acumulador em 0 (o produto inteiro zera) ou usar i < n (o último fator fica de fora).",
+      "conceitos": [
+        "for",
+        "acumulador",
+        "caso de borda"
+      ]
     }
   ],
   "cartoes": [

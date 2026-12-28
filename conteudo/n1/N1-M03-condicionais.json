@@ -557,6 +557,43 @@
         "pós-incremento",
         "condição composta"
       ]
+    },
+    {
+      "codigo": "N1-M03-016",
+      "tipo": "CODIGO",
+      "dificuldade": 2,
+      "enunciado": "Leia um inteiro e imprima PAR se ele for par ou IMPAR se for ímpar.",
+      "esqueleto": "import java.util.Scanner;\n\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        int n = sc.nextInt();\n\n        // Complete: imprima PAR ou IMPAR usando o resto da divisao por 2.\n    }\n}",
+      "casos": [
+        {
+          "entrada": "7",
+          "saidaEsperada": "IMPAR",
+          "visivel": true
+        },
+        {
+          "entrada": "4",
+          "saidaEsperada": "PAR",
+          "visivel": true
+        },
+        {
+          "entrada": "0",
+          "saidaEsperada": "PAR",
+          "visivel": false
+        }
+      ],
+      "solucaoReferencia": "import java.util.Scanner;\n\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        int n = sc.nextInt();\n\n        if (n % 2 == 0) {\n            System.out.println(\"PAR\");\n        } else {\n            System.out.println(\"IMPAR\");\n        }\n    }\n}",
+      "dicas": [
+        "Um número é par quando divide por 2 sem deixar resto.",
+        "n % 2 dá o resto da divisão por 2: se der 0, o número é par.",
+        "Use um if com n % 2 == 0 imprimindo PAR e um else imprimindo IMPAR."
+      ],
+      "explicacao": "O operador % devolve o resto da divisão. Quando n % 2 é 0, n é par; senão, é ímpar. O caso 0 entra no if e imprime PAR: zero é par.",
+      "erroComum": "Testar n / 2 == 0 em vez de n % 2 == 0 (divisão inteira descarta o resto).",
+      "conceitos": [
+        "condicional",
+        "resto da divisão",
+        "entrada do usuário"
+      ]
     }
   ],
   "cartoes": [

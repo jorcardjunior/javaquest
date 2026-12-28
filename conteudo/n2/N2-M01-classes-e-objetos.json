@@ -515,6 +515,43 @@
         "aliasing",
         "static final"
       ]
+    },
+    {
+      "codigo": "N2-M01-015",
+      "tipo": "CODIGO",
+      "dificuldade": 2,
+      "enunciado": "Crie a classe Retangulo com atributos largura e altura e um método area. Depois, leia dois inteiros e imprima a área do retângulo.",
+      "esqueleto": "import java.util.Scanner;\n\nclass Retangulo {\n    int largura;\n    int altura;\n\n    // Complete: escreva o metodo area() que devolve largura * altura.\n}\n\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        int largura = sc.nextInt();\n        int altura = sc.nextInt();\n\n        Retangulo r = new Retangulo();\n        r.largura = largura;\n        r.altura = altura;\n\n        // Complete: imprima a area chamando r.area().\n    }\n}",
+      "casos": [
+        {
+          "entrada": "3 4",
+          "saidaEsperada": "12",
+          "visivel": true
+        },
+        {
+          "entrada": "10 10",
+          "saidaEsperada": "100",
+          "visivel": true
+        },
+        {
+          "entrada": "0 5",
+          "saidaEsperada": "0",
+          "visivel": false
+        }
+      ],
+      "solucaoReferencia": "import java.util.Scanner;\n\nclass Retangulo {\n    int largura;\n    int altura;\n\n    int area() {\n        return largura * altura;\n    }\n}\n\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        Retangulo r = new Retangulo();\n        r.largura = sc.nextInt();\n        r.altura = sc.nextInt();\n\n        System.out.println(r.area());\n    }\n}",
+      "dicas": [
+        "O objeto guarda largura e altura; a área é a conta entre os dois atributos.",
+        "O método area() não recebe parâmetros: ele usa os atributos do próprio objeto.",
+        "Escreva int area() { return largura * altura; } na classe Retangulo e imprima r.area() no main."
+      ],
+      "explicacao": "A classe descreve o retângulo (atributos) e o que ele sabe fazer (métodos). O objeto r recebe largura e altura e r.area() devolve o produto dos dois: com 3 e 4, a área é 12.",
+      "erroComum": "Esquecer de atribuir os valores lidos aos atributos do objeto (largura e altura ficariam zeradas).",
+      "conceitos": [
+        "classe",
+        "objeto",
+        "método"
+      ]
     }
   ],
   "cartoes": [

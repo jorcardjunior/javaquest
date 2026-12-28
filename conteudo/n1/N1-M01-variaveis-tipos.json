@@ -545,6 +545,43 @@
         "Integer.MAX_VALUE",
         "limites do tipo"
       ]
+    },
+    {
+      "codigo": "N1-M01-016",
+      "tipo": "CODIGO",
+      "dificuldade": 2,
+      "enunciado": "Leia três notas inteiras em uma única linha e imprima a soma das três.",
+      "esqueleto": "import java.util.Scanner;\n\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        int n1 = sc.nextInt();\n        int n2 = sc.nextInt();\n        int n3 = sc.nextInt();\n\n        int soma = 0;\n        // Complete: some as tres notas em soma.\n\n        System.out.println(soma);\n    }\n}",
+      "casos": [
+        {
+          "entrada": "5 7 8",
+          "saidaEsperada": "20",
+          "visivel": true
+        },
+        {
+          "entrada": "10 10 10",
+          "saidaEsperada": "30",
+          "visivel": true
+        },
+        {
+          "entrada": "0 0 1",
+          "saidaEsperada": "1",
+          "visivel": false
+        }
+      ],
+      "solucaoReferencia": "import java.util.Scanner;\n\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        int n1 = sc.nextInt();\n        int n2 = sc.nextInt();\n        int n3 = sc.nextInt();\n\n        int soma = n1 + n2 + n3;\n        System.out.println(soma);\n    }\n}",
+      "dicas": [
+        "Cada nota está em uma variável: n1, n2 e n3. A conta pede as três juntas.",
+        "A variável soma começa em 0; dá para somar cada nota nela ou fazer a soma direta.",
+        "Some n1 + n2 + n3 e guarde o resultado em antes de imprimir."
+      ],
+      "explicacao": "O Scanner lê os três inteiros da linha de entrada e guarda em n1, n2 e n3. A soma simples das três variáveis responde o exercício: para 5, 7 e 8, o resultado é 20.",
+      "erroComum": "Ler apenas duas notas ou imprimir n1 + n2 sem incluir a terceira.",
+      "conceitos": [
+        "variáveis",
+        "Scanner",
+        "atribuição"
+      ]
     }
   ],
   "cartoes": [

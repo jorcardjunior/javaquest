@@ -551,6 +551,43 @@
         "final",
         "encapsulamento"
       ]
+    },
+    {
+      "codigo": "N2-M02-016",
+      "tipo": "CODIGO",
+      "dificuldade": 3,
+      "enunciado": "Crie a classe Conta com saldo privado e um método depositar que só aceita valores positivos. Leia o saldo inicial e um depósito e imprima o saldo final.",
+      "esqueleto": "import java.util.Scanner;\n\nclass Conta {\n    private int saldo;\n\n    void definirSaldo(int valor) {\n        this.saldo = valor;\n    }\n\n    void depositar(int valor) {\n        // Complete: so some valor ao saldo quando valor for positivo.\n    }\n\n    int consultarSaldo() {\n        return saldo;\n    }\n}\n\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        int inicial = sc.nextInt();\n        int deposito = sc.nextInt();\n\n        Conta c = new Conta();\n        c.definirSaldo(inicial);\n        c.depositar(deposito);\n\n        System.out.println(c.consultarSaldo());\n    }\n}",
+      "casos": [
+        {
+          "entrada": "100 50",
+          "saidaEsperada": "150",
+          "visivel": true
+        },
+        {
+          "entrada": "80 0",
+          "saidaEsperada": "80",
+          "visivel": true
+        },
+        {
+          "entrada": "200 -50",
+          "saidaEsperada": "200",
+          "visivel": false
+        }
+      ],
+      "solucaoReferencia": "import java.util.Scanner;\n\nclass Conta {\n    private int saldo;\n\n    void definirSaldo(int valor) {\n        this.saldo = valor;\n    }\n\n    void depositar(int valor) {\n        if (valor > 0) {\n            saldo += valor;\n        }\n    }\n\n    int consultarSaldo() {\n        return saldo;\n    }\n}\n\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        int inicial = sc.nextInt();\n        int deposito = sc.nextInt();\n\n        Conta c = new Conta();\n        c.definirSaldo(inicial);\n        c.depositar(deposito);\n\n        System.out.println(c.consultarSaldo());\n    }\n}",
+      "dicas": [
+        "O saldo é privado: só os métodos da própria Conta conseguem mexer nele.",
+        "O método depositar precisa de uma condição: valor > 0 antes de somar.",
+        "Dentro de depositar, escreva if (valor > 0) { saldo += valor; }."
+      ],
+      "explicacao": "O private impede que código de fora mexa direto no saldo; a única porta de entrada é depositar. Com a guarda valor > 0, depósitos de zero ou negativos são ignorados: um depósito de -50 sobre saldo 200 deixa o saldo em 200.",
+      "erroComum": "Somar o valor sem a condição valor > 0: depósitos negativos reduzem o saldo.",
+      "conceitos": [
+        "encapsulamento",
+        "atributo privado",
+        "condicional"
+      ]
     }
   ],
   "cartoes": [

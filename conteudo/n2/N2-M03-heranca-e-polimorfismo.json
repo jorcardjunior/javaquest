@@ -515,6 +515,43 @@
         "ligação dinâmica",
         "hierarquia"
       ]
+    },
+    {
+      "codigo": "N2-M03-015",
+      "tipo": "CODIGO",
+      "dificuldade": 3,
+      "enunciado": "Crie as classes Cachorro e Gato extendendo Animal com override de som(). Leia dois tipos (cao ou gato), crie o Animal certo para cada um e imprima o som de cada um, um por linha.",
+      "esqueleto": "import java.util.Scanner;\n\nclass Animal {\n    String som() {\n        return \"um som qualquer\";\n    }\n}\n\nclass Cachorro extends Animal {\n    // Complete: faca override de som() devolvendo \"Au Au\".\n}\n\nclass Gato extends Animal {\n    // Complete: faca override de som() devolvendo \"Miauu\".\n}\n\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        String t1 = sc.next();\n        String t2 = sc.next();\n\n        // Complete: crie o Animal certo para cada tipo lido\n        // (\"cao\" ou \"gato\") e imprima o som de cada um, um por linha.\n    }\n}",
+      "casos": [
+        {
+          "entrada": "cao gato",
+          "saidaEsperada": "Au Au\nMiauu",
+          "visivel": true
+        },
+        {
+          "entrada": "gato cao",
+          "saidaEsperada": "Miauu\nAu Au",
+          "visivel": true
+        },
+        {
+          "entrada": "gato gato",
+          "saidaEsperada": "Miauu\nMiauu",
+          "visivel": false
+        }
+      ],
+      "solucaoReferencia": "import java.util.Scanner;\n\nclass Animal {\n    String som() {\n        return \"um som qualquer\";\n    }\n}\n\nclass Cachorro extends Animal {\n    @Override\n    String som() {\n        return \"Au Au\";\n    }\n}\n\nclass Gato extends Animal {\n    @Override\n    String som() {\n        return \"Miauu\";\n    }\n}\n\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        Animal[] animais = new Animal[2];\n        for (int i = 0; i < 2; i++) {\n            String tipo = sc.next();\n            if (tipo.equals(\"cao\")) {\n                animais[i] = new Cachorro();\n            } else {\n                animais[i] = new Gato();\n            }\n        }\n        for (Animal a : animais) {\n            System.out.println(a.som());\n        }\n    }\n}",
+      "dicas": [
+        "Cada tipo lido pede uma classe diferente: cao pede Cachorro e gato pede Gato.",
+        "O override muda o comportamento herdado: Cachorro e Gato reimplementam som().",
+        "Guarde os dois em um Animal[] e imprima a.som() de cada um: a chamada resolve pela classe real do objeto."
+      ],
+      "explicacao": "A variável é do tipo base (Animal), mas o método executado é o da classe real do objeto: um Cachorro na posição 0 imprime Au Au e um Gato imprime Miauu. O @Override marca que o método reimplementa o da superclasse.",
+      "erroComum": "Criar os dois como Animal puro: sem override, os dois imprimem o som genérico da superclasse.",
+      "conceitos": [
+        "herança",
+        "override",
+        "polimorfismo"
+      ]
     }
   ],
   "cartoes": [

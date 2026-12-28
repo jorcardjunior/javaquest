@@ -632,6 +632,43 @@
         "índice",
         "inversão"
       ]
+    },
+    {
+      "codigo": "N1-M09-018",
+      "tipo": "CODIGO",
+      "dificuldade": 3,
+      "enunciado": "Leia um inteiro n e imprima os números de 1 até n, um por linha, trocando múltiplos de 3 por Fizz, de 5 por Buzz e de 3 e 5 por FizzBuzz.",
+      "esqueleto": "import java.util.Scanner;\n\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        int n = sc.nextInt();\n\n        // Complete: de 1 ate n, imprima o numero;\n        // multiplo de 3 imprime Fizz, de 5 imprime Buzz,\n        // de 3 e 5 ao mesmo tempo imprime FizzBuzz.\n    }\n}",
+      "casos": [
+        {
+          "entrada": "5",
+          "saidaEsperada": "1\n2\nFizz\n4\nBuzz",
+          "visivel": true
+        },
+        {
+          "entrada": "3",
+          "saidaEsperada": "1\n2\nFizz",
+          "visivel": true
+        },
+        {
+          "entrada": "15",
+          "saidaEsperada": "1\n2\nFizz\n4\nBuzz\nFizz\n7\n8\nFizz\nBuzz\n11\nFizz\n13\n14\nFizzBuzz",
+          "visivel": false
+        }
+      ],
+      "solucaoReferencia": "import java.util.Scanner;\n\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        int n = sc.nextInt();\n\n        for (int i = 1; i <= n; i++) {\n            if (i % 3 == 0 && i % 5 == 0) {\n                System.out.println(\"FizzBuzz\");\n            } else if (i % 3 == 0) {\n                System.out.println(\"Fizz\");\n            } else if (i % 5 == 0) {\n                System.out.println(\"Buzz\");\n            } else {\n                System.out.println(i);\n            }\n        }\n    }\n}",
+      "dicas": [
+        "Teste primeiro a condição mais específica: quem é múltiplo de 3 e de 5 ao mesmo tempo.",
+        "Os restos revelam os múltiplos: i % 3 == 0 marca os de 3 e i % 5 == 0 os de 5.",
+        "A ordem dos testes importa: primeiro 3 e 5 juntos, depois só 3, depois só 5 e no else o número."
+      ],
+      "explicacao": "O if/else encadeado testa do caso mais específico para o mais geral: primeiro 3 e 5 juntos (FizzBuzz), depois só 3 (Fizz), depois só 5 (Buzz) e por último o número. Se o teste de 3 e 5 vier por último, o 15 cairia no Fizz e o FizzBuzz nunca apareceria.",
+      "erroComum": "Testar i % 3 == 0 antes de i % 3 == 0 && i % 5 == 0: o 15 vira Fizz e o FizzBuzz some.",
+      "conceitos": [
+        "laço for",
+        "condicional encadeada",
+        "múltiplos"
+      ]
     }
   ],
   "cartoes": [

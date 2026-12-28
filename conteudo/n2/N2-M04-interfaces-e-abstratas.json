@@ -554,6 +554,43 @@
         "herança",
         "modelagem"
       ]
+    },
+    {
+      "codigo": "N2-M04-016",
+      "tipo": "CODIGO",
+      "dificuldade": 3,
+      "enunciado": "Crie a interface Operacao com o método executar e as classes Soma, Subtracao e Multiplicacao. Leia um símbolo (+, - ou *), dois inteiros e imprima o resultado da operação escolhida.",
+      "esqueleto": "import java.util.Scanner;\n\ninterface Operacao {\n    // Complete: declare o metodo int executar(int a, int b).\n}\n\nclass Soma implements Operacao {\n    // Complete: implemente executar devolvendo a + b.\n}\n\nclass Subtracao implements Operacao {\n    // Complete: implemente executar devolvendo a - b.\n}\n\nclass Multiplicacao implements Operacao {\n    // Complete: implemente executar devolvendo a * b.\n}\n\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        String simbolo = sc.next();\n        int a = sc.nextInt();\n        int b = sc.nextInt();\n\n        // Complete: escolha a implementacao certa pelo simbolo\n        // e imprima o resultado de executar(a, b).\n    }\n}",
+      "casos": [
+        {
+          "entrada": "+\n3 4",
+          "saidaEsperada": "7",
+          "visivel": true
+        },
+        {
+          "entrada": "*\n3 4",
+          "saidaEsperada": "12",
+          "visivel": true
+        },
+        {
+          "entrada": "-\n3 4",
+          "saidaEsperada": "-1",
+          "visivel": false
+        }
+      ],
+      "solucaoReferencia": "import java.util.Scanner;\n\ninterface Operacao {\n    int executar(int a, int b);\n}\n\nclass Soma implements Operacao {\n    public int executar(int a, int b) {\n        return a + b;\n    }\n}\n\nclass Subtracao implements Operacao {\n    public int executar(int a, int b) {\n        return a - b;\n    }\n}\n\nclass Multiplicacao implements Operacao {\n    public int executar(int a, int b) {\n        return a * b;\n    }\n}\n\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        String simbolo = sc.next();\n        int a = sc.nextInt();\n        int b = sc.nextInt();\n\n        Operacao op;\n        if (simbolo.equals(\"+\")) {\n            op = new Soma();\n        } else if (simbolo.equals(\"-\")) {\n            op = new Subtracao();\n        } else {\n            op = new Multiplicacao();\n        }\n\n        System.out.println(op.executar(a, b));\n    }\n}",
+      "dicas": [
+        "A interface diz o que toda operação sabe fazer; cada classe diz como.",
+        "O main guarda a escolha em uma variável do tipo da interface (Operacao op).",
+        "Cada classe implementa executar com a sua conta; no main, compare o símbolo com equals e chame op.executar(a, b)."
+      ],
+      "explicacao": "O main depende só da interface: ele escolhe Soma, Subtracao ou Multiplicacao pelo símbolo e chama executar pela variável Operacao. Trocar a operação muda a implementação escolhida, sem tocar no resto do código.",
+      "erroComum": "Usar == para comparar o símbolo lido: String compara referência, não conteúdo.",
+      "conceitos": [
+        "interface",
+        "implementação",
+        "dispatch dinâmico"
+      ]
     }
   ],
   "cartoes": [

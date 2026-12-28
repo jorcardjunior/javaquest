@@ -956,3 +956,44 @@
   campo de outro tipo, `System.exit`, `System.in` permitido, esqueleto de 41 linhas).
   Backend/frontend não tocados (nenhuma suíte Java/JS rodada; fixture congelada — só um
   comentário em `application.properties` de teste).
+- 2026-12-27 — EVOLUCAO-2 (Fase 2) — **Passo 2.6: conteúdo CODIGO em lotes**
+  (27 exercícios "escreva você" — 1 por módulo de Java puro). Decisões:
+  1. **Inserção = append no fim do array `exercicios`** (ordem por índice →
+     último da fase NORMAL; grupo boss intocado). Âncora única conferida
+     arquivo a arquivo nos 27 (`    }` / `  ],` / `  "cartoes": [`); edição
+     por text surgery preservando CRLF e formato do repo (arquivos N5 são
+     sensíveis — nunca reescrever o arquivo inteiro via json.dump).
+  2. **Código Java 100% ASCII** (strings e comentários de esqueleto/solução):
+     elimina variável de encoding entre javac local e Judge0 e no decode do
+     stdout. Acentos ficam só nos textos do JSON. (O Judge0 até suporta
+     acento em source/stdout — bytes UTF-8 verificados em 2026-12-27 — mas
+     ASCII remove a variável de vez.)
+  3. **Gerador espelha o validador** (script de temp, fora do repo — R3):
+     `javac -encoding UTF-8 -proc:none --release 13` + `java -Xmx128m -Xss1m`,
+     um processo por caso com a entrada bruta no stdin; `saidaEsperada` =
+     `normalizar_saida(stdout)` da execução REAL (R15). Porta de qualidade
+     extra: o esqueleto também compila (o validador não checa isso). Dois
+     fluxos: tudo em memória (compila + executa + unicidade de enunciado
+     contra a árvore) e só então grava; qualquer falha → nada gravado.
+  4. **N5-M01-011 sem comparações dependentes do pool** — armadilha empírica
+     pega pela execução real: a versão original imprimia `doScanner ==
+     internada` e deu `true` para "java"/"abacate" e `false` para "ola",
+     porque `intern()` devolve o próprio receiver quando o valor ainda não
+     está no pool — o resultado depende do estado interno do JVM (não
+     determinístico entre palavras/JDKs; viola doc 03 §5). Reformulado para
+     comparar com o `novo String` (que nunca entra no pool): `false`/`false`/
+     `true` garantidos; o pool segue na explicação.
+  5. **Concorrência em thread única** (doc 03 §5: CODIGO "sem threads"):
+     N4-M03 pratica `AtomicInteger` e N5-M02 `LongAdder` de forma
+     determinística; o cenário multithread (por que a API existe) vai na
+     explicação.
+  6. **Entrada só com int/String** (sem `nextDouble`): o locale do Scanner
+     varia entre JVMs (local aceitou "2.5" — locale US; o do Judge0 é
+     desconhecido) — ambiguidade evitada por design.
+  7. **`docs/plano-modulos/` intocado**: os 58 planos já existem (F2–F6);
+     este lote é rastreado pela tabela do PROGRESSO (sem arquivos novos — R3).
+  Evidência: árvore **61 arquivos | 748 exercícios | 307 cartões | 0 erros |
+  0 avisos — APROVADO** (`CODIGO=28`: 27 do lote + 1 exemplo); **Judge0 real
+  81/81 casos** Accepted nas 27 soluções (49 s); backend religado e o upsert
+  do importador trouxe o lote ao banco: **738 exercícios, 27 CODIGO**
+  (exemplos não são importados — as contagens batem).

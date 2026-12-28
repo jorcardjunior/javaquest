@@ -595,6 +595,43 @@
         "AutoCloseable",
         "close"
       ]
+    },
+    {
+      "codigo": "N2-M05-017",
+      "tipo": "CODIGO",
+      "dificuldade": 3,
+      "enunciado": "Leia uma linha e imprima o número se for um inteiro válido; caso contrário, imprima invalido.",
+      "esqueleto": "import java.util.Scanner;\n\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        String linha = sc.nextLine();\n\n        // Complete: tente converter a linha com Integer.parseInt.\n        // Se der NumberFormatException, imprima invalido;\n        // se der certo, imprima o numero convertido.\n    }\n}",
+      "casos": [
+        {
+          "entrada": "42",
+          "saidaEsperada": "42",
+          "visivel": true
+        },
+        {
+          "entrada": "abc",
+          "saidaEsperada": "invalido",
+          "visivel": true
+        },
+        {
+          "entrada": "3.14",
+          "saidaEsperada": "invalido",
+          "visivel": false
+        }
+      ],
+      "solucaoReferencia": "import java.util.Scanner;\n\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        String linha = sc.nextLine();\n\n        try {\n            int n = Integer.parseInt(linha);\n            System.out.println(n);\n        } catch (NumberFormatException e) {\n            System.out.println(\"invalido\");\n        }\n    }\n}",
+      "dicas": [
+        "Integer.parseInt devolve o inteiro ou lança NumberFormatException quando o texto não é número.",
+        "O catch pega exatamente esse tipo de exceção: NumberFormatException.",
+        "Envolva a conversão em um try e no catch imprima invalido; no try, depois do parseInt, imprima o número."
+      ],
+      "explicacao": "O parseInt só aceita texto que representa um inteiro: 42 vira 42 e 3.14 lança NumberFormatException porque tem ponto. O try/catch separa o caminho normal do caminho de erro, sem derrubar o programa.",
+      "erroComum": "Pegar Exception genérica sem necessidade ou esquecer de tratar o caso de sucesso dentro do try.",
+      "conceitos": [
+        "exceção",
+        "try/catch",
+        "NumberFormatException"
+      ]
     }
   ],
   "cartoes": [

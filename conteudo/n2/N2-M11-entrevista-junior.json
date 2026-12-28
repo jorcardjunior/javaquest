@@ -638,6 +638,43 @@
         "diagonal",
         "laço"
       ]
+    },
+    {
+      "codigo": "N2-M11-018",
+      "tipo": "CODIGO",
+      "dificuldade": 4,
+      "enunciado": "Leia duas palavras e diga se elas são anagramas: mesmas letras, mesmas quantidades, em qualquer ordem. Imprima sao anagramas ou nao sao.",
+      "esqueleto": "import java.util.Scanner;\n\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        String p1 = sc.next();\n        String p2 = sc.next();\n\n        // Complete: descubra se as duas palavras tem as mesmas letras\n        // com as mesmas quantidades (anagrama).\n        // Imprima sao anagramas ou nao sao.\n    }\n}",
+      "casos": [
+        {
+          "entrada": "amor roma",
+          "saidaEsperada": "sao anagramas",
+          "visivel": true
+        },
+        {
+          "entrada": "gato gota",
+          "saidaEsperada": "sao anagramas",
+          "visivel": true
+        },
+        {
+          "entrada": "abc abcd",
+          "saidaEsperada": "nao sao",
+          "visivel": false
+        }
+      ],
+      "solucaoReferencia": "import java.util.Arrays;\nimport java.util.Scanner;\n\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        String p1 = sc.next();\n        String p2 = sc.next();\n\n        char[] c1 = p1.toCharArray();\n        char[] c2 = p2.toCharArray();\n        Arrays.sort(c1);\n        Arrays.sort(c2);\n\n        if (Arrays.equals(c1, c2)) {\n            System.out.println(\"sao anagramas\");\n        } else {\n            System.out.println(\"nao sao\");\n        }\n    }\n}",
+      "dicas": [
+        "Anagrama é mesmo conteúdo, fora a ordem: amor e roma têm as mesmas letras.",
+        "Se ordenar as letras das duas palavras, anagramas ficam iguais: amor e roma viram amopr e amopr.",
+        "Converta com toCharArray, ordene com Arrays.sort e compare com Arrays.equals."
+      ],
+      "explicacao": "Depois de ordenar os caracteres das duas palavras, a comparação vira igualdade exata: anagramas terminam com os dois char[] iguais. Palavras de tamanhos diferentes (abc e abcd) já divergem no tamanho dos arrays.",
+      "erroComum": "Comparar com == (compara referência, não conteúdo) ou esquecer palavras de outro tamanho.",
+      "conceitos": [
+        "String",
+        "Arrays.sort",
+        "problema de entrevista"
+      ]
     }
   ],
   "cartoes": [

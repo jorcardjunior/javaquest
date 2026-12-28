@@ -597,6 +597,43 @@
         "getOrDefault",
         "HashMap"
       ]
+    },
+    {
+      "codigo": "N2-M10-017",
+      "tipo": "CODIGO",
+      "dificuldade": 3,
+      "enunciado": "Leia um inteiro n e imprima primo se n for primo ou nao primo caso contrário.",
+      "esqueleto": "import java.util.Scanner;\n\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        int n = sc.nextInt();\n\n        // Complete: teste se n e primo.\n        // Nao precisa dividir por tudo ate n:\n        // ir ate a raiz de n ja basta.\n    }\n}",
+      "casos": [
+        {
+          "entrada": "7",
+          "saidaEsperada": "primo",
+          "visivel": true
+        },
+        {
+          "entrada": "9",
+          "saidaEsperada": "nao primo",
+          "visivel": true
+        },
+        {
+          "entrada": "1",
+          "saidaEsperada": "nao primo",
+          "visivel": false
+        }
+      ],
+      "solucaoReferencia": "import java.util.Scanner;\n\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        int n = sc.nextInt();\n\n        if (n < 2) {\n            System.out.println(\"nao primo\");\n        } else {\n            boolean ehPrimo = true;\n            for (int i = 2; i * i <= n; i++) {\n                if (n % i == 0) {\n                    ehPrimo = false;\n                    break;\n                }\n            }\n            System.out.println(ehPrimo ? \"primo\" : \"nao primo\");\n        }\n    }\n}",
+      "dicas": [
+        "Primo é divisível só por 1 e por ele mesmo: 7 é, 9 não é (9 = 3 x 3).",
+        "Basta testar divisores até a raiz quadrada: se n = a x b, um dos fatores é no máximo a raiz de n.",
+        "Trate n < 2 antes do laço (1 não é primo) e teste i de 2 até i * i <= n marcando ehPrimo."
+      ],
+      "explicacao": "Se n tem um divisor, ele aparece até a raiz quadrada de n: testar além disso é trabalho repetido. O caso 1 precisa de tratamento próprio porque não é primo e nenhum i de 2 em diante divide 1. Para 7, nenhum divisor aparece e a resposta é primo.",
+      "erroComum": "Esquecer o tratamento de n = 1 (declarar primo indevidamente) ou testar até n inteiro (funciona, mas é lento).",
+      "conceitos": [
+        "algoritmo",
+        "laço",
+        "caso de borda"
+      ]
     }
   ],
   "cartoes": [

@@ -454,6 +454,43 @@
       ],
       "trecho": "interface RegraGatilho { boolean disparar(Ativo a); }\nclass FabricaRegras { RegraGatilho para(String tipoAtivo) { ... } }\nclass MotorDeAlertas {\n    private final List<OuvinteAlerta> inscritos = new ArrayList<>();\n    void processar(Ativo a) {\n        RegraGatilho regra = fabrica.para(a.getTipo());\n        if (regra.disparar(a)) { inscritos.forEach(o -> o.alertar(a)); }\n    }\n}",
       "linguagem": "java"
+    },
+    {
+      "codigo": "N4-M02-013",
+      "tipo": "CODIGO",
+      "dificuldade": 4,
+      "enunciado": "Modele a escolha da operação como estratégia: crie a interface Estrategia com o método aplicar e as classes Soma e Produto. Leia o nome da operação (soma ou produto), dois inteiros e imprima o resultado.",
+      "esqueleto": "import java.util.Scanner;\n\ninterface Estrategia {\n    // Complete: declare o metodo int aplicar(int a, int b).\n}\n\nclass Soma implements Estrategia {\n    // Complete: implemente aplicar devolvendo a + b.\n}\n\nclass Produto implements Estrategia {\n    // Complete: implemente aplicar devolvendo a * b.\n}\n\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        String nome = sc.next();\n        int a = sc.nextInt();\n        int b = sc.nextInt();\n\n        // Complete: escolha a estrategia pelo nome\n        // e imprima o resultado de aplicar(a, b).\n    }\n}",
+      "casos": [
+        {
+          "entrada": "soma\n3 4",
+          "saidaEsperada": "7",
+          "visivel": true
+        },
+        {
+          "entrada": "produto\n3 4",
+          "saidaEsperada": "12",
+          "visivel": true
+        },
+        {
+          "entrada": "soma\n0 -8",
+          "saidaEsperada": "-8",
+          "visivel": false
+        }
+      ],
+      "solucaoReferencia": "import java.util.Scanner;\n\ninterface Estrategia {\n    int aplicar(int a, int b);\n}\n\nclass Soma implements Estrategia {\n    public int aplicar(int a, int b) {\n        return a + b;\n    }\n}\n\nclass Produto implements Estrategia {\n    public int aplicar(int a, int b) {\n        return a * b;\n    }\n}\n\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        String nome = sc.next();\n        int a = sc.nextInt();\n        int b = sc.nextInt();\n\n        Estrategia estrategia;\n        if (nome.equals(\"soma\")) {\n            estrategia = new Soma();\n        } else {\n            estrategia = new Produto();\n        }\n\n        System.out.println(estrategia.aplicar(a, b));\n    }\n}",
+      "dicas": [
+        "A estratégia isola a regra de cálculo: o main escolhe, a classe executa.",
+        "Cada classe implementa aplicar com a sua conta; a variável do main é do tipo Estrategia.",
+        "Compare o nome com equals, instancie Soma ou Produto e chame estrategia.aplicar(a, b)."
+      ],
+      "explicacao": "O padrão estratégia deixa o main depender só da interface: ele escolhe Soma ou Produto pelo nome e chama aplicar pela variável Estrategia. Para somar uma operação nova, basta criar mais uma classe — o main não precisa mudar.",
+      "erroComum": "Usar == para comparar o nome lido ou copiar as contas para dentro do main em vez de usar a estratégia.",
+      "conceitos": [
+        "Strategy",
+        "interface",
+        "baixo acoplamento"
+      ]
     }
   ],
   "cartoes": [

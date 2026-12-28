@@ -207,6 +207,43 @@
       "explicacao": "Mais heap só adia o estouro: o cache continua crescendo sem limite e em algum momento a área enche de novo — o vazamento é de projeto, não de capacidade. A correção é limitar o cache, expirar entradas ou remover referências, não aumentar -Xmx.",
       "erroComum": "Aumentar o heap toda vez que o OutOfMemoryError aparece, sem olhar o que segura os objetos.",
       "conceitos": ["vazamento de memória", "heap dump", "-Xmx"]
+    },
+    {
+      "codigo": "N5-M01-011",
+      "tipo": "CODIGO",
+      "dificuldade": 3,
+      "enunciado": "Leia uma palavra. O programa já cria três referências para o mesmo texto: a do Scanner, a internada no pool e um novo String. Imprima, uma por linha, o resultado de doScanner == novo, de internada == novo e de doScanner.equals(internada).",
+      "esqueleto": "import java.util.Scanner;\n\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        String palavra = sc.next();\n\n        String doScanner = palavra;\n        String internada = palavra.intern();\n        String novo = new String(palavra);\n\n        // Complete: imprima, uma por linha:\n        // doScanner == novo, internada == novo\n        // e doScanner.equals(internada).\n    }\n}",
+      "casos": [
+        {
+          "entrada": "java",
+          "saidaEsperada": "false\nfalse\ntrue",
+          "visivel": true
+        },
+        {
+          "entrada": "ola",
+          "saidaEsperada": "false\nfalse\ntrue",
+          "visivel": true
+        },
+        {
+          "entrada": "abacate",
+          "saidaEsperada": "false\nfalse\ntrue",
+          "visivel": false
+        }
+      ],
+      "solucaoReferencia": "import java.util.Scanner;\n\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        String palavra = sc.next();\n\n        String doScanner = palavra;\n        String internada = palavra.intern();\n        String novo = new String(palavra);\n\n        System.out.println(doScanner == novo);\n        System.out.println(internada == novo);\n        System.out.println(doScanner.equals(internada));\n    }\n}",
+      "dicas": [
+        "'==' pergunta se as duas variáveis apontam para o MESMO objeto; 'equals' pergunta se o texto é o mesmo.",
+        "new String cria objeto novo no heap; intern devolve a referência canônica do pool de strings.",
+        "As três comparações cabem em um println cada: == nas duas primeiras linhas e equals na última."
+      ],
+      "explicacao": "new String cria um objeto novo no heap mesmo com o mesmo texto, e o intern devolve a referência canônica do pool — por isso as duas comparações com == dão false: são objetos diferentes. equals compara caractere por caractere e dá true. Comparar a referência do Scanner diretamente com a internada dependeria de o texto já estar no pool (comportamento do JVM), então o exercício compara com o novo String, que nunca está.",
+      "erroComum": "Achar que == compara conteúdo: dois objetos com o mesmo texto podem ser instâncias diferentes no heap.",
+      "conceitos": [
+        "string pool",
+        "intern",
+        "== vs equals"
+      ]
     }
   ],
   "cartoes": [

@@ -588,6 +588,43 @@
         "sort",
         "lambda"
       ]
+    },
+    {
+      "codigo": "N2-M06-017",
+      "tipo": "CODIGO",
+      "dificuldade": 3,
+      "enunciado": "Leia um inteiro n e depois n inteiros. Imprima os valores na ordem inversa da leitura, um por linha.",
+      "esqueleto": "import java.util.ArrayList;\nimport java.util.Scanner;\n\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        int n = sc.nextInt();\n        ArrayList<Integer> lista = new ArrayList<>();\n        for (int i = 0; i < n; i++) {\n            lista.add(sc.nextInt());\n        }\n\n        // Complete: imprima os valores ao contrario, do ultimo ao primeiro.\n    }\n}",
+      "casos": [
+        {
+          "entrada": "3\n1 2 3",
+          "saidaEsperada": "3\n2\n1",
+          "visivel": true
+        },
+        {
+          "entrada": "4\n10 20 30 40",
+          "saidaEsperada": "40\n30\n20\n10",
+          "visivel": true
+        },
+        {
+          "entrada": "1\n9",
+          "saidaEsperada": "9",
+          "visivel": false
+        }
+      ],
+      "solucaoReferencia": "import java.util.ArrayList;\nimport java.util.Scanner;\n\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        int n = sc.nextInt();\n        ArrayList<Integer> lista = new ArrayList<>();\n        for (int i = 0; i < n; i++) {\n            lista.add(sc.nextInt());\n        }\n\n        for (int i = lista.size() - 1; i >= 0; i--) {\n            System.out.println(lista.get(i));\n        }\n    }\n}",
+      "dicas": [
+        "A lista guarda tudo em ordem; o segredo está em percorrer de trás para frente.",
+        "O último índice é size() - 1; o laço decrescente começa nele.",
+        "Use um for de size() - 1 até 0 imprimindo lista.get(i) com println."
+      ],
+      "explicacao": "ArrayList cresce dinamicamente e o get(i) devolve o valor da posição i. Percorrendo de size() - 1 até 0, a impressão sai do último para o primeiro valor lido. Para 1, 2 e 3, a saída é 3, 2 e 1.",
+      "erroComum": "Esquecer que o índice máximo é size() - 1 e tentar acessar lista.get(size()): IndexOutOfBoundsException.",
+      "conceitos": [
+        "ArrayList",
+        "laço decrescente",
+        "índices"
+      ]
     }
   ],
   "cartoes": [

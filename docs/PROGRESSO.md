@@ -51,8 +51,9 @@
    + wiring em sessão e revisão + feedback CODIGO; suíte **129/0**); **2.5 feito**
    (validador CODIGO: esquema + `--release 13` + casos com stdin; exemplo
    `N1-M04-004`; árvore **721 exercícios APROVADO** + bateria negativa 9/9);
-   2.6 conteúdo em lotes por nível (N1→N5; meta: ≥ 1 "escreva você"
-   por módulo de Java puro); 2.7 docs finais + relatório.
+   **2.6 feito** (27 exercícios CODIGO — 1 por módulo de Java puro; árvore
+   **748 exercícios APROVADO**; Judge0 real **81/81 casos**; banco **738 /
+   27 CODIGO** após reimport); 2.7 docs finais + relatório.
    (A F12 do roadmap antigo ficou absorvida por este passo.)
 
 ## Plano da sessão (EVOLUCAO-2 passo 2.4 — frontend CODIGO) — CONCLUÍDO
@@ -118,6 +119,79 @@ passo 7):
    outro tipo, `System.exit`, `System.in` permitido, esqueleto 41 linhas).
    Backend/frontend não tocados (nenhuma suíte Java/JS rodada; só comentário em
    `application.properties` de teste). Docs + commit.
+
+## Plano da sessão (EVOLUCAO-2 passo 2.6 — conteúdo CODIGO em lotes N1→N5) — CONCLUÍDO
+
+Meta (doc 03 §3 + DECISOES 2.1 decisão 9): ≥ 1 exercício CODIGO por módulo de
+**Java puro** — 27 módulos (N1-M01..M09, N2-M01..M11, N3-M09, N4-M01..M04,
+N5-M01/M02). BOSS de nível fora da meta (revisão do nível, não módulo de
+conteúdo). Inserção: **append no fim do array `exercicios`** (ordem máxima →
+último da fase NORMAL; o grupo boss intocado). Lotes com commit próprio: N1,
+N2, N3–N5; cada lote passa no validador (R15) antes do commit.
+
+Design (código | dif | conceito-chave):
+
+| código | dif | tarefa |
+|---|---|---|
+| N1-M01-016 | 2 | soma de três notas (variável/Scanner) |
+| N1-M02-017 | 2 | soma dos dígitos (divisão inteira/resto) |
+| N1-M03-016 | 2 | PAR ou IMPAR (condicional/resto) |
+| N1-M04-018 | 3 | fatorial (laço/acumulador; oculto n=0) |
+| N1-M05-016 | 3 | soma dos pares até n (laço+condicional; oculto n=1) |
+| N1-M06-017 | 3 | maior do array (laço; oculto n=1) |
+| N1-M07-017 | 3 | palavra ao contrário (String/laço) |
+| N1-M08-017 | 2 | método maior (método/return; oculto empate) |
+| N1-M09-018 | 3 | FizzBuzz (laço/condicional; ordem dos testes) |
+| N2-M01-015 | 2 | Retangulo.area (classe/objeto) |
+| N2-M02-016 | 3 | Conta.depositar (encapsulamento; oculto depósito negativo) |
+| N2-M03-015 | 3 | som() polimórfico (herança/override) |
+| N2-M04-016 | 3 | Operacao +,-,* (interface/dispatch) |
+| N2-M05-017 | 3 | parseInt com catch (exceção; oculto "abc") |
+| N2-M06-017 | 3 | lista ao contrário (ArrayList) |
+| N2-M07-015 | 4 | maior<T extends Comparable> (generics) |
+| N2-M08-015 | 3 | soma dos pares com stream (lambda/filter) |
+| N2-M09-018 | 2 | linha isBlank/strip (Java moderno, subset 13) |
+| N2-M10-017 | 3 | primo (algoritmo; oculto n=1) |
+| N2-M11-018 | 4 | anagrama (entrevista; String) |
+| N3-M09-013 | 2 | média com método media (clean code/naming) |
+| N4-M01-013 | 3 | contar positivos/negativos (SRP/métodos) |
+| N4-M02-013 | 4 | estratégia soma/produto (Strategy/interface) |
+| N4-M03-013 | 3 | Contador AtomicInteger+synchronized (API, sem threads) |
+| N4-M04-013 | 4 | distintos em ordem desc (stream/Comparator) |
+| N5-M01-011 | 3 | == vs equals vs intern (JVM/internamento) |
+| N5-M02-011 | 3 | soma com LongAdder (J.U.C, sem threads) |
+
+Restrições respeitadas: Java 13 (`--release 13`); entrada só com int/String
+(decisão de design: evita ambiguidade de locale no `Scanner.nextDouble`);
+saídas com acento OK (Judge0 UTF-8 verificado empiricamente em 2026-12-27);
+esqueleto ≤ 40 linhas; solução ≤ 60; dicas = 3; explicacao ≥ 30; ≥ 1 caso
+visível; enunciados únicos (o validador confere). Concorrência sem threads
+de verdade (doc 03 §5): N4-M03/N5-M02 praticam a API (AtomicInteger/
+LongAdder) de forma determinística em thread única.
+
+Execução (registros do dia):
+- Mapeamento conferido: os 27 arquivos sem BOM, CRLF e anchor único
+  `    }` / `  ],` / `  "cartoes": [` (checagem em script de temp).
+- Geração por script de temp (fora do repo — R3) espelhando o validador:
+  `javac -encoding UTF-8 -proc:none --release 13` + `java -Xmx128m -Xss1m`
+  um processo por caso com a entrada bruta no stdin; `saidaEsperada` =
+  `normalizar_saida(stdout)` da execução real (R15: gabarito nunca de
+  cabeça). O esqueleto também é compilado como porta de qualidade.
+- Código Java das 27 (esqueleto + solução) 100% ASCII — strings e
+  comentários; acentos ficam só nos textos do JSON. Saídas também em
+  ASCII: decode idêntico em qualquer encoding (o Judge0 até suporta
+  acento — bytes verificados —, mas ASCII elimina a variável).
+- `docs/plano-modulos/` já tem o plano dos 58 módulos (F2–F6); este lote
+  é rastreado pela tabela acima, sem arquivos novos (R3).
+
+Resultado (FEITO): os 27 exercícios gravados (códigos da tabela, um por
+módulo de Java puro). N5-M01-011 reformulado após a execução real expor
+dependência do pool de strings (DECISOES, decisão 4). Evidência: árvore
+**61 arquivos | 748 exercícios | 307 cartões | 0 erros | 0 avisos — APROVADO**
+(`CODIGO=28`); Judge0 real **81/81 casos Accepted** nas 27 soluções (49 s);
+backend religado e o upsert do importador: banco **738 exercícios, 27
+CODIGO** (exemplos não são importados — contagens batem). Backend/frontend
+sem mudança de código (nenhuma suíte Java/JS rodada neste passo).
 
 ## Plano da sessão (F13 — polimento, acessibilidade e deploy)
 
@@ -358,3 +432,4 @@ Detalhe dos próximos passos em `docs/PLANO-EVOLUCAO.md` seção "Fase 1".
 - 2026-12-27 — EVOLUCAO-2 — **Passo 2.4 (frontend CODIGO) CONCLUÍDO** — Monaco direto (`monaco-editor` 0.58.0, **local, zero CDN**, worker empacotado pelo Vite via `?worker`, tema `javaquest` com a paleta do app) em `EditorDeCodigo` (criado uma vez; `readOnly` via `updateOptions`; troca de exercício remonta por `key`). `DesafioDeCodigo`: esqueleto no editor + casos visíveis + botão **Executar** + painel por caso (erro de compilação em destaque; oculto só com numero/passou/mensagem — R9), carregado por `React.lazy` (Monaco só no chunk do CODIGO; cumpre o "code splitting do editor" que a F12 registrou como N/A). `ExercicioPage` **e `RevisaoPage`** com a mesma wiring: `codigoFonte` inicia no `esqueleto`, digitar descarta a execução anterior, **Executar** → `POST /execucoes` `{codigoFonte}` (sem XP), **Verificar** envia `{codigoFonte, dicasUsadas, tempoMs}` (sem chave `resposta`) e só habilita com código não vazio; guarda de atalhos quando o foco está em INPUT/TEXTAREA/contentEditable/`.monaco-editor` (digitar "x" não abre a saída). `PainelDeFeedback`: "Resultado dos casos" sempre visível + **solução de referência só no erro** (o backend a envia sempre após responder; no acerto, a solução do próprio Jorge já está na tela). Rótulo do tipo: "Escreva o código". Evidência: `npm test` **129/0** (era 110: +4 `EditorDeCodigo`, +9 `DesafioDeCodigo`, +2 `ExercicioPage`, +2 `PainelDeFeedback`, +2 `RevisaoPage`), `tsc -b` limpo, oxlint limpo. Commits `663b724` (2.4a), `255a0b1` (2.4b), `16181cb` (2.4c), `714e221` (2.4d) + docs. Detalhes: DECISOES (EVOLUCAO-2 passo 2.4, 10 decisões). Próximo: passo 2.5 (validador CODIGO + exemplo em `conteudo/exemplos/`).
 - 2026-12-27 — EVOLUCAO-2 — **Pendências do Jorge fechadas (cartão + bônus BOSS)** — Jorge respondeu as duas decisões em aberto: (1) fluxo de revelação do cartão = **"virar → declarar → revelar"** (R9 absoluta) — exatamente o que já estava implementado desde o EVOLUCAO-1 passo 6, **sem mudança de código**; (2) **bônus +200 XP ao concluir módulo BOSS confirmado ("sim")** — o código já concedia `BONUS_NIVEL` (200) a módulo tipo BOSS concluído (vs. `BONUS_MODULO` 50 do NORMAL); o que faltava era teste: novo `bossDeNivelConcluidoDaBonusDe200` em `RespostaServiceTest` (N1-M01 virado tipo BOSS dentro do teste — primeiro da trilha, boss liberado = disponível; 10 boss sintéticos; 7 acertos = mínimo + últimos errados; a última resposta errada não dá XP, então `xpGanho` final = 200 exatos; helper `criarBossDoModulo` com `%02d`, códigos B01..B05 inalterados). Evidência: `mvnw test` **164/0** (era 163; `RespostaServiceTest` 16/0); `/api/saude` ok após religar a stack. Detalhes: DECISOES (entrada "Decisões pendentes do Jorge"). Próximo: passo 2.5 (validador CODIGO + exemplo em `conteudo/exemplos/`).
 - 2026-12-27 — EVOLUCAO-2 — **Passo 2.5 (validador CODIGO + exemplo) CONCLUÍDO** — `validar_conteudo.py` agora conhece o tipo `CODIGO`: esquema espelhando o contrato (esqueleto ≤ 40 linhas, solução de referência ≤ 60, `class Main` nas duas, casos `{entrada, saidaEsperada, visivel}` com ≥ 1 visível, campos de outros tipos vetados) e execução de verdade (R15): a referência compila com `javac --release 13` — o Java do Judge0, conferido empiricamente (record Java 16 reprova com "records are not supported in -source 13"; `var` passa) — e roda **um processo por caso** com a entrada no stdin bruto (espelho do backend), comparando stdout com a semântica do contrato (CRLF→LF + trim do fim, igual a `ExecutorDeCodigo.normalizar`). `System.in` liberado **só** no CODIGO (`PROIBIDOS_CODIGO` = `PROIBIDOS` − `System\.in`, doc 03 §5). Exemplo `N1-M04-004` (soma de 1 a n; visíveis 5→15 e 10→55, oculto 1→1) em `conteudo/exemplos/N1-M04-lacos.json` — modelo para o 2.6. Fixtures de teste do backend **não** sincronizam (congeladas na F2–F6; `ConteudoImportadorTest` trava 9 exercícios; nota no `application.properties` de teste). Evidência: árvore inteira **61 arquivos | 721 exercícios | 307 cartões | 0 erros | 0 avisos — APROVADO** (`CODIGO=1`) + bateria negativa **9/9** (saída errada pega, record reprova, `class Main` ausente, todos ocultos, `visivel` ausente, campo de outro tipo, `System.exit` reprova, `System.in` passa, esqueleto 41 linhas reprova). Backend/frontend intocados. Detalhes: DECISOES (EVOLUCAO-2 passo 2.5, 7 decisões). Próximo: passo 2.6 (conteúdo CODIGO em lotes N1→N5).
+- 2026-12-27 — EVOLUCAO-2 — **Passo 2.6 (conteúdo CODIGO em lotes) CONCLUÍDO** — 27 exercícios "escreva você" gravados: **1 por módulo de Java puro** (N1-M01..M09, N2-M01..M11, N3-M09, N4-M01..M04, N5-M01/M02), cada um com esqueleto ≤ 40 linhas, solução de referência ≤ 60 e casos com entrada/saída conferidos por máquina. Geração por script de temp espelhando o validador (`javac --release 13` + um processo por caso com stdin bruto + `saidaEsperada` = stdout real — R15); inserção append no fim de `exercicios` com text surgery CRLF-safe (âncora `    }` / `  ],` / `  "cartoes": [` conferida nos 27 arquivos). Armadilha pega pela execução real: `N5-M01-011` tinha comparação dependente do pool de strings (`intern()` devolve o receiver quando o valor ainda não está no pool — "java"/"abacate" davam `true`, "ola" `false`); reformulado para comparar com o `novo String` (determinístico: `false`/`false`/`true`). Concorrência (N4-M03/N5-M02) em thread única conforme doc 03 §5; código Java 100% ASCII; entrada só int/String. Evidência: árvore **61 arquivos | 748 exercícios | 307 cartões | 0 erros | 0 avisos — APROVADO** (`CODIGO=28`) + **Judge0 real 81/81 casos Accepted** (49 s) + banco pós-reimport **738 exercícios / 27 CODIGO** (upsert do importador; exemplos não são importados). Backend/frontend sem mudança de código. Detalhes: DECISOES (EVOLUCAO-2 passo 2.6, 7 decisões). Próximo: passo 2.7 (docs finais + relatório).

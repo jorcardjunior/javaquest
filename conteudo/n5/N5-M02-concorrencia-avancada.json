@@ -207,6 +207,43 @@
       "explicacao": "Virtual threads foram desenhadas para serem criadas e descartadas barato: o estado de espera mora na própria virtual e não ocupa a plataforma, então pool de reaproveitamento não traz ganho e só adiciona complexidade. A prática correta é criar uma por tarefa de E/S — pools seguem fazendo sentido para threads de plataforma em CPU intensiva.",
       "erroComum": "Reaplicar o hábito de pool de threads às virtual threads por achar que criação é cara.",
       "conceitos": ["virtual threads", "custo de criação", "pool"]
+    },
+    {
+      "codigo": "N5-M02-011",
+      "tipo": "CODIGO",
+      "dificuldade": 3,
+      "enunciado": "Acumule com LongAdder: leia um inteiro n e depois n inteiros. Some todos os valores com um LongAdder e imprima o resultado.",
+      "esqueleto": "import java.util.Scanner;\nimport java.util.concurrent.atomic.LongAdder;\n\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        int n = sc.nextInt();\n\n        LongAdder total = new LongAdder();\n        // Complete: leia os n inteiros, some cada um no total\n        // e imprima total.sum().\n    }\n}",
+      "casos": [
+        {
+          "entrada": "3\n10 -5 20",
+          "saidaEsperada": "25",
+          "visivel": true
+        },
+        {
+          "entrada": "2\n100 100",
+          "saidaEsperada": "200",
+          "visivel": true
+        },
+        {
+          "entrada": "1\n-999",
+          "saidaEsperada": "-999",
+          "visivel": false
+        }
+      ],
+      "solucaoReferencia": "import java.util.Scanner;\nimport java.util.concurrent.atomic.LongAdder;\n\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        int n = sc.nextInt();\n\n        LongAdder total = new LongAdder();\n        for (int i = 0; i < n; i++) {\n            total.add(sc.nextInt());\n        }\n\n        System.out.println(total.sum());\n    }\n}",
+      "dicas": [
+        "LongAdder é um acumulador da java.util.concurrent: cada add soma um valor.",
+        "O laço lê cada inteiro com sc.nextInt() e joga no acumulador com total.add.",
+        "Depois do laço, imprima total.sum(): ele devolve a soma de tudo que foi adicionado."
+      ],
+      "explicacao": "O LongAdder espalha as atualizações em células internas e soma tudo no sum(): em código multithread pesado, várias threads somando ao mesmo tempo rendem mais que com um AtomicLong. Em thread única o resultado é a soma simples: 10, -5 e 20 dão 25.",
+      "erroComum": "Chamar sum() dentro do laço esperando progresso útil ou esquecer que sum() não limpa o acumulador.",
+      "conceitos": [
+        "LongAdder",
+        "java.util.concurrent",
+        "acumulador"
+      ]
     }
   ],
   "cartoes": [

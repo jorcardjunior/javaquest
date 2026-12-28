@@ -589,6 +589,43 @@
         "assinatura",
         "métodos"
       ]
+    },
+    {
+      "codigo": "N1-M08-017",
+      "tipo": "CODIGO",
+      "dificuldade": 2,
+      "enunciado": "Leia dois inteiros e imprima o maior deles usando um método chamado maior.",
+      "esqueleto": "import java.util.Scanner;\n\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        int a = sc.nextInt();\n        int b = sc.nextInt();\n\n        System.out.println(maior(a, b));\n    }\n\n    // Complete: troque o return abaixo pela comparacao que devolve o maior.\n    static int maior(int a, int b) {\n        return 0;\n    }\n}",
+      "casos": [
+        {
+          "entrada": "3 9",
+          "saidaEsperada": "9",
+          "visivel": true
+        },
+        {
+          "entrada": "8 2",
+          "saidaEsperada": "8",
+          "visivel": true
+        },
+        {
+          "entrada": "5 5",
+          "saidaEsperada": "5",
+          "visivel": false
+        }
+      ],
+      "solucaoReferencia": "import java.util.Scanner;\n\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        int a = sc.nextInt();\n        int b = sc.nextInt();\n\n        System.out.println(maior(a, b));\n    }\n\n    static int maior(int a, int b) {\n        if (a > b) {\n            return a;\n        }\n        return b;\n    }\n}",
+      "dicas": [
+        "O método recebe dois inteiros e devolve um: compare os dois e devolva o vencedor.",
+        "Se a > b, devolva a; caso contrário, devolva b. O return encerra o método.",
+        "Dentro de maior, troque o return 0 por um if que devolve a quando a > b; o resto devolve b."
+      ],
+      "explicacao": "O método maior recebe a e b e devolve o maior com return. Com 3 e 9, a condição a > b é falsa e o método devolve b, que é 9. No empate (5 e 5) qualquer dos dois serve: o resultado é 5.",
+      "erroComum": "Escrever o método sem static (o main chama maior direto) ou esquecer o return.",
+      "conceitos": [
+        "método",
+        "return",
+        "parâmetros"
+      ]
     }
   ],
   "cartoes": [

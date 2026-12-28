@@ -552,6 +552,43 @@
         "condição",
         "acumulador"
       ]
+    },
+    {
+      "codigo": "N1-M05-016",
+      "tipo": "CODIGO",
+      "dificuldade": 3,
+      "enunciado": "Leia um inteiro n e imprima a soma dos números pares de 1 até n.",
+      "esqueleto": "import java.util.Scanner;\n\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        int n = sc.nextInt();\n\n        int soma = 0;\n        // Complete: some apenas os numeros pares de 1 ate n.\n\n        System.out.println(soma);\n    }\n}",
+      "casos": [
+        {
+          "entrada": "10",
+          "saidaEsperada": "30",
+          "visivel": true
+        },
+        {
+          "entrada": "6",
+          "saidaEsperada": "12",
+          "visivel": true
+        },
+        {
+          "entrada": "1",
+          "saidaEsperada": "0",
+          "visivel": false
+        }
+      ],
+      "solucaoReferencia": "import java.util.Scanner;\n\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        int n = sc.nextInt();\n\n        int soma = 0;\n        for (int i = 1; i <= n; i++) {\n            if (i % 2 == 0) {\n                soma += i;\n            }\n        }\n\n        System.out.println(soma);\n    }\n}",
+      "dicas": [
+        "Rastreie o laço valor por valor: 1, 2, 3, 4... Quais desses entram na soma?",
+        "Um número é par quando o resto da divisão por 2 é 0: i % 2 == 0.",
+        "Dentro do for, use um if com i % 2 == 0 e some i em soma só quando for verdadeiro."
+      ],
+      "explicacao": "O laço passa por todos os números de 1 até n, mas o if deixa entrar na soma apenas os pares. Para n = 10, entram 2, 4, 6, 8 e 10, que somam 30. Para n = 1 não há par algum e a soma fica 0.",
+      "erroComum": "Somar todos os números ignorando o if, ou testar i % 2 == 1 achando que isso pega os pares.",
+      "conceitos": [
+        "for",
+        "condicional",
+        "rastreio de laço"
+      ]
     }
   ],
   "cartoes": [

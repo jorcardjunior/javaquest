@@ -463,6 +463,43 @@
       ],
       "trecho": "void relatorio() {\n    rede.enviarTodas();      // (1) 5 mil chamadas bloqueantes\n    processarBase();         // (2) 20 milhoes de itens, CPU\n    agenda.agendar(tarefa);  // (3) tarefa em background na UI\n}",
       "linguagem": "java"
+    },
+    {
+      "codigo": "N4-M03-013",
+      "tipo": "CODIGO",
+      "dificuldade": 3,
+      "enunciado": "Use um contador seguro: crie a classe ContadorSeguro com um AtomicInteger e um método incrementar. Leia um inteiro k, chame incrementar k vezes e imprima o valor final.",
+      "esqueleto": "import java.util.Scanner;\nimport java.util.concurrent.atomic.AtomicInteger;\n\nclass ContadorSeguro {\n    private final AtomicInteger contador = new AtomicInteger();\n\n    // Complete: escreva void incrementar() usando incrementAndGet\n    // e int valor() devolvendo o valor atual.\n}\n\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        int k = sc.nextInt();\n        ContadorSeguro c = new ContadorSeguro();\n\n        // Complete: chame c.incrementar() k vezes\n        // e imprima c.valor().\n    }\n}",
+      "casos": [
+        {
+          "entrada": "5",
+          "saidaEsperada": "5",
+          "visivel": true
+        },
+        {
+          "entrada": "10",
+          "saidaEsperada": "10",
+          "visivel": true
+        },
+        {
+          "entrada": "0",
+          "saidaEsperada": "0",
+          "visivel": false
+        }
+      ],
+      "solucaoReferencia": "import java.util.Scanner;\nimport java.util.concurrent.atomic.AtomicInteger;\n\nclass ContadorSeguro {\n    private final AtomicInteger contador = new AtomicInteger();\n\n    void incrementar() {\n        contador.incrementAndGet();\n    }\n\n    int valor() {\n        return contador.get();\n    }\n}\n\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        int k = sc.nextInt();\n\n        ContadorSeguro c = new ContadorSeguro();\n        for (int i = 0; i < k; i++) {\n            c.incrementar();\n        }\n\n        System.out.println(c.valor());\n    }\n}",
+      "dicas": [
+        "AtomicInteger guarda o número e atualiza de forma atômica: cada incremento é um passo indivisível.",
+        "incrementAndGet soma 1 e devolve o novo valor; get devolve o valor atual.",
+        "Em incrementar, chame contador.incrementAndGet(); em valor, devolva contador.get(); no main, um for chama incrementar k vezes."
+      ],
+      "explicacao": "O incrementAndGet do AtomicInteger é uma operação atômica: em um cenário multithread real, dois incrementos ao mesmo tempo não se perderiam — ao contrário de um int comum com contador++. Aqui, em thread única, o valor final é k: cada chamada soma exatamente 1.",
+      "erroComum": "Usar um int comum com contador++ e esperar o mesmo comportamento seguro quando houver threads de verdade.",
+      "conceitos": [
+        "AtomicInteger",
+        "segurança em threads",
+        "java.util.concurrent"
+      ]
     }
   ],
   "cartoes": [

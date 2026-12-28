@@ -517,6 +517,43 @@
         "unboxing",
         "boxing"
       ]
+    },
+    {
+      "codigo": "N2-M07-015",
+      "tipo": "CODIGO",
+      "dificuldade": 4,
+      "enunciado": "Escreva o método genérico maior que devolve o maior de dois valores comparáveis. O programa lê dois inteiros e duas palavras e imprime o maior de cada par.",
+      "esqueleto": "import java.util.Scanner;\n\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        int a = sc.nextInt();\n        int b = sc.nextInt();\n        String w1 = sc.next();\n        String w2 = sc.next();\n\n        System.out.println(maior(a, b));\n        System.out.println(maior(w1, w2));\n    }\n\n    static <T extends Comparable<T>> T maior(T a, T b) {\n        // Complete: devolva o maior comparando a com b.\n        return a;\n    }\n}",
+      "casos": [
+        {
+          "entrada": "3 9\nmaca banana",
+          "saidaEsperada": "9\nmaca",
+          "visivel": true
+        },
+        {
+          "entrada": "12 5\nzebra zx9",
+          "saidaEsperada": "12\nzx9",
+          "visivel": true
+        },
+        {
+          "entrada": "7 7\noi ai",
+          "saidaEsperada": "7\noi",
+          "visivel": false
+        }
+      ],
+      "solucaoReferencia": "import java.util.Scanner;\n\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        int a = sc.nextInt();\n        int b = sc.nextInt();\n        String w1 = sc.next();\n        String w2 = sc.next();\n\n        System.out.println(maior(a, b));\n        System.out.println(maior(w1, w2));\n    }\n\n    static <T extends Comparable<T>> T maior(T a, T b) {\n        if (a.compareTo(b) > 0) {\n            return a;\n        }\n        return b;\n    }\n}",
+      "dicas": [
+        "O método serve para inteiro e para String: os dois sabem se comparar.",
+        "T extends Comparable<T> garante que a e b têm o método compareTo.",
+        "Compare com a.compareTo(b): se for maior que 0 devolva a, senão devolva b."
+      ],
+      "explicacao": "O type parameter T com o bound Comparable<T> aceita qualquer tipo que saiba se ordenar: Integer e String implements Comparable. O compareTo devolve um número positivo quando a é maior que b; com isso um único método serve para os dois tipos.",
+      "erroComum": "Tentar usar > direto entre T (o compilador não conhece a ordem de um genérico) ou esquecer o bound Comparable.",
+      "conceitos": [
+        "generics",
+        "Comparable",
+        "método genérico"
+      ]
     }
   ],
   "cartoes": [

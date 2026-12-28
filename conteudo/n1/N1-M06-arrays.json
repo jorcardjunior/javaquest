@@ -593,6 +593,43 @@
         "array",
         "laço"
       ]
+    },
+    {
+      "codigo": "N1-M06-017",
+      "tipo": "CODIGO",
+      "dificuldade": 3,
+      "enunciado": "Leia um inteiro n e depois n inteiros. Imprima o maior valor lido.",
+      "esqueleto": "import java.util.Scanner;\n\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        int n = sc.nextInt();\n        int[] valores = new int[n];\n        for (int i = 0; i < n; i++) {\n            valores[i] = sc.nextInt();\n        }\n\n        // Complete: descubra o maior valor do array e o imprima.\n    }\n}",
+      "casos": [
+        {
+          "entrada": "3\n10 20 30",
+          "saidaEsperada": "30",
+          "visivel": true
+        },
+        {
+          "entrada": "4\n-1 -2 -3 -4",
+          "saidaEsperada": "-1",
+          "visivel": true
+        },
+        {
+          "entrada": "1\n7",
+          "saidaEsperada": "7",
+          "visivel": false
+        }
+      ],
+      "solucaoReferencia": "import java.util.Scanner;\n\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        int n = sc.nextInt();\n        int[] valores = new int[n];\n        for (int i = 0; i < n; i++) {\n            valores[i] = sc.nextInt();\n        }\n\n        int maior = valores[0];\n        for (int i = 1; i < n; i++) {\n            if (valores[i] > maior) {\n                maior = valores[i];\n            }\n        }\n\n        System.out.println(maior);\n    }\n}",
+      "dicas": [
+        "Comece comparando com o primeiro elemento: todo array tem um primeiro.",
+        "Percorra o array do índice 1 em diante, atualizando maior quando encontrar algo maior.",
+        "Use um for com if (valores[i] > maior) maior = valores[i]; e imprima maior no fim."
+      ],
+      "explicacao": "O maior começa valendo o primeiro elemento e o laço atualiza essa variável sempre que encontra um valor maior. Começar do índice 1 evita comparação desnecessária. Para 10, 20 e 30, o maior final é 30.",
+      "erroComum": "Inicializar maior com 0: em arrays só de negativos, o resultado sai errado.",
+      "conceitos": [
+        "array",
+        "laço for",
+        "maior valor"
+      ]
     }
   ],
   "cartoes": [

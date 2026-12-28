@@ -517,6 +517,43 @@
         "max",
         "mapToInt"
       ]
+    },
+    {
+      "codigo": "N2-M08-015",
+      "tipo": "CODIGO",
+      "dificuldade": 3,
+      "enunciado": "Leia um inteiro n e depois n inteiros. Imprima a soma dos que são pares usando stream e lambda.",
+      "esqueleto": "import java.util.ArrayList;\nimport java.util.Scanner;\n\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        int n = sc.nextInt();\n        ArrayList<Integer> numeros = new ArrayList<>();\n        for (int i = 0; i < n; i++) {\n            numeros.add(sc.nextInt());\n        }\n\n        // Complete: use stream para somar os pares e imprima o resultado.\n    }\n}",
+      "casos": [
+        {
+          "entrada": "5\n1 2 3 4 5",
+          "saidaEsperada": "6",
+          "visivel": true
+        },
+        {
+          "entrada": "4\n2 4 6 8",
+          "saidaEsperada": "20",
+          "visivel": true
+        },
+        {
+          "entrada": "3\n1 3 5",
+          "saidaEsperada": "0",
+          "visivel": false
+        }
+      ],
+      "solucaoReferencia": "import java.util.ArrayList;\nimport java.util.Scanner;\n\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        int n = sc.nextInt();\n        ArrayList<Integer> numeros = new ArrayList<>();\n        for (int i = 0; i < n; i++) {\n            numeros.add(sc.nextInt());\n        }\n\n        int soma = numeros.stream()\n                .filter(x -> x % 2 == 0)\n                .mapToInt(Integer::intValue)\n                .sum();\n\n        System.out.println(soma);\n    }\n}",
+      "dicas": [
+        "Stream transforma a lista em um fluxo de operações: filtrar é decidir quem continua.",
+        "A lambda do filter recebe cada Integer e devolve true para os pares.",
+        "Encadeie filter com x -> x % 2 == 0, converta com mapToInt(Integer::intValue) e feche com sum()."
+      ],
+      "explicacao": "O filter mantém apenas os elementos que passaram na lambda (os pares); o mapToInt converte o stream de Integer para IntStream e o sum fecha a conta. Para 1, 2, 3, 4 e 5, sobram 2 e 4, que somam 6.",
+      "erroComum": "Esquecer o mapToInt: Stream<Integer> não tem sum() direto (só reduce).",
+      "conceitos": [
+        "stream",
+        "lambda",
+        "filter"
+      ]
     }
   ],
   "cartoes": [

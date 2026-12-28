@@ -589,6 +589,43 @@
         "resto",
         "tipos"
       ]
+    },
+    {
+      "codigo": "N1-M02-017",
+      "tipo": "CODIGO",
+      "dificuldade": 2,
+      "enunciado": "Leia um inteiro positivo e imprima a soma dos seus dígitos.",
+      "esqueleto": "import java.util.Scanner;\n\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        int n = sc.nextInt();\n\n        int soma = 0;\n        // Complete: repita extraindo o ultimo digito de n\n        // (n % 10) e cortando esse digito (n / 10) ate n virar 0.\n\n        System.out.println(soma);\n    }\n}",
+      "casos": [
+        {
+          "entrada": "123",
+          "saidaEsperada": "6",
+          "visivel": true
+        },
+        {
+          "entrada": "458",
+          "saidaEsperada": "17",
+          "visivel": true
+        },
+        {
+          "entrada": "1000",
+          "saidaEsperada": "1",
+          "visivel": false
+        }
+      ],
+      "solucaoReferencia": "import java.util.Scanner;\n\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        int n = sc.nextInt();\n\n        int soma = 0;\n        while (n > 0) {\n            soma += n % 10;\n            n /= 10;\n        }\n\n        System.out.println(soma);\n    }\n}",
+      "dicas": [
+        "O último dígito de um número é o resto da divisão dele por 10.",
+        "Divisão inteira por 10 corta o último dígito: 123 / 10 vale 12.",
+        "O laço continua enquanto n for maior que 0; a cada volta, some n % 10 em soma e faça n /= 10."
+      ],
+      "explicacao": "n % 10 extrai o último dígito e n / 10 o remove. Repetindo as duas operações até n chegar a 0, cada dígito passa uma vez pelo acumulador: os dígitos de 123 somam 6.",
+      "erroComum": "Usar divisão com ponto flutuante ou esquecer de cortar o dígito, deixando o laço infinito.",
+      "conceitos": [
+        "divisão inteira",
+        "resto",
+        "laço while"
+      ]
     }
   ],
   "cartoes": [
