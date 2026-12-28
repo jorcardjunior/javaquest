@@ -732,3 +732,36 @@
      aos módulos de **Java puro** — módulos de framework/infra (0% de código na mistura,
      doc 03 §3) não comportam execução (não se testa Dockerfile/HTTP/SQL via Judge0 Java).
      Lotes: N1 e N2 primeiro; depois N3–N5.
+- 2026-12-27 — EVOLUCAO-2 (Fase 2) — **Passo 2.2: CODIGO no backend** (implementação;
+  commit `05294e4`). Decisões de implementação (contrato já fixado no passo 2.1):
+  1. **Validação estrutural vive no `SeparadorDeGabarito`** (classe pura, ponto único
+     de passagem do conteúdo na importação): CODIGO exige `esqueleto` e
+     `solucaoReferencia` preenchidos, `casos` não vazio, cada caso com `entrada` e
+     `saidaEsperada` texto (vazio vale) e `visivel` booleano, e **ao menos 1 caso
+     visível** (o botão Executar precisa de alvo). Validação semântica (compilar e
+     rodar a referência contra os casos) continua com o validador de conteúdo (R15,
+     passo 2.5).
+  2. **`casosVisiveis` é derivado, nunca digitado:** o autor escreve só `casos`
+     (com `visivel`); o separador filtra os visíveis, mantém só `entrada` +
+     `saidaEsperada` e descarta a chave `visivel`. Campos extras dentro de um caso
+     ficam só no gabarito (princípio existente: nada vaza, nada se perde).
+  3. **Verificação de vazamento evoluiu de contenção de texto para estrutural:**
+     percorre o `publico` checando chaves proibidas a qualquer profundidade, com
+     whitelist `entrada`/`saidaEsperada` somente dentro dos itens de `casosVisiveis`.
+     Garantia idêntica para os 6 tipos existentes (todos os testes antigos passaram
+     inalterados). A contenção de texto também rejeitava o nome de um campo dentro
+     de um valor string (ex.: linha de `linhas` contendo a palavra `"saidaEsperada"`)
+     — isso não é vazamento: o que o frontend lê são chaves.
+  4. **`esqueleto` entra em `CAMPOS_PUBLICOS`**; `casos` segue inteiro para o
+     gabarito (com os ocultos). `ExercicioDto` ganhou `esqueleto` + `casosVisiveis`
+     (record `CasoVisivelDto` aninhado); `montarDto` preenche só para CODIGO
+     (null nos demais tipos → omitido pelo `@JsonInclude(NON_NULL)`).
+  5. **`AvaliadorDeResposta` intacto** (segue puro, 6 tipos): a orquestração da
+     execução CODIGO vem no passo 2.3 via `ExecutorDeCodigo`. Até lá, não existe
+     caminho de resposta para CODIGO (nenhum conteúdo do tipo até o passo 2.6).
+  6. **Sem migração e sem mudança no `ConteudoImportador`:** a divisão acontece
+     inteira no separador; o importador já chama `separar()` para todo exercício.
+  Evidência: `mvnw test` **145/0** (era 138; +7 testes: 5 do separador, 2 do
+  serviço); stack reiniciada com o conteúdo real — 711 exercícios + 305 cartões +
+  51 contextos importados com o novo separador (a varredura estrutural rodou nas
+  711 sem exceção); backend 8080 e frontend 5173 no ar.

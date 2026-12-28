@@ -41,8 +41,9 @@
    workaround da issue #567; Java executa sandboxed (`Accepted`, stdout conferido). Stack em
    `C:\Users\JORCARD_DEV\judge0\` (fora do repo, R7); API só via `127.0.0.1:2358`. Detalhes:
    DECISOES (EVOLUCAO-2 passo 1). Passo 2 em subpassos (commit por passo): **2.1 contrato**
-   (docs 03/05 + DECISOES — feito neste commit); 2.2 backend: campos do CODIGO em
-   publico/gabarito, importador e `ExercicioDto`; 2.3 `ExecutorDeCodigo` + endpoints
+   (docs 03/05 + DECISOES — feito, commit `9d6b0e2`); **2.2 backend feito**
+   (separador + DTO + serviço + 7 testes, commit `05294e4`, suíte 145/0);
+   2.3 `ExecutorDeCodigo` + endpoints
    `/execucoes` e `/respostas` (CODIGO) + config `app.judge0`; 2.4 frontend: Monaco +
    botão Executar + painel de resultados; 2.5 validador (tipo CODIGO + exemplo em
    `conteudo/exemplos/`); 2.6 conteúdo em lotes por nível (N1→N5; meta: ≥ 1 "escreva você"
