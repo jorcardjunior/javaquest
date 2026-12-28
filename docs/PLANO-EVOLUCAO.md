@@ -203,11 +203,19 @@ commitar), endpoints `GET /api/cartoes/hoje`, `POST /api/cartoes/{codigo}/respos
 
 ### Fase 2 — Mão na massa (prioridade declarada do Jorge)
 
-- Retestar **F12/Judge0** com o ambiente atual (Docker Desktop + WSL2; o bloqueio antigo era
-  cgroup v1/Windows — o ambiente mudou). R8: execução de código de usuário **somente** via sandbox.
-- Se Judge0 não subir: desafios de laboratório com critérios de aceite exatos (entrada/saída)
-  para resolver no VS Code + validação assistida; mais LACUNA (complete o código) como complemento.
-- Metas: todo nível ganha ao menos 1 formato de "escreva você" por módulo.
+- ~~Retestar **F12/Judge0** com o ambiente atual (Docker Desktop + WSL2; o bloqueio antigo era
+  cgroup v1/Windows — o ambiente mudou). R8: execução de código de usuário **somente** via sandbox.~~
+  **FEITO (2026-12-27):** Judge0 CE 1.13.1 (imagem oficial) rodando em Docker Desktop/WSL2 com
+  cgroup v2 via workaround da issue oficial #567 (isolate sem `--cg`) + 5 GiB de espaço de
+  endereçamento (OpenJDK 13 não cabe em menos — medição em DECISOES). Java executa sandboxed:
+  submissão de teste → `Accepted`, `stdout "8"` conferido. Stack em
+  `C:\Users\JORCARD_DEV\judge0\` (fora do repo — o conf tem senhas, R7); API só via
+  `127.0.0.1:2358`. Detalhes + evidências: DECISOES (EVOLUCAO-2, passo 1).
+- ~~Se Judge0 não subir: desafios de laboratório com critérios de aceite exatos (entrada/saída)
+  para resolver no VS Code + validação assistida; mais LACUNA (complete o código) como complemento.~~
+  Não foi necessário — o Judge0 subiu.
+- Metas: todo nível ganha ao menos 1 formato de "escreva você" por módulo. Próximo passo:
+  tipo `CODIGO` no contrato (docs 03/05 + DECISOES antes de codar) + `ExecutorDeCodigo`.
 
 ### Fase 3 — Portfólio (capstones)
 

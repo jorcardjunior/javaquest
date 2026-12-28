@@ -661,3 +661,39 @@
   6 seguem abertas para o Jorge: fluxo de revelação estilo Anki (decisão de contrato) e o
   bônus +200 em BOSS. Commits: `3b43eea` (N1/N2), `1314cf2` (N3), `b5d41e8` (N4), `f76b9a4`
   (N5) + docs.
+- 2026-12-27 — EVOLUCAO-2 (Fase 2) — **Passo 1: Judge0 CE no ar** (infra; roadmap F12 passo 1).
+  Contexto: o bloqueio antigo ("Judge0 1.13.x costuma exigir cgroup v1") foi retestado no
+  ambiente atual (Docker Desktop 29.10 + WSL2, cgroup v2) e **resolvido sem fork**:
+  1. **Judge0 CE 1.13.1** (imagem oficial `judge0/judge0:1.13.1`, do release zip oficial) em
+     `C:\Users\JORCARD_DEV\judge0\judge0-v1.13.1\` — fora do repo porque o `judge0.conf`
+     contém senhas (R7). Stack: server + workers + `postgres:16.2` + `redis:7.2.4`; porta
+     2358 mapeada **só para `127.0.0.1`** (roadmap F12: nunca expor); `restart: always`
+     (sobe junto com o Docker Desktop). Fonte oficial clonado em `...\judge0-src` (referência).
+  2. **cgroup v2 via workaround da issue oficial fechada #567** (conferido no fonte,
+     `app/jobs/isolate_job.rb` linha 56): `ENABLE_PER_PROCESS_AND_THREAD_TIME_LIMIT=true` +
+     `ENABLE_PER_PROCESS_AND_THREAD_MEMORY_LIMIT=true` fazem o isolate 1.8.1 rodar **sem
+     `--cg`** (limites por RLIMIT_AS em vez de cgroups); mais `/box` provisionado no boot
+     (command wrapper no compose). A issue aberta #543 (suporte oficial a cgroup v2) segue sem
+     previsão; o PR #610 (isolate 2.7) não foi mergeado.
+  3. **Memória: os 128 MB do roadmap são inviáveis para Java.** Medição na própria imagem:
+     OpenJDK 13 reserva ~3,3 GB de espaço de endereçamento **virtual** por padrão
+     (`CompressedClassSpaceSize=1 GiB` + `ReservedCodeCacheSize=240 MB` + `MaxHeapSize≈1,94 GB`);
+     `ulimit -v` 2G falha (metaspace), 4G falha (EAGAIN ao criar threads), 5G passa (javac+java).
+     Decisão: `MEMORY_LIMIT`=`MAX_MEMORY_LIMIT`=`5242880` (5 GiB) — só reserva virtual
+     (`vm.overcommit_memory=1` na VM); o RSS real de um programa simples medido: 38416 KB.
+     Desvio do roadmap registrado; limites por exercício continuam possíveis via API
+     (`memory_limit` por submission).
+  4. **Endurecimento/ajustes**: `JUDGE0_TELEMETRY_ENABLE=false`; `ALLOW_ENABLE_NETWORK=false`
+     (roadmap: sem rede); `COUNT=2` (o default seria 2×nproc=32 workers — inviável com a RAM
+     livre da máquina); senhas aleatórias de 32 chars para postgres/redis (nunca impressas nem
+     versionadas); stack inteira mede ~421 MiB de RAM (docker stats).
+  5. **Armadilhas registradas** (custaram tentativas): (a) chamadas à API só via `127.0.0.1` —
+     `localhost` resolve `::1` no .NET/PowerShell e a porta é mapeada só em IPv4 (falhas com o
+     servidor saudável); (b) Java = `language_id` **62** (OpenJDK 13.0.1) — filtro por nome
+     "-like *Java*" também casa "JavaScript" (id 63); (c) o server re-seeda as 89 linguagens
+     a cada boot (~3 min na primeira subida, <1 min quando o banco está quente) — pollar
+     `system_info` antes de submeter.
+  Evidência: submissão `cfbd0dd1-2978-41f8-835e-4967abea878a` (Java, soma 3+5 via stdin) →
+  `status id=3 Accepted`, `stdout "8"`, `time 0.077s`, RSS 38416 KB; `memory_limit` carimbado
+  `5242880` na submission. Próximo passo da Fase 2: tipo `CODIGO` + `ExecutorDeCodigo`
+  (mudança de contrato → docs 03/05 + este arquivo antes de codar).

@@ -243,6 +243,30 @@ docker exec javaquest-pg psql -U postgres -d postgres -c "select count(*) from j
 Resultado esperado: `305` (cartões de teoria dos 51 módulos NORMAL; N1-M05 tem 5, os demais
 6; os BOSS não têm).
 
+### Judge0 — execução de código (Fase 2 em diante)
+
+O Judge0 CE 1.13.1 roda **fora deste repositório**, em
+`C:\Users\JORCARD_DEV\judge0\judge0-v1.13.1\` (o `judge0.conf` contém senhas — R7 — por isso
+não é versionado). A stack tem `restart: always` e sobe junto com o Docker Desktop; para
+subir/reiniciar na mão:
+
+```powershell
+cd C:\Users\JORCARD_DEV\judge0\judge0-v1.13.1
+docker compose up -d
+```
+
+A primeira subida do server demora ~3 min (seed das 89 linguagens); as seguintes, menos de
+1 min. Conferir no ar — sempre usando `127.0.0.1` (`localhost` resolve IPv6 e a porta é
+mapeada só em IPv4):
+
+```powershell
+curl.exe http://127.0.0.1:2358/system_info
+```
+
+JSON com informações da máquina = API no ar. Linux/macOS: mesmos comandos (ajuste o caminho
+da pasta). Setup completo (workaround cgroup v2, limites de memória, evidências): entrada
+EVOLUCAO-2 passo 1 em `docs/DECISOES.md`.
+
 ## Backup e restauração do banco
 
 O container local `javaquest-pg` guarda o schema `javaquest`. Para exportar tudo em um arquivo:
