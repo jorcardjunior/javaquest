@@ -264,7 +264,9 @@ public class ExercicioService {
                 opcoes(publico),
                 textos(publico, "linhas"),
                 publico.path("dicasDisponiveis").asInt(0),
-                textos(publico, "conceitos"));
+                textos(publico, "conceitos"),
+                texto(publico, "esqueleto"),
+                casosVisiveis(publico));
     }
 
     private JsonNode lerPublico(Exercicio exercicio) {
@@ -305,6 +307,20 @@ public class ExercicioService {
         for (JsonNode item : valor) {
             saida.add(new ExercicioDto.OpcaoDto(item.path("id").asString(),
                     item.path("texto").asString()));
+        }
+        return saida;
+    }
+
+    /** Casos visíveis de exercício CODIGO (doc 05, seção 4); null nos demais tipos. */
+    private static List<ExercicioDto.CasoVisivelDto> casosVisiveis(JsonNode no) {
+        JsonNode valor = no.path("casosVisiveis");
+        if (!valor.isArray()) {
+            return null;
+        }
+        List<ExercicioDto.CasoVisivelDto> saida = new ArrayList<>();
+        for (JsonNode item : valor) {
+            saida.add(new ExercicioDto.CasoVisivelDto(item.path("entrada").asString(),
+                    item.path("saidaEsperada").asString()));
         }
         return saida;
     }

@@ -296,4 +296,142 @@ class SeparadorDeGabaritoTest {
         assertThrows(IllegalArgumentException.class,
                 () -> SeparadorDeGabarito.separarCartao(MAPPER.readTree("[1,2]")));
     }
+
+    private static final String CODIGO_BASE = """
+            {"codigo":"N1-M04-010","tipo":"CODIGO","dificuldade":3,
+             "enunciado":"Leia dois numeros e imprima a soma.",
+             "esqueleto":"public class Main { public static void main(String[] args) { } }",
+             "casos":[
+               {"entrada":"3 5","saidaEsperada":"8","visivel":true},
+               {"entrada":"-2 2","saidaEsperada":"0","visivel":false},
+               {"entrada":"7 1","saidaEsperada":"8","visivel":true}
+             ],
+             "solucaoReferencia":"public class Main { /* solucao de referencia */ }",
+             "dicas":["d1","d2","d3"],
+             "explicacao":"O Scanner le os dois numeros e a soma vai para o println."}
+            """;
+
+    @Test
+    void codigoDerivaEsqueletoECasosVisiveisParaOPublico() {
+        SeparadorDeGabarito.Separacao s = SeparadorDeGabarito.separar(exercicio(CODIGO_BASE));
+        JsonNode publico = publico(s);
+        JsonNode gabarito = gabarito(s);
+
+        assertTrue(publico.get("esqueleto").asString().contains("class Main"));
+        assertEquals(3, publico.get("dicasDisponiveis").asInt());
+
+        JsonNode visiveis = publico.get("casosVisiveis");
+        assertTrue(visiveis.isArray());
+        assertEquals(2, visiveis.size(), "somente os casos visiveis, na ordem original");
+        assertEquals("3 5", visiveis.get(0).get("entrada").asString());
+        assertEquals("8", visiveis.get(0).get("saidaEsperada").asString());
+        assertEquals("7 1", visiveis.get(1).get("entrada").asString());
+        assertFalse(visiveis.get(0).has("visivel"), "derivado sem a chave visivel");
+
+        assertEquals(3, gabarito.get("casos").size(), "o gabarito recebe todos os casos");
+        assertFalse(gabarito.get("casos").get(1).get("visivel").asBoolean());
+        assertTrue(gabarito.get("solucaoReferencia").asString().contains("class Main"));
+        assertNull(publico.get("solucaoReferencia"));
+        assertNull(publico.get("casos"));
+    }
+
+    @Test
+    void codigoNaoVazaCasoOcultoNemSolucaoReferencia() {
+        String json = """
+                {"codigo":"N1-M04-011","tipo":"CODIGO","dificuldade":2,
+                 "enunciado":"e?","esqueleto":"class Main",
+                 "casos":[{"entrada":"ENTRADA-OCULTA-XYZ","saidaEsperada":"SAIDA-OCULTA-XYZ","visivel":false},
+                          {"entrada":"1","saidaEsperada":"1","visivel":true}],
+                 "solucaoReferencia":"SOLUCAO-SECRETA-XYZ",
+                 "dicas":["d"],"explicacao":"EXPLICACAO-XYZ"}
+                """;
+        SeparadorDeGabarito.Separacao s = SeparadorDeGabarito.separar(exercicio(json));
+
+        assertFalse(s.publico().contains("ENTRADA-OCULTA-XYZ"), "caso oculto vazou");
+        assertFalse(s.publico().contains("SAIDA-OCULTA-XYZ"), "caso oculto vazou");
+        assertFalse(s.publico().contains("SOLUCAO-SECRETA-XYZ"), "solucao vazou");
+        assertFalse(s.publico().contains("\"solucaoReferencia\""));
+        assertFalse(s.publico().contains("\"visivel\""));
+        assertFalse(s.publico().contains("\"explicacao\""));
+        assertFalse(s.publico().contains("\"dicas\""));
+        assertTrue(s.gabarito().contains("ENTRADA-OCULTA-XYZ"), "gabarito preserva o oculto");
+        assertTrue(s.gabarito().contains("SOLUCAO-SECRETA-XYZ"));
+    }
+
+    @Test
+    void codigoMalFormadoERejeitado() {
+        String[] invalidas = {
+                """
+                {"codigo":"X-C1","tipo":"CODIGO","dificuldade":2,"enunciado":"e?",
+                 "casos":[{"entrada":"1","saidaEsperada":"1","visivel":true}],
+                 "solucaoReferencia":"s","dicas":[],"explicacao":"ok"}
+                """,
+                """
+                {"codigo":"X-C2","tipo":"CODIGO","dificuldade":2,"enunciado":"e?","esqueleto":"s",
+                 "solucaoReferencia":"s","dicas":[],"explicacao":"ok"}
+                """,
+                """
+                {"codigo":"X-C3","tipo":"CODIGO","dificuldade":2,"enunciado":"e?","esqueleto":"s",
+                 "casos":[],"solucaoReferencia":"s","dicas":[],"explicacao":"ok"}
+                """,
+                """
+                {"codigo":"X-C4","tipo":"CODIGO","dificuldade":2,"enunciado":"e?","esqueleto":"s",
+                 "casos":[{"entrada":"1","saidaEsperada":"1"}],"solucaoReferencia":"s",
+                 "dicas":[],"explicacao":"ok"}
+                """,
+                """
+                {"codigo":"X-C5","tipo":"CODIGO","dificuldade":2,"enunciado":"e?","esqueleto":"s",
+                 "casos":[{"entrada":"1","saidaEsperada":"1","visivel":"sim"}],
+                 "solucaoReferencia":"s","dicas":[],"explicacao":"ok"}
+                """,
+                """
+                {"codigo":"X-C6","tipo":"CODIGO","dificuldade":2,"enunciado":"e?","esqueleto":"s",
+                 "casos":[{"entrada":123,"saidaEsperada":"1","visivel":true}],
+                 "solucaoReferencia":"s","dicas":[],"explicacao":"ok"}
+                """,
+                """
+                {"codigo":"X-C7","tipo":"CODIGO","dificuldade":2,"enunciado":"e?","esqueleto":"s",
+                 "casos":[{"entrada":"1","saidaEsperada":"1","visivel":false}],
+                 "solucaoReferencia":"s","dicas":[],"explicacao":"ok"}
+                """,
+                """
+                {"codigo":"X-C8","tipo":"CODIGO","dificuldade":2,"enunciado":"e?","esqueleto":"s",
+                 "casos":[{"entrada":"1","saidaEsperada":"1","visivel":true}],
+                 "dicas":[],"explicacao":"ok"}
+                """};
+
+        for (String json : invalidas) {
+            assertThrows(IllegalArgumentException.class,
+                    () -> SeparadorDeGabarito.separar(exercicio(json)),
+                    "deveria rejeitar: " + json);
+        }
+    }
+
+    @Test
+    void campoExtraDentroDeCasoFicaSoNoGabarito() {
+        String json = """
+                {"codigo":"N1-M04-012","tipo":"CODIGO","dificuldade":2,
+                 "enunciado":"e?","esqueleto":"class Main",
+                 "casos":[{"entrada":"1","saidaEsperada":"1","visivel":true,
+                           "dicaExtra":"PEPA-XYZ"}],
+                 "solucaoReferencia":"class Main","dicas":[],"explicacao":"ok"}
+                """;
+        SeparadorDeGabarito.Separacao s = SeparadorDeGabarito.separar(exercicio(json));
+
+        assertFalse(s.publico().contains("PEPA-XYZ"), "campo extra nao deriva para casosVisiveis");
+        assertTrue(s.gabarito().contains("PEPA-XYZ"), "gabarito preserva o caso inteiro");
+    }
+
+    @Test
+    void vazamentoEstruturalProfundoContinuaRejeitado() {
+        String json = """
+                {"codigo":"N1-M04-013","tipo":"CODIGO","dificuldade":2,
+                 "enunciado":"e?","esqueleto":"class Main",
+                 "conceitos":[{"saidaEsperada":"VAZOU-XYZ"}],
+                 "casos":[{"entrada":"1","saidaEsperada":"1","visivel":true}],
+                 "solucaoReferencia":"class Main","dicas":[],"explicacao":"ok"}
+                """;
+        assertThrows(IllegalStateException.class,
+                () -> SeparadorDeGabarito.separar(exercicio(json)));
+    }
 }

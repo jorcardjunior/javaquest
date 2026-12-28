@@ -21,9 +21,15 @@ public record ExercicioDto(String codigo,
                            List<OpcaoDto> opcoes,
                            List<String> linhas,
                            int dicasDisponiveis,
-                           List<String> conceitos) {
+                           List<String> conceitos,
+                           String esqueleto,
+                           List<CasoVisivelDto> casosVisiveis) {
 
     /** Alternativa de uma questão. */
     public record OpcaoDto(String id, String texto) {
+    }
+
+    /** Caso de teste visível de exercício CODIGO (doc 05, seção 4). */
+    public record CasoVisivelDto(String entrada, String saidaEsperada) {
     }
 }

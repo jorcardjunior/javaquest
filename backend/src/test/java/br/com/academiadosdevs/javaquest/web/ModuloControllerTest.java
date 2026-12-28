@@ -65,7 +65,7 @@ class ModuloControllerTest {
         when(exercicioService.proximo(eq("N1-M01"), any(Fase.class)))
                 .thenReturn(Optional.of(new ExercicioDto("N1-M01-001",
                         br.com.academiadosdevs.javaquest.dominio.TipoExercicio.MULTIPLA_ESCOLHA,
-                        1, false, "enunciado", null, null, null, null, null, 3, null)));
+                        1, false, "enunciado", null, null, null, null, null, 3, null, null, null)));
 
         mockMvc.perform(get("/api/modulos/N1-M01/proximo"))
                 .andExpect(status().isOk())

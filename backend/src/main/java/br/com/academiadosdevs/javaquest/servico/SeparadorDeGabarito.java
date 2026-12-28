@@ -1,7 +1,9 @@
 package br.com.academiadosdevs.javaquest.servico;
 
+import br.com.academiadosdevs.javaquest.dominio.TipoExercicio;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.node.ArrayNode;
 import tools.jackson.databind.node.ObjectNode;
 
 import java.util.List;
@@ -10,7 +12,9 @@ import java.util.List;
  * Divide o JSON de um exercício em {@code publico} (pode ir para o frontend)
  * e {@code gabarito} (nunca vai antes da resposta do usuário).
  *
- * <p>Classe pura: não depende do Spring. Regra do doc 05, seção 3.</p>
+ * <p>Classe pura: não depende do Spring. Regra do doc 05, seção 3. Para o
+ * tipo {@code CODIGO} (doc 03, seção 5), valida a estrutura e deriva a lista
+ * pública de casos visíveis.</p>
  */
 public final class SeparadorDeGabarito {
 
@@ -22,10 +26,12 @@ public final class SeparadorDeGabarito {
 
     /**
      * Campos que podem aparecer no JSON público servido ao frontend.
+     * {@code casosVisiveis} (tipo CODIGO) é derivado em {@link #separar},
+     * não é campo de origem.
      */
     public static final List<String> CAMPOS_PUBLICOS = List.of(
             "enunciado", "codigoFonte", "trecho", "linguagem", "opcoes",
-            "linhas", "conceitos");
+            "linhas", "conceitos", "esqueleto");
 
     /**
      * Campos que jamais podem aparecer no JSON público.
@@ -57,11 +63,14 @@ public final class SeparadorDeGabarito {
 
     /**
      * Separa o exercício. Tudo que não é campo de coluna nem campo público
-     * vai para o gabarito (nada se perde e nada vaza).
+     * vai para o gabarito (nada se perde e nada vaza). Para CODIGO, valida a
+     * estrutura e deriva {@code casosVisiveis} para o público (doc 05,
+     * seção 3).
      *
      * @param exercicio nó JSON do exercício
      * @return os dois JSONs serializados
-     * @throws IllegalArgumentException se o exercício não for um objeto
+     * @throws IllegalArgumentException se o exercício não for um objeto ou se
+     *                                  a estrutura de CODIGO for inválida
      */
     public static Separacao separar(JsonNode exercicio) {
         if (exercicio == null || !exercicio.isObject()) {
@@ -84,10 +93,15 @@ public final class SeparadorDeGabarito {
 
         publico.put("dicasDisponiveis", contarDicas(exercicio));
 
+        if (TipoExercicio.CODIGO.name().equals(exercicio.path("tipo").asString(null))) {
+            validarExercicioCodigo(exercicio);
+            publico.set("casosVisiveis", derivarCasosVisiveis(exercicio.get("casos")));
+        }
+
         String textoPublico = MAPPER.writeValueAsString(publico);
         String textoGabarito = MAPPER.writeValueAsString(gabarito);
 
-        verificarVazamento(textoPublico);
+        verificarVazamento(publico);
 
         return new Separacao(textoPublico, textoGabarito);
     }
@@ -135,12 +149,103 @@ public final class SeparadorDeGabarito {
         return exercicio.get("dicas").size();
     }
 
-    private static void verificarVazamento(String textoPublico) {
-        for (String proibido : CAMPOS_PROIBIDOS_NO_PUBLICO) {
-            if (textoPublico.contains("\"" + proibido + "\"")) {
-                throw new IllegalStateException(
-                        "Campo '" + proibido + "' vazou para o conteudo publico");
+    /**
+     * Garante que campos de gabarito não vazaram para o público. Verificação
+     * estrutural (chaves a qualquer profundidade) — a única exceção são os
+     * itens de {@code casosVisiveis} (tipo CODIGO), onde {@code entrada} e
+     * {@code saidaEsperada} fazem parte do enunciado (doc 05, seção 3;
+     * DECISOES EVOLUCAO-2 passo 2.2).
+     */
+    private static void verificarVazamento(JsonNode publico) {
+        verificarNo(publico, false);
+    }
+
+    private static void verificarNo(JsonNode no, boolean dentroDeCasoVisivel) {
+        if (no.isObject()) {
+            for (String campo : no.propertyNames()) {
+                boolean permitidoNoCaso = dentroDeCasoVisivel
+                        && ("entrada".equals(campo) || "saidaEsperada".equals(campo));
+                if (CAMPOS_PROIBIDOS_NO_PUBLICO.contains(campo) && !permitidoNoCaso) {
+                    throw new IllegalStateException(
+                            "Campo '" + campo + "' vazou para o conteudo publico");
+                }
+                verificarNo(no.get(campo),
+                        dentroDeCasoVisivel || "casosVisiveis".equals(campo));
+            }
+        } else if (no.isArray()) {
+            for (JsonNode item : no) {
+                verificarNo(item, dentroDeCasoVisivel);
             }
         }
+    }
+
+    /**
+     * Valida a estrutura de um exercício CODIGO (doc 03, seção 5): esqueleto,
+     * solução de referência e casos bem-formados, com ao menos 1 visível (o
+     * botão Executar precisa de alvo). A validação semântica (compilar e rodar
+     * a referência contra os casos) é do validador de conteúdo (R15).
+     */
+    private static void validarExercicioCodigo(JsonNode exercicio) {
+        textoObrigatorio(exercicio, "esqueleto");
+        textoObrigatorio(exercicio, "solucaoReferencia");
+
+        JsonNode casos = exercicio.get("casos");
+        if (casos == null || !casos.isArray() || casos.size() == 0) {
+            throw new IllegalArgumentException(
+                    "Exercicio CODIGO precisa de 'casos' (lista nao vazia)");
+        }
+        boolean temVisivel = false;
+        for (JsonNode caso : casos) {
+            if (!caso.isObject()) {
+                throw new IllegalArgumentException("Cada caso do CODIGO deve ser um objeto");
+            }
+            textoPresente(caso, "entrada");
+            textoPresente(caso, "saidaEsperada");
+            JsonNode visivel = caso.get("visivel");
+            if (visivel == null || !visivel.isBoolean()) {
+                throw new IllegalArgumentException(
+                        "Cada caso do CODIGO precisa de 'visivel' (booleano)");
+            }
+            temVisivel = temVisivel || visivel.asBoolean();
+        }
+        if (!temVisivel) {
+            throw new IllegalArgumentException(
+                    "Exercicio CODIGO precisa de ao menos 1 caso visivel");
+        }
+    }
+
+    private static void textoObrigatorio(JsonNode no, String campo) {
+        String valor = no.path(campo).asString(null);
+        if (valor == null || valor.isBlank()) {
+            throw new IllegalArgumentException(
+                    "Exercicio CODIGO precisa de '" + campo + "' preenchido");
+        }
+    }
+
+    private static void textoPresente(JsonNode no, String campo) {
+        JsonNode valor = no.get(campo);
+        if (valor == null || !valor.isString()) {
+            throw new IllegalArgumentException(
+                    "Cada caso do CODIGO precisa de '" + campo + "' (texto; vazio vale)");
+        }
+    }
+
+    /**
+     * Deriva a lista pública de casos visíveis: mantém só {@code entrada} e
+     * {@code saidaEsperada}, na ordem original, sem a chave {@code visivel}
+     * (doc 05, seção 3). Campos extras de um caso ficam só no gabarito —
+     * nada vaza, nada se perde.
+     */
+    private static ArrayNode derivarCasosVisiveis(JsonNode casos) {
+        ArrayNode visiveis = MAPPER.createArrayNode();
+        for (JsonNode caso : casos) {
+            if (caso.path("visivel").asBoolean(false)) {
+                ObjectNode item = MAPPER.createObjectNode();
+                item.set("entrada", caso.get("entrada"));
+                item.set("saidaEsperada", caso.get("saidaEsperada"));
+                visiveis.add(item);
+            }
+        }
+        return visiveis;
     }
 }

@@ -31,6 +31,7 @@ import java.util.Optional;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -122,6 +123,47 @@ class ExercicioServiceTest {
         assertTrue(json.contains("\"enunciado\""));
         assertTrue(json.contains("\"opcoes\""));
         assertEquals(3, exercicioService.montarDto(exercicio).dicasDisponiveis());
+    }
+
+    @Test
+    void montarDtoCodigoCarregaEsqueletoECasosVisiveis() {
+        Exercicio exercicio = new Exercicio();
+        exercicio.setCodigo("N1-M04-090");
+        exercicio.setTipo(TipoExercicio.CODIGO);
+        exercicio.setDificuldade((short) 3);
+        exercicio.setBoss(false);
+        exercicio.setPublico("""
+                {"enunciado":"Some dois numeros.",
+                 "esqueleto":"public class Main { }",
+                 "dicasDisponiveis":2,
+                 "conceitos":["Scanner"],
+                 "casosVisiveis":[{"entrada":"3 5","saidaEsperada":"8"},
+                                  {"entrada":"1 1","saidaEsperada":"2"}]}
+                """);
+
+        ExercicioDto dto = exercicioService.montarDto(exercicio);
+
+        assertEquals("public class Main { }", dto.esqueleto());
+        assertNotNull(dto.casosVisiveis());
+        assertEquals(2, dto.casosVisiveis().size());
+        assertEquals("3 5", dto.casosVisiveis().get(0).entrada());
+        assertEquals("8", dto.casosVisiveis().get(0).saidaEsperada());
+
+        String json = mapper.writeValueAsString(dto);
+        assertTrue(json.contains("\"esqueleto\""));
+        assertTrue(json.contains("\"casosVisiveis\""));
+        assertFalse(json.contains("\"solucaoReferencia\""));
+        assertFalse(json.contains("\"respostaCorreta\""));
+    }
+
+    @Test
+    void montarDtoDeTipoSimplesNaoCarregaCamposDeCodigo() {
+        Exercicio exercicio = exercicioRepository.findById("N1-M01-001").orElseThrow();
+
+        ExercicioDto dto = exercicioService.montarDto(exercicio);
+
+        assertNull(dto.esqueleto());
+        assertNull(dto.casosVisiveis());
     }
 
     @Test
