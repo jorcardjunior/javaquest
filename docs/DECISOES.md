@@ -765,3 +765,83 @@
   serviço); stack reiniciada com o conteúdo real — 711 exercícios + 305 cartões +
   51 contextos importados com o novo separador (a varredura estrutural rodou nas
   711 sem exceção); backend 8080 e frontend 5173 no ar.
+- 2026-12-27 — EVOLUCAO-2 (Fase 2) — **Passo 2.3: execução de CODIGO no backend**
+  (implementação + testes; commits `3841f21` 2.3a, `4350a8d` 2.3b, `9701c9f` 2.3c).
+  Decisões:
+  1. **Formatos do Judge0 verificados empiricamente** (submissões reais contra o
+     1.13.1 + leitura do código-fonte oficial, nada de chute): status vem como
+     objeto `{id, description}`; `time` chega como **string** ("0.081") e
+     `memory` como inteiro em KB; campos de texto viajam em base64 **com quebras
+     de linha** (Ruby `Base64.encode64` quebra a cada 60 chars → decodificar com
+     `Base64.getMimeDecoder()`); erro de compilação → status 6 com a mensagem do
+     javac em `compile_output` (ecoando a linha da fonte); exceção não tratada ou
+     `System.exit(n)` → status 11 (NZEC) preservando stdout parcial; TLE → status
+     5 com `stdout` null; status 13 (Internal Error) → tratado como
+     indisponibilidade (503), não como erro do usuário.
+  2. **API sem autenticação:** o conf oficial vem com `AUTHN_TOKEN`/`AUTHZ_TOKEN`
+     vazios e as rotas `create`/`show` não passam por `authorize_request` (só
+     index/destroy passam) — a senha de 32 chars do passo 1 é só do banco. O
+     cliente não envia header nenhum.
+  3. **`wait=true` inline + poll defensivo:** com `wait=true` o resultado volta
+     no próprio POST (201); se ainda vier fila/processing (status 1/2), poll de
+     `GET /submissions/{token}` a cada 500 ms × 20 tentativas e depois 503.
+     `enable_network` **não é enviado** (`ALLOW_ENABLE_NETWORK=false` → campo
+     ausente = isolate sem `--share-net`, rede desligada).
+  4. **Uma submissão por caso** (stdin = `entrada` do caso; string vazia funciona:
+     `Base64Service.decode("")` → `""` no Judge0). Erro de compilação
+     curto-circuita os casos restantes (mesma fonte, mesmo erro —
+     `erroCompilacao` preenchido uma única vez). Status → mensagem curta em
+     português **sem acento** nas string literals (convenção do projeto; o
+     javadoc leva acento normally).
+  5. **Nunca logar código nem stdout** (doc 05 §7): em debug só o número do caso
+     e o id do status.
+  6. **Dois construtores → `@Autowired` no de `@Value`:** sem a anotação o Spring
+     reclama "No default constructor found" (72 erros de contexto na primeira
+     rodada). O construtor `ExecutorDeCodigo(RestClient)` é package-private para
+     os testes injetarem `MockRestServiceServer.bindTo(RestClient.Builder)`
+     (API do Spring 7: `expect()` exige um `RequestMatcher` — não existe
+     `expect()` sem argumento).
+  7. **RestClient com `SimpleClientHttpRequestFactory`:** connect 2 s / read 15 s
+     (read maior que o wall time de 5 s para cobrir o `wait=true` inline).
+     `RestClientException` (conexão recusada, timeout, 5xx) →
+     `Judge0IndisponivelException` → 503 + `codigoErro: judge0_indisponivel`
+     (`TratadorDeProblemas`).
+  8. **(2.3b) Rota CODIGO dentro de `RespostaService`:** não passa pelo
+     `AvaliadorDeResposta` (doc 05 §6); `correto = compilou && todosPassaram`
+     sobre **todos** os casos do gabarito (inclusive ocultos); a tentativa grava
+     `{"codigoFonte": "..."}` em `resposta`; `respostaCerta` ganhou guarda de
+     campo ausente/nulo (gabarito CODIGO não tem `respostaCorreta`);
+     `codigoReferencia` = `solucaoReferencia` só no `ResultadoDto`, depois de
+     responder (R9).
+  9. **(2.3b) Oculto nunca vaza:** `mapearResultadosPorCaso` — caso oculto devolve
+     só `numero` + `passou` (+ `mensagem` curta quando falha); visível traz
+     entrada/saidaEsperada/saidaUsuario/tempoMs/memoriaKb. Travado por teste
+     (`assertNull` em tudo que não pode vazar).
+  10. **(2.3b) Validação duplicada de propósito:** `MAX_CODIGO_FONTE` (1 a 10000)
+     existe em `ExercicioService` e em `RespostaService` — cada endpoint valida a
+     própria entrada; uma classe só para uma constante não valeria a dependência.
+  11. **(2.3b) `@RequestBody(required = false)` em `/execucoes`:** corpo ausente
+      vira `RespostaInvalidaException` (422 "Envie o codigoFonte..."), não 400.
+  12. **(2.3b) HTTP dentro de `@Transactional` tolerado:** usuário único, Judge0
+      local; transação fica aberta mais tempo se o Judge0 demorar — retomar na
+      Fase 5 (multiusuário), junto do rate limit (item 8 do passo 2.2).
+  13. **(2.3c) Testes:** `ExercicioControllerTest` (@WebMvcTest com serviços
+      mockados: 200 com/sem compilação, 404, 422, 503 + `codigoErro` no JSON) +
+      CODIGO em `ExercicioServiceTest` (`@MockitoBean ExecutorDeCodigo`: só os
+      casos visíveis vão ao Judge0, validações 1..10000 sem tocar o executor,
+      404) e em `RespostaServiceTest` (certa → XP 11 + streak + `codigoReferencia`
+      + oculto só com numero/passou; errada → caixa 1 + oculto sem vazar;
+      não compila → reprova; inválida → 422 sem tocar o Judge0). R14: nenhum
+      teste enfraquecido — a única correção de teste foi import estático do
+      Mockito escrito sem o `static` (erro de compilação, não de asserção).
+  Evidência: `mvnw test` **163/0** (era 150 após 2.3a: +5 controller, +4
+  exercício, +4 resposta). **Smoke ao vivo contra o Judge0 real** (exercício
+  sintético `SMOKE-COD1` inserido via psql e removido no fim): código certo
+  (n×2) → `/execucoes` 200, 2/2 passaram (~85 ms, ~38 MB); código errado (n×3)
+  → 200, 0/2 com mensagem de divergência; código que não compila → 200,
+  `compilou=false` com a mensagem do javac; `/respostas` certa → `correto=true`,
+  XP 11, streak 1, `codigoReferencia` presente, `respostaCorreta` null, caso
+  oculto só com numero+passou; errada → `correto=false`, caixa 1, oculto sem
+  entrada/saída; `/execucoes` em exercício não-CODIGO → 422, inexistente → 404,
+  corpo vazio → 422. Banco voltado ao estado pré-smoke (711 exercícios,
+  XP/streak 0).
