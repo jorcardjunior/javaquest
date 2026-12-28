@@ -113,6 +113,43 @@
         "acumulador",
         "ordem de execução"
       ]
+    },
+    {
+      "codigo": "N1-M04-004",
+      "tipo": "CODIGO",
+      "dificuldade": 2,
+      "enunciado": "Leia um inteiro n e imprima a soma de 1 até n.",
+      "esqueleto": "import java.util.Scanner;\n\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        int n = sc.nextInt();\n\n        int soma = 0;\n        // Complete: some os números de 1 até n em soma.\n\n        System.out.println(soma);\n    }\n}",
+      "casos": [
+        {
+          "entrada": "5",
+          "saidaEsperada": "15",
+          "visivel": true
+        },
+        {
+          "entrada": "10",
+          "saidaEsperada": "55",
+          "visivel": true
+        },
+        {
+          "entrada": "1",
+          "saidaEsperada": "1",
+          "visivel": false
+        }
+      ],
+      "solucaoReferencia": "import java.util.Scanner;\n\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        int n = sc.nextInt();\n        int soma = 0;\n        for (int i = 1; i <= n; i++) {\n            soma += i;\n        }\n        System.out.println(soma);\n    }\n}",
+      "dicas": [
+        "O acumulador começa em 0; a cada volta do laço, some o valor de i nele.",
+        "O laço precisa incluir o n: a condição é i <= n (não i < n).",
+        "Dentro do for, escreva soma += i; e deixe o System.out.println(soma) no fim."
+      ],
+      "explicacao": "O laço vai de 1 até n somando cada i no acumulador. Para n = 5: 1+2+3+4+5 = 15. A condição i <= n é essencial: com i < n o último valor ficaria de fora (para n = 5, a soma daria 10).",
+      "erroComum": "Usar i < n no laço: o último valor fica de fora e a soma sai menor.",
+      "conceitos": [
+        "for",
+        "acumulador",
+        "entrada do usuário"
+      ]
     }
   ]
 }

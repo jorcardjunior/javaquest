@@ -48,8 +48,10 @@
    `/respostas` + config `app.judge0` + 13 testes (suíte **163/0**) + smoke ao
    vivo contra o Judge0 real; **2.4 frontend feito**
    (commits `663b724`/`255a0b1`/`16181cb`/`714e221`: Monaco 0.58 local + `DesafioDeCodigo`
-   + wiring em sessão e revisão + feedback CODIGO; suíte **129/0**); 2.5 validador (tipo CODIGO + exemplo em
-   `conteudo/exemplos/`); 2.6 conteúdo em lotes por nível (N1→N5; meta: ≥ 1 "escreva você"
+   + wiring em sessão e revisão + feedback CODIGO; suíte **129/0**); **2.5 feito**
+   (validador CODIGO: esquema + `--release 13` + casos com stdin; exemplo
+   `N1-M04-004`; árvore **721 exercícios APROVADO** + bateria negativa 9/9);
+   2.6 conteúdo em lotes por nível (N1→N5; meta: ≥ 1 "escreva você"
    por módulo de Java puro); 2.7 docs finais + relatório.
    (A F12 do roadmap antigo ficou absorvida por este passo.)
 
@@ -92,6 +94,30 @@ passo 7):
    os testes existentes; B06..B10 novos).
 3. Rotina backend completa (parar backend → reset schema → `mvnw test` → reset →
    religar) + docs (DECISOES/PROGRESSO) + commit.
+
+## Plano da sessão (EVOLUCAO-2 passo 2.5 — validador CODIGO + exemplo) — CONCLUÍDO
+
+1. ~~Validador~~ **FEITO** (`ferramentas/validar_conteudo.py`): tipo `CODIGO` no
+   esquema (espelhando doc 05 §3/§4 e o `SeparadorDeGabarito`: esqueleto ≤ 40
+   linhas, solução ≤ 60, `class Main`, `System.in` liberado só aqui via
+   `PROIBIDOS_CODIGO`, casos com `entrada`/`saidaEsperada`/`visivel` + ≥ 1
+   visível, campos de outros tipos vetados) e na execução (R15): referência
+   compilada com `javac --release 13` (suporte conferido empiricamente no JDK
+   21.0.12.1 local: record reprova, `var` passa) + **um processo por caso** com
+   a entrada no stdin bruto, comparação com a semântica do contrato
+   (`normalizar_saida`: CRLF→LF + trim do fim — espelho de
+   `ExecutorDeCodigo.normalizar`).
+2. ~~Exemplo~~ **FEITO**: `N1-M04-004` (CODIGO — soma de 1 a n; visíveis 5→15
+   e 10→55, oculto 1→1) em `conteudo/exemplos/N1-M04-lacos.json`. Fixtures de
+   teste do backend **congelados** (9 exercícios — `ConteudoImportadorTest`
+   depende; decisão + nota no `application.properties` de teste).
+3. ~~Evidência~~ **FEITO**: arquivo novo APROVADO (4 exercícios) + árvore inteira
+   **61 arquivos | 721 exercícios | 307 cartões | 0 erros | 0 avisos — APROVADO**
+   (`CODIGO=1` por tipo) + bateria negativa **9/9** (saída errada, record no
+   release 13, `class Main` ausente, todos ocultos, `visivel` ausente, campo de
+   outro tipo, `System.exit`, `System.in` permitido, esqueleto 41 linhas).
+   Backend/frontend não tocados (nenhuma suíte Java/JS rodada; só comentário em
+   `application.properties` de teste). Docs + commit.
 
 ## Plano da sessão (F13 — polimento, acessibilidade e deploy)
 
@@ -331,3 +357,4 @@ Detalhe dos próximos passos em `docs/PLANO-EVOLUCAO.md` seção "Fase 1".
 - 2026-12-27 — EVOLUCAO-2 — **Passo 2.3 (backend CODIGO) CONCLUÍDO** — `ExecutorDeCodigo` é o único componente que fala com o Judge0 (language 62, CPU 2 s/parede 5 s/mem 5 GiB, sem rede, base64 MIME com quebras de linha, `wait=true` inline + poll defensivo 500 ms×20, comparação CRLF→LF+trim+exata, nunca loga código/stdout). Formatos da API **verificados empiricamente** no 1.13.1 (R5, sem chute): sem auth em create/show (tokens vazios no conf oficial); `time` chega como string; compilação → status 6 com javac em `compile_output`; NZEC → 11; TLE → 5; Internal Error → 13 tratado como 503. `POST /api/exercicios/{codigo}/execucoes` roda só os casos visíveis (sem XP/revisão/streak; corpo ausente → 422); `POST /respostas` ganhou a rota CODIGO (todos os casos do gabarito inclusive ocultos; `correto = compilou && todosPassaram`; tentativa grava `{"codigoFonte"}`; oculto devolve só numero+passou+mensagem — R9 travado por teste; `codigoReferencia` = `solucaoReferencia` só depois de responder) + 503 com `codigoErro: judge0_indisponivel`. 13 testes novos (`ExercicioControllerTest`: 200 com/sem compilação, 404, 422, 503+codigoErro; `ExercicioServiceTest`: só visíveis ao Judge0, validação 1..10000 sem tocar o executor, 404; `RespostaServiceTest`: certa → XP 11+streak+referência, errada → caixa 1, não compila → reprova, inválida → 422) — `mvnw test` **163/0** (era 150). **Smoke ao vivo** contra o Judge0 real com exercício sintético `SMOKE-COD1` (inserido via psql, removido no fim): código certo 2/2 passaram (~85 ms, ~38 MB); errado (n×3) 0/2 com mensagem de divergência; não compila → `compilou=false` com a mensagem do javac; resposta certa → `correto=true`, XP 11, streak 1, `codigoReferencia` presente, `respostaCorreta` null; errada → caixa 1 sem vazar oculto; 404/422 conferidos. Banco de volta ao estado pré-smoke (711 exercícios, XP/streak 0). Detalhes: DECISOES (EVOLUCAO-2 passo 2.3, 13 decisões). Próximo: passo 2.4 frontend (Monaco + botão Executar + painel de resultados).
 - 2026-12-27 — EVOLUCAO-2 — **Passo 2.4 (frontend CODIGO) CONCLUÍDO** — Monaco direto (`monaco-editor` 0.58.0, **local, zero CDN**, worker empacotado pelo Vite via `?worker`, tema `javaquest` com a paleta do app) em `EditorDeCodigo` (criado uma vez; `readOnly` via `updateOptions`; troca de exercício remonta por `key`). `DesafioDeCodigo`: esqueleto no editor + casos visíveis + botão **Executar** + painel por caso (erro de compilação em destaque; oculto só com numero/passou/mensagem — R9), carregado por `React.lazy` (Monaco só no chunk do CODIGO; cumpre o "code splitting do editor" que a F12 registrou como N/A). `ExercicioPage` **e `RevisaoPage`** com a mesma wiring: `codigoFonte` inicia no `esqueleto`, digitar descarta a execução anterior, **Executar** → `POST /execucoes` `{codigoFonte}` (sem XP), **Verificar** envia `{codigoFonte, dicasUsadas, tempoMs}` (sem chave `resposta`) e só habilita com código não vazio; guarda de atalhos quando o foco está em INPUT/TEXTAREA/contentEditable/`.monaco-editor` (digitar "x" não abre a saída). `PainelDeFeedback`: "Resultado dos casos" sempre visível + **solução de referência só no erro** (o backend a envia sempre após responder; no acerto, a solução do próprio Jorge já está na tela). Rótulo do tipo: "Escreva o código". Evidência: `npm test` **129/0** (era 110: +4 `EditorDeCodigo`, +9 `DesafioDeCodigo`, +2 `ExercicioPage`, +2 `PainelDeFeedback`, +2 `RevisaoPage`), `tsc -b` limpo, oxlint limpo. Commits `663b724` (2.4a), `255a0b1` (2.4b), `16181cb` (2.4c), `714e221` (2.4d) + docs. Detalhes: DECISOES (EVOLUCAO-2 passo 2.4, 10 decisões). Próximo: passo 2.5 (validador CODIGO + exemplo em `conteudo/exemplos/`).
 - 2026-12-27 — EVOLUCAO-2 — **Pendências do Jorge fechadas (cartão + bônus BOSS)** — Jorge respondeu as duas decisões em aberto: (1) fluxo de revelação do cartão = **"virar → declarar → revelar"** (R9 absoluta) — exatamente o que já estava implementado desde o EVOLUCAO-1 passo 6, **sem mudança de código**; (2) **bônus +200 XP ao concluir módulo BOSS confirmado ("sim")** — o código já concedia `BONUS_NIVEL` (200) a módulo tipo BOSS concluído (vs. `BONUS_MODULO` 50 do NORMAL); o que faltava era teste: novo `bossDeNivelConcluidoDaBonusDe200` em `RespostaServiceTest` (N1-M01 virado tipo BOSS dentro do teste — primeiro da trilha, boss liberado = disponível; 10 boss sintéticos; 7 acertos = mínimo + últimos errados; a última resposta errada não dá XP, então `xpGanho` final = 200 exatos; helper `criarBossDoModulo` com `%02d`, códigos B01..B05 inalterados). Evidência: `mvnw test` **164/0** (era 163; `RespostaServiceTest` 16/0); `/api/saude` ok após religar a stack. Detalhes: DECISOES (entrada "Decisões pendentes do Jorge"). Próximo: passo 2.5 (validador CODIGO + exemplo em `conteudo/exemplos/`).
+- 2026-12-27 — EVOLUCAO-2 — **Passo 2.5 (validador CODIGO + exemplo) CONCLUÍDO** — `validar_conteudo.py` agora conhece o tipo `CODIGO`: esquema espelhando o contrato (esqueleto ≤ 40 linhas, solução de referência ≤ 60, `class Main` nas duas, casos `{entrada, saidaEsperada, visivel}` com ≥ 1 visível, campos de outros tipos vetados) e execução de verdade (R15): a referência compila com `javac --release 13` — o Java do Judge0, conferido empiricamente (record Java 16 reprova com "records are not supported in -source 13"; `var` passa) — e roda **um processo por caso** com a entrada no stdin bruto (espelho do backend), comparando stdout com a semântica do contrato (CRLF→LF + trim do fim, igual a `ExecutorDeCodigo.normalizar`). `System.in` liberado **só** no CODIGO (`PROIBIDOS_CODIGO` = `PROIBIDOS` − `System\.in`, doc 03 §5). Exemplo `N1-M04-004` (soma de 1 a n; visíveis 5→15 e 10→55, oculto 1→1) em `conteudo/exemplos/N1-M04-lacos.json` — modelo para o 2.6. Fixtures de teste do backend **não** sincronizam (congeladas na F2–F6; `ConteudoImportadorTest` trava 9 exercícios; nota no `application.properties` de teste). Evidência: árvore inteira **61 arquivos | 721 exercícios | 307 cartões | 0 erros | 0 avisos — APROVADO** (`CODIGO=1`) + bateria negativa **9/9** (saída errada pega, record reprova, `class Main` ausente, todos ocultos, `visivel` ausente, campo de outro tipo, `System.exit` reprova, `System.in` passa, esqueleto 41 linhas reprova). Backend/frontend intocados. Detalhes: DECISOES (EVOLUCAO-2 passo 2.5, 7 decisões). Próximo: passo 2.6 (conteúdo CODIGO em lotes N1→N5).

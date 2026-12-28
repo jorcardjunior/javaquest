@@ -45,7 +45,7 @@ CAMPOS_CONTEUDO_DUP = (
 
 TIPOS = {
     "MULTIPLA_ESCOLHA", "VERDADEIRO_FALSO", "SAIDA_DO_CODIGO",
-    "LACUNA", "ACHE_O_BUG", "ORDENAR_LINHAS",
+    "LACUNA", "ACHE_O_BUG", "ORDENAR_LINHAS", "CODIGO",
 }
 TIPOS_COM_CODIGO_OBRIGATORIO = {"SAIDA_DO_CODIGO", "LACUNA", "ACHE_O_BUG", "ORDENAR_LINHAS"}
 LINGUAGENS = {"java", "sql", "yaml", "properties", "json", "bash", "dockerfile", "http", "xml"}
@@ -55,6 +55,16 @@ REGEX_MODULO = re.compile(r"^N[1-5]-(M\d{2}|BOSS)$")
 PROIBIDOS = re.compile(
     r"System\.exit|Runtime\b|ProcessBuilder|java\.io\.File|java\.nio\.file|java\.net|"
     r"Thread\.sleep|ClassLoader|java\.lang\.reflect|Unsafe|System\.in|System\.getenv|"
+    r"System\.getProperty|System\.setSecurityManager|Files\.|HttpClient"
+)
+# CODIGO (doc 03, seção 5): a mesma lista do PROIBIDOS, MENOS System.in — no
+# CODIGO a entrada do usuário (stdin) é o coração do exercício. A compatibilidade
+# com Java 13 não entra aqui: quem garante é o `javac --release 13` da execução
+# (record/text block/switch expression não compilam sob release 13 — conferido
+# empiricamente no JDK 21 local em 2026-12-27).
+PROIBIDOS_CODIGO = re.compile(
+    r"System\.exit|Runtime\b|ProcessBuilder|java\.io\.File|java\.nio\.file|java\.net|"
+    r"Thread\.sleep|ClassLoader|java\.lang\.reflect|Unsafe|System\.getenv|"
     r"System\.getProperty|System\.setSecurityManager|Files\.|HttpClient"
 )
 CITA_LETRA = re.compile(r"\b(op[cç][aã]o|alternativa|letra)\s+[A-D]\b", re.IGNORECASE)
@@ -116,6 +126,57 @@ def acertou_saida(codigo, esperado):
     """True se compila, roda e imprime exatamente o esperado."""
     status, saida, _ = rodar_java(codigo)
     return status == "OK" and normalizar(saida) == normalizar(esperado)
+
+
+def normalizar_saida(texto):
+    """Normalização do contrato de execução (doc 05, seção 4.1; espelho de
+    ExecutorDeCodigo.normalizar): CRLF→LF e espaços em branco do fim fora.
+    Diferente do normalizar() dos outros tipos, que também remove o branco do
+    começo de cada linha — aqui a semântica é a do backend/Judge0."""
+    return texto.replace("\r\n", "\n").rstrip()
+
+
+def rodar_casos_codigo(codigo, casos):
+    """Roda a solução de referência contra os casos (R15; doc 03, seção 5).
+
+    Compila com `javac --release 13` (o Judge0 CE só oferece OpenJDK 13.0.1) e
+    executa Main uma vez por caso, com a `entrada` do caso no stdin — bruta,
+    sem newline extra, igual ao backend (ExecutorDeCodigo manda o stdin direto
+    ao Judge0). Retorna (status, resultados, detalhe), em que resultados é uma
+    lista por caso: (passou, texto_para_o_relatorio).
+    """
+    with tempfile.TemporaryDirectory(prefix="jq_") as pasta:
+        origem = Path(pasta) / "Main.java"
+        origem.write_text(codigo, encoding="utf-8")
+        destino = Path(pasta) / "out"
+        try:
+            c = subprocess.run(
+                ["javac", "-encoding", "UTF-8", "-proc:none", "--release", "13",
+                 "-d", str(destino), str(origem)],
+                capture_output=True, text=True, timeout=TIMEOUT_COMPILAR, cwd=pasta)
+        except subprocess.TimeoutExpired:
+            return ("TIMEOUT", [], "javac demorou demais")
+        if c.returncode != 0:
+            detalhe = "\n".join(l for l in c.stderr.splitlines() if "Picked up" not in l)[:500]
+            return ("ERRO_COMPILACAO", [], detalhe)
+        resultados = []
+        for caso in casos:
+            entrada = caso.get("entrada") or ""
+            esperado = normalizar_saida(caso.get("saidaEsperada") or "")
+            try:
+                e = subprocess.run(
+                    ["java", "-Xmx128m", "-Xss1m", "-cp", str(destino), "Main"],
+                    capture_output=True, text=True, timeout=TIMEOUT_EXECUTAR, cwd=pasta,
+                    input=entrada, encoding="utf-8")
+            except subprocess.TimeoutExpired:
+                return ("TIMEOUT", [], f"a execução passou de {TIMEOUT_EXECUTAR}s")
+            if e.returncode != 0:
+                detalhe = "\n".join(l for l in e.stderr.splitlines() if "Picked up" not in l)[:300]
+                resultados.append((False, f"a execução falhou: {detalhe}"))
+            else:
+                real = normalizar_saida(e.stdout)
+                resultados.append((real == esperado, f"real: {real!r}" if real != esperado else real))
+        return ("OK", resultados, "")
 
 
 def montar_ordenado(ex):
@@ -189,6 +250,45 @@ def checar_esquema(ex, modulo_cod, erros):
             erro("linhas já está na ordem correta (embaralhe)")
         if isinstance(ex.get("codigoFonte"), str) and ex["codigoFonte"].count("//__LINHAS__") != 1:
             erro("codigoFonte deve ter exatamente um marcador //__LINHAS__")
+        return
+
+    if tipo == "CODIGO":
+        # Doc 03, seção 5 (regras do CODIGO) + contrato do doc 05, seções 3/4:
+        # mesma estrutura que o SeparadorDeGabarito valida na importação.
+        for campo, limite in (("esqueleto", 40), ("solucaoReferencia", 60)):
+            valor = ex.get(campo)
+            if not isinstance(valor, str) or not valor.strip():
+                erro(f"{campo} obrigatório (texto não vazio)")
+            elif valor.count("\n") + 1 > limite:
+                erro(f"{campo} tem mais de {limite} linhas (doc 03, seção 5)")
+            elif not re.search(r"\bclass\s+Main\b", valor):
+                erro(f"{campo} precisa declarar 'class Main' (o Judge0 salva o arquivo como Main.java)")
+            elif PROIBIDOS_CODIGO.search(valor):
+                erro(f"{campo} usa recurso proibido (no CODIGO, System.in é permitido)")
+        casos = ex.get("casos")
+        if not isinstance(casos, list) or not casos:
+            erro("casos deve ser lista com ao menos 1 item")
+        else:
+            tem_visivel = False
+            for i, caso in enumerate(casos, 1):
+                if not isinstance(caso, dict):
+                    erro(f"caso {i} deve ser um objeto")
+                    continue
+                if not isinstance(caso.get("entrada"), str):
+                    erro(f"caso {i}: 'entrada' deve ser texto (vazio vale)")
+                if not isinstance(caso.get("saidaEsperada"), str):
+                    erro(f"caso {i}: 'saidaEsperada' deve ser texto (vazio vale)")
+                if isinstance(caso.get("visivel"), bool):
+                    tem_visivel = tem_visivel or caso["visivel"]
+                else:
+                    erro(f"caso {i}: 'visivel' deve ser true/false")
+            if not tem_visivel:
+                erro("ao menos 1 caso precisa ser visível (o botão Executar precisa de alvo)")
+        for campo in ("opcoes", "codigoFonte", "respostaCorreta", "saidaEsperada",
+                      "linhas", "ordemCorreta", "codigoCorrigido", "linhaDoBug",
+                      "trecho", "deveCompilar"):
+            if campo in ex:
+                erro(f"CODIGO não usa o campo '{campo}' (campos de outros tipos)")
         return
 
     opcoes = ex.get("opcoes")
@@ -274,6 +374,23 @@ def checar_execucao(ex, erros):
         iguais = [o["id"] for o in ex["opcoes"] if normalizar(o["texto"]) == real]
         if iguais != [ex["respostaCorreta"]]:
             erro(f"a opção correta deve ser exatamente uma e igual à saída real (achei {iguais}, gabarito {ex['respostaCorreta']})")
+        return
+
+    if tipo == "CODIGO":
+        # R15: a solução de referência compila com --release 13 (Java do Judge0)
+        # e passa em todos os casos (entrada no stdin → stdout conferido com a
+        # semântica do contrato). Nunca se escreve saidaEsperada de cabeça.
+        status, resultados, det = rodar_casos_codigo(ex["solucaoReferencia"], ex["casos"])
+        if status == "ERRO_COMPILACAO":
+            erro(f"solucaoReferencia não compila com --release 13: {det[:200]}")
+            return
+        if status == "TIMEOUT":
+            erro(f"solucaoReferencia excedeu o tempo: {det}")
+            return
+        for i, (caso, (passou, relatorio)) in enumerate(zip(ex["casos"], resultados), 1):
+            if not passou:
+                erro(f"caso {i} (entrada {caso.get('entrada')!r}, visível={caso.get('visivel')}): "
+                     f"esperado {caso.get('saidaEsperada')!r} — {relatorio}")
         return
 
     if tipo == "LACUNA":

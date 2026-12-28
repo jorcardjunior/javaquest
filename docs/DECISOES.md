@@ -913,3 +913,46 @@
      para os testes existentes; B06..B10 novos).
   Evidência: `mvnw test` **164/0** (era 163; `RespostaServiceTest` 16/0). Rotina de
   backend completa (parar → reset de schema → suíte → reset → religar a stack).
+- 2026-12-27 — EVOLUCAO-2 — **Passo 2.5: validador CODIGO + exemplo** (R15). Decisões:
+  1. **Esquema CODIGO espelha o contrato** (doc 05 §3/§4 + `SeparadorDeGabarito.validarExercicioCodigo`):
+     `esqueleto` ≤ 40 linhas e `solucaoReferencia` ≤ 60 (doc 03 §5), ambas com `class Main`
+     (o Judge0 salva o arquivo como `Main.java` — conferido empiricamente no passo 2.3:
+     classe com outro nome não compila) e sem recursos proibidos; `casos` com
+     `entrada`/`saidaEsperada` (texto; vazio vale, igual ao separador) + `visivel`
+     booleano e ≥ 1 visível (o botão Executar precisa de alvo); campos de outros tipos
+     (`opcoes`, `codigoFonte`, `respostaCorreta`, `saidaEsperada` de topo, `linhas`,
+     `ordemCorreta`, `codigoCorrigido`, `linhaDoBug`, `trecho`, `deveCompilar`) vetados.
+  2. **`System.in` liberado só no CODIGO:** `PROIBIDOS_CODIGO` = `PROIBIDOS` menos
+     `System\.in` (doc 03 §5: "a entrada do usuário é o coração do exercício"). Bateria
+     negativa confirma os dois lados: solução com `Scanner(System.in)` passa; com
+     `System.exit` reprova.
+  3. **Java 13 garantido por compilação, não por regex:** a referência compila com
+     `javac --release 13` (record Java 16 → "records are not supported in -source 13";
+     `var` Java 10 passa — conferido empiricamente no JDK 21.0.12.1 local; suporte a
+     `--release 13` também confirmado antes de codar).
+  4. **Execução: um processo por caso.** stdin = `entrada` bruta, sem newline extra
+     (espelho do backend, que manda o stdin direto ao Judge0); stdout comparado com a
+     semântica do contrato (`normalizar_saida`: CRLF→LF + trim do fim, igual a
+     `ExecutorDeCodigo.normalizar`) e não com o `normalizar()` dos outros tipos (que
+     também remove branco do começo de cada linha). `encoding="utf-8"` na execução
+     local (JDK 21 padrão UTF-8 pelo JEP 400); conteúdo CODIGO deve usar ASCII em
+     entrada/saída para não depender de locale.
+  5. **Exemplo `N1-M04-004`** (CODIGO — soma de 1 a n; visíveis 5→15 e 10→55, oculto
+     1→1) em `conteudo/exemplos/N1-M04-lacos.json`: exercita o caminho novo do
+     validador e serve de modelo para o passo 2.6. O `esqueleto` compila sozinho
+     (imprime 0 — quem resolve completa o laço).
+  6. **Fixtures de teste do backend NÃO sincronizam** (decisão): `ConteudoImportadorTest`
+     trava "9 exercícios" e a fixture é a cópia congelada da F2–F6 (motivo já registrado
+     no `application.properties` de teste, agora com nota do congelamento). Sincronizar
+     obrigaria auditar todos os testes de serviço; o alvo do passo é o validador.
+  7. **Duplicidade:** o hash de duplicidade por `codigoFonte` não cobre CODIGO (que não
+     tem esse campo); enunciados de CODIGO continuam na checagem de repetição. Solução
+     de referência repetida entre exercícios CODIGO não é detectada — aceito (conteúdo
+     autoral por módulo; reforçar seria reestruturação fora do passo).
+  Evidência: validador no arquivo novo (4 exercícios, APROVADO) + árvore inteira
+  (**61 arquivos | 721 exercícios | 307 cartões | 0 erros | 0 avisos — APROVADO**;
+  `CODIGO=1` na contagem por tipo) + bateria negativa **9/9** (saída errada pega, record
+  reprova no release 13, `class Main` ausente, todos os casos ocultos, `visivel` ausente,
+  campo de outro tipo, `System.exit`, `System.in` permitido, esqueleto de 41 linhas).
+  Backend/frontend não tocados (nenhuma suíte Java/JS rodada; fixture congelada — só um
+  comentário em `application.properties` de teste).
