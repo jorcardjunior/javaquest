@@ -1,6 +1,12 @@
-import type { ExercicioDto, Opcao, RespostaEnviada, Resultado } from '../../api/tipos'
+import type {
+  ExecucaoResultado,
+  ExercicioDto,
+  Opcao,
+  RespostaEnviada,
+  Resultado,
+} from '../../api/tipos'
 
-/** Propriedades comuns aos componentes dos 6 tipos de exercício. */
+/** Propriedades comuns aos componentes dos 7 tipos de exercício. */
 export interface PropsDoTipo {
   exercicio: ExercicioDto
   /** Opções já embaralhadas pelo pai (os ids A–D/V–F não mudam). */
@@ -10,6 +16,15 @@ export interface PropsDoTipo {
   resultado?: Resultado | null
   travado: boolean
   aoEscolher: (resposta: RespostaEnviada) => void
+
+  /** O programa em escrita (começa no esqueleto) — só CODIGO (doc 05 §4). */
+  codigoFonte?: string
+  aoMudarCodigo?: (codigo: string) => void
+  /** POST /execucoes em andamento — só CODIGO (§4.1). */
+  executando?: boolean
+  /** Resultado da última execução — só CODIGO (§4.1). */
+  execucao?: ExecucaoResultado | null
+  aoExecutar?: () => void
 }
 
 /** Embaralhamento (Fisher–Yates) das opções a cada exibição. */

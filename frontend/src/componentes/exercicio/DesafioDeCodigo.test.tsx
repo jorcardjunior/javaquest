@@ -1,0 +1,164 @@
+import { render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { describe, expect, it, vi } from 'vitest'
+import type { ExercicioDto } from '../../api/tipos'
+import type { PropsDoTipo } from './comum'
+import DesafioDeCodigo from './DesafioDeCodigo'
+
+type PropsEditorFake = {
+  valor: string
+  aoMudar: (codigo: string) => void
+  somenteLeitura: boolean
+}
+
+const { editorProps } = vi.hoisted(() => ({
+  editorProps: { atual: null as PropsEditorFake | null },
+}))
+
+vi.mock('./EditorDeCodigo', () => ({
+  default: (props: PropsEditorFake) => {
+    editorProps.atual = props
+    return <div data-testid="editor-falso" />
+  },
+}))
+
+const EXERCICIO: ExercicioDto = {
+  codigo: 'N1-M01-COD9',
+  tipo: 'CODIGO',
+  dificuldade: 2,
+  boss: false,
+  enunciado: 'Leia um inteiro e imprima o dobro.',
+  dicasDisponiveis: 2,
+  esqueleto:
+    'import java.util.Scanner;\n\npublic class Main {\n    public static void main(String[] args) {\n    }\n}',
+  casosVisiveis: [
+    { entrada: '7', saidaEsperada: '14' },
+    { entrada: '21', saidaEsperada: '42' },
+  ],
+}
+
+function renderizar(sobreposicoes: Partial<PropsDoTipo> = {}) {
+  const props: PropsDoTipo = {
+    exercicio: EXERCICIO,
+    opcoes: [],
+    resposta: null,
+    travado: false,
+    aoEscolher: vi.fn(),
+    codigoFonte: 'int n = le.nextInt();',
+    aoMudarCodigo: vi.fn(),
+    aoExecutar: vi.fn(),
+    ...sobreposicoes,
+  }
+  const tela = render(<DesafioDeCodigo {...props} />)
+  return { ...tela, props }
+}
+
+describe('DesafioDeCodigo', () => {
+  it('leva o esqueleto ao editor e lista os casos visíveis', () => {
+    renderizar()
+
+    expect(editorProps.atual?.valor).toBe(EXERCICIO.esqueleto)
+    expect(screen.getByText('Casos de teste')).toBeInTheDocument()
+    expect(screen.getByText('Caso 1:')).toBeInTheDocument()
+    expect(screen.getByText('Caso 2:')).toBeInTheDocument()
+    expect(screen.getByText('7')).toBeInTheDocument()
+    expect(screen.getByText('14')).toBeInTheDocument()
+    expect(screen.getByText('21')).toBeInTheDocument()
+    expect(screen.getByText('42')).toBeInTheDocument()
+    expect(screen.getByText(/não conta como resposta/)).toBeInTheDocument()
+  })
+
+  it('propaga a digitação do editor para o pai', () => {
+    const { props } = renderizar()
+
+    editorProps.atual?.aoMudar('System.out.println(n * 2);')
+
+    expect(props.aoMudarCodigo).toHaveBeenCalledWith('System.out.println(n * 2);')
+  })
+
+  it('o botão Executar chama o pai quando há código', async () => {
+    const usuario = userEvent.setup()
+    const { props } = renderizar()
+
+    await usuario.click(screen.getByRole('button', { name: /Executar/ }))
+
+    expect(props.aoExecutar).toHaveBeenCalledTimes(1)
+  })
+
+  it('Executar fica desabilitado sem código', () => {
+    renderizar({ codigoFonte: '   ' })
+    expect(screen.getByRole('button', { name: /Executar/ })).toBeDisabled()
+  })
+
+  it('Executar fica desabilitado quando travado', () => {
+    renderizar({ travado: true })
+    expect(screen.getByRole('button', { name: /Executar/ })).toBeDisabled()
+  })
+
+  it('Executar fica ocupado enquanto a execução roda', () => {
+    renderizar({ executando: true })
+    const botao = screen.getByRole('button', { name: /Executar/ })
+    expect(botao).toBeDisabled()
+    expect(botao).toHaveAttribute('aria-busy', 'true')
+  })
+
+  it('erro de compilação aparece em destaque', () => {
+    renderizar({
+      execucao: {
+        compilou: false,
+        erroCompilacao: 'Main.java:3: error: illegal start of expression',
+        resultados: [
+          { numero: 1, passou: false },
+          { numero: 2, passou: false },
+        ],
+      },
+    })
+
+    const alerta = screen.getByRole('alert')
+    expect(alerta).toHaveTextContent('Não compilou')
+    expect(alerta).toHaveTextContent('Main.java:3: error: illegal start of expression')
+  })
+
+  it('painel mostra os casos visíveis a fundo e o oculto só no mínimo', () => {
+    renderizar({
+      execucao: {
+        compilou: true,
+        resultados: [
+          {
+            numero: 1,
+            passou: true,
+            entrada: '7',
+            saidaEsperada: '14',
+            saidaUsuario: '14\n',
+            tempoMs: 82,
+            memoriaKb: 38688,
+          },
+          {
+            numero: 2,
+            passou: false,
+            entrada: '21',
+            saidaEsperada: '42',
+            saidaUsuario: '63\n',
+            mensagem: 'A saida do seu programa e diferente do esperado.',
+            tempoMs: 90,
+            memoriaKb: 38500,
+          },
+          { numero: 3, passou: true },
+        ],
+      },
+    })
+
+    expect(screen.getByRole('status')).toHaveTextContent('2 de 3 casos passaram')
+    expect(screen.getByText('Caso 3')).toBeInTheDocument()
+    expect(screen.getByText('A saida do seu programa e diferente do esperado.')).toBeInTheDocument()
+    expect(screen.getByText('82 ms · 37.8 MB')).toBeInTheDocument()
+    // Só os 2 casos visíveis ganham detalhe; o oculto (caso 3) não desenha nada além do mínimo.
+    expect(screen.getAllByText('sua saída:')).toHaveLength(2)
+    expect(screen.getAllByText('entrada:')).toHaveLength(2)
+  })
+
+  it('travado deixa o editor somente leitura', () => {
+    renderizar({ travado: true })
+    expect(editorProps.atual?.somenteLeitura).toBe(true)
+  })
+})
