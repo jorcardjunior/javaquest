@@ -6,6 +6,7 @@ import br.com.academiadosdevs.javaquest.dominio.RevisaoItem;
 import br.com.academiadosdevs.javaquest.dominio.Tentativa;
 import br.com.academiadosdevs.javaquest.dominio.TipoExercicio;
 import br.com.academiadosdevs.javaquest.dominio.Usuario;
+import br.com.academiadosdevs.javaquest.regras.RespostaInvalidaException;
 import br.com.academiadosdevs.javaquest.repositorio.ExercicioRepository;
 import br.com.academiadosdevs.javaquest.repositorio.ModuloRepository;
 import br.com.academiadosdevs.javaquest.repositorio.RevisaoItemRepository;
@@ -13,12 +14,15 @@ import br.com.academiadosdevs.javaquest.repositorio.TentativaRepository;
 import br.com.academiadosdevs.javaquest.repositorio.UsuarioRepository;
 import br.com.academiadosdevs.javaquest.servico.ExercicioService.Fase;
 import br.com.academiadosdevs.javaquest.web.DicaDto;
+import br.com.academiadosdevs.javaquest.web.ExecucaoRequest;
+import br.com.academiadosdevs.javaquest.web.ExecucaoResultadoDto;
 import br.com.academiadosdevs.javaquest.web.ExercicioDto;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.transaction.annotation.Transactional;
 import tools.jackson.databind.ObjectMapper;
 
@@ -34,6 +38,11 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.ArgumentMatchers.anyList;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.BDDMockito.given;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
 
 /**
  * Próximo exercício, dicas e DTO público, contra o banco de verdade.
@@ -66,6 +75,9 @@ class ExercicioServiceTest {
 
     @Autowired
     private UsuarioRepository usuarioRepository;
+
+    @MockitoBean
+    private ExecutorDeCodigo executorDeCodigo;
 
     @Test
     void proximoDevolveOPrimeiroRegularQuandoNadaFoiRespondido() {
@@ -167,6 +179,54 @@ class ExercicioServiceTest {
     }
 
     @Test
+    void executarRodaSoOsCasosVisiveisEDevolveTudoPorCaso() {
+        criarExercicioCodigo("N1-M01-COD9", 990);
+        given(executorDeCodigo.executar(anyString(), anyList()))
+                .willReturn(new ExecutorDeCodigo.Execucao(true, null, List.of(
+                        new ExecutorDeCodigo.Resultado(1, true, "8\n", null, 82, 38688),
+                        new ExecutorDeCodigo.Resultado(2, true, "2\n", null, 90, 38500))));
+
+        ExecucaoResultadoDto dto = exercicioService.executar("N1-M01-COD9",
+                new ExecucaoRequest("public class Main { }"));
+
+        verify(executorDeCodigo).executar("public class Main { }",
+                List.of(new ExecutorDeCodigo.Caso("3 5", "8"),
+                        new ExecutorDeCodigo.Caso("1 1", "2")));
+        assertTrue(dto.compilou());
+        assertNull(dto.erroCompilacao());
+        assertEquals(2, dto.resultados().size());
+        assertEquals("3 5", dto.resultados().get(0).entrada());
+        assertEquals("8", dto.resultados().get(0).saidaEsperada());
+        assertEquals("8\n", dto.resultados().get(0).saidaUsuario());
+        assertEquals(Integer.valueOf(82), dto.resultados().get(0).tempoMs());
+        assertEquals(Integer.valueOf(38688), dto.resultados().get(0).memoriaKb());
+        assertNull(dto.resultados().get(0).mensagem());
+    }
+
+    @Test
+    void executarEmExercicioDeOutroTipoERespostaInvalida() {
+        assertThrows(RespostaInvalidaException.class,
+                () -> exercicioService.executar("N1-M01-001", new ExecucaoRequest("qualquer coisa")));
+    }
+
+    @Test
+    void executarRejeitaCodigoVazioEDemasiadoGrande() {
+        criarExercicioCodigo("N1-M01-COD9", 990);
+
+        assertThrows(RespostaInvalidaException.class,
+                () -> exercicioService.executar("N1-M01-COD9", new ExecucaoRequest("")));
+        assertThrows(RespostaInvalidaException.class,
+                () -> exercicioService.executar("N1-M01-COD9", new ExecucaoRequest("x".repeat(10001))));
+        verifyNoInteractions(executorDeCodigo);
+    }
+
+    @Test
+    void executarEmExercicioInexistenteLanca404() {
+        assertThrows(NaoEncontradoException.class,
+                () -> exercicioService.executar("ZZZ-9999", new ExecucaoRequest("x")));
+    }
+
+    @Test
     void bossDoModuloSoAbreComRegularesCom80PorCento() {
         List<Exercicio> regulares =
                 exercicioRepository.findByModuloCodigoAndBossFalseAndAtivoTrueOrderByOrdem("N1-M01");
@@ -247,6 +307,35 @@ class ExercicioServiceTest {
             boss.setAtivo(true);
             exercicioRepository.save(boss);
         }
+    }
+
+    private void criarExercicioCodigo(String codigo, int ordem) {
+        Modulo modulo = moduloRepository.findById("N1-M01").orElseThrow();
+        Exercicio exercicio = new Exercicio();
+        exercicio.setCodigo(codigo);
+        exercicio.setModulo(modulo);
+        exercicio.setOrdem(ordem);
+        exercicio.setTipo(TipoExercicio.CODIGO);
+        exercicio.setDificuldade((short) 1);
+        exercicio.setBoss(false);
+        exercicio.setPublico("""
+                {"enunciado":"Some dois numeros.",
+                 "esqueleto":"public class Main { }",
+                 "dicasDisponiveis":1,
+                 "conceitos":["Scanner"],
+                 "casosVisiveis":[{"entrada":"3 5","saidaEsperada":"8"},
+                                  {"entrada":"1 1","saidaEsperada":"2"}]}
+                """);
+        exercicio.setGabarito("""
+                {"casos":[{"entrada":"3 5","saidaEsperada":"8","visivel":true},
+                          {"entrada":"1 1","saidaEsperada":"2","visivel":true},
+                          {"entrada":"2 3","saidaEsperada":"5","visivel":false}],
+                 "solucaoReferencia":"public class Main { }",
+                 "explicacao":"Use a soma com +.",
+                 "dicas":["Procure pelo operador +."]}
+                """);
+        exercicio.setAtivo(true);
+        exercicioRepository.save(exercicio);
     }
 
     private void responder(Exercicio exercicio, boolean correto) {

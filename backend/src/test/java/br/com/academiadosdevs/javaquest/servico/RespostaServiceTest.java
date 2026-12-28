@@ -14,12 +14,14 @@ import br.com.academiadosdevs.javaquest.repositorio.RevisaoItemRepository;
 import br.com.academiadosdevs.javaquest.repositorio.TentativaRepository;
 import br.com.academiadosdevs.javaquest.repositorio.UsuarioRepository;
 import br.com.academiadosdevs.javaquest.web.RespostaRequest;
+import br.com.academiadosdevs.javaquest.web.ResultadoCasoDto;
 import br.com.academiadosdevs.javaquest.web.ResultadoDto;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.transaction.annotation.Transactional;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
@@ -31,8 +33,14 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.ArgumentMatchers.anyList;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
+import static org.mockito.Mockito.when;
 
 /**
  * Fluxo completo de resposta: correção, XP, streak, revisão e progresso.
@@ -72,6 +80,9 @@ class RespostaServiceTest {
 
     @Autowired
     private TrilhaService trilhaService;
+
+    @MockitoBean
+    private ExecutorDeCodigo executorDeCodigo;
 
     @Test
     void respostaErradaNaoDaXpEVaiParaARevisao() {
@@ -238,6 +249,152 @@ class RespostaServiceTest {
         assertFalse(trilhaService.estadoDoModulo("N1-M02").disponivel(),
                 "sem aprovacao no boss o modulo seguinte continua bloqueado");
         assertEquals(0, ultimo.xpGanho(), "resposta errada nao da XP nem bonus");
+    }
+
+    @Test
+    void respostaCodigoCertaGanhaXpRodaTodosOsCasosInclusiveOculto() {
+        criarExercicioCodigoSintetico("N1-M01-CODX");
+        String codigo = "public class Main { }";
+        when(executorDeCodigo.executar(anyString(), anyList()))
+                .thenReturn(new ExecutorDeCodigo.Execucao(true, null, List.of(
+                        new ExecutorDeCodigo.Resultado(1, true, "14\n", null, 82, 38688),
+                        new ExecutorDeCodigo.Resultado(2, true, "42\n", null, 90, 38500),
+                        new ExecutorDeCodigo.Resultado(3, true, "10\n", null, 70, 38000))));
+
+        ResultadoDto resultado = respostaService.responder("N1-M01-CODX",
+                new RespostaRequest(null, 0, 8000, codigo));
+
+        assertTrue(resultado.correto());
+        assertEquals(11, resultado.xpGanho(), "10 x 1,1 de streak");
+        assertEquals(1, resultado.streakAtual());
+        assertFalse(resultado.entrouNaRevisao());
+        assertNull(resultado.respostaCorreta(), "gabarito CODIGO nao tem respostaCorreta");
+        assertNotNull(resultado.codigoReferencia(), "solucao de referencia so depois de responder");
+        assertEquals("Multiplique n por 2.", resultado.explicacao());
+
+        assertEquals(3, resultado.resultadosPorCaso().size(), "todos os casos, inclusive o oculto");
+        ResultadoCasoDto visivel = resultado.resultadosPorCaso().get(0);
+        assertEquals("7", visivel.entrada());
+        assertEquals("14", visivel.saidaEsperada());
+        assertEquals("14\n", visivel.saidaUsuario());
+        ResultadoCasoDto oculto = resultado.resultadosPorCaso().get(2);
+        assertEquals(3, oculto.numero());
+        assertTrue(oculto.passou());
+        assertNull(oculto.entrada(), "caso oculto nunca vaza entrada/saida (R9)");
+        assertNull(oculto.saidaEsperada());
+        assertNull(oculto.saidaUsuario());
+        assertNull(oculto.tempoMs());
+        assertNull(oculto.memoriaKb());
+        assertNull(oculto.mensagem());
+
+        Tentativa tentativa = tentativaRepository
+                .findByUsuarioIdAndExercicioCodigoOrderByCriadoEmDesc(1L, "N1-M01-CODX").get(0);
+        assertEquals(codigo,
+                mapper.readTree(tentativa.getResposta()).path("codigoFonte").asString(),
+                "a tentativa guarda o codigo do usuario");
+        verify(executorDeCodigo).executar(codigo, List.of(
+                new ExecutorDeCodigo.Caso("7", "14"),
+                new ExecutorDeCodigo.Caso("21", "42"),
+                new ExecutorDeCodigo.Caso("5", "10")));
+    }
+
+    @Test
+    void respostaCodigoErradaVaiParaARevisaoEOcultoSoDaNumeroPassouMensagem() {
+        criarExercicioCodigoSintetico("N1-M01-CODX");
+        String mensagem = "A saida do seu programa e diferente do esperado.";
+        when(executorDeCodigo.executar(anyString(), anyList()))
+                .thenReturn(new ExecutorDeCodigo.Execucao(true, null, List.of(
+                        new ExecutorDeCodigo.Resultado(1, false, "21\n", mensagem, 80, 38000),
+                        new ExecutorDeCodigo.Resultado(2, false, "63\n", mensagem, 90, 38000),
+                        new ExecutorDeCodigo.Resultado(3, false, "12\n", mensagem, 70, 38000))));
+
+        ResultadoDto resultado = respostaService.responder("N1-M01-CODX",
+                new RespostaRequest(null, 0, 8000, "public class Main { }"));
+
+        assertFalse(resultado.correto());
+        assertEquals(0, resultado.xpGanho(), "errado nao da XP");
+        assertTrue(resultado.entrouNaRevisao());
+
+        RevisaoItem item = revisaoItemRepository
+                .findByUsuarioIdAndExercicioCodigo(1L, "N1-M01-CODX").orElseThrow();
+        assertEquals(1, item.getCaixa(), "erro comeca na caixa 1 do Leitner");
+
+        ResultadoCasoDto oculto = resultado.resultadosPorCaso().get(2);
+        assertEquals(3, oculto.numero());
+        assertFalse(oculto.passou());
+        assertEquals(mensagem, oculto.mensagem(), "oculto falho ganha mensagem curta e segura");
+        assertNull(oculto.entrada(), "caso oculto nunca vaza entrada/saida (R9)");
+        assertNull(oculto.saidaEsperada());
+        assertNull(oculto.saidaUsuario());
+        assertNull(oculto.tempoMs());
+        assertNull(oculto.memoriaKb());
+    }
+
+    @Test
+    void respostaCodigoQueNaoCompilaReprova() {
+        criarExercicioCodigoSintetico("N1-M01-CODX");
+        when(executorDeCodigo.executar(anyString(), anyList()))
+                .thenReturn(new ExecutorDeCodigo.Execucao(false,
+                        "Main.java:1: error: illegal start of expression",
+                        List.of(
+                                new ExecutorDeCodigo.Resultado(1, false, null, null, null, null),
+                                new ExecutorDeCodigo.Resultado(2, false, null, null, null, null),
+                                new ExecutorDeCodigo.Resultado(3, false, null, null, null, null))));
+
+        ResultadoDto resultado = respostaService.responder("N1-M01-CODX",
+                new RespostaRequest(null, 0, 8000, "public class Main {"));
+
+        assertFalse(resultado.correto());
+        assertEquals(0, resultado.xpGanho());
+        assertTrue(resultado.entrouNaRevisao());
+        assertEquals(3, resultado.resultadosPorCaso().size());
+        for (ResultadoCasoDto caso : resultado.resultadosPorCaso()) {
+            assertFalse(caso.passou());
+            assertNull(caso.saidaUsuario());
+        }
+        assertEquals("7", resultado.resultadosPorCaso().get(0).entrada(),
+                "caso visivel continua com entrada/saida esperada");
+        assertEquals("14", resultado.resultadosPorCaso().get(0).saidaEsperada());
+        assertNull(resultado.resultadosPorCaso().get(2).entrada(), "oculto nunca vaza");
+    }
+
+    @Test
+    void respostaCodigoInvalidaLanca422SemEncostarNoJudge0() {
+        criarExercicioCodigoSintetico("N1-M01-CODX");
+
+        assertThrows(RespostaInvalidaException.class, () -> respostaService.responder(
+                "N1-M01-CODX", new RespostaRequest(null, 0, 8000, null)));
+        assertThrows(RespostaInvalidaException.class, () -> respostaService.responder(
+                "N1-M01-CODX", new RespostaRequest(null, 0, 8000, "")));
+        assertThrows(RespostaInvalidaException.class, () -> respostaService.responder(
+                "N1-M01-CODX", new RespostaRequest(null, 0, 8000, "x".repeat(10001))));
+
+        verifyNoInteractions(executorDeCodigo);
+    }
+
+    private void criarExercicioCodigoSintetico(String codigo) {
+        Modulo modulo = moduloRepository.findById("N1-M01").orElseThrow();
+        Exercicio exercicio = new Exercicio();
+        exercicio.setCodigo(codigo);
+        exercicio.setModulo(modulo);
+        exercicio.setOrdem(990);
+        exercicio.setTipo(TipoExercicio.CODIGO);
+        exercicio.setDificuldade((short) 1);
+        exercicio.setBoss(false);
+        exercicio.setPublico("{\"enunciado\":\"Leia um inteiro e imprima o dobro.\","
+                + "\"esqueleto\":\"public class Main { }\",\"dicasDisponiveis\":1,"
+                + "\"conceitos\":[\"Scanner\"],"
+                + "\"casosVisiveis\":[{\"entrada\":\"7\",\"saidaEsperada\":\"14\"},"
+                + "{\"entrada\":\"21\",\"saidaEsperada\":\"42\"}]}");
+        exercicio.setGabarito("{\"casos\":["
+                + "{\"entrada\":\"7\",\"saidaEsperada\":\"14\",\"visivel\":true},"
+                + "{\"entrada\":\"21\",\"saidaEsperada\":\"42\",\"visivel\":true},"
+                + "{\"entrada\":\"5\",\"saidaEsperada\":\"10\",\"visivel\":false}],"
+                + "\"solucaoReferencia\":\"public class Main { /* n * 2 */ }\","
+                + "\"explicacao\":\"Multiplique n por 2.\","
+                + "\"dicas\":[\"Procure por n * 2.\"]}");
+        exercicio.setAtivo(true);
+        exercicioRepository.save(exercicio);
     }
 
     private void criarBossDoModulo(int quantidade) {
