@@ -175,6 +175,12 @@ alter table modulo add column contexto_mercado text;
 Exceção: em `ACHE_O_BUG`, `codigoFonte` (com bug) **é público**; `codigoCorrigido` **não**.
 `publico` ainda carrega `dicasDisponiveis` (0 a 3) para o frontend desenhar o botão Dica.
 
+Exceção `CODIGO` (Fase 2 — roadmap F12): o arquivo traz `esqueleto`, `casos` (cada um com
+`entrada`, `saidaEsperada` e `visivel`) e `solucaoReferencia`. De `publico` saem `esqueleto`
+e `casosVisiveis` — derivado pelo importador dos casos com `visivel: true`, na mesma ordem,
+**sem** a chave `visivel`. Para `gabarito` vão `casos` inteiros e `solucaoReferencia`
+(revelada só depois da resposta, no padrão de `codigoCorrigido` do ACHE_O_BUG; R9).
+
 **Cartão de teoria** (doc 03, seção 9.2): em `cartao`, `codigo`, `pergunta` e `conceitos` vão
 para `publico`; `resposta` vai para `gabarito` — nunca exposto antes de o usuário responder (R9).
 `contextoMercado` do módulo vai para a coluna `modulo.contexto_mercado` (pública).
@@ -191,7 +197,8 @@ O usuário vem de `UsuarioAtual` (hoje: id 1). **Nenhum endpoint aceita `usuario
 | `GET /api/modulos/{codigo}` | detalhe do módulo e progresso | `200 ModuloDetalheDto` / `404` |
 | `GET /api/modulos/{codigo}/proximo` | próximo exercício (regular, ou boss se liberado e solicitado com `?fase=BOSS`) | `200 ExercicioDto` / `204` / `409` se módulo bloqueado |
 | `GET /api/exercicios/{codigo}/dicas/{n}` | texto da dica `n` (1 a 3) | `200 {"numero":n,"texto":"..."}` / `404` |
-| `POST /api/exercicios/{codigo}/respostas` | corrige e atualiza tudo | `200 ResultadoDto` / `404` / `422` |
+| `POST /api/exercicios/{codigo}/respostas` | corrige e atualiza tudo (CODIGO: roda todos os casos; ver §4.1) | `200 ResultadoDto` / `404` / `422` |
+| `POST /api/exercicios/{codigo}/execucoes` | roda o `codigoFonte` do usuário nos casos **visíveis** (botão Executar; não corrige, não dá XP, não conta como resposta) | `200 ExecucaoResultadoDto` / `404` / `422` / `503` |
 | `GET /api/revisao/hoje` | até 10 itens vencidos | `200 {"total":n,"itens":[ExercicioDto]}` |
 | `GET /api/revisao/caderno` | todos os itens em revisão | `200 [CadernoItemDto]` |
 | `GET /api/cartoes/hoje` | cartões de hoje: vencidos (mais antigos primeiro) + novos de módulos iniciados, até 10 (doc 03 §9.5) | `200 {"total":n,"itens":[CartaoHojeDto]}` |
@@ -208,11 +215,18 @@ NivelDto         { codigo, ordem, titulo, subtitulo, cor, faixa, status, modulos
 ModuloResumoDto  { codigo, ordem, tipo, titulo, status, respondidos, totalRegulares, percentualAcerto, bossLiberado }
 ModuloDetalheDto { codigo, titulo, descricao, contextoMercado?, status, respondidos, totalRegulares, percentualAcerto, bossLiberado, bossAprovado }
 ExercicioDto     { codigo, tipo, dificuldade, boss, enunciado, codigoFonte?, trecho?, linguagem?, opcoes?: [{id, texto}],
-                   linhas?: [string], dicasDisponiveis, conceitos }
+                   linhas?: [string], dicasDisponiveis, conceitos,
+                   esqueleto?, casosVisiveis?: [{entrada, saidaEsperada}] (CODIGO) }
 RespostaRequest  { resposta: { id?: "A".."D"|"V"|"F", ordem?: [int] }, dicasUsadas: 0..3, tempoMs: int }
+                   (CODIGO: { codigoFonte: string, dicasUsadas: 0..3, tempoMs: int } — sem id/ordem)
 ResultadoDto     { correto, respostaCorreta?: {id?, ordem?}, explicacao, saidaEsperada?, codigoCorrigido?, linhaDoBug?,
                    xpGanho, xpTotal, nivelJogador, subiuDeNivel, streakAtual,
-                   conquistasNovas: [ConquistaDto], moduloConcluido, bossLiberado, entrouNaRevisao }
+                   conquistasNovas: [ConquistaDto], moduloConcluido, bossLiberado, entrouNaRevisao,
+                   resultadosPorCaso?: [ResultadoCasoDto], codigoReferencia? (CODIGO — só depois de responder) }
+ExecucaoRequest     { codigoFonte: string (1 a 10000 caracteres) }
+ExecucaoResultadoDto { compilou: boolean, erroCompilacao?: string, resultados: [ResultadoCasoDto] }
+ResultadoCasoDto    { numero: int (1-based), passou: boolean, entrada?: string, saidaEsperada?: string,
+                      saidaUsuario?: string, tempoMs?: number, memoriaKb?: number, mensagem?: string }
 PerfilDto        { nome, xpTotal, nivelJogador, xpNivelAtual, xpProximoNivel, streakAtual, maiorStreak, metaDiaria, respondidasHoje,
                    conquistas: [{codigo, titulo, descricao, icone, obtidaEm?}] }
 CadernoItemDto   { exercicioCodigo, moduloCodigo, enunciado, conceitos, caixa, proximaRevisao }
@@ -232,7 +246,30 @@ respostas no período, `percentualAcerto` é `null` (não divide por zero); `des
 `CartaoHojeDto.novo = true` quando o cartão ainda não tem `cartao_revisao` (nesse caso
 `caixa`/`proximaRevisao` ausentes).
 
-Regras de validação da resposta: o campo certo para o tipo (`id` para MC/VF/SAIDA/LACUNA/ACHE_O_BUG; `ordem` para ORDENAR_LINHAS); `ordem` deve ser permutação de `0..n-1`; `dicasUsadas` de 0 a 3 (0 em boss). Violação: `422`.
+Regras de validação da resposta: o campo certo para o tipo (`id` para MC/VF/SAIDA/LACUNA/ACHE_O_BUG; `ordem` para ORDENAR_LINHAS; `codigoFonte` para CODIGO — 1 a 10000 caracteres); `ordem` deve ser permutação de `0..n-1`; `dicasUsadas` de 0 a 3 (0 em boss). Violação: `422`.
+
+### 4.1 Execução de código (`CODIGO`) — roadmap F12 / PLANO-EVOLUCAO Fase 2
+
+- `POST /api/exercicios/{codigo}/respostas` com `tipo=CODIGO`: correto quando **todos** os
+  `casos` passam. Errou → revisão (Leitner) como qualquer erro (doc 03 §6.8).
+- `POST /api/exercicios/{codigo}/execucoes`: roda o código nos `casosVisiveis` apenas.
+  **Não** é resposta: sem XP, sem streak, sem revisão, sem desbloqueio.
+- `ExecutorDeCodigo` é o único componente que fala com o Judge0 (`app.judge0.url`, default
+  `http://127.0.0.1:2358` — sempre `127.0.0.1`, nunca `localhost`: resolve IPv6 e a porta é
+  mapeada só em IPv4). O backend **não** executa código do usuário localmente (R8; aceite:
+  `git grep -n "ProcessBuilder\|Runtime.getRuntime"` sem resultados).
+- Por submissão: `language_id=62` (OpenJDK 13.0.1), `cpu_time_limit=2.0` s,
+  `wall_time_limit=5.0` s, `memory_limit=5242880` KB (5 GiB de endereçamento — desvio do
+  roadmap de 128 MB: a JVM não inicia com menos; medição em DECISOES EVOLUCAO-2 passo 1),
+  sem rede, `base64_encoded=true`, sincronismo com poll (`wait=true`).
+- Timeouts: conexão 2 s, leitura 15 s. Judge0 indisponível ou lento → `503` ProblemDetail
+  (`codigoErro: "judge0_indisponivel"`), nunca 500 com stack trace. O código do usuário
+  **não** vai para log (§7).
+- Comparação de saída (mesma regra no validador e no backend): normalizar (CRLF→LF, remover
+  espaços em branco do fim) e exigir igualdade exata.
+- Casos ocultos no `ResultadoCasoDto`: só `numero`, `passou` e — quando falham — `mensagem`
+  (ex.: "tempo limite estourado"); nunca entrada/saída (roadmap F12 item 3). Com
+  `compilou=false`, todos os casos ficam `passou=false` e `erroCompilacao` é preenchido.
 
 ## 5. Fórmulas
 
@@ -245,9 +282,13 @@ As fórmulas de XP, nível do jogador, streak, Leitner, seleção adaptativa e d
 | MULTIPLA_ESCOLHA, VERDADEIRO_FALSO, SAIDA_DO_CODIGO, LACUNA | `resposta.id == gabarito.respostaCorreta` |
 | ACHE_O_BUG | `resposta.id == gabarito.respostaCorreta` (a opção "Linha N" correta) |
 | ORDENAR_LINHAS | `resposta.ordem == gabarito.ordemCorreta` (igualdade exata da lista) |
+| `CODIGO` | todos os `casos` passam via `ExecutorDeCodigo` (§4.1): compilou + saída normalizada igual à esperada; falha de compilação ou estouro de tempo/memória reprova o caso. **Não passa pelo `AvaliadorDeResposta`** — quem orquestra é o serviço de respostas |
 
 A autoavaliação do cartão (doc 03, seção 9.4) **não** passa pelo `AvaliadorDeResposta`:
 `correto` é o próprio `acertou` declarado pelo usuário em `CartaoRespostaRequest`.
+
+Submissão `CODIGO` errada entra na revisão (caixa 1) como qualquer erro (doc 03 §6.8);
+`POST /execucoes` **não** é resposta (não afeta XP, streak, revisão nem desbloqueio).
 
 ## 7. Segurança básica do backend
 

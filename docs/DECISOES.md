@@ -697,3 +697,38 @@
   `status id=3 Accepted`, `stdout "8"`, `time 0.077s`, RSS 38416 KB; `memory_limit` carimbado
   `5242880` na submission. Próximo passo da Fase 2: tipo `CODIGO` + `ExecutorDeCodigo`
   (mudança de contrato → docs 03/05 + este arquivo antes de codar).
+- 2026-12-27 — EVOLUCAO-2 (Fase 2) — **Passo 2.1: contrato do `CODIGO`** (docs 03/05 +
+  este arquivo, ANTES de codar — exigência do próprio roadmap F12). Base: roadmap F12
+  itens 2–3, PLANO-EVOLUCAO Fase 2 e aceite do Jorge ("sim", 2026-12-27). Decisões:
+  1. **Formato:** `esqueleto` (público) + `casos` no gabarito, cada um
+     `{entrada, saidaEsperada, visivel}`. O importador deriva `casosVisiveis` para o
+     público (os `visivel: true`, sem a chave). Fonte única no conteúdo: só `casos`
+     (sem duplicação entre visíveis e totais).
+  2. **Dois endpoints, papéis separados:** `POST /execucoes` (botão Executar; roda só os
+     casos visíveis; sem correção, sem XP, sem revisão, não conta como resposta) e
+     `POST /respostas` extendido (correção com todos os casos; errou → Leitner como
+     qualquer tipo). `AvaliadorDeResposta` continua puro (6 tipos); a orquestração da
+     execução fica no serviço de respostas.
+  3. **Casos ocultos** devolvem só `numero` + `passou` (+ `mensagem` quando falham);
+     nunca entrada/saída (roadmap F12 item 3). `codigoReferencia` só no `ResultadoDto`,
+     depois da resposta (padrão `codigoCorrigido`; R9).
+  4. **Java 13:** o Judge0 1.13.1 só oferece OpenJDK 13.0.1 (`language_id` 62 — conferido
+     ao vivo em `/languages` na stack do passo 1); código de exercício (esqueleto +
+     referência) precisa compilar em Java 13 — o validador garante com `javac
+     --release 13`. Sem `record`, text block, switch expression ou pattern matching.
+  5. **Limites por submissão:** CPU 2 s (roadmap), wall 5 s, memória 5 GiB de endereçamento
+     (desvio dos 128 MB do roadmap — JVM não inicia com menos; medição do passo 1), sem
+     rede, código ≤ 10000 caracteres. Judge0 indisponível → `503` (`judge0_indisponivel`),
+     nunca 500 com stack trace.
+  6. **Comparação de saída:** normalizar (CRLF→LF, remover espaços em branco do fim) e
+     igualdade exata — mesma regra no validador e no backend (evita falso negativo por
+     `\n` final; não altera a regra dos outros tipos).
+  7. **Sem migração:** a V1 já aceita `'CODIGO'` no check de `exercicio.tipo` e o enum
+     `TipoExercicio` já tem a constante (verificado no código e no SQL — a F12 foi
+     planejada desde a F1).
+  8. **Simplificação registrada (single-user):** `/execucoes` sem rate limit próprio nesta
+     fase; retomar na Fase 5 (multiusuário + rate limit, doc 06 §6).
+  9. **Abrangência do conteúdo:** a meta do PLANO ("≥ 1 escreva você por módulo") aplica-se
+     aos módulos de **Java puro** — módulos de framework/infra (0% de código na mistura,
+     doc 03 §3) não comportam execução (não se testa Dockerfile/HTTP/SQL via Judge0 Java).
+     Lotes: N1 e N2 primeiro; depois N3–N5.

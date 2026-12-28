@@ -142,6 +142,7 @@ Dificuldade dos exercícios **regulares** deste nível: d1 0% · d2 15% · d3 35
 | `ORDENAR_LINHAS` | Coloca linhas na ordem certa | sequência, dependências |
 | `MULTIPLA_ESCOLHA` | Escolhe a melhor resposta (4 opções) | conceito, decisão |
 | `VERDADEIRO_FALSO` | Julga uma afirmação ou se o código compila | precisão conceitual |
+| `CODIGO` | **Escreve o Java** a partir de um esqueleto; o sistema compila, roda e confere os casos (stdin → stdout) | programação de verdade, testes, depuração |
 
 Mistura alvo **por módulo** (tolerância ±10 pontos percentuais):
 
@@ -152,6 +153,11 @@ Mistura alvo **por módulo** (tolerância ±10 pontos percentuais):
 | N3 a N5, módulos de **framework/infraestrutura/arquitetura** (demais) | 0% | 0% | 0% | 0% | 70% | 30% |
 
 Nos módulos de framework, o código aparece em `trecho` (exibido, **não** compilado) e a pergunta é conceitual ou de diagnóstico ("qual a causa do erro?", "qual status HTTP?", "o que acontece?").
+
+`CODIGO` é **adicional** à mistura alvo (não entra nos percentuais): a meta do
+PLANO-EVOLUCAO (Fase 2) é ao menos 1 exercício "escreva você" por módulo de Java puro
+(DECISOES, EVOLUCAO-2 passo 2.1, decisão 9). A inclusão ocorre em lotes por nível
+(N1/N2 primeiro), e cada lote precisa passar no validador (R15).
 
 ## 4. Escada de dificuldade
 
@@ -211,6 +217,7 @@ continuam válidos. Cartões só existem em módulos NORMAL (detalhes na seção
 | `ORDENAR_LINHAS` | `codigoFonte` com a linha `//__LINHAS__`, `linhas` (embaralhadas), `ordemCorreta` (índices), `saidaEsperada` | na ordem certa roda e imprime; **trocar quaisquer duas linhas vizinhas quebra** (garante ordem única) |
 | `MULTIPLA_ESCOLHA` | `opcoes` (A–D), `respostaCorreta`; opcionais: `codigoFonte` (executável, verificado), `deveCompilar`, `saidaEsperada` | se houver `codigoFonte`, confere compilação/saída |
 | `VERDADEIRO_FALSO` | `opcoes` fixas `V` "Verdadeiro" e `F` "Falso", `respostaCorreta`; opcionais como acima | idem |
+| `CODIGO` | `esqueleto`, `casos` (cada um `{entrada, saidaEsperada, visivel}`), `solucaoReferencia` | a **solução de referência** compila (`javac --release 13`) e, para cada caso, imprime `saidaEsperada` a partir de `entrada` (stdin); `casosVisiveis` públicos = os `visivel: true`, na mesma ordem |
 
 Exemplos reais, **já aprovados pelo validador**, estão em `conteudo/exemplos/`. **Use-os como modelo.**
 
@@ -220,6 +227,22 @@ Exemplos reais, **já aprovados pelo validador**, estão em `conteudo/exemplos/`
 - Não imprima iterando `HashMap`/`HashSet` com ordem imprevisível: use `TreeMap`, `LinkedHashMap` ou ordene antes.
 - Tamanho: até 12 linhas no N1 e até 25 nos demais.
 - Proibidos (o validador recusa): `System.exit`, `Runtime`, `ProcessBuilder`, arquivos, rede, `Thread.sleep`, reflexão.
+
+**Regras do `CODIGO` (`esqueleto` e `solucaoReferencia`)**
+- `public class Main` com `main`; lê de `System.in` (pode usar `Scanner`) e escreve em
+  `System.out`. Diferente do `codigoFonte` dos outros tipos (onde `System.in` é proibido),
+  aqui a entrada do usuário é o coração do exercício.
+- **Compatível com Java 13** — o Judge0 CE só oferece OpenJDK 13.0.1 (`language_id` 62),
+  embora a stack do site seja Java 21. Proibidos: `record` (16), text blocks (15), switch
+  expressions (14), pattern matching para `instanceof` (16). Permitidos: `var` (10),
+  `List.of` (9), streams, `String.repeat` (11). O validador compila a referência com
+  `javac --release 13` para garantir isso.
+- Determinístico, sem dependências externas, sem threads.
+- Tamanho: esqueleto até 40 linhas; solução de referência até 60.
+- Proibidos nos dois (o validador recusa): `System.exit`, `Runtime`, `ProcessBuilder`,
+  arquivos, rede, `Thread.sleep`, reflexão. No código digitado pelo usuário, esses limites
+  são garantidos pelo sandbox (isolate: sem rede, escrita só dentro do `/box`, limites de
+  CPU/wall time e memória) — o backend não analisa o código.
 
 **Regras das alternativas**
 - Sempre 4 (A–D). Cada errada precisa corresponder a **um engano plausível**; tamanhos parecidos.

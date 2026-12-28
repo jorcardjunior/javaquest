@@ -40,8 +40,13 @@
    2026-12-27**: Judge0 CE 1.13.1 oficial rodando em Docker Desktop/WSL2 (cgroup v2) com o
    workaround da issue #567; Java executa sandboxed (`Accepted`, stdout conferido). Stack em
    `C:\Users\JORCARD_DEV\judge0\` (fora do repo, R7); API só via `127.0.0.1:2358`. Detalhes:
-   DECISOES (EVOLUCAO-2 passo 1). Próximo: passo 2 — tipo `CODIGO` no contrato (docs 03/05
-   + DECISOES antes de codar) + `ExecutorDeCodigo` no backend + editor no frontend.
+   DECISOES (EVOLUCAO-2 passo 1). Passo 2 em subpassos (commit por passo): **2.1 contrato**
+   (docs 03/05 + DECISOES — feito neste commit); 2.2 backend: campos do CODIGO em
+   publico/gabarito, importador e `ExercicioDto`; 2.3 `ExecutorDeCodigo` + endpoints
+   `/execucoes` e `/respostas` (CODIGO) + config `app.judge0`; 2.4 frontend: Monaco +
+   botão Executar + painel de resultados; 2.5 validador (tipo CODIGO + exemplo em
+   `conteudo/exemplos/`); 2.6 conteúdo em lotes por nível (N1→N5; meta: ≥ 1 "escreva você"
+   por módulo de Java puro); 2.7 docs finais + relatório.
    (A F12 do roadmap antigo ficou absorvida por este passo.)
 
 ## Plano da sessão (F13 — polimento, acessibilidade e deploy)
