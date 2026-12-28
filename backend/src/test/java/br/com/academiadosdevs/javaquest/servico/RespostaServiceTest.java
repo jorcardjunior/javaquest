@@ -6,6 +6,7 @@ import br.com.academiadosdevs.javaquest.dominio.RevisaoItem;
 import br.com.academiadosdevs.javaquest.dominio.StatusModulo;
 import br.com.academiadosdevs.javaquest.dominio.Tentativa;
 import br.com.academiadosdevs.javaquest.dominio.TipoExercicio;
+import br.com.academiadosdevs.javaquest.dominio.TipoModulo;
 import br.com.academiadosdevs.javaquest.dominio.Usuario;
 import br.com.academiadosdevs.javaquest.regras.RespostaInvalidaException;
 import br.com.academiadosdevs.javaquest.repositorio.ExercicioRepository;
@@ -252,6 +253,33 @@ class RespostaServiceTest {
     }
 
     @Test
+    void bossDeNivelConcluidoDaBonusDe200() {
+        // Decisao do Jorge (2026-12-27): modulo tipo BOSS concluido da o bonus
+        // BONUS_NIVEL (200), em vez do BONUS_MODULO (50) do modulo normal.
+        // Cenario: N1-M01 e o primeiro da trilha (sempre disponivel) e, para
+        // modulo BOSS, o boss liberado = modulo disponivel (sem exigir os
+        // regulares). Os 3 ultimos boss vem errados de proposito: resposta
+        // errada nao da XP, entao o xpGanho final e o bonus puro (200 exatos).
+        Modulo modulo = moduloRepository.findById("N1-M01").orElseThrow();
+        modulo.setTipo(TipoModulo.BOSS);
+        moduloRepository.save(modulo);
+        criarBossDoModulo(10);
+
+        ResultadoDto ultimo = null;
+        for (int i = 1; i <= 10; i++) {
+            String escolha = i <= 7 ? "B" : "A"; // 7 de 10 = minimo do boss de nivel
+            ultimo = respostaService.responder(String.format("N1-M01-B%02d", i), enviar(escolha, 0));
+        }
+
+        assertNotNull(ultimo);
+        assertTrue(ultimo.moduloConcluido(), "7 de 10 no boss de nivel aprova o modulo");
+        assertEquals(200, RespostaService.BONUS_NIVEL, "bonus de boss de nivel e 200 (decisao do Jorge)");
+        assertEquals(RespostaService.BONUS_NIVEL, ultimo.xpGanho(),
+                "ultimo errado nao da XP: o ganho e o bonus puro de 200");
+        assertEquals(StatusModulo.CONCLUIDO, trilhaService.estadoDoModulo("N1-M01").status());
+    }
+
+    @Test
     void respostaCodigoCertaGanhaXpRodaTodosOsCasosInclusiveOculto() {
         criarExercicioCodigoSintetico("N1-M01-CODX");
         String codigo = "public class Main { }";
@@ -401,7 +429,7 @@ class RespostaServiceTest {
         Modulo modulo = moduloRepository.findById("N1-M01").orElseThrow();
         for (int i = 1; i <= quantidade; i++) {
             Exercicio boss = new Exercicio();
-            boss.setCodigo("N1-M01-B0" + i);
+            boss.setCodigo(String.format("N1-M01-B%02d", i));
             boss.setModulo(modulo);
             boss.setOrdem(10 + i);
             boss.setTipo(TipoExercicio.MULTIPLA_ESCOLHA);

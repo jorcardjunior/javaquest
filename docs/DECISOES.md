@@ -895,3 +895,21 @@
   `DesafioDeCodigo`, +2 `ExercicioPage`, +2 `PainelDeFeedback`, +2 `RevisaoPage`),
   `tsc -b` limpo, oxlint limpo. Próximo: passo 2.5 (validador CODIGO + exemplo em
   `conteudo/exemplos/`).
+- 2026-12-27 — EVOLUCAO-2 — **Decisões pendentes do Jorge: as duas respondidas** (fecha as
+  pendências do EVOLUCAO-1 passo 6, item 1, e a nota do passo 7):
+  1. **Fluxo de revelação do cartão: "virar → declarar → revelar" confirmado** (R9
+     absoluta). **Sem mudança de código** — o fluxo implementado desde o passo 6 é
+     exatamente esse (`CartaoDeTeoria`: frente → "Virar cartão" → "Errei"/"Acertei" →
+     POST → revela resposta + caixa/streak). Estilo Anki ficou descartado pelo Jorge.
+  2. **Bônus +200 XP ao concluir módulo BOSS: confirmado ("sim")** — o comportamento já
+     existia (`RespostaService.BONUS_NIVEL = 200` para módulo tipo BOSS, contra
+     `BONUS_MODULO = 50` do NORMAL); agora está **travado por teste**:
+     `bossDeNivelConcluidoDaBonusDe200` em `RespostaServiceTest`. Cenário: N1-M01 vira
+     tipo BOSS dentro do teste (é o primeiro da trilha, sempre disponível, e para módulo
+     BOSS o boss liberado = módulo disponível — sem exigir os regulares); 10 boss
+     sintéticos; 7 acertos (mínimo do boss de nível) + últimos 3 errados. A última
+     resposta errada não dá XP, então o `xpGanho` final é o bônus puro: **200 exatos**.
+     Helper `criarBossDoModulo` agora formata o código com `%02d` (B01..B05 inalterados
+     para os testes existentes; B06..B10 novos).
+  Evidência: `mvnw test` **164/0** (era 163; `RespostaServiceTest` 16/0). Rotina de
+  backend completa (parar → reset de schema → suíte → reset → religar a stack).
