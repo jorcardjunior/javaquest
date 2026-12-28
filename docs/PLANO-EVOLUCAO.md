@@ -52,8 +52,8 @@ visual; (5) IA no fluxo de dev; (6) visão de progresso até a empregabilidade.
 | Fase | Escopo | Status |
 |---|---|---|
 | 0 — Rede de proteção | Consertar o que a auditoria achou (testes, validador, deprecation, docs) | **CONCLUÍDA (2026-12-27)** |
-| 1 — Estudo que cola | Modo dia a dia, flashcards de teoria, contexto de mercado, recap semanal, medidor de empregabilidade | **EM ANDAMENTO (desde 2026-12-27)** |
-| 2 — Mão na massa | Judge0 via Docker (retestar F12), desafios de laboratório, mais LACUNA | A FAZER (prioridade do Jorge) |
+| 1 — Estudo que cola | Modo dia a dia, flashcards de teoria, contexto de mercado, recap semanal, medidor de empregabilidade | **CONCLUÍDA (2026-12-27)** |
+| 2 — Mão na massa | Judge0 via Docker (retestar F12), desafios de laboratório, mais LACUNA | **CONCLUÍDA (2026-12-27)** |
 | 3 — Portfólio | 5 projetos capstone (um por nível) + seção "Meus projetos" no perfil | A FAZER |
 | 4 — Visual e lúdico | Diagramas SVG por conceito, guia de analogias, piloto de ilustrações | A FAZER |
 | 5 — Compartilhar | Autenticação, rate limit, deploy, licença | A FAZER (só quando amadurecer) |
@@ -214,8 +214,19 @@ commitar), endpoints `GET /api/cartoes/hoje`, `POST /api/cartoes/{codigo}/respos
 - ~~Se Judge0 não subir: desafios de laboratório com critérios de aceite exatos (entrada/saída)
   para resolver no VS Code + validação assistida; mais LACUNA (complete o código) como complemento.~~
   Não foi necessário — o Judge0 subiu.
-- Metas: todo nível ganha ao menos 1 formato de "escreva você" por módulo. Próximo passo:
-  tipo `CODIGO` no contrato (docs 03/05 + DECISOES antes de codar) + `ExecutorDeCodigo`.
+- ~~Metas: todo nível ganha ao menos 1 formato de "escreva você" por módulo. Próximo passo:
+  tipo `CODIGO` no contrato (docs 03/05 + DECISOES antes de codar) + `ExecutorDeCodigo`.~~
+  **FEITO (2026-12-27):** passos 2.1–2.7 — contrato `CODIGO` (doc 03 §5 + doc 05;
+  DECISOES 2.1 decisão 9: a meta vale para os módulos de **Java puro**, pois módulo de
+  framework/infra não comporta execução de Dockerfile/HTTP/SQL no Judge0); backend
+  (`SeparadorDeGabarito` + `ExecutorDeCodigo` + `POST /execucoes`, suíte 164/0); frontend
+  Monaco 0.58 local (suíte 129/0); validador com execução real (`javac --release 13`, um
+  processo por caso, gabarito do stdout — R15); conteúdo: **27 "escreva você" — 1 por
+  módulo de Java puro** (N1-M01..M09, N2-M01..M11, N3-M09, N4-M01..M04, N5-M01/M02).
+  Evidência: árvore **748 exercícios APROVADO** + Judge0 real **81/81 casos** + banco
+  738/27 CODIGO pós-reimport. O "mais LACUNA" do escopo original era plano de fallback
+  (linha acima) — não foi necessário. F12 do roadmap antigo = esta fase (marcada [x]
+  no PROGRESSO). Detalhes + evidências: DECISOES (EVOLUCAO-2, passos 1–2.7).
 
 ### Fase 3 — Portfólio (capstones)
 

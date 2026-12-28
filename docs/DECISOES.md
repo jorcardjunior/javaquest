@@ -997,3 +997,24 @@
   81/81 casos** Accepted nas 27 soluções (49 s); backend religado e o upsert
   do importador trouxe o lote ao banco: **738 exercícios, 27 CODIGO**
   (exemplos não são importados — as contagens batem).
+- 2026-12-27 — EVOLUCAO-2 (Fase 2) — **Passo 2.7: docs finais + relatório da
+  fase** (fechamento da EVOLUCAO-2). Decisões:
+  1. **F12 marcada [x] no PROGRESSO:** o escopo do roadmap antigo ("editor de
+     código com execução via Judge0") é exatamente o que a EVOLUCAO-2
+     entregou (Monaco + sandbox + tipo CODIGO + conteúdo) — marcada como
+     entregue, não apagada (histórico preservado).
+  2. **Tabela de status do PLANO-EVOLUCAO:** Fase 1 passou a CONCLUÍDA (estava
+     "EM ANDAMENTO" desde o fechamento da EVOLUCAO-1 — a tabela não tinha sido
+     atualizada; a seção dela já estava encerrada) e a Fase 2 como CONCLUÍDA
+     (2026-12-27).
+  3. **Tabela de contagem de conteúdo atualizada** (PROGRESSO): 162/189/131/
+     134/122 por nível (total **738** no banco), incluindo os 27 CODIGO do
+     passo 2.6; nota de que a árvore validada soma 748 (os 10 de
+     `conteudo/exemplos/` não são importados).
+  4. **README:** nota do fluxo CODIGO no site na seção Judge0 (editor Monaco
+     → `POST /api/execucoes` → sandbox via `app.judge0`; Judge0 fora do ar →
+     503 `judge0_indisponivel`; correção com casos ocultos só via
+     `POST /api/respostas` — R9).
+  Sem mudança de código neste passo (suítes não rerodadas). Evidência:
+  validador na árvore rerodado como evidência final da fase (**748
+  exercícios APROVADO**) + commit do passo + árvore git limpa.

@@ -17,20 +17,26 @@
 - [x] **F9** Conteúdo Nível 3 — Backend Júnior
 - [x] **F10** Conteúdo Nível 4 — Pleno
 - [x] **F11** Conteúdo Nível 5 — Sênior
-- [ ] **F12** (opcional) Editor de código com execução via Judge0
+- [x] **F12** (opcional) Editor de código com execução via Judge0 — **entregue
+  na EVOLUCAO-2** (passos 1–2.6: Monaco + sandbox Judge0 + tipo CODIGO + 27
+  exercícios "escreva você"; ver Log de sessões)
 - [x] **F13** Polimento, acessibilidade e deploy
 
 > As fases F7–F11 só dependem da F2. Podem ser feitas **em paralelo** com F3–F6 por outra sessão de IA.
 
-## Contagem de conteúdo (atualize ao fim das fases F7–F11)
+## Contagem de conteúdo (atualizada na EVOLUCAO-2 passo 2.7)
 
 | Nível | Meta mínima | Feitos | Validador |
 |---|---|---|---|
-| N1 | 135 + boss 10 | 153 | APROVADO |
-| N2 | 154 + boss 10 | 178 | APROVADO |
-| N3 | 120 + boss 10 | 130 | APROVADO |
-| N4 | 120 + boss 10 | 130 | APROVADO |
-| N5 | 110 + boss 10 | 120 | APROVADO |
+| N1 | 135 + boss 10 | 162 | APROVADO |
+| N2 | 154 + boss 10 | 189 | APROVADO |
+| N3 | 120 + boss 10 | 131 | APROVADO |
+| N4 | 120 + boss 10 | 134 | APROVADO |
+| N5 | 110 + boss 10 | 122 | APROVADO |
+
+Feitos = exercícios em `conteudo/nX/` (incluindo BOSS e os 27 CODIGO do passo
+2.6 da EVOLUCAO-2); total **738** no banco — a árvore validada soma 748 (os 10
+de `conteudo/exemplos/` não são importados).
 
 ## Plano da sessão atual
 
@@ -53,8 +59,10 @@
    `N1-M04-004`; árvore **721 exercícios APROVADO** + bateria negativa 9/9);
    **2.6 feito** (27 exercícios CODIGO — 1 por módulo de Java puro; árvore
    **748 exercícios APROVADO**; Judge0 real **81/81 casos**; banco **738 /
-   27 CODIGO** após reimport); 2.7 docs finais + relatório.
-   (A F12 do roadmap antigo ficou absorvida por este passo.)
+   27 CODIGO** após reimport); **2.7 feito** (docs finais: F12 marcada [x],
+   PLANO/README/contagem atualizados + relatório da fase).
+   **FASE 2 (MÃO NA MASSA) CONCLUÍDA em 2026-12-27** — a F12 do roadmap
+   antigo ficou absorvida por esta fase (marcada [x] na lista de Fases).
 
 ## Plano da sessão (EVOLUCAO-2 passo 2.4 — frontend CODIGO) — CONCLUÍDO
 
@@ -192,6 +200,25 @@ dependência do pool de strings (DECISOES, decisão 4). Evidência: árvore
 backend religado e o upsert do importador: banco **738 exercícios, 27
 CODIGO** (exemplos não são importados — contagens batem). Backend/frontend
 sem mudança de código (nenhuma suíte Java/JS rodada neste passo).
+
+## Plano da sessão (EVOLUCAO-2 passo 2.7 — docs finais + relatório da fase) — CONCLUÍDO
+
+1. PROGRESSO: F12 → [x] (escopo absorvido pela EVOLUCAO-2); plano principal
+   marca o 2.7 e a "FASE 2 CONCLUÍDA"; tabela de contagem atualizada
+   (162/189/131/134/122 = 738 no banco; nota da árvore 748); entrada no log.
+2. PLANO-EVOLUCAO: tabela de status — Fase 1 CONCLUÍDA (estava defasada desde
+   o fechamento da EVOLUCAO-1) e Fase 2 CONCLUÍDA (2026-12-27); seção da
+   Fase 2 ganha o bloco FEITO dos passos 2.1–2.6 (contrato, backend,
+   executor, frontend, validador, conteúdo; "mais LACUNA" era fallback — não
+   foi necessário).
+3. README: nota do fluxo CODIGO na seção Judge0 (Monaco → `/api/execucoes` →
+   sandbox; Judge0 fora do ar → 503 `judge0_indisponivel`; correção via
+   `/api/respostas` — R9).
+4. DECISOES: entrada do passo 2.7 (4 decisões dos docs finais).
+5. Verificação: validador na árvore rerodado (evidência final da fase —
+   748 APROVADO esperado; conteúdo não mudou); git status limpo; commit
+   `evolucao-2: passo 2.7 ...`; relatório final da EVOLUCAO-2 (§6).
+   Sem mudança de código (suítes não rerodadas).
 
 ## Plano da sessão (F13 — polimento, acessibilidade e deploy)
 
@@ -433,3 +460,4 @@ Detalhe dos próximos passos em `docs/PLANO-EVOLUCAO.md` seção "Fase 1".
 - 2026-12-27 — EVOLUCAO-2 — **Pendências do Jorge fechadas (cartão + bônus BOSS)** — Jorge respondeu as duas decisões em aberto: (1) fluxo de revelação do cartão = **"virar → declarar → revelar"** (R9 absoluta) — exatamente o que já estava implementado desde o EVOLUCAO-1 passo 6, **sem mudança de código**; (2) **bônus +200 XP ao concluir módulo BOSS confirmado ("sim")** — o código já concedia `BONUS_NIVEL` (200) a módulo tipo BOSS concluído (vs. `BONUS_MODULO` 50 do NORMAL); o que faltava era teste: novo `bossDeNivelConcluidoDaBonusDe200` em `RespostaServiceTest` (N1-M01 virado tipo BOSS dentro do teste — primeiro da trilha, boss liberado = disponível; 10 boss sintéticos; 7 acertos = mínimo + últimos errados; a última resposta errada não dá XP, então `xpGanho` final = 200 exatos; helper `criarBossDoModulo` com `%02d`, códigos B01..B05 inalterados). Evidência: `mvnw test` **164/0** (era 163; `RespostaServiceTest` 16/0); `/api/saude` ok após religar a stack. Detalhes: DECISOES (entrada "Decisões pendentes do Jorge"). Próximo: passo 2.5 (validador CODIGO + exemplo em `conteudo/exemplos/`).
 - 2026-12-27 — EVOLUCAO-2 — **Passo 2.5 (validador CODIGO + exemplo) CONCLUÍDO** — `validar_conteudo.py` agora conhece o tipo `CODIGO`: esquema espelhando o contrato (esqueleto ≤ 40 linhas, solução de referência ≤ 60, `class Main` nas duas, casos `{entrada, saidaEsperada, visivel}` com ≥ 1 visível, campos de outros tipos vetados) e execução de verdade (R15): a referência compila com `javac --release 13` — o Java do Judge0, conferido empiricamente (record Java 16 reprova com "records are not supported in -source 13"; `var` passa) — e roda **um processo por caso** com a entrada no stdin bruto (espelho do backend), comparando stdout com a semântica do contrato (CRLF→LF + trim do fim, igual a `ExecutorDeCodigo.normalizar`). `System.in` liberado **só** no CODIGO (`PROIBIDOS_CODIGO` = `PROIBIDOS` − `System\.in`, doc 03 §5). Exemplo `N1-M04-004` (soma de 1 a n; visíveis 5→15 e 10→55, oculto 1→1) em `conteudo/exemplos/N1-M04-lacos.json` — modelo para o 2.6. Fixtures de teste do backend **não** sincronizam (congeladas na F2–F6; `ConteudoImportadorTest` trava 9 exercícios; nota no `application.properties` de teste). Evidência: árvore inteira **61 arquivos | 721 exercícios | 307 cartões | 0 erros | 0 avisos — APROVADO** (`CODIGO=1`) + bateria negativa **9/9** (saída errada pega, record reprova, `class Main` ausente, todos ocultos, `visivel` ausente, campo de outro tipo, `System.exit` reprova, `System.in` passa, esqueleto 41 linhas reprova). Backend/frontend intocados. Detalhes: DECISOES (EVOLUCAO-2 passo 2.5, 7 decisões). Próximo: passo 2.6 (conteúdo CODIGO em lotes N1→N5).
 - 2026-12-27 — EVOLUCAO-2 — **Passo 2.6 (conteúdo CODIGO em lotes) CONCLUÍDO** — 27 exercícios "escreva você" gravados: **1 por módulo de Java puro** (N1-M01..M09, N2-M01..M11, N3-M09, N4-M01..M04, N5-M01/M02), cada um com esqueleto ≤ 40 linhas, solução de referência ≤ 60 e casos com entrada/saída conferidos por máquina. Geração por script de temp espelhando o validador (`javac --release 13` + um processo por caso com stdin bruto + `saidaEsperada` = stdout real — R15); inserção append no fim de `exercicios` com text surgery CRLF-safe (âncora `    }` / `  ],` / `  "cartoes": [` conferida nos 27 arquivos). Armadilha pega pela execução real: `N5-M01-011` tinha comparação dependente do pool de strings (`intern()` devolve o receiver quando o valor ainda não está no pool — "java"/"abacate" davam `true`, "ola" `false`); reformulado para comparar com o `novo String` (determinístico: `false`/`false`/`true`). Concorrência (N4-M03/N5-M02) em thread única conforme doc 03 §5; código Java 100% ASCII; entrada só int/String. Evidência: árvore **61 arquivos | 748 exercícios | 307 cartões | 0 erros | 0 avisos — APROVADO** (`CODIGO=28`) + **Judge0 real 81/81 casos Accepted** (49 s) + banco pós-reimport **738 exercícios / 27 CODIGO** (upsert do importador; exemplos não são importados). Backend/frontend sem mudança de código. Detalhes: DECISOES (EVOLUCAO-2 passo 2.6, 7 decisões). Próximo: passo 2.7 (docs finais + relatório).
+- 2026-12-27 — EVOLUCAO-2 — **Passo 2.7 (docs finais + relatório) CONCLUÍDO — EVOLUCAO-2 ENCERRADA** — Docs de fechamento da fase: **F12 marcada [x]** no PROGRESSO (o escopo do roadmap antigo "editor de código com execução via Judge0" foi entregue pelos passos 1–2.6); plano principal marca a **FASE 2 (MÃO NA MASSA) CONCLUÍDA**; tabela de contagem atualizada (N1 162 / N2 189 / N3 131 / N4 134 / N5 122 = **738 no banco**; a árvore validada soma 748 — os 10 de `conteudo/exemplos/` não são importados); PLANO-EVOLUCAO com a tabela de status corrigida (Fase 1 passou a CONCLUÍDA — estava defasada desde o fechamento da EVOLUCAO-1; Fase 2 CONCLUÍDA 2026-12-27) e a seção da Fase 2 ganha o bloco FEITO dos passos 2.1–2.6; README com a nota do fluxo CODIGO (Monaco → `POST /api/execucoes` → sandbox; Judge0 fora do ar → 503 `judge0_indisponivel`; correção com casos ocultos só via `POST /api/respostas` — R9). Sem mudança de código (suítes backend/frontend não rerodadas — nenhuma classe/tsx tocado). Evidência final da fase: validador na árvore **61 arquivos | 748 exercícios | 307 cartões | 0 erros | 0 avisos — APROVADO** (exit 0). Detalhes: DECISOES (EVOLUCAO-2 passo 2.7, 4 decisões). Próxima: Fase 3 do PLANO-EVOLUCAO (Portfólio — capstones), quando o Jorge quiser.

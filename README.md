@@ -267,6 +267,13 @@ JSON com informações da máquina = API no ar. Linux/macOS: mesmos comandos (aj
 da pasta). Setup completo (workaround cgroup v2, limites de memória, evidências): entrada
 EVOLUCAO-2 passo 1 em `docs/DECISOES.md`.
 
+No site, os exercícios do tipo **CODIGO** ("escreva você" — 27 na trilha, 1 por módulo de
+Java puro) abrem um editor Monaco e rodam o código do aluno nesse sandbox via
+`POST /api/execucoes` (backend → `127.0.0.1:2358`, config `app.judge0`). Se o Judge0
+estiver fora do ar, a API responde `503` com código `judge0_indisponivel` — ligue o
+compose acima e tente de novo. A correção (gabarito com casos ocultos) só depois de
+enviar a resposta, via `POST /api/respostas`.
+
 ## Backup e restauração do banco
 
 O container local `javaquest-pg` guarda o schema `javaquest`. Para exportar tudo em um arquivo:
