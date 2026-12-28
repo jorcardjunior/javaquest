@@ -23,6 +23,7 @@ import br.com.academiadosdevs.javaquest.repositorio.UsuarioRepository;
 import br.com.academiadosdevs.javaquest.servico.TrilhaService.EstadoModulo;
 import br.com.academiadosdevs.javaquest.web.ConquistaDto;
 import br.com.academiadosdevs.javaquest.web.RespostaRequest;
+import br.com.academiadosdevs.javaquest.web.ResultadoCasoDto;
 import br.com.academiadosdevs.javaquest.web.ResultadoDto;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -59,6 +60,9 @@ public class RespostaService {
     /** Bônus por boss de nível concluído. */
     public static final int BONUS_NIVEL = 200;
 
+    /** Máximo de caracteres do código do usuário (doc 05, seção 4: 1 a 10000). */
+    private static final int MAX_CODIGO_FONTE = 10000;
+
     private final ExercicioRepository exercicioRepository;
     private final TentativaRepository tentativaRepository;
     private final UsuarioRepository usuarioRepository;
@@ -67,6 +71,7 @@ public class RespostaService {
     private final TrilhaService trilhaService;
     private final ConquistaService conquistaService;
     private final UsuarioAtual usuarioAtual;
+    private final ExecutorDeCodigo executorDeCodigo;
     private final ObjectMapper mapper = new ObjectMapper();
     private final ZoneId zona;
 
@@ -78,6 +83,7 @@ public class RespostaService {
                            TrilhaService trilhaService,
                            ConquistaService conquistaService,
                            UsuarioAtual usuarioAtual,
+                           ExecutorDeCodigo executorDeCodigo,
                            @Value("${app.fuso:America/Sao_Paulo}") String fuso) {
         this.exercicioRepository = exercicioRepository;
         this.tentativaRepository = tentativaRepository;
@@ -87,6 +93,7 @@ public class RespostaService {
         this.trilhaService = trilhaService;
         this.conquistaService = conquistaService;
         this.usuarioAtual = usuarioAtual;
+        this.executorDeCodigo = executorDeCodigo;
         this.zona = ZoneId.of(fuso);
     }
 
@@ -100,15 +107,34 @@ public class RespostaService {
     public ResultadoDto responder(String codigoExercicio, RespostaRequest request) {
         Exercicio exercicio = exercicioRepository.findById(codigoExercicio)
                 .orElseThrow(() -> new NaoEncontradoException("Exercicio nao encontrado."));
-        if (request == null || request.resposta() == null) {
+        if (request == null) {
             throw new RespostaInvalidaException("Informe a resposta do exercicio.");
         }
 
         Long usuarioId = usuarioAtual.id();
-        JsonNode resposta = noDaResposta(request.resposta());
         JsonNode gabarito = ler(exercicio.getGabarito(), codigoExercicio);
-        boolean correto = AvaliadorDeResposta.corrigir(exercicio.getTipo(), resposta,
-                request.dicasUsadas(), exercicio.isBoss(), gabarito);
+
+        boolean codificado = exercicio.getTipo() == TipoExercicio.CODIGO;
+        JsonNode resposta;
+        boolean correto;
+        List<ResultadoCasoDto> resultadosPorCaso = null;
+        if (codificado) {
+            // CODIGO não passa pelo AvaliadorDeResposta (doc 05, seção 6):
+            // quem orquestra é o serviço — roda todos os casos no Judge0.
+            String codigoFonte = validarCodigoFonte(request.codigoFonte());
+            ExecutorDeCodigo.Execucao execucao =
+                    executorDeCodigo.executar(codigoFonte, casosDoGabarito(gabarito));
+            correto = execucao.compilou() && todosPassaram(execucao);
+            resposta = mapper.createObjectNode().put("codigoFonte", codigoFonte);
+            resultadosPorCaso = mapearResultadosPorCaso(execucao, gabarito);
+        } else {
+            if (request.resposta() == null) {
+                throw new RespostaInvalidaException("Informe a resposta do exercicio.");
+            }
+            resposta = noDaResposta(request.resposta());
+            correto = AvaliadorDeResposta.corrigir(exercicio.getTipo(), resposta,
+                    request.dicasUsadas(), exercicio.isBoss(), gabarito);
+        }
 
         int numeroTentativa = tentativaRepository
                 .findByUsuarioIdAndExercicioCodigoOrderByCriadoEmDesc(usuarioId, codigoExercicio).size() + 1;
@@ -175,7 +201,9 @@ public class RespostaService {
                 conquistasNovas,
                 moduloConcluido,
                 estado.bossLiberado(),
-                entrouNaRevisao);
+                entrouNaRevisao,
+                resultadosPorCaso,
+                codificado ? texto(gabarito, "solucaoReferencia") : null);
     }
 
     /**
@@ -301,7 +329,11 @@ public class RespostaService {
             }
             return new ResultadoDto.RespostaCorretaDto(null, posicoes);
         }
-        String id = gabarito.path("respostaCorreta").asString(null);
+        JsonNode noResposta = gabarito.path("respostaCorreta");
+        if (noResposta.isMissingNode() || noResposta.isNull()) {
+            return null;
+        }
+        String id = noResposta.asString();
         return id == null ? null : new ResultadoDto.RespostaCorretaDto(id, null);
     }
 
@@ -316,5 +348,72 @@ public class RespostaService {
     private static String texto(JsonNode no, String campo) {
         JsonNode valor = no.path(campo);
         return valor.isMissingNode() || valor.isNull() ? null : valor.asString(null);
+    }
+
+    private static String textoOuVazio(JsonNode no, String campo) {
+        JsonNode valor = no.path(campo);
+        return valor.isMissingNode() || valor.isNull() ? "" : valor.asString();
+    }
+
+    /** Código do usuário: 1 a 10000 caracteres (doc 05, seção 4); violação é 422. */
+    private static String validarCodigoFonte(String codigoFonte) {
+        if (codigoFonte == null || codigoFonte.isEmpty()) {
+            throw new RespostaInvalidaException("Envie o codigoFonte do seu programa.");
+        }
+        if (codigoFonte.length() > MAX_CODIGO_FONTE) {
+            throw new RespostaInvalidaException(
+                    "O codigoFonte deve ter no maximo " + MAX_CODIGO_FONTE + " caracteres.");
+        }
+        return codigoFonte;
+    }
+
+    /** Casos do gabarito (incluindo os ocultos), na ordem de execução. */
+    private static List<ExecutorDeCodigo.Caso> casosDoGabarito(JsonNode gabarito) {
+        JsonNode casos = gabarito.path("casos");
+        List<ExecutorDeCodigo.Caso> saida = new ArrayList<>();
+        if (!casos.isArray()) {
+            return saida;
+        }
+        for (JsonNode caso : casos) {
+            saida.add(new ExecutorDeCodigo.Caso(textoOuVazio(caso, "entrada"),
+                    textoOuVazio(caso, "saidaEsperada")));
+        }
+        return saida;
+    }
+
+    private static boolean todosPassaram(ExecutorDeCodigo.Execucao execucao) {
+        for (ExecutorDeCodigo.Resultado resultado : execucao.resultados()) {
+            if (!resultado.passou()) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    /**
+     * Resultado por caso para o DTO. Casos visíveis levam entrada/saidaEsperada/
+     * saidaUsuario/tempo/memória; ocultos levam só numero, passou e mensagem
+     * quando falham (doc 05, seção 4.1 — oculto nunca vaza).
+     */
+    private static List<ResultadoCasoDto> mapearResultadosPorCaso(ExecutorDeCodigo.Execucao execucao,
+                                                                  JsonNode gabarito) {
+        JsonNode casos = gabarito.path("casos");
+        List<ExecutorDeCodigo.Resultado> resultados = execucao.resultados();
+        List<ResultadoCasoDto> saida = new ArrayList<>();
+        for (int i = 0; i < resultados.size(); i++) {
+            ExecutorDeCodigo.Resultado resultado = resultados.get(i);
+            JsonNode caso = casos.isArray() && i < casos.size() ? casos.get(i) : null;
+            boolean visivel = caso != null && caso.path("visivel").asBoolean(false);
+            if (!visivel) {
+                saida.add(new ResultadoCasoDto(resultado.numero(), resultado.passou(),
+                        null, null, null, null, null, resultado.mensagem()));
+                continue;
+            }
+            saida.add(new ResultadoCasoDto(resultado.numero(), resultado.passou(),
+                    textoOuVazio(caso, "entrada"), textoOuVazio(caso, "saidaEsperada"),
+                    resultado.saidaUsuario(), resultado.tempoMs(), resultado.memoriaKb(),
+                    resultado.mensagem()));
+        }
+        return saida;
     }
 }

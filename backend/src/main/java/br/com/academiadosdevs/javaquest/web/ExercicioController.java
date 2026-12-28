@@ -35,4 +35,11 @@ public class ExercicioController {
     public ResultadoDto responder(@PathVariable String codigo, @RequestBody RespostaRequest request) {
         return respostaService.responder(codigo, request);
     }
+
+    /** Roda o código nos casos visíveis (botão Executar). Não é resposta: sem XP, sem revisão. */
+    @PostMapping("/{codigo}/execucoes")
+    public ExecucaoResultadoDto executar(@PathVariable String codigo,
+                                         @RequestBody(required = false) ExecucaoRequest request) {
+        return exercicioService.executar(codigo, request);
+    }
 }

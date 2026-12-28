@@ -3,6 +3,8 @@ package br.com.academiadosdevs.javaquest.servico;
 import br.com.academiadosdevs.javaquest.dominio.Exercicio;
 import br.com.academiadosdevs.javaquest.dominio.RevisaoItem;
 import br.com.academiadosdevs.javaquest.dominio.Tentativa;
+import br.com.academiadosdevs.javaquest.dominio.TipoExercicio;
+import br.com.academiadosdevs.javaquest.regras.RespostaInvalidaException;
 import br.com.academiadosdevs.javaquest.regras.SeletorDeProximoExercicio;
 import br.com.academiadosdevs.javaquest.regras.SeletorDeProximoExercicio.Alvo;
 import br.com.academiadosdevs.javaquest.regras.SeletorDeProximoExercicio.Candidato;
@@ -11,7 +13,10 @@ import br.com.academiadosdevs.javaquest.repositorio.RevisaoItemRepository;
 import br.com.academiadosdevs.javaquest.repositorio.TentativaRepository;
 import br.com.academiadosdevs.javaquest.servico.TrilhaService.EstadoModulo;
 import br.com.academiadosdevs.javaquest.web.DicaDto;
+import br.com.academiadosdevs.javaquest.web.ExecucaoRequest;
+import br.com.academiadosdevs.javaquest.web.ExecucaoResultadoDto;
 import br.com.academiadosdevs.javaquest.web.ExercicioDto;
+import br.com.academiadosdevs.javaquest.web.ResultadoCasoDto;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
@@ -46,11 +51,15 @@ public class ExercicioService {
         NORMAL, BOSS
     }
 
+    /** Máximo de caracteres do código do usuário (doc 05, seção 4: 1 a 10000). */
+    private static final int MAX_CODIGO_FONTE = 10000;
+
     private final ExercicioRepository exercicioRepository;
     private final TentativaRepository tentativaRepository;
     private final RevisaoItemRepository revisaoItemRepository;
     private final TrilhaService trilhaService;
     private final UsuarioAtual usuarioAtual;
+    private final ExecutorDeCodigo executorDeCodigo;
     private final ObjectMapper mapper = new ObjectMapper();
     private final ZoneId zona;
 
@@ -59,12 +68,14 @@ public class ExercicioService {
                            RevisaoItemRepository revisaoItemRepository,
                            TrilhaService trilhaService,
                            UsuarioAtual usuarioAtual,
+                           ExecutorDeCodigo executorDeCodigo,
                            @Value("${app.fuso:America/Sao_Paulo}") String fuso) {
         this.exercicioRepository = exercicioRepository;
         this.tentativaRepository = tentativaRepository;
         this.revisaoItemRepository = revisaoItemRepository;
         this.trilhaService = trilhaService;
         this.usuarioAtual = usuarioAtual;
+        this.executorDeCodigo = executorDeCodigo;
         this.zona = ZoneId.of(fuso);
     }
 
@@ -244,6 +255,61 @@ public class ExercicioService {
             throw new NaoEncontradoException("Dica nao encontrada.");
         }
         return new DicaDto(numero, dicas.get(numero - 1).asString());
+    }
+
+    /**
+     * Roda o código do usuário nos casos visíveis (botão Executar; doc 05,
+     * seção 4). Não é resposta: sem XP, sem streak, sem revisão, sem desbloqueio.
+     *
+     * @throws NaoEncontradoException      exercício inexistente (404)
+     * @throws RespostaInvalidaException   não é CODIGO ou código inválido (422)
+     * @throws Judge0IndisponivelException Judge0 fora do ar (503)
+     */
+    public ExecucaoResultadoDto executar(String codigoExercicio, ExecucaoRequest request) {
+        Exercicio exercicio = exercicioRepository.findById(codigoExercicio)
+                .orElseThrow(() -> new NaoEncontradoException("Exercicio nao encontrado."));
+        if (exercicio.getTipo() != TipoExercicio.CODIGO) {
+            throw new RespostaInvalidaException("Este exercicio nao aceita execucao de codigo.");
+        }
+        String codigoFonte = request == null ? null : request.codigoFonte();
+        if (codigoFonte == null || codigoFonte.isEmpty()) {
+            throw new RespostaInvalidaException("Envie o codigoFonte do seu programa.");
+        }
+        if (codigoFonte.length() > MAX_CODIGO_FONTE) {
+            throw new RespostaInvalidaException(
+                    "O codigoFonte deve ter no maximo " + MAX_CODIGO_FONTE + " caracteres.");
+        }
+        List<ExecutorDeCodigo.Caso> casos = casosParaExecutar(exercicio);
+        ExecutorDeCodigo.Execucao execucao = executorDeCodigo.executar(codigoFonte, casos);
+        return montarExecucaoDto(execucao, casos);
+    }
+
+    /** Casos visíveis do público (o separador garante ao menos um). */
+    private List<ExecutorDeCodigo.Caso> casosParaExecutar(Exercicio exercicio) {
+        List<ExercicioDto.CasoVisivelDto> visiveis = casosVisiveis(lerPublico(exercicio));
+        List<ExecutorDeCodigo.Caso> saida = new ArrayList<>();
+        if (visiveis == null) {
+            return saida;
+        }
+        for (ExercicioDto.CasoVisivelDto visivel : visiveis) {
+            saida.add(new ExecutorDeCodigo.Caso(visivel.entrada(), visivel.saidaEsperada()));
+        }
+        return saida;
+    }
+
+    /** Todo caso de /execucoes é visível: entrada/saidaEsperada sempre valem. */
+    private static ExecucaoResultadoDto montarExecucaoDto(ExecutorDeCodigo.Execucao execucao,
+                                                          List<ExecutorDeCodigo.Caso> casos) {
+        List<ResultadoCasoDto> resultados = new ArrayList<>();
+        List<ExecutorDeCodigo.Resultado> brutos = execucao.resultados();
+        for (int i = 0; i < brutos.size(); i++) {
+            ExecutorDeCodigo.Resultado bruto = brutos.get(i);
+            ExecutorDeCodigo.Caso caso = casos.get(i);
+            resultados.add(new ResultadoCasoDto(bruto.numero(), bruto.passou(),
+                    caso.entrada(), caso.saidaEsperada(), bruto.saidaUsuario(),
+                    bruto.tempoMs(), bruto.memoriaKb(), bruto.mensagem()));
+        }
+        return new ExecucaoResultadoDto(execucao.compilou(), execucao.erroCompilacao(), resultados);
     }
 
     /**

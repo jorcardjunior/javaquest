@@ -142,13 +142,13 @@ class RespostaServiceTest {
     @Test
     void formatoInvalidoRetorna422() {
         assertThrows(RespostaInvalidaException.class,
-                () -> respostaService.responder(EXERCICIO, new RespostaRequest(null, 0, null)));
+                () -> respostaService.responder(EXERCICIO, new RespostaRequest(null, 0, null, null)));
         assertThrows(RespostaInvalidaException.class,
                 () -> respostaService.responder(EXERCICIO,
-                        new RespostaRequest(new RespostaRequest.RespostaCampo(null, null), 5, null)));
+                        new RespostaRequest(new RespostaRequest.RespostaCampo(null, null), 5, null, null)));
         assertThrows(RespostaInvalidaException.class,
                 () -> respostaService.responder(EXERCICIO,
-                        new RespostaRequest(new RespostaRequest.RespostaCampo(null, List.of(0, 1)), 0, null)));
+                        new RespostaRequest(new RespostaRequest.RespostaCampo(null, List.of(0, 1)), 0, null, null)));
         assertTrue(tentativaRepository.findAll().isEmpty(), "nada pode ser gravado em 422");
     }
 
@@ -260,7 +260,7 @@ class RespostaServiceTest {
     }
 
     private RespostaRequest enviar(String id, int dicasUsadas) {
-        return new RespostaRequest(new RespostaRequest.RespostaCampo(id, null), dicasUsadas, 1500);
+        return new RespostaRequest(new RespostaRequest.RespostaCampo(id, null), dicasUsadas, 1500, null);
     }
 
     private String respostaCerta(String codigoExercicio) {

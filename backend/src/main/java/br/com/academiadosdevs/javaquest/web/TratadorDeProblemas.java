@@ -2,6 +2,7 @@ package br.com.academiadosdevs.javaquest.web;
 
 import br.com.academiadosdevs.javaquest.regras.RespostaInvalidaException;
 import br.com.academiadosdevs.javaquest.servico.BancoIndisponivelException;
+import br.com.academiadosdevs.javaquest.servico.Judge0IndisponivelException;
 import br.com.academiadosdevs.javaquest.servico.ModuloBloqueadoException;
 import br.com.academiadosdevs.javaquest.servico.NaoEncontradoException;
 import org.slf4j.Logger;
@@ -31,6 +32,18 @@ public class TratadorDeProblemas {
         return problema(HttpStatus.SERVICE_UNAVAILABLE, "Servico indisponivel",
                 "urn:javaquest:problema:banco-indisponivel",
                 "Banco de dados indisponivel no momento.");
+    }
+
+    @ExceptionHandler(Judge0IndisponivelException.class)
+    public ProblemDetail judge0Indisponivel(Judge0IndisponivelException e) {
+        log.warn("Respondendo 503: {}", e.getMessage());
+        ProblemDetail problema = problema(HttpStatus.SERVICE_UNAVAILABLE,
+                "Servico de execucao indisponivel",
+                "urn:javaquest:problema:judge0-indisponivel",
+                "O servidor de execucao de codigo esta indisponivel no momento. "
+                        + "Tente novamente em instantes.");
+        problema.setProperty("codigoErro", "judge0_indisponivel");
+        return problema;
     }
 
     @ExceptionHandler(NaoEncontradoException.class)
