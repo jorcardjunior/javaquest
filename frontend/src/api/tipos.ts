@@ -70,6 +70,16 @@ export interface ExercicioDto {
   linhas?: string[]
   dicasDisponiveis: number
   conceitos?: string[]
+  /** Esqueleto para o usuário completar (CODIGO — doc 05 §4). */
+  esqueleto?: string
+  /** Casos visíveis do exercício CODIGO (entrada → saída esperada). */
+  casosVisiveis?: CasoVisivel[]
+}
+
+/** Caso de teste visível (doc 05 §4): `entrada` vai no stdin, `saidaEsperada` sai no stdout. */
+export interface CasoVisivel {
+  entrada: string
+  saidaEsperada: string
 }
 
 export interface Conquista {
@@ -177,9 +187,31 @@ export interface RespostaEnviada {
 }
 
 export interface RespostaRequest {
-  resposta: RespostaEnviada
+  /** A resposta (id/ordem); ausente para CODIGO, que envia `codigoFonte`. */
+  resposta?: RespostaEnviada
   dicasUsadas: number
   tempoMs?: number
+  /** O programa do usuário (CODIGO: 1 a 10000 caracteres — doc 05 §4). */
+  codigoFonte?: string
+}
+
+/** Resultado de um caso (doc 05 §4.1): caso oculto traz só numero/passou (+mensagem ao falhar). */
+export interface ResultadoCaso {
+  numero: number
+  passou: boolean
+  entrada?: string
+  saidaEsperada?: string
+  saidaUsuario?: string
+  tempoMs?: number
+  memoriaKb?: number
+  mensagem?: string
+}
+
+/** Resposta de `POST /execucoes` (doc 05 §4.1): roda o código só nos casos visíveis. */
+export interface ExecucaoResultado {
+  compilou: boolean
+  erroCompilacao?: string
+  resultados: ResultadoCaso[]
 }
 
 /** Resultado de uma resposta, só depois que o usuário enviou (doc 05 §4). */
@@ -199,6 +231,10 @@ export interface Resultado {
   moduloConcluido: boolean
   bossLiberado: boolean
   entrouNaRevisao: boolean
+  /** Resultado por caso (CODIGO — todos os casos; ocultos só com numero/passou). */
+  resultadosPorCaso?: ResultadoCaso[]
+  /** Solução de referência (CODIGO — só depois de responder, R9). */
+  codigoReferencia?: string
 }
 
 export interface Dica {

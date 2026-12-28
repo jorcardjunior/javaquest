@@ -7,7 +7,7 @@ export const ROTULOS_DE_TIPO: Record<TipoExercicio, string> = {
   LACUNA: 'Lacuna',
   ACHE_O_BUG: 'Ache o bug',
   ORDENAR_LINHAS: 'Ordenar linhas',
-  CODIGO: 'Código',
+  CODIGO: 'Escreva o código',
 }
 
 /** Tipos em que a página renderiza o código (os demais componentes já o mostram). */
