@@ -845,3 +845,53 @@
   entrada/saída; `/execucoes` em exercício não-CODIGO → 422, inexistente → 404,
   corpo vazio → 422. Banco voltado ao estado pré-smoke (711 exercícios,
   XP/streak 0).
+- 2026-12-27 — EVOLUCAO-2 (Fase 2) — **Passo 2.4: frontend CODIGO** (implementação;
+  commits `663b724` 2.4a, `255a0b1` 2.4b, `16181cb` 2.4c, `714e221` 2.4d). Decisões:
+  1. **`monaco-editor` 0.58.0 direto** (não `@monaco-editor/react`): menos uma camada
+     de dependência, tudo empacotado **local** (zero CDN — o estudo funciona offline)
+     e código explícito que o Jorge consegue ler. O worker entra pelo import `?worker`
+     do Vite (`monaco-editor/editor/editor.worker?worker` — o exports map do pacote
+     reescreve para `esm/vs/`); `self.MonacoEnvironment` é definido antes do primeiro
+     `create` (tipagem global verificada em `editor.api.d.ts`).
+  2. **Chunk lazy:** `ConteudoDoExercicio` importa `DesafioDeCodigo` com `React.lazy`
+     + Suspense (fallback = `Esqueleto`) — o Monaco só é baixado quando um exercício
+     CODIGO aparece; os outros 6 tipos nem pagam por ele. Cumpre o "code splitting do
+     editor" que a F12 tinha registrado como N/A.
+  3. **Tema `javaquest`** (base vs-dark + tokens do `index.css`: fundo #0f151d, texto
+     #e6edf3, cursor #f89820, números de linha #8b9bb0) via `defineTheme` dentro do
+     efeito de criação — redefinir o mesmo nome é sobreescrita segura (HMR/múltiplas
+     montagens). Sem tema claro (F13 já registrou que não implementou).
+  4. **Editor criado uma vez:** `valor` é o valor inicial; trocar de exercício remonta
+     o componente (`key={exercicio.codigo}` no pai); `readOnly` alterna via
+     `updateOptions` sem recriar (perder o cursor a cada tecla seria inaceitável).
+  5. **Rótulo do tipo: "Escreva o código"** (doc 03: "Escreve o Java a partir de um
+     esqueleto"), substituindo "Código" em `rotulos.ts`.
+  6. **Estado dono da página** (`ExercicioPage` e `RevisaoPage` com a mesma wiring):
+     `codigoFonte` inicia no `esqueleto` a cada exercício novo; digitar descarta o
+     resultado da execução anterior; **Executar** → `POST /execucoes` `{codigoFonte}`
+     (sem XP, sem revisão); **Verificar** envia `{codigoFonte, dicasUsadas, tempoMs}`
+     (sem a chave `resposta`) e só habilita com código não vazio (trim).
+  7. **Guarda de atalhos de teclado:** com o foco em INPUT/TEXTAREA/contentEditable ou
+     dentro de `.monaco-editor`, os atalhos da sessão (x/d/v/f/1–4/Enter) são
+     ignorados — o Monaco usa um textarea escondido para digitar, e sem a guarda
+     digitar "x" abriria o diálogo de saída no meio do código.
+  8. **Feedback CODIGO:** "Resultado dos casos" sempre visível (oculto só com
+     numero/passou/mensagem); **solução de referência apenas no erro** — o backend a
+     envia sempre depois de responder (`solucaoReferencia`), mas o frontend segue o
+     padrão do `codigoCorrigido`: no acerto, a solução do próprio usuário já está na
+     tela e a comparação vira ruído.
+  9. **(2.4d) `RevisaoPage` incluída no passo:** item CODIGO no caderno de erros seria
+     inrespondível sem a mesma wiring (Verificar travado para sempre, editor sem
+     dono) — estado, Executar, Verificar por tipo, guarda de atalhos e reset por
+     item espelham a sessão regular.
+  10. **Testes com stubs (Monaco nunca entra no jsdom):** `EditorDeCodigo.test`
+      mocka `monaco-editor` (editor fake que captura `onDidChangeModelContent`);
+      testes de página mockam o módulo inteiro `DesafioDeCodigo` (textarea + botão
+      Executar + resumo da execução). Lição registrada: com **import estático**, os
+      side effects do módulo do componente rodam antes de os mocks externalizados
+      do Vitest serem aplicados — por isso `MonacoEnvironment`/`defineTheme` vivem
+      dentro do efeito de criação, não no topo do módulo.
+  Evidência: `npm test` **129/0** (era 110: +4 `EditorDeCodigo`, +9
+  `DesafioDeCodigo`, +2 `ExercicioPage`, +2 `PainelDeFeedback`, +2 `RevisaoPage`),
+  `tsc -b` limpo, oxlint limpo. Próximo: passo 2.5 (validador CODIGO + exemplo em
+  `conteudo/exemplos/`).

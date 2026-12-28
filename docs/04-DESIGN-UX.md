@@ -147,7 +147,7 @@ Barra superior fixa (exceto no exercício): nome, `Zap` XP total, `Flame` streak
 └────────────────────────────────┘
 ```
 Regras da tela:
-- O botão **Verificar** só habilita com uma resposta selecionada. Depois de verificar, as opções ficam travadas.
+- O botão **Verificar** só habilita com uma resposta selecionada (CODIGO: com código não vazio no editor). Depois de verificar, as opções ficam travadas.
 - **Dica:** cada toque revela a próxima (máx. 3) numa faixa `warning`; mostra "Dica 2 de 3". Em boss, o botão não aparece.
 - **X** abre confirmação "Sair da sessão? O progresso das respostas já feitas fica salvo."
 - Barra do topo mostra progresso da **sessão** (até 10 exercícios).
@@ -158,6 +158,7 @@ Variações por tipo:
 - **LACUNA:** o `___` aparece como espaço destacado no código; ao escolher a peça ela **preenche a lacuna** em tempo real.
 - **ACHE_O_BUG:** tocar em uma linha do código a seleciona (borda `warning`); as opções "Linha N" ficam como atalho. Linha correta fica `success`; a escolhida errada, `danger`.
 - **ORDENAR_LINHAS:** lista de cartões de linha; **arrastar** (pointer) **e** botões "subir/descer" por linha (acessível por teclado e toque). O código-moldura aparece fixo ao redor.
+- **CODIGO ("Escreva o código"):** editor Monaco (tema escuro com a paleta do app) pré-carregado com o `esqueleto`; acima dele, o painel de casos visíveis (`entrada → esperado`). O botão **Executar** (`POST /execucoes`, só casos visíveis, sem XP) mostra o resultado caso a caso: erro de compilação em destaque `danger`; caso oculto aparece só como "Caso N" ✓/✗ (R9). Com o foco no editor, os atalhos da sessão (1–4/V/F/D/X/Enter) ficam desligados — digitar "x" não pode abrir a saída.
 
 ### 4.3 Painel de feedback
 
@@ -170,6 +171,7 @@ Variações por tipo:
 └────────────────────────────────┘
 ```
 - **Errou:** ícone X, texto "Quase!" (variações em 8), mostra a resposta correta, a explicação e a nota "Este exercício volta na revisão de amanhã". Em ACHE_O_BUG mostra também o código corrigido (diferença destacada).
+- **CODIGO:** o painel mostra sempre o "Resultado dos casos" (visíveis a fundo, ocultos no mínimo); no erro, mostra também a **solução de referência** (só enviada depois de responder — R9). No acerto ela fica escondida: a solução do próprio usuário já está no editor.
 - `aria-live="polite"` e o foco vai para o botão Continuar.
 - Atalhos: `1`–`4` escolhem, `V`/`F` no verdadeiro-falso, `Enter` verifica/continua, `D` pede dica.
 
