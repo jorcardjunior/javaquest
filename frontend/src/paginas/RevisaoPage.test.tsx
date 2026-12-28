@@ -2,7 +2,13 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import type { CadernoItem, ExercicioDto, RevisaoHoje, Resultado } from '../api/tipos'
+import type {
+  CadernoItem,
+  ExecucaoResultado,
+  ExercicioDto,
+  RevisaoHoje,
+  Resultado,
+} from '../api/tipos'
 import RevisaoPage from './RevisaoPage'
 
 const { navigateMock, buscarMock } = vi.hoisted(() => ({
@@ -17,6 +23,50 @@ vi.mock('react-router-dom', () => ({
 vi.mock('../api/cliente', () => ({
   buscar: buscarMock,
 }))
+
+// Stub do DesafioDeCodigo: testes de página não carregam o Monaco; o stub
+// expõe textarea + botão Executar + resumo da execução para asserções.
+vi.mock('../componentes/exercicio/DesafioDeCodigo', async () => {
+  const { createElement } = await import('react')
+  type PropsFalso = {
+    codigoFonte?: string
+    aoMudarCodigo?: (codigo: string) => void
+    executando?: boolean
+    execucao?: { resultados: { passou: boolean }[] } | null
+    aoExecutar?: () => void
+  }
+  return {
+    default: (props: PropsFalso) =>
+      createElement(
+        'div',
+        null,
+        createElement('textarea', {
+          'aria-label': 'Editor de código',
+          value: props.codigoFonte ?? '',
+          onChange: (evento: { target: { value: string } }) =>
+            props.aoMudarCodigo?.(evento.target.value),
+        }),
+        createElement(
+          'button',
+          {
+            type: 'button',
+            disabled: props.executando === true,
+            onClick: () => props.aoExecutar?.(),
+          },
+          'Executar',
+        ),
+        props.execucao
+          ? createElement(
+              'p',
+              { 'data-testid': 'resultado-execucao' },
+              `${props.execucao.resultados.filter((caso) => caso.passou).length} de ${
+                props.execucao.resultados.length
+              } casos passaram`,
+            )
+          : null,
+      ),
+  }
+})
 
 const EXERCICIO_1: ExercicioDto = {
   codigo: 'N1-M01-001',
@@ -42,6 +92,43 @@ const EXERCICIO_2: ExercicioDto = {
     { id: 'F', texto: 'Falso' },
   ],
   dicasDisponiveis: 2,
+}
+
+const EXERCICIO_CODIGO: ExercicioDto = {
+  codigo: 'N1-M01-COD1',
+  tipo: 'CODIGO',
+  dificuldade: 2,
+  boss: false,
+  enunciado: 'Leia um inteiro e imprima o dobro.',
+  dicasDisponiveis: 2,
+  esqueleto: 'public class Main {\n    public static void main(String[] args) {\n    }\n}',
+  casosVisiveis: [{ entrada: '7', saidaEsperada: '14' }],
+}
+
+const EXECUCAO_OK: ExecucaoResultado = {
+  compilou: true,
+  resultados: [
+    { numero: 1, passou: true, entrada: '7', saidaEsperada: '14', saidaUsuario: '14' },
+  ],
+}
+
+const RESULTADO_CODIGO: Resultado = {
+  correto: true,
+  explicacao: 'O dobro saiu na ponta do lápis: leu, multiplicou e imprimiu.',
+  xpGanho: 25,
+  xpTotal: 200,
+  nivelJogador: 1,
+  subiuDeNivel: false,
+  streakAtual: 4,
+  conquistasNovas: [],
+  moduloConcluido: false,
+  bossLiberado: false,
+  entrouNaRevisao: false,
+  resultadosPorCaso: [
+    { numero: 1, passou: true, entrada: '7', saidaEsperada: '14', saidaUsuario: '14' },
+    { numero: 2, passou: true },
+  ],
+  codigoReferencia: 'public class Main {\n    // solucao de referencia\n}',
 }
 
 const RESULTADO: Resultado = {
@@ -277,5 +364,64 @@ describe('RevisaoPage', () => {
       await screen.findByRole('heading', { level: 1, name: 'Sessão concluída' }),
     ).toBeInTheDocument()
     expect(screen.getByText('1/1')).toBeInTheDocument()
+  })
+
+  it('joga um item CODIGO da revisao: executar e verificar com o codigo', async () => {
+    const usuario = userEvent.setup()
+    buscarMock.mockImplementation((caminho: string) => {
+      if (caminho === '/api/revisao/hoje')
+        return Promise.resolve({ total: 1, itens: [EXERCICIO_CODIGO] })
+      if (caminho === '/api/revisao/caderno') return Promise.resolve([])
+      if (caminho.includes('/execucoes')) return Promise.resolve(EXECUCAO_OK)
+      if (caminho.includes('/respostas')) return Promise.resolve(RESULTADO_CODIGO)
+      return Promise.reject(new Error(`rota desconhecida: ${caminho}`))
+    })
+    montar()
+
+    await usuario.click(await screen.findByRole('button', { name: 'Revisar agora' }))
+    const editor = await screen.findByLabelText('Editor de código')
+    expect(editor).toHaveValue(EXERCICIO_CODIGO.esqueleto)
+
+    await usuario.click(screen.getByRole('button', { name: 'Executar' }))
+    expect(await screen.findByTestId('resultado-execucao')).toHaveTextContent('1 de 1')
+
+    // Sem código, Verificar fica desabilitado; digitar descarta a execução anterior.
+    await usuario.clear(editor)
+    expect(screen.getByRole('button', { name: 'Verificar' })).toBeDisabled()
+    await usuario.type(editor, 'int n = le.nextInt(); System.out.println(n * 2);')
+    expect(screen.queryByTestId('resultado-execucao')).not.toBeInTheDocument()
+
+    await usuario.click(screen.getByRole('button', { name: 'Verificar' }))
+    expect(await screen.findByRole('status')).toBeInTheDocument()
+    const chamadaDeResposta = buscarMock.mock.calls.find(([caminho]) =>
+      String(caminho).includes('/respostas'),
+    )
+    expect(chamadaDeResposta).toBeDefined()
+    const [, opcoesDaRequisicao] = chamadaDeResposta as [string, RequestInit]
+    expect(JSON.parse(String(opcoesDaRequisicao.body))).toEqual({
+      codigoFonte: 'int n = le.nextInt(); System.out.println(n * 2);',
+      dicasUsadas: 0,
+      tempoMs: expect.any(Number),
+    })
+    expect(screen.getByText('Resultado dos casos')).toBeInTheDocument()
+  })
+
+  it('digitar no editor da revisao nao dispara os atalhos', async () => {
+    const usuario = userEvent.setup()
+    buscarMock.mockImplementation((caminho: string) => {
+      if (caminho === '/api/revisao/hoje')
+        return Promise.resolve({ total: 1, itens: [EXERCICIO_CODIGO] })
+      if (caminho === '/api/revisao/caderno') return Promise.resolve([])
+      return Promise.reject(new Error(`rota desconhecida: ${caminho}`))
+    })
+    montar()
+
+    await usuario.click(await screen.findByRole('button', { name: 'Revisar agora' }))
+    const editor = await screen.findByLabelText('Editor de código')
+
+    await usuario.click(editor)
+    await usuario.keyboard('x')
+    // Fora do editor, 'x' abriria a confirmação de saída; dentro, é só texto.
+    expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument()
   })
 })

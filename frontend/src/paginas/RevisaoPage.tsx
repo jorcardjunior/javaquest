@@ -6,6 +6,7 @@ import { buscar } from '../api/cliente'
 import type {
   CadernoItem,
   Dica,
+  ExecucaoResultado,
   ExercicioDto,
   Opcao,
   RevisaoHoje,
@@ -265,6 +266,9 @@ function SessaoDeRevisao({
   const [opcoes, setOpcoes] = useState<Opcao[]>(estado.opcoes)
   const [resposta, setResposta] = useState<RespostaEnviada | null>(estado.resposta)
   const [resultado, setResultado] = useState<Resultado | null>(null)
+  const [codigoFonte, setCodigoFonte] = useState(itens[0]?.esqueleto ?? '')
+  const [execucao, setExecucao] = useState<ExecucaoResultado | null>(null)
+  const [executando, setExecutando] = useState(false)
   const [dicas, setDicas] = useState<Dica[]>([])
   const [dicaEmAndamento, setDicaEmAndamento] = useState(false)
   const [verificando, setVerificando] = useState(false)
@@ -295,15 +299,21 @@ function SessaoDeRevisao({
   const travado = resultado !== null
 
   const verificar = useCallback(async () => {
-    if (!exercicio || !resposta || resultado || verificando) return
+    if (!exercicio || resultado || verificando) return
+    const codificado = exercicio.tipo === 'CODIGO'
+    if (codificado) {
+      // CODIGO não tem "resposta" escolhida: o que se envia é o código (§4).
+      if (codigoFonte.trim().length === 0) return
+    } else if (!resposta) {
+      return
+    }
     setVerificando(true)
     setAvisoDeAcao(null)
     try {
-      const pedido: RespostaRequest = {
-        resposta,
-        dicasUsadas: dicas.length,
-        tempoMs: Date.now() - inicioDoExercicio.current,
-      }
+      const tempoMs = Date.now() - inicioDoExercicio.current
+      const pedido: RespostaRequest = codificado
+        ? { codigoFonte, dicasUsadas: dicas.length, tempoMs }
+        : { resposta: resposta ?? undefined, dicasUsadas: dicas.length, tempoMs }
       const r = await buscar<Resultado>(`/api/exercicios/${exercicio.codigo}/respostas`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -330,7 +340,33 @@ function SessaoDeRevisao({
     } finally {
       setVerificando(false)
     }
-  }, [exercicio, resposta, resultado, verificando, dicas.length, clienteDeConsulta])
+  }, [exercicio, resposta, codigoFonte, resultado, verificando, dicas.length, clienteDeConsulta])
+
+  /** POST /execucoes: roda o código só nos casos visíveis, sem XP (doc 05 §4.1). */
+  const executar = useCallback(async () => {
+    if (!exercicio || exercicio.tipo !== 'CODIGO' || resultado || executando) return
+    if (codigoFonte.trim().length === 0) return
+    setExecutando(true)
+    setAvisoDeAcao(null)
+    try {
+      const r = await buscar<ExecucaoResultado>(`/api/exercicios/${exercicio.codigo}/execucoes`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ codigoFonte }),
+      })
+      setExecucao(r)
+    } catch (erro) {
+      setAvisoDeAcao(erro instanceof Error ? erro.message : 'Não consegui executar o código.')
+    } finally {
+      setExecutando(false)
+    }
+  }, [exercicio, codigoFonte, resultado, executando])
+
+  /** Digitar no editor descarta o resultado da execução anterior: o código mudou. */
+  const aoMudarCodigo = useCallback((codigo: string) => {
+    setCodigoFonte(codigo)
+    setExecucao(null)
+  }, [])
 
   const pedirDica = useCallback(async () => {
     if (!exercicio || resultado || dicaEmAndamento) return
@@ -361,6 +397,9 @@ function SessaoDeRevisao({
     setResposta(respostaInicial(proximo))
     setResultado(null)
     setDicas([])
+    setCodigoFonte(proximo.esqueleto ?? '')
+    setExecucao(null)
+    setExecutando(false)
     setAvisoDeAcao(null)
     inicioDoExercicio.current = Date.now()
     setIndice(indice + 1)
@@ -398,6 +437,17 @@ function SessaoDeRevisao({
       }
       if (confirmarSaida) return
       if (celebracao) return
+
+      // Digitando no editor (o Monaco usa um textarea escondido), os
+      // atalhos não podem disparar sair/dica/escolha de opção.
+      if (
+        alvo?.tagName === 'INPUT' ||
+        alvo?.tagName === 'TEXTAREA' ||
+        alvo?.isContentEditable === true ||
+        Boolean(alvo?.closest('.monaco-editor'))
+      ) {
+        return
+      }
 
       const letra = evento.key.toLowerCase()
       if (letra === 'x') {
@@ -537,6 +587,11 @@ function SessaoDeRevisao({
         resultado={resultado}
         travado={travado || verificando}
         aoEscolher={escolher}
+        codigoFonte={codigoFonte}
+        aoMudarCodigo={aoMudarCodigo}
+        executando={executando}
+        execucao={execucao}
+        aoExecutar={executar}
       />
 
       {dicas.map((dica) => (
@@ -593,7 +648,9 @@ function SessaoDeRevisao({
           )}
           <Botao
             onClick={() => void verificar()}
-            disabled={!resposta}
+            disabled={
+              exercicio.tipo === 'CODIGO' ? codigoFonte.trim().length === 0 : !resposta
+            }
             carregando={verificando}
             className="w-full"
           >
