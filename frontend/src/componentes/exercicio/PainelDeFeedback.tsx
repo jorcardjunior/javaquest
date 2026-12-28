@@ -90,6 +90,35 @@ export function PainelDeFeedback({
 
         <p className="text-base text-muted">{resultado.explicacao}</p>
 
+        {resultado.resultadosPorCaso && resultado.resultadosPorCaso.length > 0 && (
+          <div>
+            <p className="text-sm font-semibold uppercase text-muted">Resultado dos casos</p>
+            <ul className="m-0 mt-1 flex list-none flex-col gap-1 p-0">
+              {resultado.resultadosPorCaso.map((caso) => (
+                <li key={caso.numero} className="flex items-center gap-2 text-sm text-text">
+                  {caso.passou ? (
+                    <Check
+                      className="size-4 shrink-0 text-success"
+                      aria-hidden="true"
+                      focusable="false"
+                    />
+                  ) : (
+                    <X
+                      className="size-4 shrink-0 text-danger"
+                      aria-hidden="true"
+                      focusable="false"
+                    />
+                  )}
+                  <span>Caso {caso.numero}</span>
+                  {!caso.passou && caso.mensagem && (
+                    <span className="text-danger">— {caso.mensagem}</span>
+                  )}
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+
         {!resultado.correto && resultado.codigoCorrigido && (
           <div>
             <p className="text-sm font-semibold uppercase text-muted">Código corrigido</p>
@@ -101,6 +130,19 @@ export function PainelDeFeedback({
                   ? primeiraLinhaDiferente(codigoFonte, resultado.codigoCorrigido)
                   : undefined
               }
+              className="mt-1"
+            />
+          </div>
+        )}
+
+        {/* A referência só aparece no erro: no acerto, quem estuda já tem a
+            solução própria na tela (padrão do codigoCorrigido; DECISOES 2.4). */}
+        {!resultado.correto && resultado.codigoReferencia && (
+          <div>
+            <p className="text-sm font-semibold uppercase text-muted">Solução de referência</p>
+            <BlocoDeCodigo
+              codigo={resultado.codigoReferencia}
+              rotulo="Solução de referência"
               className="mt-1"
             />
           </div>

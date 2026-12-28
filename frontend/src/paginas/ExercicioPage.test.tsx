@@ -3,7 +3,12 @@ import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { ErroDeApi } from '../api/cliente'
-import type { ExercicioDto, ModuloDetalhe, Resultado } from '../api/tipos'
+import type {
+  ExecucaoResultado,
+  ExercicioDto,
+  ModuloDetalhe,
+  Resultado,
+} from '../api/tipos'
 import ExercicioPage from './ExercicioPage'
 
 const { navigateMock, buscarMock, buscarOpcionalMock, parametros } = vi.hoisted(() => ({
@@ -33,6 +38,50 @@ vi.mock('../api/cliente', () => ({
     }
   },
 }))
+
+// Stub do DesafioDeCodigo: testes de página não carregam o Monaco; o stub
+// expõe textarea + botão Executar + resumo da execução para asserções.
+vi.mock('../componentes/exercicio/DesafioDeCodigo', async () => {
+  const { createElement } = await import('react')
+  type PropsFalso = {
+    codigoFonte?: string
+    aoMudarCodigo?: (codigo: string) => void
+    executando?: boolean
+    execucao?: { resultados: { passou: boolean }[] } | null
+    aoExecutar?: () => void
+  }
+  return {
+    default: (props: PropsFalso) =>
+      createElement(
+        'div',
+        null,
+        createElement('textarea', {
+          'aria-label': 'Editor de código',
+          value: props.codigoFonte ?? '',
+          onChange: (evento: { target: { value: string } }) =>
+            props.aoMudarCodigo?.(evento.target.value),
+        }),
+        createElement(
+          'button',
+          {
+            type: 'button',
+            disabled: props.executando === true,
+            onClick: () => props.aoExecutar?.(),
+          },
+          'Executar',
+        ),
+        props.execucao
+          ? createElement(
+              'p',
+              { 'data-testid': 'resultado-execucao' },
+              `${props.execucao.resultados.filter((caso) => caso.passou).length} de ${
+                props.execucao.resultados.length
+              } casos passaram`,
+            )
+          : null,
+      ),
+  }
+})
 
 const MODULO: ModuloDetalhe = {
   codigo: 'N1-M04',
@@ -76,6 +125,43 @@ const EXERCICIO_2: ExercicioDto = {
     { id: 'D', texto: ';' },
   ],
   dicasDisponiveis: 3,
+}
+
+const EXERCICIO_CODIGO: ExercicioDto = {
+  codigo: 'N1-M01-COD1',
+  tipo: 'CODIGO',
+  dificuldade: 2,
+  boss: false,
+  enunciado: 'Leia um inteiro e imprima o dobro.',
+  dicasDisponiveis: 2,
+  esqueleto: 'public class Main {\n    public static void main(String[] args) {\n    }\n}',
+  casosVisiveis: [{ entrada: '7', saidaEsperada: '14' }],
+}
+
+const EXECUCAO_OK: ExecucaoResultado = {
+  compilou: true,
+  resultados: [
+    { numero: 1, passou: true, entrada: '7', saidaEsperada: '14', saidaUsuario: '14' },
+  ],
+}
+
+const RESULTADO_CODIGO: Resultado = {
+  correto: true,
+  explicacao: 'O dobro saiu na ponta do lápis: leu, multiplicou e imprimiu.',
+  xpGanho: 30,
+  xpTotal: 1270,
+  nivelJogador: 3,
+  subiuDeNivel: false,
+  streakAtual: 7,
+  conquistasNovas: [],
+  moduloConcluido: false,
+  bossLiberado: false,
+  entrouNaRevisao: false,
+  resultadosPorCaso: [
+    { numero: 1, passou: true, entrada: '7', saidaEsperada: '14', saidaUsuario: '14' },
+    { numero: 2, passou: true },
+  ],
+  codigoReferencia: 'public class Main {\n    // solucao de referencia\n}',
 }
 
 const RESULTADO_CERTO: Resultado = {
@@ -514,5 +600,89 @@ describe('ExercicioPage', () => {
 
     await usuario.click(screen.getByRole('button', { name: 'Enfrentar o chefe' }))
     expect(navigateMock).toHaveBeenCalledWith('/modulos/N1-M04?fase=BOSS')
+  })
+
+  it('joga um exercicio CODIGO: executar roda os casos visiveis e verificar envia o codigo', async () => {
+    const usuario = userEvent.setup()
+    buscarOpcionalMock.mockReset()
+    buscarOpcionalMock.mockResolvedValueOnce(EXERCICIO_CODIGO).mockResolvedValue(null)
+    buscarMock.mockImplementation((caminho: string) => {
+      if (caminho.includes('/execucoes')) return Promise.resolve(EXECUCAO_OK)
+      if (caminho.includes('/respostas')) return Promise.resolve(RESULTADO_CODIGO)
+      return Promise.resolve(MODULO)
+    })
+    montar()
+
+    await screen.findByRole('heading', { level: 1, name: EXERCICIO_CODIGO.enunciado })
+    const editor = await screen.findByLabelText('Editor de código')
+    expect(editor).toHaveValue(EXERCICIO_CODIGO.esqueleto)
+
+    // Executar: só os casos visíveis, sem XP.
+    await usuario.click(await screen.findByRole('button', { name: 'Executar' }))
+    expect(await screen.findByTestId('resultado-execucao')).toHaveTextContent('1 de 1')
+    const chamadaExecucao = buscarMock.mock.calls.find(([caminho]) =>
+      String(caminho).includes('/execucoes'),
+    )
+    expect(chamadaExecucao).toBeDefined()
+    const [, opcoesExecucao] = chamadaExecucao as [string, RequestInit]
+    expect(JSON.parse(String(opcoesExecucao.body))).toEqual({
+      codigoFonte: EXERCICIO_CODIGO.esqueleto,
+    })
+
+    // Digitar descarta o resultado da execução anterior (o código mudou).
+    await usuario.clear(editor)
+    await usuario.type(editor, 'int n = le.nextInt(); System.out.println(n * 2);')
+    expect(screen.queryByTestId('resultado-execucao')).not.toBeInTheDocument()
+
+    // Verificar: envia codigoFonte (sem a chave resposta) e o feedback lista os casos.
+    await usuario.click(screen.getByRole('button', { name: 'Verificar' }))
+    expect(await screen.findByRole('status')).toHaveTextContent(
+      /Isso aí!|Na mosca!|Boa leitura do código!|Exato\.|Mandou bem!/,
+    )
+    const chamadaResposta = buscarMock.mock.calls.find(([caminho]) =>
+      String(caminho).includes('/respostas'),
+    )
+    expect(chamadaResposta).toBeDefined()
+    const [, opcoesResposta] = chamadaResposta as [string, RequestInit]
+    expect(JSON.parse(String(opcoesResposta.body))).toEqual({
+      codigoFonte: 'int n = le.nextInt(); System.out.println(n * 2);',
+      dicasUsadas: 0,
+      tempoMs: expect.any(Number),
+    })
+    expect(screen.getByText('Resultado dos casos')).toBeInTheDocument()
+    expect(screen.getByText('Caso 1')).toBeInTheDocument()
+    expect(screen.getByText('Caso 2')).toBeInTheDocument()
+    // Acertou: a referência fica escondida (DECISOES passo 2.4).
+    expect(screen.queryByText('Solução de referência')).not.toBeInTheDocument()
+
+    await usuario.click(screen.getByRole('button', { name: 'Continuar' }))
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Sessão concluída' }),
+    ).toBeInTheDocument()
+    expect(screen.getByText('+30 XP')).toBeInTheDocument()
+  })
+
+  it('digitar no editor nao dispara os atalhos de teclado', async () => {
+    const usuario = userEvent.setup()
+    buscarOpcionalMock.mockReset()
+    buscarOpcionalMock.mockResolvedValue(EXERCICIO_CODIGO)
+    buscarMock.mockImplementation((caminho: string) => {
+      if (caminho.includes('/execucoes')) return Promise.resolve(EXECUCAO_OK)
+      return Promise.resolve(MODULO)
+    })
+    montar()
+
+    await screen.findByRole('heading', { level: 1, name: EXERCICIO_CODIGO.enunciado })
+    const editor = await screen.findByLabelText('Editor de código')
+
+    await usuario.click(editor)
+    await usuario.keyboard('x')
+    // Fora do editor, 'x' abriria a confirmação de saída; dentro, é só texto.
+    expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument()
+
+    await usuario.keyboard('d')
+    // Fora do editor, 'd' pediria dica; dentro, nem chega a buscar no servidor.
+    expect(buscarMock).not.toHaveBeenCalledWith('/api/exercicios/N1-M01-COD1/dicas/1')
+    expect(screen.queryByText(/Dica \d+ de/)).not.toBeInTheDocument()
   })
 })

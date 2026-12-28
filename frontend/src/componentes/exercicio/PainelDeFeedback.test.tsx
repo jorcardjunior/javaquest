@@ -114,4 +114,54 @@ describe('PainelDeFeedback', () => {
     expect(screen.getByLabelText('Código corrigido')).toBeInTheDocument()
     expect(screen.getByText('if (idade >= 18) {')).toBeInTheDocument()
   })
+
+  it('CODIGO: lista os casos e esconde a referencia quando acerta', () => {
+    render(
+      <PainelDeFeedback
+        resultado={{
+          ...BASE,
+          resultadosPorCaso: [
+            { numero: 1, passou: true, entrada: '7', saidaEsperada: '14', saidaUsuario: '14' },
+            { numero: 2, passou: true },
+          ],
+          codigoReferencia: 'public class Main {\n    // referencia\n}',
+        }}
+        opcoes={[]}
+        aoContinuar={vi.fn()}
+      />,
+    )
+
+    expect(screen.getByText('Resultado dos casos')).toBeInTheDocument()
+    expect(screen.getByText('Caso 1')).toBeInTheDocument()
+    expect(screen.getByText('Caso 2')).toBeInTheDocument()
+    expect(screen.queryByText('Solução de referência')).not.toBeInTheDocument()
+  })
+
+  it('CODIGO: no erro mostra a mensagem do caso e a solucao de referencia', () => {
+    render(
+      <PainelDeFeedback
+        resultado={{
+          ...BASE,
+          correto: false,
+          xpGanho: 0,
+          resultadosPorCaso: [
+            {
+              numero: 1,
+              passou: false,
+              mensagem: 'A saida do seu programa e diferente do esperado.',
+            },
+            { numero: 2, passou: true },
+          ],
+          codigoReferencia: 'public class Main {\n    // referencia\n}',
+        }}
+        opcoes={[]}
+        aoContinuar={vi.fn()}
+      />,
+    )
+
+    expect(screen.getByText('Resultado dos casos')).toBeInTheDocument()
+    expect(screen.getByText(/A saida do seu programa/)).toBeInTheDocument()
+    expect(screen.getByText('Solução de referência')).toBeInTheDocument()
+    expect(screen.getByLabelText('Solução de referência')).toBeInTheDocument()
+  })
 })
