@@ -1592,3 +1592,39 @@
   → CONCLUIDO + `prontoParaPortfolio`; SQL marcando N1-BOSS concluído → N2
   disponivel; banco descartado. Restart do backend do Jorge uma só vez, no
   fechamento da sessão (importa E3-5…E3-9 + V8).
+- 2026-12-31 — EVOLUCAO-3 — **E3-9 decisões de implementação** (mini-projetos
+  guiados; o contrato acima não mudou). (1) **Serviço devolve DTOs web** (nunca
+  entidade JPA — R11); validação é 422 via `RespostaInvalidaException` (padrão
+  do projeto); o usuário atual vem da injeção `UsuarioAtual` (ainda sem
+  autenticação — usuário único). (2) **`ordem` derivada do sufixo do `codigo`**
+  (`PRJ-N1-01` → passos 1..N — sem coluna própria); marcar passo é
+  **idempotente** (repetir = 200 sem duplicar) e tem guarda de ordem (409
+  `projeto_passo_fora_de_ordem` se o passo anterior não está concluído).
+  (3) **Checklist**: os 3 booleans juntos; corpo parcial ou ausente → **422
+  pelo serviço** (controller com `@RequestBody(required=false)` — padrão
+  firmado no E3-8; corpo ausente com `Content-Type: application/json` chega
+  `null` ao serviço — o harness comprovou os 422). (4) **Frontend**: o
+  checklist é **rascunho local** + POST único dos 3 booleans (corpo parcial
+  seria 422); o componente interno do detalhe usa `key` pelo `codigo` (o
+  rascunho nunca vaza entre projetos); mutações invalidam `['projeto', codigo]`
+  + `['projetos']`; as páginas ramificam só pelo status, mas `ErroDeApi.message`
+  já carrega o `detail` PT-BR do backend → as telas exibem `erro.message`
+  direto (sem duplicar mensagens). (5) **"Meus projetos" no perfil** compõe
+  `GET /api/projetos` (**sem mudança no `PerfilDto`**); o teste dessa seção
+  passou a montar com `MemoryRouter` (adaptação ao novo `Link`, **não
+  enfraquecimento** — R14). (6) **Validador**: arquivos de projeto são
+  detectados pelo **nome** (`^PRJ-N\d-\d{2}\.json$`) e têm ramo de **esquema
+  puro** no `main()` (sem Java — o artefato fica na máquina do aluno; a
+  verificação de máquina do R15 aqui é esquema + limites + ordem consecutiva);
+  `carregar_catalogo` foi refatorado em `_dados_do_catalogo` + `carregar_niveis`
+  (o `nivel` do projeto precisa existir no `catalogo.json`). (7) **JSON de
+  projeto tem de ser sem BOM**: `Set-Content -Encoding UTF8` do PS 5.1 grava
+  `EF BB BF` e o validador rejeita ("Unexpected UTF-8 BOM"); os arquivos foram
+  gravados com escrita limpa em UTF-8 (bytes conferidos). (8) **Harness
+  descartável** (precedente E3-8): `verificar_projetos_e39.ps1` na Temp (fora
+  do repo) — `javaquest_test` + porta 8081; 49 linhas [OK], `VERIFICACAO E3-9:
+  APROVADO`. O **restart único** do Jorge aconteceu no fechamento: V7+V8
+  aplicadas no banco dele (histórico em 8) e o progresso intocado (última
+  `tentativa` anterior ao restart; zero tentativas na janela da sessão; sem
+  linha N1-BOSS em `progresso_modulo`; Flyway parado em V6 até o restart —
+  evidências no Log de sessões do PROGRESSO).

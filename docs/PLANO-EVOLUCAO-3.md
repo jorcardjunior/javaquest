@@ -4,7 +4,8 @@
 > Este plano **complementa** o `PLANO-EVOLUCAO.md` (mapeia as Fases 1–3 dele) e não o
 > substitui. Prefixo de commit: `evolucao-3:`. Aprovado pelo Jorge em 2026-12-31
 > (todas as ideias + tutor de IA + "sempre documente fase a fase"). Ordem de execução:
-> a confirmar com o Jorge (§8).
+> **confirmada pelo Jorge (§8) — todas as etapas (E3-0…E3-9) concluídas em
+> 2026-12-31**; evidências em PROGRESSO (Log de sessões) e DECISOES.
 
 ## 1. Missão
 
@@ -166,5 +167,12 @@ existir (design já previsto no §6).
 - Jorge: XP 841, nível 4, streak 1, 32 tentativas; N1-M01 CONCLUÍDO; N1-M02 em
   andamento (12/12 regulares, chefe liberado, chefe Q1 `011` correta hoje; `012`–`015`
   pendentes). Backup: `backups/javaquest-20261231-125307.dump`.
+- **Atualização no fechamento da EVOLUCAO-3 (2026-12-31):** 749 exercícios no banco
+  (árvore validada: 759) + **5 mini-projetos** em `conteudo/projetos/` (E3-9), 305
+  cartões; Jorge: XP 1299, nível 5, streak 1, 50 tentativas; N1-M01 e N1-M02
+  CONCLUÍDOS, N1-M03 em andamento. Stack no fim da sessão: backend 8080 (reiniciado
+  **uma vez** — V7+V8 aplicadas; log em `Temp\opencode\javaquest-jorge-backend.log`),
+  Vite 5173 (religado com o comando do `iniciar-javaquest.ps1`), Judge0 `127.0.0.1:2358`,
+  `javaquest-pg` 5432.
 - Pendências da pausa EVOLUCAO-2: E2E do Monaco (= E3-1) e teste ao vivo do Jorge
   (já rendeu: bug do botão morto de 2026-12-31 achado e corrigido, commit `8407967`).

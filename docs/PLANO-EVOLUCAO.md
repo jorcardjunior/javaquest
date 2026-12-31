@@ -54,7 +54,7 @@ visual; (5) IA no fluxo de dev; (6) visão de progresso até a empregabilidade.
 | 0 — Rede de proteção | Consertar o que a auditoria achou (testes, validador, deprecation, docs) | **CONCLUÍDA (2026-12-27)** |
 | 1 — Estudo que cola | Modo dia a dia, flashcards de teoria, contexto de mercado, recap semanal, medidor de empregabilidade | **CONCLUÍDA (2026-12-27)** |
 | 2 — Mão na massa | Judge0 via Docker (retestar F12), desafios de laboratório, mais LACUNA | **CONCLUÍDA (2026-12-27)** |
-| 3 — Portfólio | 5 projetos capstone (um por nível) + seção "Meus projetos" no perfil | A FAZER |
+| 3 — Portfólio | 5 projetos capstone (um por nível) + seção "Meus projetos" no perfil | **EM ANDAMENTO (2026-12-31)** — mini-projetos guiados entregues (EVOLUCAO-3 E3-9); capstones completos seguem |
 | 4 — Visual e lúdico | Diagramas SVG por conceito, guia de analogias, piloto de ilustrações | A FAZER |
 | 5 — Compartilhar | Autenticação, rate limit, deploy, licença | A FAZER (só quando amadurecer) |
 
@@ -236,6 +236,15 @@ commitar), endpoints `GET /api/cartoes/hoje`, `POST /api/cartoes/{codigo}/respos
   explicando decisões; o próprio backend do JavaQuest serve de modelo de código). N4: a mesma API
   evoluindo (SOLID, padrões, CI com GitHub Actions, cache). N5: versão distribuída/resiliente/observável.
 - Perfil: seção "Meus projetos" + checklist na visão do recrutador (roda? tem teste? README explica?).
+
+  **Parcialmente feito (2026-12-31 — EVOLUCAO-3 E3-9):** os 5 mini-projetos **guiados**
+  (um por mundo, com os temas acima) estão no ar — o site orienta, rastreia os passos em
+  ordem guiada (idempotente, sem XP/streak) e avalia com o checklist do recrutador;
+  "Meus projetos" no perfil; destrava por mundo (chefe do anterior concluído). O
+  artefato é feito na máquina do aluno (orientação pura, sem gabarito). Evidência:
+  harness isolado `VERIFICACAO E3-9: APROVADO` + árvore do validador com 5 projetos
+  (detalhes: DECISOES E3-9 + PROGRESSO). **Falta:** os capstones completos (com
+  avaliação do artefato do aluno), quando o Jorge chegar lá.
 
 ### Fase 4 — Visual e lúdico
 

@@ -183,13 +183,13 @@ independente do conteúdo real de `conteudo/` — justificativa em `docs/DECISOE
 cd backend; .\mvnw.cmd test
 ```
 
-Saída esperada: `Tests run: 238, Failures: 0` e `BUILD SUCCESS`.
+Saída esperada: `Tests run: 259, Failures: 0` e `BUILD SUCCESS`.
 
 ```powershell
 cd frontend; npm run lint; if ($?) { npm test }
 ```
 
-Saída esperada: lint sem achados; `Test Files 29 passed (29)` e `Tests 179 passed (179)`.
+Saída esperada: lint sem achados; `Test Files 31 passed (31)` e `Tests 189 passed (189)`.
 
 Conferir a revisão do dia (precisa de um item vencido no banco; o erro mais simples é errar um
 exercício pela API e envelhecer o item):
@@ -210,7 +210,8 @@ Resultado esperado: `correto: False`, `entrouNaRevisao: True`; a seleção devol
 de ontem; `/api/revisao/hoje` com `total: 1` e o exercício; `/api/revisao/caderno` com `caixa: 1`.
 
 Conferir as telas no navegador (backend e frontend rodando): `/revisao` (Revisão de hoje + Caderno
-de erros com filtros), `/perfil` (XP, sequência, meta diária, conquistas) e
+de erros com filtros), `/perfil` (XP, sequência, meta diária, conquistas e "Meus projetos"),
+`/projetos` (mini-projetos guiados por mundo — E3-9) e
 `/modulos/N1-M01?fase=BOSS` (cartão de entrada do chefe; com conteúdo de exemplo os chefes não
 existem — a tela de bloqueio/entrada é o esperado).
 
@@ -232,9 +233,10 @@ python ferramentas/validar_conteudo.py conteudo/
 
 Linux/macOS: `python3 ferramentas/validar_conteudo.py conteudo/`.
 
-Saída esperada: `RESULTADO: APROVADO` com o resumo `Arquivos: 61 | Exercícios: 759 |
-Cartões: 307 | Erros: 0 | Avisos: 0` (759 = 749 de n1–n5 + 10 de `exemplos/`;
-307 = 305 de n1–n5 + 2 de `exemplos/`).
+Saída esperada: `RESULTADO: APROVADO` com o resumo `Arquivos: 66 | Exercícios: 759 |
+Cartões: 307 | Projetos: 5 | Erros: 0 | Avisos: 0` (759 = 749 de n1–n5 + 10 de
+`exemplos/`; 307 = 305 de n1–n5 + 2 de `exemplos/`; os 5 projetos são
+`conteudo/projetos/PRJ-N*.json` — esquema puro, sem execução de Java, E3-9).
 
 ### Importar o conteúdo para o banco
 
@@ -333,6 +335,17 @@ de verdade (`TUTOR_API_URL`/`TUTOR_API_KEY`/`TUTOR_MODELO` no `.env`, endpoint
 compatível com OpenAI) entra quando existir chave local — com guarda anti-spoiler de
 saída, rate limit de 10 perguntas/min e privacidade total (o teor da conversa nunca vai
 para log). Chefes (boss) não têm tutor.
+
+Desde o **E3-9** cada mundo tem um **mini-projeto guiado** (navegação "Projetos" →
+`/projetos`): o artefato é construído na máquina do aluno e o site orienta, rastreia e
+avalia — N1 app de tarefas no console, N2 sistema de biblioteca, N3–N5 **VagaTrack**
+evoluindo (API REST → produção com SOLID/CI → escala com resiliência e observabilidade).
+Cada projeto tem passos em **ordem guiada** (marcar 1, 2, 3…; repetir é idempotente) e,
+com todos concluídos, o **checklist do recrutador** ("roda? tem teste? README explica?")
+libera o selo `prontoParaPortfolio`. Mundo N destrava quando o chefe do mundo N-1 está
+concluído (N1 é sempre livre). Projeto **não dá XP nem streak** — o progresso é a
+recompensa. O perfil traz a seção **"Meus projetos"** (só os não bloqueados). Contrato:
+`docs/05-DADOS-E-API.md` §4.5 e DECISOES (E3-9).
 
 ## Backup e restauração do banco
 

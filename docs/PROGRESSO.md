@@ -24,19 +24,21 @@
 
 > As fases F7–F11 só dependem da F2. Podem ser feitas **em paralelo** com F3–F6 por outra sessão de IA.
 
-## Contagem de conteúdo (atualizada na EVOLUCAO-2 passo 2.7)
+## Contagem de conteúdo (atualizada na EVOLUCAO-3)
 
 | Nível | Meta mínima | Feitos | Validador |
 |---|---|---|---|
-| N1 | 135 + boss 10 | 162 | APROVADO |
-| N2 | 154 + boss 10 | 189 | APROVADO |
+| N1 | 135 + boss 10 | 169 | APROVADO |
+| N2 | 154 + boss 10 | 193 | APROVADO |
 | N3 | 120 + boss 10 | 131 | APROVADO |
 | N4 | 120 + boss 10 | 134 | APROVADO |
 | N5 | 110 + boss 10 | 122 | APROVADO |
 
-Feitos = exercícios em `conteudo/nX/` (incluindo BOSS e os 27 CODIGO do passo
-2.6 da EVOLUCAO-2); total **738** no banco — a árvore validada soma 748 (os 10
-de `conteudo/exemplos/` não são importados).
+Feitos = exercícios em `conteudo/nX/` (incluindo BOSS, os 32 CODIGO — 27 do
+passo 2.6 da EVOLUCAO-2 + 5 problemas reais do E3-4 — e os 6 DIAGNOSTICO/
+CORRIJA do E3-5); total **749** no banco (importador após o restart da
+EVOLUCAO-3) — a árvore validada soma 759 (os 10 de `conteudo/exemplos/` não
+são importados) + **5 mini-projetos** em `conteudo/projetos/` (E3-9).
 
 ## Plano da sessão atual
 
@@ -664,7 +666,7 @@ validador **753/CODIGO=33 APROVADO**) → regressão `a02e573`
 calibração do M01 seguem verdes). Os 7 passos feitos; progresso do Jorge
 intocado (tudo em `javaquest_test`, criado → rodado → descartado).
 
-## Plano da sessão (EVOLUCAO-3 passos E3-5…E3-9 — final da "Destravar a lógica") — EM ANDAMENTO
+## Plano da sessão (EVOLUCAO-3 passos E3-5…E3-9 — final da "Destravar a lógica") — CONCLUÍDA
 
 Pedido do Jorge (2026-12-31): "SIGA ATÉ ACABAR TODAS ETAPAS" — executar as fases
 restantes na ordem confirmada (PLANO-EVOLUCAO-3 §8): E3-5 → E3-6 → E3-7 → E3-8 →
@@ -778,6 +780,19 @@ containers dele não param.
     404/409/422) + fechamento final: suítes completas,
     PROGRESSO/DECISOES/README/PLANO-EVOLUCAO, relatório EVOLUCAO-3,
     **um só restart do backend do Jorge**.
+
+    **Resultado E3-9 (2026-12-31):** contrato `f44107c` → backend
+    `af784ed`/`885b127`/`4e5e7fa`/`6923cd3` (V8 + modelo + importador +
+    serviço/controlador; suíte **259/0** no `javaquest_test`) → frontend
+    `9b934f7`/`441107b`/`3790aaf` (**31 arquivos/189 testes** + `tsc` +
+    oxlint limpos) → conteúdo `b7f7560`/`be02f23`/`2900296` (validador com
+    `checar_projeto` + 5 projetos; árvore **66 arquivos | 759 exercícios |
+    307 cartões | 5 projetos APROVADO**) → harness descartável
+    `verificar_projetos_e39.ps1` **APROVADO** (49 linhas [OK], 0 falhas) →
+    **um só restart do backend do Jorge** (V7+V8 no banco dele; progresso
+    intocado — evidências no Log de sessões abaixo). **EVOLUCAO-3 ENCERRADA**
+    (E3-0…E3-9). Detalhes: DECISOES (E3-9 contrato + implementação) e Log de
+    sessões abaixo.
 
 ## Log de sessões
 
@@ -1106,3 +1121,80 @@ containers dele não param.
     [OK] processos de teste encerrados
 
     VERIFICACAO E3-8: APROVADO
+
+- 2026-12-31 — EVOLUCAO-3 — E3-9 — CONCLUÍDA — Mini-projetos guiados por
+  mundo (início da Fase 3 "Portfólio" do PLANO-EVOLUCAO) — **EVOLUCAO-3
+  ENCERRADA (E3-0…E3-9)**. **Contrato** registrado em DECISOES antes de codar
+  (`f44107c`) + doc 03 §11 e doc 05 §2.2/§4.5. **Backend**
+  (`af784ed`→`6923cd3`): migração **V8** (`projeto` + `projeto_progresso` com
+  flags do checklist) + modelos + importador de `conteudo/projetos/` (log agora
+  mostra `projetos: N`); `ProjetoService` (desbloqueio por mundo = BOSS do
+  mundo anterior CONCLUÍDO; ordem guiada dos passos; marcação **idempotente**;
+  checklist 422 se não vierem os três "sim"; **sem XP e sem streak**) +
+  `ProjetoController` (`required=false` → 422 pelo serviço, padrão do projeto)
+  + `TratadorDeProblemas` (404/409 com `codigoErro`) — suíte **239/0 → 259/0**
+  no `javaquest_test` (+12 serviço com PRJ-N2-99 sintético, +8 controller).
+  **Frontend** (`9b934f7`→`3790aaf`): `ProjetosPage` (agrupada por mundo,
+  chips de status, progresso, Trophy), `ProjetoDetalhePage` (passos +
+  critério, marcar passo com a mensagem do servidor, banner BLOQUEADO, banner
+  pronto, checklist como rascunho local com POST único dos 3 booleans),
+  "Meus projetos" no perfil (só não bloqueados; teste montado com
+  `MemoryRouter` — adaptação, não enfraquecimento, R14) + navegação
+  "Projetos" (Briefcase) — **31 arquivos/189 testes** + `tsc -b` + oxlint
+  limpos. **Conteúdo** (`b7f7560`→`2900296`): validador com `checar_projeto`
+  (esquema puro por nome de arquivo — o artefato fica na máquina do aluno;
+  fixture negativa comprovou as 6 checagens) + **5 mini-projetos guiados**
+  (PRJ-N1-01 app de tarefas no console, 6 passos; PRJ-N2-01 biblioteca, 6;
+  PRJ-N3-01 VagaTrack API REST, 7; PRJ-N4-01 VagaTrack em produção, 7;
+  PRJ-N5-01 VagaTrack em escala, 5) — orientação pura, sem gabarito (R9
+  N/A). Árvore completa **APROVADO: 66 arquivos | 759 exercícios | 307
+  cartões | 5 projetos | 0 erros | 0 avisos** (exit 0). **Verificação
+  isolada**: harness descartável `verificar_projetos_e39.ps1` (Temp —
+  `javaquest_test` + porta 8081, `TUTOR_*` vazios; 8080/5173 do Jorge
+  intocados): usuário novo vê N1 DISPONIVEL e N2–N5 BLOQUEADO; detalhe com 6
+  passos em ordem e checklist zerado; 404 `projeto_nao_encontrado`; mundo
+  bloqueado GET 200/POST 409 `projeto_mundo_bloqueado`; passo 2 antes do 1 →
+  409 `projeto_passo_fora_de_ordem`; passo 1 → 200 EM_ANDAMENTO e repetir é
+  idempotente; checklist parcial/sem corpo → 422; todos os passos →
+  CONCLUIDO e checklist completo → `prontoParaPortfolio=true`; perfil
+  idêntico antes/depois (**sem XP, sem streak**); SQL marcando N1-BOSS → N2
+  vira DISPONIVEL (N3 continua BLOQUEADO) e aceita o passo 1 — **49 linhas
+  [OK], 0 falhas, `VERIFICACAO E3-9: APROVADO`** (exit 0); banco descartado.
+  **Fechamento**: suíte backend **259/0** + `BUILD SUCCESS` (`clean test`
+  limpo); frontend **31 arquivos/189 testes** + `tsc -b` + oxlint; validador
+  **66/759/307/5 APROVADO** (exit 0). **Restart único do backend do Jorge**
+  (17:45): Flyway aplicou **V7+V8** no banco dele (histórico em 8) e o
+  importador logou `749 | 305 | projetos: 5`; o progresso dele ficou
+  **intocado** — evidências: a última `tentativa` (id 50, N1-M03-010) é das
+  16:25, antes do restart, e zero tentativas após 20:00 UTC (janela da
+  sessão); `progresso_modulo` sem linha N1-BOSS (o SQL do harness foi só no
+  `javaquest_test`); Flyway estava em V6 até o restart. XP 1299/nível 5/50
+  tentativas = jogo próprio dele (N1-M02 vencido às 14:11 + N1-M03 em
+  andamento). O Vite 5173 estava fora do ar no fim da sessão → religado com o
+  mesmo comando do `iniciar-javaquest.ps1` (`npm run dev`; `/projetos` →
+  200). Log do backend dele: `Temp\opencode\javaquest-jorge-backend.log`.
+  Docs: PROGRESSO (contagem 749/759 + 5 projetos e este log), DECISOES (E3-9
+  implementação), README (baselines 259/0 + 31/189, validador 66/5 projetos,
+  parágrafo E3-9, telas), PLANO-EVOLUCAO (Fase 3 → EM ANDAMENTO) e
+  PLANO-EVOLUCAO-3 (etapas concluídas).
+
+  Log do harness de verificação (trecho final — linhas [OK]):
+
+    [OK] log de importacao mostra projetos: 5 (conteudo real)
+    [OK] PRJ-N1-01 DISPONIVEL para usuario novo (obtido: DISPONIVEL)
+    [OK] PRJ-N2-01 BLOQUEADO sem o boss do mundo anterior (obtido: BLOQUEADO)
+    [OK] ordem consecutiva de 1 a 6 (obtida: 1,2,3,4,5,6)
+    [OK] GET projeto inexistente -> 404 (obtido: 404)
+    [OK] passo 2 antes do 1 -> 409 (obtido: 409)
+    [OK] codigoErro = projeto_passo_fora_de_ordem (obtido: projeto_passo_fora_de_ordem)
+    [OK] passo em mundo bloqueado -> 409 (obtido: 409)
+    [OK] EM_ANDAMENTO com 1/6 concluido (obtido: EM_ANDAMENTO/1)
+    [OK] repetir passo 1 e idempotente (obtido: 200/1)
+    [OK] checklist sem corpo (content-type json) -> 422 (obtido: 422)
+    [OK] todos os passos -> CONCLUIDO 6/6 (obtido: CONCLUIDO/6)
+    [OK] checklist completo -> prontoParaPortfolio=true (obtido: 200/True)
+    [OK] projeto nao da XP (xpTotal 0 -> 0)
+    [OK] N1-BOSS concluido no SQL -> PRJ-N2-01 DISPONIVEL (obtido: DISPONIVEL)
+    [OK] banco javaquest_test descartado
+
+    VERIFICACAO E3-9: APROVADO
