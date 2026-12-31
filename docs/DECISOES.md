@@ -1018,3 +1018,36 @@
   Sem mudança de código neste passo (suítes não rerodadas). Evidência:
   validador na árvore rerodado como evidência final da fase (**748
   exercícios APROVADO**) + commit do passo + árvore git limpa.
+- 2026-12-31 — AUDITORIA (qualidade, fora do PLANO-EVOLUCAO) — **Rotina de teste que não
+  apaga o progresso do usuário.** A rotina do README (reset de schema) apagaria tentativas/
+  XP reais — risco demonstrado nesta sessão (o Jorge tinha 31 tentativas/800 XP; às 12:52
+  ocorreu uma 32ª resposta real no site no ar — `N1-M02-011`, +41 XP — já incluída no
+  backup das 12:53:07, antes de parar o backend e antes da suíte). Novo procedimento
+  verificado: (1) `ferramentas/backup.ps1` antes de tudo (proteção); (2) `CREATE DATABASE
+  javaquest_test` no container; (3) `mvnw test` com `DB_URL` do ambiente apontando para lá —
+  **variável de ambiente vence o `.env` importado** (ordem do Spring Boot: OS env acima de
+  config data), então `${DB_URL}` resolve para o banco de teste; (4) conferir o banco dev
+  intocado e dropar o de teste. Evidência: `Tests run: 164, Failures: 0` com Flyway do zero
+  + 9 fixtures no `javaquest_test`; banco dev manteve 738/305/2 (única mudança: a tentativa
+  #32, prévia à suíte). Alternativa considerada: reset + restore do dump (mais pesada e com
+  risco de restore). Documentado no README (seção da rotina de testes). Detalhes:
+  `docs/auditorias/GERAL-2026-12-31.md`.
+- 2026-12-31 — AUDITORIA — **Prefixo de commit `auditoria:`** — a sessão não é fase do
+  roadmap nem do PLANO-EVOLUCAO (precedente: a EVOLUCAO-0 usou `evolucao-0:` + `docs:`).
+- 2026-12-31 — AUDITORIA — **Drift de documentação corrigido (8 itens MINOR)**: baselines do
+  README (138→164 backend; 22/110→24/129 frontend), contagens (validador 720→748; importação
+  711/720→738/748 — `exemplos/` hoje tem 10 exercícios), endpoints (`POST /api/execucoes` →
+  `POST /api/exercicios/{codigo}/execucoes`; `POST /api/respostas` →
+  `POST /api/exercicios/{codigo}/respostas` — conferido no `ExercicioController` + frontend;
+  causa raiz: a entrada 2.7 deste arquivo usou as formas abreviadas), tabela da API +4
+  endpoints (execucoes, cartoes/hoje, cartoes/resposta, recap/semanal), porta 8081→8080
+  (README 3 linhas + `roteiro-api.http` 18 requisições — armadilha já registrada no PLANO §4;
+  o 8081 das notas de porta ocupada é proposital), `.serena/` no `.gitignore`. Causa raiz das
+  baselines/contagens: EVOLUCAO-1/2 crescaram suítes e conteúdo mas o README só acompanhou a
+  nota do Judge0 (passo 2.7) — lição: atualizar baselines do README a cada fase que muda
+  suítes/conteúdo. Nenhum código alterado.
+- 2026-12-31 — AUDITORIA — **Aviso de chunk do Vite é esperado, não regressão:** o chunk
+  `DesafioDeCodigo` tem 4.083 kB porque o Monaco é empacotado **local** (decisão EVOLUCAO-2
+  2.4 — zero CDN/offline) e é **lazy** (só baixa em exercício CODIGO); o bundle inicial é
+  304,70 kB (gzip 96,40 kB). Nenhuma ação — as alternativas (CDN ou split maior do Monaco)
+  contrariam a decisão "local" registrada.

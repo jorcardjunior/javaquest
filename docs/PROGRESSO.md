@@ -442,22 +442,30 @@ commit `auditoria:`). Passos, um por vez e sequenciais (aviso de RAM do PLANO §
    `mvnw`, placeholders `${DB_PASSWORD}`, strings fake de teste e conteúdo didático);
    `.env`/`target/`/`node_modules/` fora do git; `.env.example` só com nomes (R7).
    Achado: `.serena/` (estado da ferramenta Serena) sem ignore → entra no `.gitignore`.
-2. Suíte backend (164 esperados) **sem tocar o progresso do Jorge** (31 tentativas, XP 800,
-   2 itens de revisão no banco dev): backup `pg_dump` do schema antes de tudo → banco de
-   teste separado `javaquest_test` (override de `DB_URL` pelo ambiente — variável de ambiente
-   vence o `spring.config.import` do `.env`) → `mvnw test` → conferir que o banco dev NÃO
-   mudou → dropar `javaquest_test`. Se o override falhar: restaurar do backup. Decisão
-   registrada em DECISOES.
-3. Suíte frontend: `npm test` (129 esperados) + `tsc -b` + oxlint + `npm run build`.
-4. Validador da árvore inteira: `python ferramentas/validar_conteudo.py conteudo/`
-   (748 exercícios APROVADO esperado; ~6 min).
-5. Spot-check ao vivo (stack no ar): `/api/saude`; R9 em `/proximo` (sem `respostaCorreta`/
-   `explicacao`); contagens no banco (738 exercícios / 305 cartões / 27 CODIGO); smoke
-   CODIGO via `POST /api/execucoes` (não grava tentativa) — Judge0 no ar (confirmado).
-6. Drift de docs (corrigir): README (baselines 138/110 → reais; contagens 711/720 → 738/748;
-   exemplos de porta 8081 → 8080, armadilha registrada no PLANO §4) + `docs/roteiro-api.http`
-   (18 requisições com 8081); relatório em `docs/auditorias/GERAL-2026-12-31.md`.
-7. `PROGRESSO`/`DECISOES` + commit por passo + relatório final §6.
+2. ~~Suíte backend (164 esperados) sem tocar o progresso do Jorge~~ **FEITO**: backup
+   (`backups/javaquest-20261231-125307.dump`, 336 KB — inclui a tentativa #32 que ocorreu no
+   site no ar às 12:52, antes de tudo) → banco `javaquest_test` via `DB_URL` do ambiente
+   (vence o import do `.env`) → `mvnw test` **164/0 + BUILD SUCCESS** (25 s); Flyway do zero
+   + 9 fixtures no banco de teste; banco dev intocado pela suíte (738/305/2; a única mudança
+   foi a #32, prévia à suíte) → banco dropado. Backend parado durante a suíte e religado em
+   janela própria (`/api/saude` ok). Decisão no DECISOES; alternativa documentada no README.
+3. ~~Suíte frontend~~ **FEITO**: `npm test` **129/0** (24 arquivos, 9,4 s), oxlint sem
+   achados, `npm run build` (`tsc -b` + vite) ✓ 1,95 s — aviso de chunk `DesafioDeCodigo`
+   (4 MB, Monaco local lazy) é esperado (DECISOES).
+4. ~~Validador~~ **FEITO**: `61 arquivos | 748 exercícios | 307 cartões | 0 erros |
+   0 avisos — APROVADO` (exit 0; `CODIGO=28` = 27 reais + 1 exemplo; banco confere 27).
+5. ~~Spot-check ao vivo~~ **FEITO**: `/api/saude` ok; R9 — 204 (M01/M02 concluídos), 200 sem
+   gabarito (boss M02 → `N1-M02-012`), 409 (M03/M04 bloqueados); banco 738/305/**27
+   CODIGO**; smoke Judge0 no `N1-M01-016` via `POST /api/exercicios/{codigo}/execucoes`:
+   certo 2/2 visíveis (~79 ms/38 MB), errado 0/2 com divergência, oculto nunca executado
+   (não grava tentativa — zero impacto no progresso).
+6. ~~Drift de docs~~ **FEITO (8 itens MINOR)**: README (baselines 164/129; contagens
+   748/738/748; endpoints reais de `/execucoes` e `/respostas`; +4 linhas na tabela da API;
+   8081→8080 em 3 linhas; rotina de testes com alternativa que preserva progresso) +
+   `roteiro-api.http` (18× 8081→8080) + `.gitignore` (`.serena/`); relatório em
+   `docs/auditorias/GERAL-2026-12-31.md`. Nenhum código alterado.
+7. ~~`PROGRESSO`/`DECISOES` + commit por passo + relatório §6~~ **FEITO** (esta seção +
+   log + DECISOES; commits `auditoria:`).
 
 Fora do escopo: Fase 3 (Portfólio); E2E de navegador do Monaco (pendência registrada na
 pausa EVOLUCAO-2); MENORs estruturais das auditorias N1/N2/N3 (registrados como opcionais).
@@ -506,3 +514,32 @@ pausa EVOLUCAO-2); MENORs estruturais das auditorias N1/N2/N3 (registrados como 
      Judge0 81/81, suítes 164/0 + 129/0, banco 738/27).
   3. **Próxima fase (quando o Jorge mandar):** **Fase 3 — Portfólio** do
      PLANO-EVOLUCAO (projetos capstone + seção "Meus projetos" no perfil).
+
+- 2026-12-31 — Auditoria Geral (qualidade, sem avançar de fase) — CONCLUÍDA — Pedido do
+  Jorge (fora do PLANO-EVOLUCAO; prefixo de commit `auditoria:`). **As quatro portas de
+  verificação verdes:** suíte backend `Tests run: 164, Failures: 0, Errors: 0, Skipped: 0`
+  + `BUILD SUCCESS` (25 s); frontend `Test Files 24 passed / Tests 129 passed` + oxlint sem
+  achados + `tsc -b`/`vite build` ✓ (1,95 s); validador da árvore `61 arquivos | 748
+  exercícios | 307 cartões | 0 erros | 0 avisos — APROVADO` (exit 0); API ao vivo:
+  `/api/saude` ok, R9 limpo (204/200 sem gabarito/409), smoke do Judge0 no `N1-M01-016`
+  via API (certo 2/2 visíveis ~79 ms/38 MB; errado 0/2 com divergência; oculto nunca
+  executado; não grava tentativa). **Checagens estáticas limpas:** sem TODO/FIXME, sem
+  `System.out.println`/`printStackTrace`, sem `Runtime.exec`/`ProcessBuilder`/`orElse(null)`
+  (R8/R11), sem Lombok, sem `console.log`/`dangerouslySetInnerHTML`, sem segredos reais,
+  `package-lock.json` presente, `.env`/`target/`/`node_modules`/`dist`/`backups` fora do git.
+  **Progresso do Jorge preservado em todas as etapas:** backup prévio
+  (`backups/javaquest-20261231-125307.dump`, 336 KB) + suíte em banco separado
+  (`javaquest_test` via `DB_URL` do ambiente — vence o `.env`; Flyway do zero + 9 fixtures
+  lá, banco dev intocado pela suíte) + verificação pós-suíte. Durante a sessão ocorreu a
+  tentativa #32 no site no ar (`N1-M02-011`, +41 XP → 841; 12:52 BRT, antes do backup e da
+  suíte — uso real do Jorge, não bug). **Achados: 0 CRÍTICO / 0 IMPORTANTE / 8 MINOR
+  (drift de docs e processo), todos corrigidos:** baselines do README (138→164; 22/110→
+  24/129), contagens (720→748; 711/720→738/748, exemplos hoje com 10), endpoints errados
+  (`/api/execucoes`→`/api/exercicios/{codigo}/execucoes`; `/api/respostas`→`/api/exercicios/{codigo}/respostas`;
+  causa raiz: DECISOES 2.7 usou formas abreviadas), +4 endpoints na tabela da API, porta
+  8081→8080 (README 3 linhas + roteiro 18 requisições), `.serena/` no `.gitignore`, rotina
+  de testes do README com alternativa que preserva progresso (banco de teste). Relatório:
+  `docs/auditorias/GERAL-2026-12-31.md`. **Nenhum código alterado.** Pendências conhecidas
+  fora do escopo: E2E de navegador do Monaco; MENORs estruturais das auditorias N1/N2/N3;
+  Fase 3 (Portfólio) quando o Jorge der o sinal. Stack no ar ao fim (backend 8080 + frontend
+  5173 + Judge0 2358 + `javaquest-pg`); árvore git limpa.
