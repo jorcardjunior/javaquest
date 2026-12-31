@@ -157,13 +157,13 @@ independente do conteúdo real de `conteudo/` — justificativa em `docs/DECISOE
 cd backend; .\mvnw.cmd test
 ```
 
-Saída esperada: `Tests run: 138, Failures: 0` e `BUILD SUCCESS`.
+Saída esperada: `Tests run: 164, Failures: 0` e `BUILD SUCCESS`.
 
 ```powershell
 cd frontend; npm run lint; if ($?) { npm test }
 ```
 
-Saída esperada: lint sem achados; `Test Files 22 passed (22)` e `Tests 110 passed (110)`.
+Saída esperada: lint sem achados; `Test Files 24 passed (24)` e `Tests 129 passed (129)`.
 
 Conferir a revisão do dia (precisa de um item vencido no banco; o erro mais simples é errar um
 exercício pela API e envelhecer o item):
@@ -171,13 +171,13 @@ exercício pela API e envelhecer o item):
 ```powershell
 # 1) erra N1-M01-001 (alternativa A; a correta é B) — cria revisao_item caixa 1
 $corpo = '{"resposta":{"id":"A"},"dicasUsadas":0,"tempoMs":4200}'
-Invoke-RestMethod -Uri "http://localhost:8081/api/exercicios/N1-M01-001/respostas" -Method Post -ContentType "application/json" -Body $corpo | Select-Object correto, entrouNaRevisao
+Invoke-RestMethod -Uri "http://localhost:8080/api/exercicios/N1-M01-001/respostas" -Method Post -ContentType "application/json" -Body $corpo | Select-Object correto, entrouNaRevisao
 # 2) envelhece o item (simula o passar do tempo; caixa 1 vence em 1 dia, doc 03 §6.8)
 docker exec javaquest-pg psql -U postgres -d postgres -c "update javaquest.revisao_item set proxima_revisao = current_date - 1;"
 # 3) itens vencidos no banco e na API
 docker exec javaquest-pg psql -U postgres -d postgres -c "select exercicio_codigo, caixa, proxima_revisao from javaquest.revisao_item where proxima_revisao <= current_date;"
-Invoke-RestMethod -Uri "http://localhost:8081/api/revisao/hoje" | ConvertTo-Json -Depth 5
-Invoke-RestMethod -Uri "http://localhost:8081/api/revisao/caderno" | ConvertTo-Json -Depth 5
+Invoke-RestMethod -Uri "http://localhost:8080/api/revisao/hoje" | ConvertTo-Json -Depth 5
+Invoke-RestMethod -Uri "http://localhost:8080/api/revisao/caderno" | ConvertTo-Json -Depth 5
 ```
 
 Resultado esperado: `correto: False`, `entrouNaRevisao: True`; a seleção devolve 1 linha com a data
@@ -206,8 +206,9 @@ python ferramentas/validar_conteudo.py conteudo/
 
 Linux/macOS: `python3 ferramentas/validar_conteudo.py conteudo/`.
 
-Saída esperada: `RESULTADO: APROVADO` com o resumo `Arquivos: 61 | Exercícios: 720 |
-Cartões: 307 | Erros: 0 | Avisos: 0` (307 = 305 de n1–n5 + 2 de `exemplos/`).
+Saída esperada: `RESULTADO: APROVADO` com o resumo `Arquivos: 61 | Exercícios: 748 |
+Cartões: 307 | Erros: 0 | Avisos: 0` (748 = 738 de n1–n5 + 10 de `exemplos/`;
+307 = 305 de n1–n5 + 2 de `exemplos/`).
 
 ### Importar o conteúdo para o banco
 
@@ -230,8 +231,8 @@ Conferir no banco (com o container `javaquest-pg` rodando):
 docker exec javaquest-pg psql -U postgres -d postgres -c "select count(*) from javaquest.exercicio;"
 ```
 
-Resultado esperado: `711` (todo o conteúdo real de `conteudo/n1/` a `conteudo/n5/`). Com
-`APP_CONTEUDO_INCLUIR_EXEMPLOS=true`, `720` (711 + os 9 de `conteudo/exemplos/`). Repetir o
+Resultado esperado: `738` (todo o conteúdo real de `conteudo/n1/` a `conteudo/n5/`). Com
+`APP_CONTEUDO_INCLUIR_EXEMPLOS=true`, `748` (738 + os 10 de `conteudo/exemplos/`). Repetir o
 comando depois de subir o app de novo: o número não muda (upsert por código).
 
 Os cartões se conferem do mesmo jeito:
@@ -269,10 +270,10 @@ EVOLUCAO-2 passo 1 em `docs/DECISOES.md`.
 
 No site, os exercícios do tipo **CODIGO** ("escreva você" — 27 na trilha, 1 por módulo de
 Java puro) abrem um editor Monaco e rodam o código do aluno nesse sandbox via
-`POST /api/execucoes` (backend → `127.0.0.1:2358`, config `app.judge0`). Se o Judge0
-estiver fora do ar, a API responde `503` com código `judge0_indisponivel` — ligue o
-compose acima e tente de novo. A correção (gabarito com casos ocultos) só depois de
-enviar a resposta, via `POST /api/respostas`.
+`POST /api/exercicios/{codigo}/execucoes` (backend → `127.0.0.1:2358`, config `app.judge0`).
+Se o Judge0 estiver fora do ar, a API responde `503` com código `judge0_indisponivel` —
+ligue o compose acima e tente de novo. A correção (gabarito com casos ocultos) só depois
+de enviar a resposta, via `POST /api/exercicios/{codigo}/respostas`.
 
 ## Backup e restauração do banco
 
@@ -320,6 +321,10 @@ subida). No Supabase, o mesmo dump restaura com `pg_restore` apontando para o Se
 | GET | `/api/revisao/hoje` | até 10 itens vencidos, mais antigos primeiro |
 | GET | `/api/revisao/caderno` | todos os itens em revisão (caixa e próxima revisão) |
 | GET | `/api/perfil` | XP, nível, sequência, meta diária e conquistas |
+| POST | `/api/exercicios/{codigo}/execucoes` | roda o código (tipo CODIGO) só nos casos visíveis, sem XP; `503 judge0_indisponivel` se o sandbox estiver fora |
+| GET | `/api/cartoes/hoje` | até 10 cartões de teoria: vencidos + novos de módulos iniciados |
+| POST | `/api/cartoes/{codigo}/resposta` | autoavaliação do cartão (Leitner); conta para a sequência, sem XP |
+| GET | `/api/recap/semanal` | resumo dos últimos 7 dias vs os 7 anteriores (por módulo + destaques) |
 
 Roteiro completo (18 requisições) em `docs/roteiro-api.http`: abra o arquivo no VS Code
 (extensão REST Client) ou no IntelliJ com o backend em `APP_CONTEUDO_INCLUIR_EXEMPLOS=true`.
@@ -332,4 +337,19 @@ docker exec javaquest-pg psql -U postgres -c "DROP SCHEMA javaquest CASCADE;" -c
 ```
 
 O Flyway recria o esquema na próxima subida (app ou testes).
+
+**Alternativa que preserva o progresso** (auditoria 2026-12-31): o reset acima apaga XP e
+tentativas reais do banco de desenvolvimento. Para rodar a suíte sem perder progresso,
+aponte os testes para um banco separado — variável de ambiente vence o `.env` importado:
+
+```powershell
+docker exec javaquest-pg psql -U postgres -c "CREATE DATABASE javaquest_test;"
+$env:DB_URL = "jdbc:postgresql://localhost:5432/javaquest_test"
+cd backend; .\mvnw.cmd test   # (pare o backend antes, como na rotina acima)
+docker exec javaquest-pg psql -U postgres -c "DROP DATABASE javaquest_test;"
+```
+
+O conteúdo fixo (`backend/src/test/resources/conteudo-fixture/`) é importado no banco de
+teste; o de desenvolvimento fica intocado. Verificado na auditoria de 2026-12-31: suíte
+164/0 com o progresso real (32 tentativas, XP 841) preservado.
 
