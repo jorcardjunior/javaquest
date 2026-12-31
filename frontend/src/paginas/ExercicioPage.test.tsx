@@ -243,6 +243,12 @@ function opcaoComTexto(texto: string): HTMLElement {
   return opcao
 }
 
+// E3-2: a confiança precisa ser declarada antes do "Verificar" (portão do
+// botão); fluxos só de teclado usam a tecla 's' ("Sei").
+async function declararConfianca(usuario: ReturnType<typeof userEvent.setup>) {
+  await usuario.click(screen.getByRole('button', { name: 'Sei' }))
+}
+
 beforeEach(() => {
   // embaralhamento determinístico: Fisher–Yates com random ~1 mantém a ordem original
   vi.spyOn(Math, 'random').mockReturnValue(0.999999)
@@ -285,6 +291,10 @@ describe('ExercicioPage', () => {
     expect(verificar).toBeDisabled()
 
     await usuario.click(opcaoComTexto('3'))
+    // E3-2: escolher a resposta não basta — a confiança portoa o "Verificar".
+    expect(verificar).toBeDisabled()
+
+    await declararConfianca(usuario)
     expect(verificar).toBeEnabled()
 
     await usuario.click(verificar)
@@ -301,6 +311,7 @@ describe('ExercicioPage', () => {
       resposta: { id: 'B' },
       dicasUsadas: 0,
       tempoMs: expect.any(Number),
+      confianca: 3,
     })
 
     await usuario.click(screen.getByRole('button', { name: 'Continuar' }))
@@ -310,6 +321,7 @@ describe('ExercicioPage', () => {
     ).toBeInTheDocument()
 
     await usuario.click(opcaoComTexto('10'))
+    await declararConfianca(usuario)
     await usuario.click(screen.getByRole('button', { name: 'Verificar' }))
     expect(await screen.findByRole('status')).toHaveTextContent('Resposta correta:')
     expect(screen.getByText('Conquista: Persistente')).toBeInTheDocument()
@@ -329,13 +341,17 @@ describe('ExercicioPage', () => {
     )
   })
 
-  it('responde uma questão só com o teclado (atalhos 1–4 e Enter)', async () => {
+  it('responde uma questão só com o teclado (atalhos 1–4, S e Enter)', async () => {
     const usuario = userEvent.setup()
     montar()
 
     await screen.findByRole('heading', { level: 1, name: 'O que o programa imprime?' })
 
     await usuario.keyboard('2')
+    // E3-2: sem confiança, o "Verificar" continua desabilitado (botão e Enter).
+    expect(screen.getByRole('button', { name: 'Verificar' })).toBeDisabled()
+
+    await usuario.keyboard('s')
     expect(screen.getByRole('button', { name: 'Verificar' })).toBeEnabled()
 
     await usuario.keyboard('{Enter}')
@@ -383,6 +399,7 @@ describe('ExercicioPage', () => {
     montar()
     await screen.findByRole('heading', { level: 1, name: 'O que o programa imprime?' })
     await usuario.click(opcaoComTexto('3'))
+    await declararConfianca(usuario)
 
     buscarMock.mockImplementationOnce(() =>
       Promise.reject(
@@ -394,7 +411,7 @@ describe('ExercicioPage', () => {
       'Já existe uma resposta para este exercício.',
     )
 
-    // A resposta continua selecionada: a segunda tentativa funciona.
+    // Resposta e confiança continuam: a segunda tentativa funciona.
     await usuario.click(screen.getByRole('button', { name: 'Verificar' }))
     expect(await screen.findByRole('status')).toBeInTheDocument()
   })
@@ -451,6 +468,7 @@ describe('ExercicioPage', () => {
         expect(screen.queryByRole('button', { name: /Dica/ })).not.toBeInTheDocument()
       }
       await usuario.keyboard('1')
+      await usuario.keyboard('s') // E3-2: confiança antes do "Verificar".
       await usuario.keyboard('{Enter}')
       expect(await screen.findByRole('status')).toBeInTheDocument()
       if (rodada === 2 && vidasEsperadas) {
@@ -534,6 +552,7 @@ describe('ExercicioPage', () => {
 
     await screen.findByRole('heading', { level: 1, name: 'O que o programa imprime?' })
     await usuario.keyboard('1')
+    await usuario.keyboard('s') // E3-2: confiança antes do "Verificar".
     await usuario.keyboard('{Enter}')
     expect(await screen.findByRole('status')).toBeInTheDocument()
 
@@ -586,6 +605,7 @@ describe('ExercicioPage', () => {
 
     await screen.findByRole('heading', { level: 1, name: 'O que o programa imprime?' })
     await usuario.click(opcaoComTexto('3'))
+    await declararConfianca(usuario)
     await usuario.click(screen.getByRole('button', { name: 'Verificar' }))
     await screen.findByRole('status')
     await usuario.click(screen.getByRole('button', { name: 'Continuar' }))
@@ -625,6 +645,7 @@ describe('ExercicioPage', () => {
 
     await screen.findByRole('heading', { level: 1, name: 'O que o programa imprime?' })
     await usuario.click(opcaoComTexto('3'))
+    await declararConfianca(usuario)
     await usuario.click(screen.getByRole('button', { name: 'Verificar' }))
     await screen.findByRole('status')
     await usuario.click(screen.getByRole('button', { name: 'Continuar' }))
@@ -674,6 +695,7 @@ describe('ExercicioPage', () => {
     expect(screen.queryByTestId('resultado-execucao')).not.toBeInTheDocument()
 
     // Verificar: envia codigoFonte (sem a chave resposta) e o feedback lista os casos.
+    await declararConfianca(usuario)
     await usuario.click(screen.getByRole('button', { name: 'Verificar' }))
     expect(await screen.findByRole('status')).toHaveTextContent(
       /Isso aí!|Na mosca!|Boa leitura do código!|Exato\.|Mandou bem!/,
@@ -687,6 +709,7 @@ describe('ExercicioPage', () => {
       codigoFonte: 'int n = le.nextInt(); System.out.println(n * 2);',
       dicasUsadas: 0,
       tempoMs: expect.any(Number),
+      confianca: 3,
     })
     expect(screen.getByText('Resultado dos casos')).toBeInTheDocument()
     expect(screen.getByText('Caso 1')).toBeInTheDocument()

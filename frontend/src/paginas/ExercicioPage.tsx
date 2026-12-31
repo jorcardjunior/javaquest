@@ -26,6 +26,7 @@ import ToastDeConquista from '../componentes/ToastDeConquista'
 import ConteudoDoExercicio from '../componentes/exercicio/ConteudoDoExercicio'
 import PainelDeFeedback from '../componentes/exercicio/PainelDeFeedback'
 import ResumoDaSessao from '../componentes/exercicio/ResumoDaSessao'
+import SeletorDeConfianca from '../componentes/exercicio/SeletorDeConfianca'
 import { ROTULOS_DE_TIPO, TIPO_SEM_CODIGO_PROPRIO } from '../componentes/exercicio/rotulos'
 import { embaralhar } from '../componentes/exercicio/comum'
 
@@ -109,6 +110,7 @@ export function ExercicioPage() {
   const [exercicio, setExercicio] = useState<ExercicioDto | null>(null)
   const [opcoes, setOpcoes] = useState<Opcao[]>([])
   const [resposta, setResposta] = useState<RespostaEnviada | null>(null)
+  const [confianca, setConfianca] = useState<number | null>(null)
   const [resultado, setResultado] = useState<Resultado | null>(null)
   const [codigoFonte, setCodigoFonte] = useState('')
   const [execucao, setExecucao] = useState<ExecucaoResultado | null>(null)
@@ -166,6 +168,7 @@ export function ExercicioPage() {
             : null,
         )
         setResultado(null)
+        setConfianca(null)
         setDicas([])
         setCodigoFonte(proximo.esqueleto ?? '')
         setExecucao(null)
@@ -184,6 +187,9 @@ export function ExercicioPage() {
 
   const verificar = useCallback(async () => {
     if (!exercicio || resultado || verificando) return
+    // E3-2: a confiança é declarada antes do "Verificar" (portão do botão e
+    // do atalho Enter); sem ela não se envia resposta.
+    if (confianca === null) return
     const codificado = exercicio.tipo === 'CODIGO'
     if (codificado) {
       // CODIGO não tem "resposta" escolhida: o que se envia é o código (§4).
@@ -196,8 +202,8 @@ export function ExercicioPage() {
     try {
       const tempoMs = Date.now() - inicioDoExercicio.current
       const pedido: RespostaRequest = codificado
-        ? { codigoFonte, dicasUsadas: dicas.length, tempoMs }
-        : { resposta: resposta ?? undefined, dicasUsadas: dicas.length, tempoMs }
+        ? { codigoFonte, dicasUsadas: dicas.length, tempoMs, confianca }
+        : { resposta: resposta ?? undefined, dicasUsadas: dicas.length, tempoMs, confianca }
       const r = await buscar<Resultado>(`/api/exercicios/${exercicio.codigo}/respostas`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -229,7 +235,16 @@ export function ExercicioPage() {
     } finally {
       setVerificando(false)
     }
-  }, [exercicio, resposta, codigoFonte, resultado, verificando, dicas.length, clienteDeConsulta])
+  }, [
+    exercicio,
+    resposta,
+    codigoFonte,
+    confianca,
+    resultado,
+    verificando,
+    dicas.length,
+    clienteDeConsulta,
+  ])
 
   /** POST /execucoes: roda o código só nos casos visíveis, sem XP (doc 05 §4.1). */
   const executar = useCallback(async () => {
@@ -339,7 +354,12 @@ export function ExercicioPage() {
         void pedirDica()
         return
       }
-      if (evento.key === 'Enter' && !emBotao && resposta) {
+      // E3-2: confiança no teclado — primeiras letras dos rótulos.
+      if (letra === 'n' || letra === 'm' || letra === 's') {
+        setConfianca(letra === 'n' ? 1 : letra === 'm' ? 2 : 3)
+        return
+      }
+      if (evento.key === 'Enter' && !emBotao && resposta && confianca !== null) {
         void verificar()
         return
       }
@@ -366,6 +386,7 @@ export function ExercicioPage() {
     celebracao,
     resultado,
     resposta,
+    confianca,
     opcoes,
     continuar,
     pedirDica,
@@ -697,6 +718,7 @@ export function ExercicioPage() {
               opcoes={opcoes}
               linhas={exercicio.linhas}
               codigoFonte={exercicio.codigoFonte}
+              confianca={confianca}
               aoContinuar={continuar}
             />
           ) : (
@@ -714,10 +736,14 @@ export function ExercicioPage() {
                   </span>
                 </Botao>
               )}
+              <SeletorDeConfianca valor={confianca} aoMudar={setConfianca} />
               <Botao
                 onClick={() => void verificar()}
                 disabled={
-                  exercicio.tipo === 'CODIGO' ? codigoFonte.trim().length === 0 : !resposta
+                  (exercicio.tipo === 'CODIGO'
+                    ? codigoFonte.trim().length === 0
+                    : !resposta) ||
+                  confianca === null
                 }
                 carregando={verificando}
                 className="w-full"

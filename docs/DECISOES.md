@@ -1154,3 +1154,17 @@
   `@SpringBootTest` com o pool padrão (10) estourava o teto ("too many clients
   already", SQLState 53300). `maximum-pool-size=4`/`minimum-idle=1` na config de
   teste preserva o budget; semântica de teste inalterada.
+- 2026-12-31 — EVOLUCAO-3 — **E3-2 frontend (1/2): portão de confiança e linha
+  de calibração.** `SeletorDeConfianca` ("Que confiante você está?", 3 níveis:
+  Não sei/Mais ou menos/Sei) portoa o `Verificar` nas duas sessões (botão
+  desabilitado e atalho Enter até declarar); atalhos de teclado N/M/S
+  (primeiras letras dos rótulos) mantêm o fluxo só de teclado vivo (o E2E da
+  Fase 5 e os testes dependem dele). `PainelDeFeedback` recebeu `confianca` e
+  desenha a linha de calibração (declarada × resultado) — compartilhado com
+  `RevisaoPage`, o que cobre a "calibração na revisão" do plano.
+  `RespostaRequest` (frontend) ganhou `confianca?: number`. Testes ajustados
+  com justificativa (R14): os fluxos declaram confiança antes do `Verificar`
+  (helper `declararConfianca`/tecla `s`) e os corpos das requisições incluem
+  `confianca` — nenhum teste foi enfraquecido; o fluxo novo é o que o plano
+  E3-2 exige ("que confiante você está?" antes do `Verificar`). Suíte frontend:
+  **135/0** (baseline 130 + 5 novos).

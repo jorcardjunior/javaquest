@@ -193,6 +193,12 @@ function montar() {
   )
 }
 
+// E3-2: a confiança precisa ser declarada antes do "Verificar" (portão do
+// botão); fluxos só de teclado usam a tecla 's' ("Sei").
+async function declararConfianca(usuario: ReturnType<typeof userEvent.setup>) {
+  await usuario.click(screen.getByRole('button', { name: 'Sei' }))
+}
+
 beforeEach(() => {
   vi.spyOn(Math, 'random').mockReturnValue(0.999999)
   buscarMock.mockReset()
@@ -257,6 +263,9 @@ describe('RevisaoPage', () => {
     ).toBeInTheDocument()
 
     await usuario.keyboard('1')
+    // E3-2: sem confiança, o "Verificar" continua desabilitado (teclado: S = "Sei").
+    expect(screen.getByRole('button', { name: 'Verificar' })).toBeDisabled()
+    await usuario.keyboard('s')
     expect(screen.getByRole('button', { name: 'Verificar' })).toBeEnabled()
     await usuario.keyboard('{Enter}')
     expect(await screen.findByRole('status')).toBeInTheDocument()
@@ -271,6 +280,7 @@ describe('RevisaoPage', () => {
       resposta: { id: 'A' },
       dicasUsadas: 0,
       tempoMs: expect.any(Number),
+      confianca: 3,
     })
 
     await usuario.keyboard('{Enter}')
@@ -279,6 +289,7 @@ describe('RevisaoPage', () => {
     ).toBeInTheDocument()
 
     await usuario.keyboard('v')
+    await usuario.keyboard('s') // E3-2: confiança antes do "Verificar".
     await usuario.keyboard('{Enter}')
     expect(await screen.findByRole('status')).toBeInTheDocument()
     await usuario.keyboard('{Enter}')
@@ -321,6 +332,7 @@ describe('RevisaoPage', () => {
     await screen.findByRole('heading', { level: 1, name: 'O que é uma variável?' })
 
     await usuario.keyboard('1')
+    await usuario.keyboard('s') // E3-2: confiança antes do "Verificar".
     buscarMock.mockImplementationOnce(() =>
       Promise.reject(new Error('Não consegui falar com o servidor.')),
     )
@@ -329,7 +341,7 @@ describe('RevisaoPage', () => {
       'Não consegui falar com o servidor.',
     )
 
-    // A resposta continua selecionada: a segunda tentativa funciona.
+    // Resposta e confiança continuam: a segunda tentativa funciona.
     await usuario.keyboard('{Enter}')
     expect(await screen.findByRole('status')).toBeInTheDocument()
   })
@@ -351,6 +363,7 @@ describe('RevisaoPage', () => {
     await usuario.click(await screen.findByRole('button', { name: 'Revisar agora' }))
     await screen.findByRole('heading', { level: 1, name: 'O que é uma variável?' })
     await usuario.keyboard('1')
+    await usuario.keyboard('s') // E3-2: confiança antes do "Verificar".
     await usuario.keyboard('{Enter}')
     expect(await screen.findByRole('status')).toBeInTheDocument()
 
@@ -385,6 +398,8 @@ describe('RevisaoPage', () => {
     await usuario.click(screen.getByRole('button', { name: 'Executar' }))
     expect(await screen.findByTestId('resultado-execucao')).toHaveTextContent('1 de 1')
 
+    // E3-2: declarar a confiança primeiro isola a condição "sem código".
+    await declararConfianca(usuario)
     // Sem código, Verificar fica desabilitado; digitar descarta a execução anterior.
     await usuario.clear(editor)
     expect(screen.getByRole('button', { name: 'Verificar' })).toBeDisabled()
@@ -402,6 +417,7 @@ describe('RevisaoPage', () => {
       codigoFonte: 'int n = le.nextInt(); System.out.println(n * 2);',
       dicasUsadas: 0,
       tempoMs: expect.any(Number),
+      confianca: 3,
     })
     expect(screen.getByText('Resultado dos casos')).toBeInTheDocument()
   })

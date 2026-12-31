@@ -193,6 +193,8 @@ export interface RespostaRequest {
   tempoMs?: number
   /** O programa do usuário (CODIGO: 1 a 10000 caracteres — doc 05 §4). */
   codigoFonte?: string
+  /** Confiança declarada antes do "Verificar" (1 a 3 — doc 05 §4.2, EVOLUCAO-3 E3-2). */
+  confianca?: number
 }
 
 /** Resultado de um caso (doc 05 §4.1): caso oculto traz só numero/passou (+mensagem ao falhar). */

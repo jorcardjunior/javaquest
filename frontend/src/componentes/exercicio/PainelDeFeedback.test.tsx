@@ -164,4 +164,34 @@ describe('PainelDeFeedback', () => {
     expect(screen.getByText('Solução de referência')).toBeInTheDocument()
     expect(screen.getByLabelText('Solução de referência')).toBeInTheDocument()
   })
+
+  it('mostra a linha de calibração quando a confiança foi declarada (erro)', () => {
+    render(
+      <PainelDeFeedback
+        resultado={{ ...BASE, correto: false, xpGanho: 0 }}
+        opcoes={OPCOES}
+        confianca={1}
+        aoContinuar={vi.fn()}
+      />,
+    )
+
+    const painel = screen.getByRole('status')
+    expect(painel).toHaveTextContent('Calibração:')
+    expect(painel).toHaveTextContent('«Não sei»')
+    expect(painel).toHaveTextContent('Você sabia que não sabia')
+  })
+
+  it('linha de calibração no acerto também aparece', () => {
+    render(
+      <PainelDeFeedback resultado={BASE} opcoes={OPCOES} confianca={3} aoContinuar={vi.fn()} />,
+    )
+
+    expect(screen.getByRole('status')).toHaveTextContent('Confiança com razão')
+  })
+
+  it('sem confiança declarada não há linha de calibração', () => {
+    render(<PainelDeFeedback resultado={BASE} opcoes={OPCOES} aoContinuar={vi.fn()} />)
+
+    expect(screen.queryByText(/Calibração/)).not.toBeInTheDocument()
+  })
 })

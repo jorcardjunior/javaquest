@@ -7,11 +7,31 @@ import Botao from '../Botao'
 const ACERTOS = ['Isso aí!', 'Na mosca!', 'Boa leitura do código!', 'Exato.', 'Mandou bem!']
 const ERROS = ['Quase!', 'Boa tentativa.', 'Olha só este detalhe.', 'Quase lá.', 'Vale rever esta parte.']
 
+const ROTULOS_DE_CONFIANCA: Record<number, string> = {
+  1: 'Não sei',
+  2: 'Mais ou menos',
+  3: 'Sei',
+}
+
+/** Linha de calibração: confiança declarada × resultado (metacognição — E3-2). */
+function fraseDeCalibracao(confianca: number, correto: boolean): string {
+  if (correto) {
+    if (confianca === 3) return 'Confiança com razão — é assim que se estuda.'
+    if (confianca === 2) return 'O equilíbrio entre duvidar e confiar.'
+    return 'Acertou mesmo duvidando — confie no que você estuda.'
+  }
+  if (confianca === 3) return 'Errou achando que sabia — releia a explicação com calma.'
+  if (confianca === 2) return 'Veja onde a sua segurança escorregou nesta questão.'
+  return 'Você sabia que não sabia — e agora sabe o porquê. Isso é metacognição.'
+}
+
 type Props = {
   resultado: Resultado
   opcoes: Opcao[]
   linhas?: string[]
   codigoFonte?: string
+  /** Confiança declarada antes do "Verificar" (EVOLUCAO-3 E3-2); null = não declarada. */
+  confianca?: number | null
   aoContinuar: () => void
 }
 
@@ -37,6 +57,7 @@ export function PainelDeFeedback({
   opcoes,
   linhas = [],
   codigoFonte,
+  confianca,
   aoContinuar,
 }: Props) {
   const botao = useRef<HTMLButtonElement>(null)
@@ -89,6 +110,13 @@ export function PainelDeFeedback({
         )}
 
         <p className="text-base text-muted">{resultado.explicacao}</p>
+
+        {typeof confianca === 'number' && ROTULOS_DE_CONFIANCA[confianca] && (
+          <p className="text-sm text-muted">
+            <span className="font-semibold text-text">Calibração:</span> você se declara
+            «{ROTULOS_DE_CONFIANCA[confianca]}». {fraseDeCalibracao(confianca, resultado.correto)}
+          </p>
+        )}
 
         {resultado.resultadosPorCaso && resultado.resultadosPorCaso.length > 0 && (
           <div>
