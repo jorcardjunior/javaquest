@@ -1051,3 +1051,19 @@
   2.4 — zero CDN/offline) e é **lazy** (só baixa em exercício CODIGO); o bundle inicial é
   304,70 kB (gzip 96,40 kB). Nenhuma ação — as alternativas (CDN ou split maior do Monaco)
   contrariam a decisão "local" registrada.
+- 2026-12-31 — BUG — **Botão "morto" após concluir os regulares corrigido: `verificar()` do
+  `ExercicioPage` passa a invalidar `['modulo']` também.** Relato do Jorge: ao terminar
+  12/12 regulares do N1-M02, "Próxima sessão" em "Sessão concluída" não fazia nada, enquanto
+  "Voltar à trilha" funcionava. Causa raiz: o desbloqueio do chefe (`bossLiberado`) acontece
+  exatamente na última resposta regular, mas o cache `['modulo']` da página não era
+  invalidado (`chefePendente` ficava com `bossLiberado: false` velho) → o banner "Chefe do
+  módulo liberado" nunca aparecia e "Próxima sessão" remontava o mesmo resumo 0/0 (a folha da
+  trilha recarrega ao abrir — por isso o Jorge encontrou o chefe voltando para a trilha).
+  Fix: uma linha em `verificar()` + teste de regressão (RED → GREEN); suíte 130/0, lint e
+  build ok; backend intocado; commit `8407967` (prefixo `bug:`). Conferência ao vivo
+  (Playwright, só navegação — nenhuma tentativa gravada, progresso do Jorge intocado): todos
+  os botões obedecem aos endereços designados (trilha → folha → cartão → questão `012`;
+  diálogo "Sair da sessão"; CTAs de Hoje; 0 erros de console). Achados reportados mas NÃO
+  corrigidos (esperam decisão do Jorge): (a) módulo CONCLUÍDO mostra "Sessão concluída 0/0"
+  e "Próxima sessão" remonta a mesma tela; (b) "Tentar de novo" do chefe no mesmo dia remonta
+  a mesma derrota (doc 03 §6.2.4: o chefe só volta no dia seguinte ou após 5 revisões).

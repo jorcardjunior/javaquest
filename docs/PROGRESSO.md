@@ -495,17 +495,40 @@ Passos (um por vez, commit por passo, prefixo `bug:` — registrado em DECISOES)
 1. ~~Diagnóstico~~ **FEITO** (acima; evidências: `ExercicioPage.tsx` — invalidações em
    `verificar()` vs `chefePendente`; `GET /api/modulos/N1-M02` → `bossLiberado: true`;
    tentativas 29–32 no banco; `ExercicioService.proximoBoss` devolve `012` hoje).
-2. Teste de regressão em `ExercicioPage.test.tsx`: detalhe do módulo com dado velho +
-   resposta que libera o chefe → o banner tem de aparecer e "Próxima sessão" tem de levar ao
-   cartão do chefe. Rodar antes do fix (RED) e depois (GREEN).
-3. Fix em `ExercicioPage.tsx`: invalidar `['modulo']` também em `verificar()`. Então
-   `npm test` (130 esperados), `npm run lint` e `npm run build`. Backend intocado.
-4. Conferência no navegador (trilha → M02 → chefe) — **só navegação, sem responder nada**
-   (não tocar no progresso do Jorge).
-5. `PROGRESSO`/`DECISOES` + relatório §6. Achados a reportar (não corrigir sem decisão do
-   Jorge): (a) módulo CONCLUÍDO mostra "Sessão concluída 0/0" e "Próxima sessão" remonta a
-   mesma tela; (b) "Tentar de novo" do chefe no mesmo dia remonta a mesma derrota (comportamento
-   testado — doc 03 §6.2.4: tentar de novo no dia seguinte ou após 5 revisões).
+2. ~~Teste de regressão em `ExercicioPage.test.tsx`~~ **FEITO**: detalhe do módulo com dado
+   velho + resposta que libera o chefe → banner "Chefe do módulo liberado" tem de aparecer e
+   "Próxima sessão" tem de levar ao cartão do chefe. **RED** confirmado antes do fix (o teste
+   falhava com o ResumoDaSessao sem banner) e **GREEN** depois.
+3. ~~Fix em `ExercicioPage.tsx`: invalidar `['modulo']` também em `verificar()`~~ **FEITO**
+   (commit `8407967`; uma linha + comentário). Evidência: `npm test` → `Test Files 24 passed`,
+   `Tests 130 passed (130)`; `npm run lint` → exit 0; `npm run build` → `✓ built in 1.96s`
+   (exit 0). Backend intocado.
+4. ~~Conferência no navegador (trilha → M02 → chefe)~~ **FEITO** (Playwright em
+   `localhost:5173`, **só navegação** — "Verificar" nunca clicado, nenhuma tentativa gravada;
+   `UsuarioFixo` = id 1, então a janela caiu no estado real do Jorge). Botão → endereço, um
+   por um:
+   - Nó M02 na trilha → `FolhaDoModulo` abre com dado fresco ("12 de 12 exercícios · 100%",
+     chips "Em andamento" + "Chefe liberado", botões "Continuar" e "Enfrentar o chefe");
+   - Folha "Continuar" → `/modulos/N1-M02` → `CartaoEntradaBoss` ("Chefe do módulo",
+     "4 acertos para vencer");
+   - Cartão "Enfrentar o chefe" → `?fase=BOSS` + sessão iniciada → questão `N1-M02-012`
+     (LACUNA) carregou — `011`, respondida hoje, é pulada corretamente pelo `proximoBoss`;
+   - "Sair da sessão" → diálogo "Sair da sessão?" ("Continuar aqui" / "Sair") → "Sair"
+     navegou para `/` (trilha fresca: M01 concluído, M02 100% em andamento, M03 bloqueado);
+   - Hoje "Praticar" → `/modulos/N1-M02` (cartão); Hoje "Enfrentar o chefe" →
+     `?fase=BOSS` — aí o **cartão de entrada aparece primeiro por design**
+     (`emBoss && !bossIniciado`, `ExercicioPage` linha 551; o botão do cartão inicia a
+     sessão — conferido no passo acima); Hoje "Revisar agora" → `/revisao`;
+   - Console: **0 erros** (12 mensagens, nenhuma de erro/warning) em toda a navegação.
+   Conclusão: **nenhum botão morto restou** — todos obedecem aos endereços designados; o
+   beco sem saída relatado era exatamente o bug corrigido no passo 3.
+5. ~~`PROGRESSO`/`DECISOES` + relatório §6~~ **FEITO** (esta seção + DECISOES + relatório).
+   Achados a reportar (não corrigir sem decisão do Jorge): (a) módulo CONCLUÍDO ainda mostra
+   "Sessão concluída 0/0" e "Próxima sessão" remonta a mesma tela — `chefePendente` exige
+   `!bossAprovado`, então o cartão do chefe não aparece para módulo já concluído (atingível
+   hoje pelo M01); (b) "Tentar de novo" do chefe no mesmo dia remonta a mesma derrota
+   (comportamento testado — doc 03 §6.2.4: o chefe só volta no dia seguinte ou após 5
+   revisões do Caderno de erros).
 
 ## Log de sessões
 
