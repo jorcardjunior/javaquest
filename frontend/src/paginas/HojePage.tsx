@@ -6,6 +6,7 @@ import { buscar } from '../api/cliente'
 import type {
   CartaoResultado,
   CartoesHoje,
+  DesafioDoDia,
   ModuloDetalhe,
   RecapSemanal,
   RevisaoHoje,
@@ -17,13 +18,15 @@ import CartaoDeTeoria from '../componentes/CartaoDeTeoria'
 import Chip from '../componentes/Chip'
 import EstadoDeErro from '../componentes/EstadoDeErro'
 import Esqueleto from '../componentes/Esqueleto'
+import { ROTULOS_DE_TIPO } from '../componentes/exercicio/rotulos'
 
 /**
- * Modo dia a dia (doc 03, seção 9.5; doc 05, seção 4): a dose de hoje
+ * Modo dia a dia (doc 03, seção 9.5; doc 05, seções 4 e 4.3): a dose de hoje
  * composta por chamadas existentes — cartões de teoria (`/api/cartoes/hoje`),
- * revisão de exercícios (`/api/revisao/hoje`), prática do módulo em andamento
- * (`/api/trilha` + `/api/modulos/{codigo}`), desafio do dia (o chefe quando
- * liberado) e o resumo semanal (`/api/recap/semanal`).
+ * revisão de exercícios (`/api/revisao/hoje`), desafio do dia
+ * (`/api/desafio-do-dia` — síntese diária + sequência, E3-7), prática do
+ * módulo em andamento (`/api/trilha` + `/api/modulos/{codigo}`) e o resumo
+ * semanal (`/api/recap/semanal`).
  */
 export function HojePage() {
   const navigate = useNavigate()
@@ -36,6 +39,10 @@ export function HojePage() {
     queryKey: ['revisao', 'hoje'],
     queryFn: () => buscar<RevisaoHoje>('/api/revisao/hoje'),
   })
+  const desafio = useQuery({
+    queryKey: ['desafio', 'hoje'],
+    queryFn: () => buscar<DesafioDoDia>('/api/desafio-do-dia'),
+  })
   const trilha = useQuery({
     queryKey: ['trilha'],
     queryFn: () => buscar<Trilha>('/api/trilha'),
@@ -46,7 +53,8 @@ export function HojePage() {
   })
 
   // O módulo-alvo da prática: o em andamento; sem nenhum, o primeiro disponível
-  // (na ordem da trilha). O desafio do dia é o chefe dele quando liberado.
+  // (na ordem da trilha). O chefe liberado e não aprovado vira a "prática de
+  // hoje"; o desafio do dia é a seção própria (E3-7).
   const modulos = trilha.data?.niveis.flatMap((nivel) => nivel.modulos) ?? []
   const emAndamento = modulos.find((modulo) => modulo.status === 'EM_ANDAMENTO')
   const disponivel = modulos.find((modulo) => modulo.status === 'DISPONIVEL')
@@ -128,6 +136,27 @@ export function HojePage() {
           ) : (
             <p className="mt-4 text-base text-muted">Nada para revisar hoje. Volte amanhã!</p>
           ))}
+      </section>
+
+      <section
+        aria-labelledby="titulo-desafio-hoje"
+        className="rounded-md border border-border bg-surface p-4"
+      >
+        <h2 id="titulo-desafio-hoje" className="text-xl font-bold text-text">
+          Desafio do dia
+        </h2>
+
+        {desafio.isPending && (
+          <div className="mt-4" aria-busy="true">
+            <Esqueleto className="h-11 w-full" />
+          </div>
+        )}
+        {desafio.isError && (
+          <div className="mt-4">
+            <EstadoDeErro aoTentarDeNovo={() => desafio.refetch()} />
+          </div>
+        )}
+        {desafio.data && <CartaoDoDesafio dto={desafio.data} />}
       </section>
 
       <section
@@ -269,6 +298,60 @@ export function HojePage() {
           </div>
         )}
       </section>
+    </div>
+  )
+}
+
+/**
+ * Cartão do desafio do dia (doc 05 §4.3 — E3-7): status de hoje, sequência
+ * de desafios e o botão que abre o deep link
+ * `/modulos/{modulo}?exercicio={codigo}` (modo desafio do ExercicioPage).
+ */
+function CartaoDoDesafio({ dto }: { dto: DesafioDoDia }) {
+  const navigate = useNavigate()
+  const sequencia = dto.sequenciaDesafios
+
+  let mensagem: string
+  if (dto.acertouHoje) {
+    mensagem = 'Desafio vencido! O problema de síntese de hoje é seu.'
+  } else if (dto.respondidoHoje) {
+    mensagem =
+      'Você já tentou o desafio de hoje. O erro foi para a revisão — vale tentar de novo.'
+  } else {
+    mensagem = 'Um problema de síntese misturando o que você já viu nos seus módulos.'
+  }
+
+  return (
+    <div className="mt-4 flex flex-col gap-3">
+      <div className="flex flex-wrap items-center gap-2">
+        <Chip tom="info">{ROTULOS_DE_TIPO[dto.exercicio.tipo]}</Chip>
+        <span className="text-sm text-muted">{dto.moduloCodigo}</span>
+      </div>
+      <p className="text-base text-text">{mensagem}</p>
+      <p className="text-sm text-muted">
+        {sequencia > 0 ? (
+          <>
+            Sequência de desafios:{' '}
+            <span className="font-semibold text-primary">
+              {sequencia} {sequencia === 1 ? 'dia' : 'dias'}
+            </span>
+          </>
+        ) : (
+          'Resolva o desafio de hoje para abrir sua sequência.'
+        )}
+      </p>
+      {!dto.acertouHoje && (
+        <div>
+          <Botao
+            variante={dto.respondidoHoje ? 'secundario' : 'primario'}
+            onClick={() =>
+              navigate(`/modulos/${dto.moduloCodigo}?exercicio=${dto.exercicio.codigo}`)
+            }
+          >
+            {dto.respondidoHoje ? 'Tentar de novo' : 'Encarar o desafio'}
+          </Botao>
+        </div>
+      )}
     </div>
   )
 }

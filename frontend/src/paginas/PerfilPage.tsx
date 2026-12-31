@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
-import { Flame, Lock, Trophy } from 'lucide-react'
+import { Flame, Lock, Target, Trophy } from 'lucide-react'
 import { useMemo } from 'react'
 import { buscar } from '../api/cliente'
 import type { Perfil, Trilha } from '../api/tipos'
@@ -82,6 +82,10 @@ export function PerfilPage() {
           <p className="mt-3 flex items-center gap-2 text-base text-text">
             <Flame className="size-5 text-primary" aria-hidden="true" focusable="false" />
             Sequência atual: {p.streakAtual} {pluralDeDias(p.streakAtual)}
+          </p>
+          <p className="mt-1 flex items-center gap-2 text-base text-text">
+            <Target className="size-5 text-primary" aria-hidden="true" focusable="false" />
+            Desafios seguidos: {p.sequenciaDesafios} {pluralDeDias(p.sequenciaDesafios)}
           </p>
           <p className="mt-1 text-sm text-muted">
             Recorde: {p.maiorStreak} {pluralDeDias(p.maiorStreak)}

@@ -23,6 +23,7 @@ const PERFIL: Perfil = {
   maiorStreak: 12,
   metaDiaria: 10,
   respondidasHoje: 4,
+  sequenciaDesafios: 2,
   conquistas: [],
 }
 

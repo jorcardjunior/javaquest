@@ -793,4 +793,42 @@ describe('ExercicioPage', () => {
     expect(buscarMock).not.toHaveBeenCalledWith('/api/exercicios/N1-M01-COD1/dicas/1')
     expect(screen.queryByText(/Dica \d+ de/)).not.toBeInTheDocument()
   })
+
+  it('modo desafio do dia: deep link carrega o problema e Continuar volta para hoje', async () => {
+    const usuario = userEvent.setup()
+    parametros.valor = new URLSearchParams('exercicio=N1-M04-001')
+    buscarOpcionalMock.mockReset()
+    buscarOpcionalMock.mockResolvedValue(EXERCICIO_1)
+    montar()
+
+    // O header do modo desafio mostra o rótulo, não a barra de sessão.
+    expect(screen.getByText('Desafio do dia')).toBeInTheDocument()
+    expect(
+      await screen.findByRole('heading', { level: 1, name: EXERCICIO_1.enunciado }),
+    ).toBeInTheDocument()
+    // O deep link busca pelo endpoint do exercício, não pelo /proximo.
+    expect(buscarOpcionalMock).toHaveBeenCalledWith('/api/exercicios/N1-M04-001')
+
+    await usuario.click(opcaoComTexto('3'))
+    await declararConfianca(usuario)
+    await usuario.click(screen.getByRole('button', { name: 'Verificar' }))
+    await screen.findByRole('status')
+
+    // Um problema só: Continuar invalida o desafio e volta para a dose de hoje.
+    await usuario.click(screen.getByRole('button', { name: 'Continuar' }))
+    expect(navigateMock).toHaveBeenCalledWith('/hoje')
+  })
+
+  it('modo desafio: sair pelo X também volta para hoje', async () => {
+    const usuario = userEvent.setup()
+    parametros.valor = new URLSearchParams('exercicio=N1-M04-001')
+    buscarOpcionalMock.mockReset()
+    buscarOpcionalMock.mockResolvedValue(EXERCICIO_1)
+    montar()
+
+    await screen.findByRole('heading', { level: 1, name: EXERCICIO_1.enunciado })
+    await usuario.click(screen.getByRole('button', { name: 'Sair da sessão' }))
+    await usuario.click(screen.getByRole('button', { name: 'Sair' }))
+    expect(navigateMock).toHaveBeenCalledWith('/hoje')
+  })
 })

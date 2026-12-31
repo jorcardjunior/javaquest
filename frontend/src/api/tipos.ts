@@ -126,12 +126,27 @@ export interface Perfil {
   maiorStreak: number
   metaDiaria: number
   respondidasHoje: number
+  /** Dias consecutivos com acerto no desafio do dia (E3-7, doc 05 §4.3). */
+  sequenciaDesafios: number
   conquistas: Conquista[]
 }
 
 export interface RevisaoHoje {
   total: number
   itens: ExercicioDto[]
+}
+
+/**
+ * Desafio do dia (doc 05 §4.3 — EVOLUCAO-3 E3-7): o problema de síntese de
+ * hoje, o status de hoje e a sequência de desafios. A resposta nunca vem
+ * aqui (R9): só sai pelo POST de respostas depois de responder.
+ */
+export interface DesafioDoDia {
+  exercicio: ExercicioDto
+  moduloCodigo: string
+  respondidoHoje: boolean
+  acertouHoje: boolean
+  sequenciaDesafios: number
 }
 
 /**

@@ -4,6 +4,7 @@ import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type {
   CartoesHoje,
+  DesafioDoDia,
   ModuloDetalhe,
   RecapSemanal,
   Trilha,
@@ -96,6 +97,27 @@ const DETALHE: ModuloDetalhe = {
   bossAprovado: false,
 }
 
+/** Desafio do dia de exemplo (doc 05 §4.3 — E3-7). */
+const DESAFIO: DesafioDoDia = {
+  exercicio: {
+    codigo: 'N1-M01-002',
+    tipo: 'MULTIPLA_ESCOLHA',
+    dificuldade: 5,
+    boss: false,
+    enunciado: 'Qual expressão imprime 10?',
+    opcoes: [
+      { id: 'A', texto: 'int a = 5; a += a;' },
+      { id: 'B', texto: 'int a = 5; a = a - 5;' },
+    ],
+    dicasDisponiveis: 2,
+    conceitos: ['variáveis', 'atribuição'],
+  },
+  moduloCodigo: 'N1-M01',
+  respondidoHoje: false,
+  acertouHoje: false,
+  sequenciaDesafios: 3,
+}
+
 const RECAP: RecapSemanal = {
   inicio: '2026-12-21',
   fim: '2026-12-27',
@@ -145,6 +167,7 @@ type Opcoes = {
   trilha?: Trilha
   detalhe?: ModuloDetalhe
   recap?: RecapSemanal
+  desafio?: DesafioDoDia
 }
 
 function configurarBuscas(opcoes: Opcoes = {}) {
@@ -154,6 +177,7 @@ function configurarBuscas(opcoes: Opcoes = {}) {
     trilha = TRILHA,
     detalhe = DETALHE,
     recap = RECAP,
+    desafio = DESAFIO,
   } = opcoes
 
   buscarMock.mockImplementation((caminho: string, pedido?: RequestInit) => {
@@ -161,6 +185,7 @@ function configurarBuscas(opcoes: Opcoes = {}) {
     if (caminho === '/api/revisao/hoje') {
       return Promise.resolve({ total: totalDeRevisao, itens: [] })
     }
+    if (caminho === '/api/desafio-do-dia') return Promise.resolve(desafio)
     if (caminho === '/api/trilha') return Promise.resolve(trilha)
     if (caminho === '/api/recap/semanal') return Promise.resolve(recap)
     const alvoDoModulo = caminho.match(/^\/api\/modulos\/([^/]+)$/)
@@ -223,6 +248,13 @@ describe('HojePage', () => {
     const secaoRevisao = screen.getByRole('region', { name: /Revisão de exercícios/ })
     expect(secaoRevisao).toHaveTextContent('3 itens vencidos')
     expect(within(secaoRevisao).getByRole('button', { name: /revisar agora/i })).toBeInTheDocument()
+
+    const secaoDesafio = screen.getByRole('region', { name: /Desafio do dia/ })
+    expect(secaoDesafio).toHaveTextContent('Múltipla escolha')
+    expect(secaoDesafio).toHaveTextContent('Sequência de desafios: 3 dias')
+    expect(
+      within(secaoDesafio).getByRole('button', { name: /encarar o desafio/i }),
+    ).toBeInTheDocument()
 
     const secaoPratica = screen.getByRole('region', { name: /Prática de hoje/ })
     expect(secaoPratica).toHaveTextContent(
@@ -380,5 +412,47 @@ describe('HojePage', () => {
     )
     await usuario.click(screen.getByRole('button', { name: /praticar/i }))
     expect(navigateMock).toHaveBeenCalledWith('/modulos/N1-M02')
+  })
+
+  it('desafio vencido mostra a mensagem de vitória, sem botão', async () => {
+    configurarBuscas({
+      desafio: { ...DESAFIO, respondidoHoje: true, acertouHoje: true, sequenciaDesafios: 4 },
+    })
+    montar()
+
+    const secao = screen.getByRole('region', { name: /Desafio do dia/ })
+    expect(await within(secao).findByText(/Desafio vencido/)).toBeInTheDocument()
+    expect(secao).toHaveTextContent('Sequência de desafios: 4 dias')
+    expect(within(secao).queryByRole('button')).not.toBeInTheDocument()
+  })
+
+  it('desafio respondido errando oferece Tentar de novo', async () => {
+    configurarBuscas({ desafio: { ...DESAFIO, respondidoHoje: true, acertouHoje: false } })
+    montar()
+
+    const secao = screen.getByRole('region', { name: /Desafio do dia/ })
+    expect(await within(secao).findByText(/já tentou o desafio de hoje/)).toBeInTheDocument()
+    expect(
+      within(secao).getByRole('button', { name: /tentar de novo/i }),
+    ).toBeInTheDocument()
+  })
+
+  it('sem sequência, o desafio convida a começar', async () => {
+    configurarBuscas({ desafio: { ...DESAFIO, sequenciaDesafios: 0 } })
+    montar()
+
+    const secao = screen.getByRole('region', { name: /Desafio do dia/ })
+    expect(
+      await within(secao).findByText('Resolva o desafio de hoje para abrir sua sequência.'),
+    ).toBeInTheDocument()
+  })
+
+  it('o botão do desafio abre o deep link do exercício', async () => {
+    const usuario = userEvent.setup()
+    configurarBuscas()
+    montar()
+
+    await usuario.click(await screen.findByRole('button', { name: /encarar o desafio/i }))
+    expect(navigateMock).toHaveBeenCalledWith('/modulos/N1-M01?exercicio=N1-M01-002')
   })
 })

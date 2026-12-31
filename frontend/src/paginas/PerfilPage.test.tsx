@@ -20,6 +20,7 @@ const PERFIL: Perfil = {
   maiorStreak: 12,
   metaDiaria: 10,
   respondidasHoje: 4,
+  sequenciaDesafios: 3,
   conquistas: [
     {
       codigo: 'PRIMEIRO_PASSO',
@@ -116,6 +117,7 @@ describe('PerfilPage', () => {
     expect(screen.getByText('240 / 500 XP')).toBeInTheDocument()
 
     expect(screen.getByText('Sequência atual: 7 dias')).toBeInTheDocument()
+    expect(screen.getByText('Desafios seguidos: 3 dias')).toBeInTheDocument()
     expect(screen.getByText('Recorde: 12 dias')).toBeInTheDocument()
 
     const meta = screen.getByRole('progressbar', { name: 'Meta de hoje' })

@@ -93,7 +93,12 @@ function CartaoEntradaBoss({
 export function ExercicioPage() {
   const { codigo: codigoModulo = '' } = useParams<{ codigo: string }>()
   const [parametrosDeBusca] = useSearchParams()
-  const emBoss = parametrosDeBusca.get('fase') === 'BOSS'
+  // Modo desafio do dia (E3-7, doc 05 §4.3): ?exercicio={codigo} abre o deep
+  // link do desafio — um problema só, sem sessão. Ele tem precedência sobre
+  // ?fase=BOSS (os dois nunca vêm juntos nos links do app).
+  const codigoDoDesafio = parametrosDeBusca.get('exercicio')
+  const emDesafio = codigoDoDesafio !== null
+  const emBoss = !emDesafio && parametrosDeBusca.get('fase') === 'BOSS'
   const navigate = useNavigate()
   const clienteDeConsulta = useQueryClient()
 
@@ -147,9 +152,12 @@ export function ExercicioPage() {
     if (emBoss && !bossIniciado) return
     let ativo = true
     if (inicioDaSessao.current === 0) inicioDaSessao.current = Date.now()
-    buscarOpcional<ExercicioDto>(
-      `/api/modulos/${codigoModulo}/proximo${emBoss ? '?fase=BOSS' : ''}`,
-    )
+    // Deep link do desafio (E3-7): o endpoint do exercício pelo código; na
+    // sessão normal, o próximo do módulo.
+    const caminhoDoExercicio = emDesafio
+      ? `/api/exercicios/${codigoDoDesafio}`
+      : `/api/modulos/${codigoModulo}/proximo${emBoss ? '?fase=BOSS' : ''}`
+    buscarOpcional<ExercicioDto>(caminhoDoExercicio)
       .then((proximo) => {
         if (!ativo) return
         if (!proximo) {
@@ -190,7 +198,7 @@ export function ExercicioPage() {
     return () => {
       ativo = false
     }
-  }, [codigoModulo, rodada, emBoss, bossIniciado])
+  }, [codigoModulo, rodada, emBoss, bossIniciado, emDesafio, codigoDoDesafio])
 
   const verificar = useCallback(async () => {
     if (!exercicio || resultado || verificando) return
@@ -322,15 +330,27 @@ export function ExercicioPage() {
     setRodada((valor) => valor + 1)
   }, [])
 
+  /** Sai do modo desafio: o status de hoje muda, a query do dia precisa saber. */
+  const voltarAoDesafio = useCallback(() => {
+    void clienteDeConsulta.invalidateQueries({ queryKey: ['desafio'] })
+    navigate('/hoje')
+  }, [clienteDeConsulta, navigate])
+
   const esvaziarToast = useCallback(() => setConquistasNoToast([]), [])
 
   const continuar = useCallback(() => {
+    // Um problema só por dia: depois de responder (ou desistir), volta para a
+    // dose de hoje — a query do desafio é invalidada para o status atualizar.
+    if (emDesafio) {
+      voltarAoDesafio()
+      return
+    }
     if (resultado?.subiuDeNivel) {
       setCelebracao({ titulo: 'Subiu de nível!' })
       return
     }
     avancar()
-  }, [resultado, avancar])
+  }, [resultado, avancar, emDesafio, voltarAoDesafio])
 
   function escolher(novaResposta: RespostaEnviada) {
     setResposta(novaResposta)
@@ -628,17 +648,25 @@ export function ExercicioPage() {
         >
           <X className="size-5" aria-hidden="true" focusable="false" />
         </button>
-        <div className="min-w-0 flex-1">
-          <BarraDeProgresso
-            valor={respondidos}
-            max={limite}
-            rotulo="Progresso da sessão"
-            versao="fina"
-          />
-        </div>
-        <span className="shrink-0 text-sm font-semibold text-text">
-          {respondidos}/{limite}
-        </span>
+        {emDesafio ? (
+          <p className="min-w-0 flex-1 truncate text-sm font-semibold text-text">
+            Desafio do dia
+          </p>
+        ) : (
+          <div className="min-w-0 flex-1">
+            <BarraDeProgresso
+              valor={respondidos}
+              max={limite}
+              rotulo="Progresso da sessão"
+              versao="fina"
+            />
+          </div>
+        )}
+        {!emDesafio && (
+          <span className="shrink-0 text-sm font-semibold text-text">
+            {respondidos}/{limite}
+          </span>
+        )}
         <span className="inline-flex shrink-0 items-center gap-1 text-sm font-semibold text-primary">
           <Zap className="size-4" aria-hidden="true" focusable="false" />
           <span className="sr-only">XP da sessão:</span>+{xpDaSessao} XP
@@ -786,7 +814,13 @@ export function ExercicioPage() {
 
       {confirmarSaida && (
         <DialogoSaida
-          aoConfirmar={() => navigate('/')}
+          aoConfirmar={() => {
+            if (emDesafio) {
+              voltarAoDesafio()
+              return
+            }
+            navigate('/')
+          }}
           aoCancelar={() => setConfirmarSaida(false)}
         />
       )}
@@ -797,6 +831,10 @@ export function ExercicioPage() {
           xp={resultado?.xpGanho ?? 0}
           aoContinuar={() => {
             setCelebracao(null)
+            if (emDesafio) {
+              voltarAoDesafio()
+              return
+            }
             avancar()
           }}
         />
