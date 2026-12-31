@@ -4,9 +4,10 @@ Uso (com backend + frontend de pé):
     python ferramentas/verificar_sessao.py [http://localhost:5173/] [http://localhost:8081]
 
 Escolhe um módulo com candidatos disponíveis, joga uma sessão inteira usando APENAS o
-teclado (atalhos 1-4, V/F, D para dica, Enter para verificar/continuar), confere o
-resumo, o XP subindo no GET /api/perfil, a ausência de navegação na tela de exercício
-e erros de console. Grava as capturas em docs/evidencias/.
+teclado (atalhos 1-4, V/F, N/M/S para confiança, D para dica, Enter para
+verificar/continuar), confere o resumo, o XP subindo no GET /api/perfil, a
+ausência de navegação na tela de exercício e erros de console. Grava as
+capturas em docs/evidencias/.
 Saída: "RESULTADO: APROVADO (0 falhas)" e código de saída 0, ou lista de falhas e 1.
 Requer: pip install playwright && playwright install chromium
 """
@@ -215,6 +216,11 @@ try:
                     falha(f"botão da opção '{opcao['texto']}' não encontrado no DOM")
                     break
                 pagina.keyboard.press(rotulo[1])
+
+            # E3-2: a confiança portoa o "Verificar" (botão e atalho Enter) —
+            # declara-se pelo teclado antes de esperar o botão habilitar
+            # ('s' = "Sei"; n/m/s são os atalhos da página).
+            pagina.keyboard.press("s")
 
             pagina.wait_for_function(
                 """() => Array.from(document.querySelectorAll('button'))

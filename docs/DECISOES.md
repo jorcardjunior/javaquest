@@ -1205,3 +1205,19 @@
   teste da revisão a confiança é declarada pela tecla `s` porque o clique no
   botão deixaria o foco em botão e o Enter seguinte seria clique nele.
   Suíte frontend: **146/146** + `tsc --noEmit` limpo.
+- 2026-12-31 — EVOLUCAO-3 — **Harness E2E acompanha o E3-2/E3-3.**
+  `verificar_codigo.py` passa a: preencher a previsão do caso 1 **antes** do
+  `Executar` (o valor vem do conteúdo versionado — `saidaEsperada` do caso
+  visível, sem hardcode), asserir o veredito "Sua previsão bateu com a sua
+  saída." depois da execução, declarar a confiança no botão "Sei"
+  (`exact=True` — "Não sei" não casa) antes do `Verificar` e conferir a
+  linha de calibração no feedback; docstring renumerada (8 checagens).
+  `verificar_sessao.py` (teclado da Fase 5) prime `s` após a escolha da
+  resposta, antes de esperar o `Verificar` habilitar (o portão do E3-2
+  travaria o script), e a docstring de atalhos foi atualizada (N/M/S).
+  Evidência: `e2e_codigo.ps1` (ambiente isolado 8081/5174, `javaquest_test`)
+  → **HARNESS: APROVADO** — POE (`20` previsto, veredito presente), portão
+  ("Sei"), calibração, Judge0 2/2, XP 0→66, 0 erros de console; banco
+  descartado ao final. O script de sessão **não** foi rodado contra o banco
+  real do Jorge (responderia questões por ele): o fluxo de teclado que ele
+  cobre está nos testes de página ("responde uma questão só com o teclado").

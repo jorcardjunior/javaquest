@@ -17,9 +17,13 @@ O que é verificado:
   2. a página do exercício carrega e o Monaco monta;
   3. dá para escrever no editor (cola a solução de referência — colar não dispara
      o fechamento automático de chaves do Monaco);
-  4. "Executar" roda os casos visíveis no Judge0 e mostra X de Y passando;
-  5. "Verificar" entrega o feedback de acerto e o XP sobe;
-  6. nenhum erro de console (fora o ruído do HMR do Vite em headless).
+  4. POE (E3-2): a previsão da saída do caso 1 é feita ANTES do Executar e,
+     depois dele, o veredito "Sua previsão bateu com a sua saída." aparece;
+  5. "Executar" roda os casos visíveis no Judge0 e mostra X de Y passando;
+  6. E3-2: a confiança declarada ("Sei") portoa o "Verificar" e o feedback
+     traz a linha de calibração;
+  7. "Verificar" entrega o feedback de acerto e o XP sobe;
+  8. nenhum erro de console (fora o ruído do HMR do Vite em headless).
 
 Uso (com o ambiente de teste de pé):
     python ferramentas/verificar_codigo.py [http://localhost:5174/] [http://localhost:8081]
@@ -148,6 +152,13 @@ esperado_casos = (
     else f"{total_visivel} de {total_visivel} casos passaram"
 )
 
+# POE (E3-2): a previsão do caso 1 vem do conteúdo versionado — o harness
+# prevê o que a solução de referência imprime e confere o veredito depois.
+previsao_caso_1 = (casos_visiveis[0].get("saidaEsperada") or "").strip()
+if not previsao_caso_1:
+    falha(f"{CODIGO_ALVO}: caso visível 1 sem saidaEsperada no conteúdo")
+    relatorio()
+
 erros_de_console = []
 with sync_playwright() as p:
     navegador = p.chromium.launch(headless=True)
@@ -205,7 +216,20 @@ with sync_playwright() as p:
                 pagina.screenshot(path=str(SAIDA / "e3-1-codigo-falha-edicao.png"))
                 relatorio()
 
-        # 4. Executar roda os casos visíveis no Judge0.
+        # 4. POE (E3-2): prever a saída do caso 1 antes do Executar — o campo
+        #    de previsão só existe antes da primeira execução (a saída
+        #    esperada fica escondida até lá; a exposição só diminui, R9).
+        try:
+            pagina.get_by_label(
+                "Sua previsão da saída do caso 1", exact=True
+            ).fill(previsao_caso_1, timeout=8000)
+            ok(f"POE: previsão '{previsao_caso_1}' preenchida no caso 1 antes do Executar")
+        except TempoEsgotado:
+            falha("campo 'Sua previsão da saída do caso 1' não apareceu antes do Executar")
+            pagina.screenshot(path=str(SAIDA / "e3-1-codigo-falha-poe.png"))
+            relatorio()
+
+        # 5. Executar roda os casos visíveis no Judge0.
         botao_executar.click()
         try:
             pagina.wait_for_selector(f"text={esperado_casos}", timeout=45000)
@@ -218,9 +242,24 @@ with sync_playwright() as p:
                 falha(f"Executar não mostrou '{esperado_casos}' em 45s")
             pagina.screenshot(path=str(SAIDA / "e3-1-codigo-falha-execucao.png"))
             relatorio()
+        # POE: com a execução na tela, o veredito da previsão do caso 1 sai.
+        if "Sua previsão bateu com a sua saída." in normalizar(pagina.inner_text("body")):
+            ok("POE: veredito 'Sua previsão bateu com a sua saída.' presente (previsão × saída)")
+        else:
+            falha("POE: veredito 'Sua previsão bateu com a sua saída.' ausente após Executar")
         pagina.screenshot(path=str(SAIDA / "e3-1-codigo-2-execucao.png"))
 
-        # 5. Verificar entrega o feedback de acerto.
+        # 6. E3-2: a confiança portoa o "Verificar" — declara-se ("Sei")
+        #    antes; sem ela o botão fica desabilitado.
+        try:
+            pagina.get_by_role("button", name="Sei", exact=True).click(timeout=8000)
+            ok("confiança declarada no botão 'Sei' (portão do E3-2)")
+        except TempoEsgotado:
+            falha("botão 'Sei' (SeletorDeConfianca) ausente — o portão de confiança mudou?")
+            pagina.screenshot(path=str(SAIDA / "e3-1-codigo-falha-confianca.png"))
+            relatorio()
+
+        #    "Verificar" entrega o feedback de acerto.
         pagina.locator("button", has_text="Verificar").first.click()
         try:
             pagina.wait_for_selector("button:has-text('Continuar')", timeout=20000)
@@ -234,6 +273,12 @@ with sync_playwright() as p:
             ok("Verificar: feedback de acerto (frase de acerto presente)")
         else:
             falha("Verificar: feedback não trouxe frase de acerto (resposta correta?)")
+        # E3-2: linha de calibração — confiança declarada («Sei») × resultado.
+        corpo_normalizado = normalizar(corpo)
+        if "Calibração:" in corpo_normalizado and "«Sei»" in corpo_normalizado:
+            ok("calibração: 'você se declara «Sei»' presente no feedback")
+        else:
+            falha("calibração: linha de calibração ausente no feedback")
         pagina.screenshot(path=str(SAIDA / "e3-1-codigo-3-feedback.png"))
 
         status, perfil_depois = get_api("/api/perfil")
@@ -246,7 +291,7 @@ with sync_playwright() as p:
     finally:
         navegador.close()
 
-# 6. Erros de console (o ruído do HMR já foi filtrado no listener).
+# 7. Erros de console (o ruído do HMR já foi filtrado no listener).
 if erros_de_console:
     falha(f"{len(erros_de_console)} erro(s) de console: {erros_de_console[:3]}")
 else:
