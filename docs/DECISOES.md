@@ -1628,3 +1628,26 @@
   `tentativa` anterior ao restart; zero tentativas na janela da sessão; sem
   linha N1-BOSS em `progresso_modulo`; Flyway parado em V6 até o restart —
   evidências no Log de sessões do PROGRESSO).
+- 2026-12-31 — Tutor com chave aberta — **pedido do Jorge (fora do
+  PLANO-EVOLUCAO; prefixo de commit `tutor-aberto:`): "podemos colocar chave
+  aberta pra a pessoa usar a ia que quiser?"** Escolha dele (perguntada):
+  "chave aberta + receitas". Decisões: (1) `TUTOR_API_KEY` passa a ser
+  **opcional** — `ClienteTutorDeIA.estaConfigurado()` exige só `TUTOR_API_URL`
+  + `TUTOR_MODELO` não vazios; o header `Authorization: Bearer` é **mandado
+  só quando a chave não é vazia** (IA local sem autenticação — Ollama, LM
+  Studio — ignora o header; até aqui o truque era chave placeholder).
+  Motivo: qualquer pessoa que clonar o site liga a IA que quiser (OpenAI,
+  OpenRouter, Ollama, LM Studio, litellm, vLLM…) — receitas no README.
+  (2) **Escopo**: configuração **por pessoa** (tela "Minha IA" no perfil +
+  tabela + endpoint write-only) NÃO entra agora — é mudança de contrato
+  maior e o natural é nascer com a **Fase 5 (autenticação/multiusuário)**;
+  hoje o site tem um usuário só, então a chave aberta é global (`.env`,
+  gitignored — R7; a chave nunca vai para o frontend nem para log — R11).
+  (3) **R14**: o teste "chave em branco não configura" é invertido por este
+  contrato — a cobertura é AMPLIADA (configura sem chave + pedido sem header
+  `Authorization`), não enfraquecida. (4) Guardas inalteradas para qualquer
+  provedor: prompt só com dado público, anti-spoiler ≥ 3 chars, fallback
+  OFFLINE em qualquer falha, rate limit 10/min, teor da conversa nunca vai
+  para log. "Qualquer outra" = qualquer coisa que fale o formato OpenAI
+  (`model` + `messages` → `choices[0].message.content`); se a IA nativa fala
+  outra língua, o litellm do Jorge (:4000) traduz no meio.

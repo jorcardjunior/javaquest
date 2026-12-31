@@ -794,6 +794,27 @@ containers dele não param.
     (E3-0…E3-9). Detalhes: DECISOES (E3-9 contrato + implementação) e Log de
     sessões abaixo.
 
+## Plano da sessão (tutor com chave aberta — pedido do Jorge, fora do PLANO-EVOLUCAO)
+
+Jorge: "podemos colocar chave aberta pra a pessoa usar a ia que quiser seja
+compativel com openai ou ia local ou qualquer outra?" → escolheu **"chave
+aberta + receitas"** (quando perguntado). Prefixo de commit: `tutor-aberto:`.
+
+1. Contrato: DECISOES + doc 05 §4.4 + `.env.example` (chave opcional;
+   `configurado` = URL + modelo; header `Authorization` só com chave).
+2. Backend: `ClienteTutorDeIA` (header condicional + nova regra) +
+   `TutorService` (javadoc) + testes adaptados (R14: mudança de contrato,
+   cobertura ampliada) + suíte no `javaquest_test`.
+3. README: receitas por provedor (Ollama, LM Studio, litellm, OpenAI,
+   OpenRouter, "qualquer outra" = formato OpenAI ou via litellm) + fechamento
+   (PROGRESSO/DECISOES).
+
+Decisões de escopo (Jorge): configuração **por pessoa** (tela "Minha IA")
+fica para a **Fase 5** (autenticação/multiusuário) — hoje o site tem um
+usuário só, então a chave aberta é global (`.env`). O backend dele **não
+precisa de restart imediato**: sem `TUTOR_*` no `.env` o comportamento é
+idêntico (OFFLINE); o próximo restart compila o código novo sozinho.
+
 ## Log de sessões
 
 - 2026-12-16 — F0 — CONCLUÍDA — repo, backend Spring Boot 4.2.0 com `GET /api/saude`, frontend Vite 8 + React 19 + Tailwind 4, README. Verificado com Postgres 17 local em Docker (`.env` aponta para ele; será trocado pelo Supabase).

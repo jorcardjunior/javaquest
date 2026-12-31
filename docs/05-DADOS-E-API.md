@@ -401,14 +401,18 @@ Regras de validação da resposta: o campo certo para o tipo (`id` para MC/VF/SA
   `erroComum`/`explicacao` estão em `gabarito` (§3) — R9 proíbe exibi-los
   antes de o usuário responder.
 - **Fallback offline primeiro (decisão do Jorge)**: sem `TUTOR_API_URL`/
-  `TUTOR_API_KEY` no `.env`, ou com a IA falhando (inacessível, timeout,
+  `TUTOR_MODELO` no `.env` (a chave é opcional — **chave aberta**, decisão
+  de 2026-12-31 em DECISOES), ou com a IA falhando (inacessível, timeout,
   não-2xx, JSON inválido, resposta vazia), a resposta é `modo: "OFFLINE"` —
   banco curado de perguntas socráticas por tipo (jamais traz campo de
   gabarito) e, na explicação, o `erroComum` com introdução fixa. O site
   funciona sem IA.
-- **IA (quando existir chave)**: endpoint compatível com OpenAI
-  (`chat/completions`; `TUTOR_API_URL`, `TUTOR_MODELO`, `TUTOR_API_KEY`;
-  timeout `TUTOR_TIMEOUT_MS`, padrão 8 s). Prompt de sistema veta revelar
+- **IA (qualquer provedor compatível com OpenAI)**: endpoint
+  `chat/completions` (`TUTOR_API_URL` + `TUTOR_MODELO` obrigatórios;
+  `TUTOR_API_KEY` **opcional** — o header `Authorization: Bearer` só é
+  mandado quando não vazia, então IA local sem autenticação como Ollama/LM
+  Studio funciona; timeout `TUTOR_TIMEOUT_MS`, padrão 8 s). Receitas por
+  provedor: README "Ligando a sua IA". Prompt de sistema veta revelar
   `respostaCorreta`/`codigoCorrigido`/`saidaEsperada`/casos ocultos e manda
   responder em forma de pergunta se a resposta fosse sair.
 - **Guarda anti-spoiler de saída**: resposta da IA contendo literal de
