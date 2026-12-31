@@ -252,19 +252,34 @@ def checar_esquema(ex, modulo_cod, erros):
             erro("codigoFonte deve ter exatamente um marcador //__LINHAS__")
         return
 
+    if tipo != "CODIGO" and "etapas" in ex:
+        erro("etapas só existe no CODIGO (doc 03, seção 5)")
+
     if tipo == "CODIGO":
         # Doc 03, seção 5 (regras do CODIGO) + contrato do doc 05, seções 3/4:
         # mesma estrutura que o SeparadorDeGabarito valida na importação.
-        for campo, limite in (("esqueleto", 40), ("solucaoReferencia", 60)):
-            valor = ex.get(campo)
+        # `solucaoReferencia` é obrigatória; `esqueleto` é OPCIONAL (fading —
+        # EVOLUCAO-3 E3-4): ausente, o editor abre vazio; presente, mesmas regras.
+        for campo, limite, obrigatorio in (("esqueleto", 40, False),
+                                           ("solucaoReferencia", 60, True)):
+            if campo not in ex:
+                if obrigatorio:
+                    erro(f"{campo} obrigatório (texto não vazio)")
+                continue
+            valor = ex[campo]
             if not isinstance(valor, str) or not valor.strip():
-                erro(f"{campo} obrigatório (texto não vazio)")
+                erro(f"{campo} deve ser texto não vazio")
             elif valor.count("\n") + 1 > limite:
                 erro(f"{campo} tem mais de {limite} linhas (doc 03, seção 5)")
             elif not re.search(r"\bclass\s+Main\b", valor):
                 erro(f"{campo} precisa declarar 'class Main' (o Judge0 salva o arquivo como Main.java)")
             elif PROIBIDOS_CODIGO.search(valor):
                 erro(f"{campo} usa recurso proibido (no CODIGO, System.in é permitido)")
+        if "etapas" in ex:
+            etapas = ex["etapas"]
+            if (not isinstance(etapas, list) or not 2 <= len(etapas) <= 8
+                    or not all(isinstance(e, str) and e.strip() for e in etapas)):
+                erro("etapas deve ser lista de 2 a 8 textos não vazios (doc 03, seção 5)")
         casos = ex.get("casos")
         if not isinstance(casos, list) or not casos:
             erro("casos deve ser lista com ao menos 1 item")
