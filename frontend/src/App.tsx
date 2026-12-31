@@ -8,6 +8,7 @@ const TrilhaPage = lazy(() => import('./paginas/TrilhaPage'))
 const RevisaoPage = lazy(() => import('./paginas/RevisaoPage'))
 const ProjetosPage = lazy(() => import('./paginas/ProjetosPage'))
 const ProjetoDetalhePage = lazy(() => import('./paginas/ProjetoDetalhePage'))
+const TutorPage = lazy(() => import('./paginas/TutorPage'))
 const PerfilPage = lazy(() => import('./paginas/PerfilPage'))
 const ExercicioPage = lazy(() => import('./paginas/ExercicioPage'))
 
@@ -83,6 +84,14 @@ function App() {
               element={
                 <Suspense fallback={<Carregando />}>
                   <ProjetoDetalhePage />
+                </Suspense>
+              }
+            />
+            <Route
+              path="/tutor"
+              element={
+                <Suspense fallback={<Carregando />}>
+                  <TutorPage />
                 </Suspense>
               }
             />

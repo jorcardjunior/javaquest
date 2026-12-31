@@ -325,6 +325,26 @@ export interface ExplicarErroRequest {
   respostaEnviada?: string
 }
 
+/**
+ * "Minha IA" — configuração de IA por pessoa (doc 05 §4.4 — aba Tutor,
+ * pedido do Jorge, 2026-12-31). A chave nunca volta (write-only): só sai se
+ * existe (`chaveConfigurada`). `globalConfigurada` = o `.env` do site tem IA
+ * (URL + modelo). Prioridade no tutor: IA da pessoa > `.env` > offline.
+ */
+export interface ConfiguracaoIa {
+  apiUrl: string | null
+  modelo: string | null
+  chaveConfigurada: boolean
+  globalConfigurada: boolean
+}
+
+/** Corpo do PUT /api/tutor/configuracao: `apiKey` vazia mantém a chave atual. */
+export interface ConfiguracaoIaRequest {
+  apiUrl: string
+  modelo: string
+  apiKey?: string
+}
+
 /** Status de um mini-projeto guiado (doc 05 §4.5 — EVOLUCAO-3 E3-9). */
 export type StatusProjeto = 'BLOQUEADO' | 'DISPONIVEL' | 'EM_ANDAMENTO' | 'CONCLUIDO'
 

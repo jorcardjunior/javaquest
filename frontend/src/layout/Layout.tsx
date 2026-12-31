@@ -1,4 +1,4 @@
-import { Briefcase, Flame, Map, RotateCcw, Sun, User, Zap } from 'lucide-react'
+import { Briefcase, Flame, GraduationCap, Map, RotateCcw, Sun, User, Zap } from 'lucide-react'
 import { NavLink, Outlet, useLocation } from 'react-router-dom'
 import { buscar } from '../api/cliente'
 import type { Perfil, RevisaoHoje } from '../api/tipos'
@@ -10,6 +10,7 @@ const ITENS_DE_NAVEGACAO = [
   { para: '/', rotulo: 'Trilha', icone: Map },
   { para: '/revisao', rotulo: 'Revisão', icone: RotateCcw },
   { para: '/projetos', rotulo: 'Projetos', icone: Briefcase },
+  { para: '/tutor', rotulo: 'Tutor', icone: GraduationCap },
   { para: '/perfil', rotulo: 'Perfil', icone: User },
 ]
 
