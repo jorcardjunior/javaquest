@@ -11,9 +11,10 @@ import type {
 } from '../api/tipos'
 import RevisaoPage from './RevisaoPage'
 
-const { navigateMock, buscarMock } = vi.hoisted(() => ({
+const { navigateMock, buscarMock, enviarMock } = vi.hoisted(() => ({
   navigateMock: vi.fn(),
   buscarMock: vi.fn(),
+  enviarMock: vi.fn(),
 }))
 
 vi.mock('react-router-dom', () => ({
@@ -22,6 +23,7 @@ vi.mock('react-router-dom', () => ({
 
 vi.mock('../api/cliente', () => ({
   buscar: buscarMock,
+  enviar: enviarMock,
 }))
 
 // Stub do DesafioDeCodigo: testes de página não carregam o Monaco; o stub
@@ -152,6 +154,21 @@ const RESULTADO_SUBIU: Resultado = {
   subiuDeNivel: true,
 }
 
+const RESULTADO_ERRADO: Resultado = {
+  correto: false,
+  respostaCorreta: { id: 'A' },
+  explicacao: 'Variável é um valor guardado na memória.',
+  xpGanho: 0,
+  xpTotal: 200,
+  nivelJogador: 1,
+  subiuDeNivel: false,
+  streakAtual: 0,
+  conquistasNovas: [],
+  moduloConcluido: false,
+  bossLiberado: false,
+  entrouNaRevisao: true,
+}
+
 const CADERNO: CadernoItem[] = [
   {
     exercicioCodigo: 'N1-M01-001',
@@ -203,6 +220,8 @@ beforeEach(() => {
   vi.spyOn(Math, 'random').mockReturnValue(0.999999)
   buscarMock.mockReset()
   navigateMock.mockReset()
+  enviarMock.mockReset()
+  enviarMock.mockResolvedValue(undefined)
 })
 
 afterEach(() => {
@@ -300,6 +319,53 @@ describe('RevisaoPage', () => {
 
     await usuario.click(screen.getByRole('button', { name: 'Próxima sessão' }))
     expect(await screen.findByRole('heading', { level: 1, name: 'Revisão de hoje' })).toBeInTheDocument()
+  })
+
+  it('no erro, o Continuar envia a autoexplicacao escolhida (E3-3)', async () => {
+    const usuario = userEvent.setup()
+    buscarMock.mockImplementation((caminho: string) => {
+      if (caminho === '/api/revisao/hoje')
+        return Promise.resolve({ total: 1, itens: [EXERCICIO_1] })
+      if (caminho === '/api/revisao/caderno') return Promise.resolve(CADERNO)
+      if (caminho.includes('/respostas')) return Promise.resolve(RESULTADO_ERRADO)
+      return Promise.reject(new Error(`rota desconhecida: ${caminho}`))
+    })
+    montar()
+
+    await usuario.click(await screen.findByRole('button', { name: 'Revisar agora' }))
+    await screen.findByRole('heading', { level: 1, name: 'O que é uma variável?' })
+
+    // Opção errada (B): depois do Verificar, o painel pergunta o raciocínio.
+    // Tecla 's' (e não o clique no botão): o clique deixaria o foco em um
+    // botão e o Enter seguintes seria clique nele, não o verificar.
+    await usuario.keyboard('2')
+    await usuario.keyboard('s')
+    await usuario.keyboard('{Enter}')
+    expect(await screen.findByRole('status')).toBeInTheDocument()
+    expect(screen.getByText('Qual raciocínio explica seu engano?')).toBeInTheDocument()
+    expect(
+      screen.getByRole('radio', {
+        name: /Caí na opção «Uma palavra-chave da linguagem»/,
+      }),
+    ).toBeInTheDocument()
+
+    await usuario.click(screen.getByRole('radio', { name: /Li com pressa/ }))
+    await usuario.click(screen.getByRole('button', { name: 'Continuar' }))
+
+    const chamadaDeAutoexplicacao = enviarMock.mock.calls.find(([caminho]) =>
+      String(caminho).includes('/autoexplicacao'),
+    )
+    expect(chamadaDeAutoexplicacao).toBeDefined()
+    expect(String(chamadaDeAutoexplicacao?.[0])).toBe(
+      '/api/exercicios/N1-M01-001/autoexplicacao',
+    )
+    const [, opcoesDaRequisicao] = chamadaDeAutoexplicacao as [string, RequestInit]
+    expect(JSON.parse(String(opcoesDaRequisicao.body))).toEqual({ opcao: 'LEI_COM_PRESSA' })
+
+    // Com 1 item, o Continuar encerra a revisão: a reflexão não bloqueou nada.
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Sessão concluída' }),
+    ).toBeInTheDocument()
   })
 
   it('sai da sessão pelo botão X com confirmação e volta para o hub', async () => {

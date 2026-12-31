@@ -2,8 +2,9 @@ import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { Lightbulb, X, Zap } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { buscar } from '../api/cliente'
+import { buscar, enviar } from '../api/cliente'
 import type {
+  AutoexplicacaoRequest,
   CadernoItem,
   Dica,
   ExecucaoResultado,
@@ -376,6 +377,24 @@ function SessaoDeRevisao({
     }
   }, [exercicio, codigoFonte, resultado, executando])
 
+  /**
+   * E3-3: reflexão pós-erro — opcional e fire-and-forget: o POST não
+   * bloqueia o "Continuar" e a falha dele não incomoda o estudo.
+   */
+  const autoexplicar = useCallback(
+    (pedido: AutoexplicacaoRequest) => {
+      if (!exercicio) return
+      void enviar(`/api/exercicios/${exercicio.codigo}/autoexplicacao`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(pedido),
+      }).catch(() => {
+        // Reflexão é opcional: falha não interrompe a sessão.
+      })
+    },
+    [exercicio],
+  )
+
   /** Digitar no editor descarta o resultado da execução anterior: o código mudou. */
   const aoMudarCodigo = useCallback((codigo: string) => {
     setCodigoFonte(codigo)
@@ -651,6 +670,8 @@ function SessaoDeRevisao({
           linhas={exercicio.linhas}
           codigoFonte={exercicio.codigoFonte}
           confianca={confianca}
+          respostaEscolhida={resposta}
+          aoAutoexplicar={autoexplicar}
           aoContinuar={continuar}
         />
       ) : (

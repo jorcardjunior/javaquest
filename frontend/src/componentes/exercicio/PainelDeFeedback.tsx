@@ -1,6 +1,11 @@
 import { Check, X } from 'lucide-react'
-import { useEffect, useRef } from 'react'
-import type { Opcao, Resultado } from '../../api/tipos'
+import { useEffect, useRef, useState } from 'react'
+import type {
+  AutoexplicacaoRequest,
+  Opcao,
+  RespostaEnviada,
+  Resultado,
+} from '../../api/tipos'
 import BlocoDeCodigo from '../BlocoDeCodigo'
 import Botao from '../Botao'
 
@@ -25,6 +30,36 @@ function fraseDeCalibracao(confianca: number, correto: boolean): string {
   return 'Você sabia que não sabia — e agora sabe o porquê. Isso é metacognição.'
 }
 
+type OpcaoDeAutoexplicacao = { codigo: string; rotulo: string }
+
+/**
+ * E3-3: "Qual raciocínio explica seu engano?" — opções geradas dos
+ * distratores reais do exercício (o texto da opção errada que o usuário
+ * escolheu) + razões metacognitivas genéricas. Tipos sem `opcoes`
+ * (CODIGO, ORDENAR_LINHAS) ficam só com o texto livre.
+ */
+function gerarOpcoesDeAutoexplicacao(
+  opcoes: Opcao[],
+  respostaEscolhida: RespostaEnviada | null | undefined,
+): OpcaoDeAutoexplicacao[] {
+  if (opcoes.length === 0) return []
+  const genericos: OpcaoDeAutoexplicacao[] = [
+    { codigo: 'LEI_COM_PRESSA', rotulo: 'Li com pressa e deixei passar uma condição do enunciado.' },
+    { codigo: 'CONCEITO_ERRADO', rotulo: 'Apliquei um conceito errado sem perceber.' },
+    { codigo: 'NAO_REVISEI', rotulo: 'Achei que sabia e não revisei minha resposta passo a passo.' },
+  ]
+  const id = respostaEscolhida?.id
+  const texto = id ? opcoes.find((opcao) => opcao.id === id)?.texto : undefined
+  if (!id || !texto) return genericos
+  return [
+    {
+      codigo: 'OPCAO_ESCOLHIDA',
+      rotulo: `Caí na opção «${texto}» — pareceu certa, mas não conferi os detalhes.`,
+    },
+    ...genericos,
+  ]
+}
+
 type Props = {
   resultado: Resultado
   opcoes: Opcao[]
@@ -32,6 +67,10 @@ type Props = {
   codigoFonte?: string
   /** Confiança declarada antes do "Verificar" (EVOLUCAO-3 E3-2); null = não declarada. */
   confianca?: number | null
+  /** A resposta que o usuário escolheu (E3-3: reflexão gerada do distrator real). */
+  respostaEscolhida?: RespostaEnviada | null
+  /** Envio opcional da reflexão (no "Continuar"; fire-and-forget na página). */
+  aoAutoexplicar?: (pedido: AutoexplicacaoRequest) => void
   aoContinuar: () => void
 }
 
@@ -58,9 +97,15 @@ export function PainelDeFeedback({
   linhas = [],
   codigoFonte,
   confianca,
+  respostaEscolhida,
+  aoAutoexplicar,
   aoContinuar,
 }: Props) {
   const botao = useRef<HTMLButtonElement>(null)
+  // E3-3: reflexão opcional após o erro (estado local do painel).
+  const [opcaoAutoexplicacao, setOpcaoAutoexplicacao] = useState<string | null>(null)
+  const [textoAutoexplicacao, setTextoAutoexplicacao] = useState('')
+
   useEffect(() => {
     botao.current?.focus()
   }, [])
@@ -74,6 +119,20 @@ export function PainelDeFeedback({
     textoCorreto = certa.ordem.map((indice) => linhas[indice]).join('\n')
   } else if (certa?.id) {
     textoCorreto = opcoes.find((opcao) => opcao.id === certa.id)?.texto ?? certa.id
+  }
+
+  const opcoesDeAutoexplicacao = gerarOpcoesDeAutoexplicacao(opcoes, respostaEscolhida)
+
+  // E3-3: o "Continuar" também envia a reflexão (opcional, fire-and-forget).
+  function aoClicarContinuar() {
+    const texto = textoAutoexplicacao.trim()
+    if (!resultado.correto && (opcaoAutoexplicacao !== null || texto.length > 0)) {
+      aoAutoexplicar?.({
+        opcao: opcaoAutoexplicacao ?? undefined,
+        texto: texto.length > 0 ? texto : undefined,
+      })
+    }
+    aoContinuar()
   }
 
   return (
@@ -179,10 +238,46 @@ export function PainelDeFeedback({
         {resultado.entrouNaRevisao && (
           <p className="text-sm text-warning">Este exercício volta na revisão de amanhã.</p>
         )}
+
+        {!resultado.correto && (
+          <div className="rounded-md border border-border bg-surface p-3">
+            <p className="m-0 text-sm font-semibold text-text">
+              Qual raciocínio explica seu engano?
+            </p>
+            {opcoesDeAutoexplicacao.length > 0 && (
+              <div className="mt-2 flex flex-col gap-1.5">
+                {opcoesDeAutoexplicacao.map((opcao) => (
+                  <label key={opcao.codigo} className="flex items-start gap-2 text-sm text-text">
+                    <input
+                      type="radio"
+                      name="autoexplicacao"
+                      value={opcao.codigo}
+                      checked={opcaoAutoexplicacao === opcao.codigo}
+                      onChange={() => setOpcaoAutoexplicacao(opcao.codigo)}
+                      className="mt-1 shrink-0"
+                    />
+                    <span>{opcao.rotulo}</span>
+                  </label>
+                ))}
+              </div>
+            )}
+            <label className="mt-2 flex flex-col gap-1 text-sm text-muted">
+              Explique com suas palavras (opcional)
+              <textarea
+                value={textoAutoexplicacao}
+                onChange={(evento) => setTextoAutoexplicacao(evento.target.value)}
+                rows={2}
+                maxLength={2000}
+                placeholder="o que exatamente você pensou na hora?"
+                className="rounded-md border border-border bg-bg px-3 py-2 text-base text-text placeholder:text-muted focus:border-primary"
+              />
+            </label>
+          </div>
+        )}
       </div>
 
       <div className="mt-4 flex justify-end">
-        <Botao ref={botao} onClick={aoContinuar}>
+        <Botao ref={botao} onClick={aoClicarContinuar}>
           Continuar
         </Botao>
       </div>

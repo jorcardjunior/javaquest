@@ -28,6 +28,15 @@ export async function buscarOpcional<T>(caminho: string): Promise<T | null> {
   return (await resposta.json()) as T
 }
 
+/**
+ * POST que espera apenas o status — 204 sem corpo (é o caso da autoexplicação,
+ * EVOLUCAO-3 E3-3). Diferente de `buscar`, aqui 204 é sucesso; não-2xx ainda
+ * vira ErroDeApi.
+ */
+export async function enviar(caminho: string, opcoes?: RequestInit): Promise<void> {
+  await requisitar(caminho, opcoes)
+}
+
 async function requisitar(caminho: string, opcoes?: RequestInit): Promise<Response> {
   let resposta: Response
   try {

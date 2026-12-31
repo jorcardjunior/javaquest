@@ -1189,3 +1189,19 @@
   ou sem tentativa errada → 404. A lógica ficou no `RespostaService` (dono
   atual de `tentativa`), sem serviço novo. Testes: 6 de serviço + 3 de
   controller; suíte **175/0** no `javaquest_test` (V6 aplicada pelo Flyway).
+- 2026-12-31 — EVOLUCAO-3 — **E3-3 frontend: autoexplicação na UI.**
+  `PainelDeFeedback` (só no erro) pergunta "Qual raciocínio explica seu
+  engano?": opções geradas do **distrator real escolhido** (código
+  `OPCAO_ESCOLHIDA`) + 3 razões metacognitivas genéricas
+  (`LEI_COM_PRESSA`/`CONCEITO_ERRADO`/`NAO_REVISEI`) + texto livre opcional
+  (≤ 2000); tipos sem `opcoes` (CODIGO, ORDENAR_LINHAS) ficam só com o texto
+  — nada de conteúdo novo no JSON (R9 intocado). O envio é **opcional e
+  fire-and-forget** no "Continuar" (falha não incomoda nem bloqueia). Como
+  `buscar` rejeita 204 por contrato (teste fixa isso), o cliente ganhou
+  `enviar()` — 204 é sucesso, não-2xx vira `ErroDeApi`; as duas páginas
+  usam `respostaEscolhida={resposta}` + `autoexplicar` (POST
+  `/api/exercicios/{codigo}/autoexplicacao`). Testes: 5 de painel + 2 de
+  cliente + 1 de wiring por página; nenhum teste enfraquecido (R14) — no
+  teste da revisão a confiança é declarada pela tecla `s` porque o clique no
+  botão deixaria o foco em botão e o Enter seguinte seria clique nele.
+  Suíte frontend: **146/146** + `tsc --noEmit` limpo.

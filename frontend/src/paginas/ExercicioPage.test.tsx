@@ -11,10 +11,11 @@ import type {
 } from '../api/tipos'
 import ExercicioPage from './ExercicioPage'
 
-const { navigateMock, buscarMock, buscarOpcionalMock, parametros } = vi.hoisted(() => ({
+const { navigateMock, buscarMock, buscarOpcionalMock, enviarMock, parametros } = vi.hoisted(() => ({
   navigateMock: vi.fn(),
   buscarMock: vi.fn(),
   buscarOpcionalMock: vi.fn(),
+  enviarMock: vi.fn(),
   parametros: { valor: new URLSearchParams() },
 }))
 
@@ -27,6 +28,7 @@ vi.mock('react-router-dom', () => ({
 vi.mock('../api/cliente', () => ({
   buscar: buscarMock,
   buscarOpcional: buscarOpcionalMock,
+  enviar: enviarMock,
   ErroDeApi: class ErroDeApi extends Error {
     status: number
     tipo: string
@@ -255,6 +257,8 @@ beforeEach(() => {
   parametros.valor = new URLSearchParams()
   buscarMock.mockReset()
   buscarOpcionalMock.mockReset()
+  enviarMock.mockReset()
+  enviarMock.mockResolvedValue(undefined)
   let respostasFeitas = 0
   buscarMock.mockImplementation((caminho: string) => {
     if (caminho.includes('/respostas')) {
@@ -339,6 +343,48 @@ describe('ExercicioPage', () => {
     expect(screen.getByRole('list', { name: 'Exercícios para revisão' })).toHaveTextContent(
       'Complete a lacuna do código.',
     )
+  })
+
+  it('no erro, o Continuar envia a autoexplicacao escolhida (E3-3)', async () => {
+    const usuario = userEvent.setup()
+    montar()
+
+    await screen.findByRole('heading', { level: 1, name: 'O que o programa imprime?' })
+
+    // Primeira resposta: certa — o bloco de reflexão nem aparece e o
+    // "Continuar" não envia nada.
+    await usuario.click(opcaoComTexto('3'))
+    await declararConfianca(usuario)
+    await usuario.click(screen.getByRole('button', { name: 'Verificar' }))
+    await screen.findByRole('status')
+    expect(screen.queryByText('Qual raciocínio explica seu engano?')).not.toBeInTheDocument()
+    await usuario.click(screen.getByRole('button', { name: 'Continuar' }))
+
+    // Segunda resposta: errada — o painel pergunta o raciocínio; o
+    // distrator escolhido gera a primeira opção de reflexão.
+    await screen.findByRole('heading', { level: 1, name: 'Complete a lacuna do código.' })
+    await usuario.click(opcaoComTexto('i'))
+    await declararConfianca(usuario)
+    await usuario.click(screen.getByRole('button', { name: 'Verificar' }))
+    await screen.findByRole('status')
+    expect(screen.getByText('Qual raciocínio explica seu engano?')).toBeInTheDocument()
+    expect(screen.getByRole('radio', { name: /Caí na opção «i»/ })).toBeInTheDocument()
+
+    await usuario.click(screen.getByRole('radio', { name: /Li com pressa/ }))
+    await usuario.click(screen.getByRole('button', { name: 'Continuar' }))
+
+    const chamadaDeAutoexplicacao = enviarMock.mock.calls.find(([caminho]) =>
+      String(caminho).includes('/autoexplicacao'),
+    )
+    expect(chamadaDeAutoexplicacao).toBeDefined()
+    expect(String(chamadaDeAutoexplicacao?.[0])).toBe('/api/exercicios/N1-M04-002/autoexplicacao')
+    const [, opcoesDaRequisicao] = chamadaDeAutoexplicacao as [string, RequestInit]
+    expect(JSON.parse(String(opcoesDaRequisicao.body))).toEqual({ opcao: 'LEI_COM_PRESSA' })
+
+    // A reflexão não bloqueia nada: a sessão segue para o resumo.
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Sessão concluída' }),
+    ).toBeInTheDocument()
   })
 
   it('responde uma questão só com o teclado (atalhos 1–4, S e Enter)', async () => {

@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { buscar, buscarOpcional, ErroDeApi } from './cliente'
+import { buscar, buscarOpcional, enviar, ErroDeApi } from './cliente'
 
 // O cliente é fino de propósito: este teste fixa o contrato com a API
 // (ProblemDetail do backend, status 0 sem rede, 204 para cada função).
@@ -139,5 +139,42 @@ describe('buscarOpcional', () => {
     fetchMock.mockResolvedValue(resposta(204))
 
     expect(await buscarOpcional('/api/modulos/N1-M01/proximo')).toBeNull()
+  })
+})
+
+describe('enviar', () => {
+  it('204 é sucesso: devolve undefined e repassa as opções do fetch', async () => {
+    fetchMock.mockResolvedValue(resposta(204))
+
+    await expect(
+      enviar('/api/exercicios/N1-M01-001/autoexplicacao', {
+        method: 'POST',
+        body: '{"opcao":"LEI_COM_PRESSA"}',
+      }),
+    ).resolves.toBeUndefined()
+    expect(fetchMock).toHaveBeenCalledWith('/api/exercicios/N1-M01-001/autoexplicacao', {
+      method: 'POST',
+      body: '{"opcao":"LEI_COM_PRESSA"}',
+    })
+  })
+
+  it('404 vira ErroDeApi (exercício sem tentativa errada)', async () => {
+    fetchMock.mockResolvedValue(
+      resposta(404, {
+        status: 404,
+        title: 'Não encontrado',
+        detail: 'Nenhuma tentativa errada para autoexplicar.',
+      }),
+    )
+
+    let capturado: unknown = null
+    try {
+      await enviar('/api/exercicios/N1-M01-001/autoexplicacao', { method: 'POST' })
+    } catch (erro) {
+      capturado = erro
+    }
+
+    expect(capturado).toBeInstanceOf(ErroDeApi)
+    expect((capturado as ErroDeApi).status).toBe(404)
   })
 })

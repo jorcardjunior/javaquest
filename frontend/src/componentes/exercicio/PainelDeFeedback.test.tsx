@@ -194,4 +194,92 @@ describe('PainelDeFeedback', () => {
 
     expect(screen.queryByText(/Calibração/)).not.toBeInTheDocument()
   })
+
+  it('no erro pergunta o raciocínio do engano com as opções geradas (E3-3)', () => {
+    render(
+      <PainelDeFeedback
+        resultado={{ ...BASE, correto: false, respostaCorreta: { id: 'B' }, xpGanho: 0 }}
+        opcoes={OPCOES}
+        respostaEscolhida={{ id: 'A' }}
+        aoContinuar={vi.fn()}
+      />,
+    )
+
+    expect(screen.getByText('Qual raciocínio explica seu engano?')).toBeInTheDocument()
+    // A opção errada que o usuário escolheu vira a primeira reflexão.
+    expect(screen.getByRole('radio', { name: /Caí na opção «3\.5»/ })).toBeInTheDocument()
+    expect(screen.getByRole('radio', { name: /Li com pressa/ })).toBeInTheDocument()
+    expect(
+      screen.getByLabelText('Explique com suas palavras (opcional)'),
+    ).toBeInTheDocument()
+  })
+
+  it('no acerto o bloco de autoexplicação nem aparece', () => {
+    render(<PainelDeFeedback resultado={BASE} opcoes={OPCOES} aoContinuar={vi.fn()} />)
+
+    expect(screen.queryByText('Qual raciocínio explica seu engano?')).not.toBeInTheDocument()
+  })
+
+  it('Continuar envia a opção escolhida da reflexão (E3-3)', async () => {
+    const usuario = userEvent.setup()
+    const aoAutoexplicar = vi.fn()
+    const aoContinuar = vi.fn()
+    render(
+      <PainelDeFeedback
+        resultado={{ ...BASE, correto: false, xpGanho: 0 }}
+        opcoes={OPCOES}
+        respostaEscolhida={{ id: 'B' }}
+        aoAutoexplicar={aoAutoexplicar}
+        aoContinuar={aoContinuar}
+      />,
+    )
+
+    await usuario.click(screen.getByRole('radio', { name: /Li com pressa/ }))
+    await usuario.click(screen.getByRole('button', { name: 'Continuar' }))
+
+    expect(aoAutoexplicar).toHaveBeenCalledWith({ opcao: 'LEI_COM_PRESSA', texto: undefined })
+    expect(aoContinuar).toHaveBeenCalledTimes(1)
+  })
+
+  it('CODIGO (sem opções): só texto livre, que o Continuar envia', async () => {
+    const usuario = userEvent.setup()
+    const aoAutoexplicar = vi.fn()
+    render(
+      <PainelDeFeedback
+        resultado={{ ...BASE, correto: false, xpGanho: 0 }}
+        opcoes={[]}
+        aoAutoexplicar={aoAutoexplicar}
+        aoContinuar={vi.fn()}
+      />,
+    )
+
+    expect(screen.queryAllByRole('radio')).toHaveLength(0)
+    await usuario.type(
+      screen.getByLabelText('Explique com suas palavras (opcional)'),
+      'Troquei > por >= sem perceber.',
+    )
+    await usuario.click(screen.getByRole('button', { name: 'Continuar' }))
+
+    expect(aoAutoexplicar).toHaveBeenCalledWith({
+      opcao: undefined,
+      texto: 'Troquei > por >= sem perceber.',
+    })
+  })
+
+  it('reflexão é opcional: sem escolha, Continuar não envia nada', async () => {
+    const usuario = userEvent.setup()
+    const aoAutoexplicar = vi.fn()
+    render(
+      <PainelDeFeedback
+        resultado={{ ...BASE, correto: false, xpGanho: 0 }}
+        opcoes={OPCOES}
+        aoAutoexplicar={aoAutoexplicar}
+        aoContinuar={vi.fn()}
+      />,
+    )
+
+    await usuario.click(screen.getByRole('button', { name: 'Continuar' }))
+
+    expect(aoAutoexplicar).not.toHaveBeenCalled()
+  })
 })

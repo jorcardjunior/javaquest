@@ -186,6 +186,14 @@ export interface RespostaEnviada {
   ordem?: number[]
 }
 
+/** Autoexplicação após erro (doc 05 §4.2 — EVOLUCAO-3 E3-3): pelo menos um entre opcao/texto. */
+export interface AutoexplicacaoRequest {
+  /** Código curto do raciocínio escolhido (≤ 64 caracteres). */
+  opcao?: string
+  /** Texto livre (≤ 2000 caracteres). */
+  texto?: string
+}
+
 export interface RespostaRequest {
   /** A resposta (id/ordem); ausente para CODIGO, que envia `codigoFonte`. */
   resposta?: RespostaEnviada
