@@ -552,6 +552,46 @@
         "objeto",
         "método"
       ]
+    },
+    {
+      "codigo": "N2-M01-016",
+      "tipo": "DIAGNOSTICO",
+      "dificuldade": 3,
+      "enunciado": "O programa tenta imprimir o preço com desconto de um produto, mas quebra. Leia a pilha de execução abaixo e escolha a causa do erro.",
+      "codigoFonte": "class Produto {\n    double preco;\n\n    double getPrecoComDesconto() {\n        return preco * 0.9;\n    }\n}\n\npublic class Main {\n    public static void main(String[] args) {\n        Produto produto = null;\n        System.out.println(produto.getPrecoComDesconto());\n    }\n}",
+      "pilha": "Exception in thread \"main\" java.lang.NullPointerException: Cannot invoke \"Produto.getPrecoComDesconto()\" because \"<local1>\" is null\nat Main.main(Main.java:12)",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "A variável produto foi declarada como null; chamar um método nela lança NullPointerException."
+        },
+        {
+          "id": "B",
+          "texto": "O método getPrecoComDesconto precisa ser estático para poder ser chamado."
+        },
+        {
+          "id": "C",
+          "texto": "double não pode ser multiplicado por 0.9 sem cast."
+        },
+        {
+          "id": "D",
+          "texto": "O println não consegue imprimir o resultado de um método."
+        }
+      ],
+      "respostaCorreta": "A",
+      "dicas": [
+        "O que a variável produto guarda depois da primeira linha do main?",
+        "Declarar não é o mesmo que criar: null não aponta para objeto nenhum.",
+        "Troque null por new Produto() e o método passa a ser chamado sobre um objeto real."
+      ],
+      "explicacao": "produto foi declarado mas nunca recebeu um objeto: vale null. Chamar um método em uma referência null lança NullPointerException — o traço aponta a chamada feita em Main.main. O certo é criar o objeto (produto = new Produto()) e definir o preco antes de calcular o desconto.",
+      "erroComum": "Achar que declarar a variável já cria o objeto na memória.",
+      "conceitos": [
+        "classe",
+        "objeto",
+        "null",
+        "NullPointerException"
+      ]
     }
   ],
   "cartoes": [

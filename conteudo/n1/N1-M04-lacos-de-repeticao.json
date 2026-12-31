@@ -710,6 +710,44 @@
         "condicional",
         "problema real"
       ]
+    },
+    {
+      "codigo": "N1-M04-020",
+      "tipo": "CORRIJA",
+      "dificuldade": 2,
+      "enunciado": "O programa lê um inteiro n e deveria imprimir a soma de 1 até n (1 + 2 + ... + n). Mas há um defeito no laço: os testes falham. Conserte o código no editor.",
+      "codigoFonte": "import java.util.Scanner;\n\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        int n = sc.nextInt();\n        int soma = 0;\n        for (int i = 1; i < n; i++) {\n            soma += i;\n        }\n        System.out.println(soma);\n    }\n}",
+      "casos": [
+        {
+          "entrada": "4",
+          "saidaEsperada": "10",
+          "visivel": true
+        },
+        {
+          "entrada": "1",
+          "saidaEsperada": "1",
+          "visivel": true
+        },
+        {
+          "entrada": "5",
+          "saidaEsperada": "15",
+          "visivel": false
+        }
+      ],
+      "solucaoReferencia": "import java.util.Scanner;\n\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        int n = sc.nextInt();\n        int soma = 0;\n        for (int i = 1; i <= n; i++) {\n            soma += i;\n        }\n        System.out.println(soma);\n    }\n}",
+      "dicas": [
+        "Para n = 4, a soma esperada é 1 + 2 + 3 + 4 = 10. E o que o laço soma hoje?",
+        "Rastreie i na condição: o laço para antes de incluir o próprio n?",
+        "A condição i < n exclui o n da soma; troque por i <= n."
+      ],
+      "explicacao": "O laço com i < n para em n - 1: para 4, soma 1 + 2 + 3 = 6 em vez de 10. A condição correta é i <= n, que inclui o próprio n na soma. É o off-by-one clássico dos laços: contar as voltas não é o mesmo que incluir o limite.",
+      "erroComum": "Usar i < n quando o enunciado pede a soma até o próprio n.",
+      "conceitos": [
+        "laço for",
+        "off-by-one",
+        "soma",
+        "Scanner"
+      ]
     }
   ],
   "cartoes": [

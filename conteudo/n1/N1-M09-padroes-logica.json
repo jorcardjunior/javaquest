@@ -669,6 +669,44 @@
         "condicional encadeada",
         "múltiplos"
       ]
+    },
+    {
+      "codigo": "N1-M09-019",
+      "tipo": "CORRIJA",
+      "dificuldade": 3,
+      "enunciado": "O programa lê um inteiro n e imprime os números de 1 até n: \"Fizz\" para múltiplos de 3, \"Buzz\" para múltiplos de 5 e \"FizzBuzz\" para os múltiplos de 3 e 5 ao mesmo tempo. Mas há um defeito: os testes falham. Conserte o código.",
+      "codigoFonte": "import java.util.Scanner;\n\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        int n = sc.nextInt();\n        for (int i = 1; i <= n; i++) {\n            if (i % 3 == 0) {\n                System.out.println(\"Fizz\");\n            } else if (i % 5 == 0) {\n                System.out.println(\"Buzz\");\n            } else {\n                System.out.println(i);\n            }\n        }\n    }\n}",
+      "casos": [
+        {
+          "entrada": "15",
+          "saidaEsperada": "1\n2\nFizz\n4\nBuzz\nFizz\n7\n8\nFizz\nBuzz\n11\nFizz\n13\n14\nFizzBuzz",
+          "visivel": true
+        },
+        {
+          "entrada": "5",
+          "saidaEsperada": "1\n2\nFizz\n4\nBuzz",
+          "visivel": true
+        },
+        {
+          "entrada": "2",
+          "saidaEsperada": "1\n2",
+          "visivel": false
+        }
+      ],
+      "solucaoReferencia": "import java.util.Scanner;\n\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        int n = sc.nextInt();\n        for (int i = 1; i <= n; i++) {\n            if (i % 15 == 0) {\n                System.out.println(\"FizzBuzz\");\n            } else if (i % 3 == 0) {\n                System.out.println(\"Fizz\");\n            } else if (i % 5 == 0) {\n                System.out.println(\"Buzz\");\n            } else {\n                System.out.println(i);\n            }\n        }\n    }\n}",
+      "dicas": [
+        "O que o programa deve imprimir para 15? Rastreie os testes de divisibilidade.",
+        "Um número pode ser múltiplo de 3 e de 5 ao mesmo tempo. Qual condição pega isso?",
+        "Teste i % 15 == 0 antes dos outros: quem é múltiplo de 15 é múltiplo de 3 e de 5."
+      ],
+      "explicacao": "15 é múltiplo de 3 e de 5 ao mesmo tempo, então a saída é FizzBuzz. O código testava primeiro i % 3 == 0 e imprimia Fizz, sem nunca tratar o caso combinado. A correção é testar i % 15 == 0 antes dos testes individuais (ou combinar os dois em um único if).",
+      "erroComum": "Testar os casos individuais antes do combinado: o primeiro if engole o caso.",
+      "conceitos": [
+        "lógica",
+        "módulo",
+        "if/else",
+        "FizzBuzz"
+      ]
     }
   ],
   "cartoes": [

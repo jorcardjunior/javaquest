@@ -667,6 +667,46 @@
         "equals",
         "palíndromo"
       ]
+    },
+    {
+      "codigo": "N1-M07-019",
+      "tipo": "DIAGNOSTICO",
+      "dificuldade": 2,
+      "enunciado": "O programa quer imprimir a primeira letra do nome, mas quebra. Leia a pilha de execução abaixo e escolha a causa do erro.",
+      "codigoFonte": "public class Main {\n    public static void main(String[] args) {\n        String nome = \"JavaQuest\";\n        System.out.println(\"Primeira letra: \" + nome.charAt(nome.length()));\n    }\n}",
+      "pilha": "Exception in thread \"main\" java.lang.StringIndexOutOfBoundsException: Index 9 out of bounds for length 9\nat Main.main(Main.java:4)",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "nome.length() é o tamanho da string; o primeiro índice é 0 e o último é length() - 1."
+        },
+        {
+          "id": "B",
+          "texto": "O método charAt só existe para strings com mais de dez caracteres."
+        },
+        {
+          "id": "C",
+          "texto": "A concatenação com o println deveria ser feita com StringBuilder."
+        },
+        {
+          "id": "D",
+          "texto": "String em Java não permite acessar a letra por letra."
+        }
+      ],
+      "respostaCorreta": "A",
+      "dicas": [
+        "Em que índice começa uma string em Java?",
+        "\"JavaQuest\" tem 9 caracteres; os índices válidos vão de 0 a 8.",
+        "charAt(nome.length()) pede o índice 9 — uma posição que não existe."
+      ],
+      "explicacao": "As strings são indexadas a partir de 0: para \"JavaQuest\" (tamanho 9), os índices válidos são 0 a 8. charAt(nome.length()) pede a posição 9, que não existe — por isso a exceção. A primeira letra é nome.charAt(0); a última seria nome.charAt(nome.length() - 1).",
+      "erroComum": "Usar length() como se fosse índice, em vez de tamanho - 1.",
+      "conceitos": [
+        "string",
+        "índices",
+        "StringIndexOutOfBoundsException",
+        "charAt"
+      ]
     }
   ],
   "cartoes": [

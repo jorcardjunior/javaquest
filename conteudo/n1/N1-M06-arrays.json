@@ -630,6 +630,46 @@
         "laço for",
         "maior valor"
       ]
+    },
+    {
+      "codigo": "N1-M06-018",
+      "tipo": "DIAGNOSTICO",
+      "dificuldade": 3,
+      "enunciado": "O programa soma os elementos de um array de notas, mas quebra em tempo de execução. Leia a pilha de execução abaixo e escolha a causa do erro.",
+      "codigoFonte": "public class Main {\n    public static void main(String[] args) {\n        int[] notas = {10, 8, 6};\n        int soma = 0;\n        for (int i = 0; i <= notas.length; i++) {\n            soma += notas[i];\n        }\n        System.out.println(soma);\n    }\n}",
+      "pilha": "Exception in thread \"main\" java.lang.ArrayIndexOutOfBoundsException: Index 3 out of bounds for length 3\nat Main.main(Main.java:6)",
+      "opcoes": [
+        {
+          "id": "A",
+          "texto": "O laço continua até i = notas.length, mas o último índice válido é notas.length - 1."
+        },
+        {
+          "id": "B",
+          "texto": "O array deveria ser declarado com quatro posições em vez de três."
+        },
+        {
+          "id": "C",
+          "texto": "A variável soma deveria começar valendo 1 em vez de 0."
+        },
+        {
+          "id": "D",
+          "texto": "O laço deveria decrementar i a cada volta, percorrendo o array de trás para frente."
+        }
+      ],
+      "respostaCorreta": "A",
+      "dicas": [
+        "Olhe a última volta do laço: qual valor de i causa o acesso que quebra?",
+        "notas.length é 3; os índices válidos do array são 0, 1 e 2.",
+        "A condição i <= notas.length deixa o laço tentar ler notas[3], que não existe."
+      ],
+      "explicacao": "O laço usa i <= notas.length e, na última volta, tenta ler a posição 3 — mas os índices válidos de um array de tamanho 3 são 0, 1 e 2. A condição correta é i < notas.length. É o clássico off-by-one: o tamanho do array não é um índice dele.",
+      "erroComum": "Trocar <= por < sem entender que length é tamanho, não índice.",
+      "conceitos": [
+        "array",
+        "off-by-one",
+        "ArrayIndexOutOfBoundsException",
+        "laço for"
+      ]
     }
   ],
   "cartoes": [
