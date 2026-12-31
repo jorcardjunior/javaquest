@@ -141,7 +141,8 @@ python ferramentas/verificar_sessao.py
 Linux/macOS: `python3 ferramentas/verificar_sessao.py`.
 
 Saída esperada: `RESULTADO: APROVADO (0 falhas)` — joga uma sessão inteira **só com o teclado**
-(dica com `D`, atalhos `1–4`/`V`/`F`, `Enter` para verificar e continuar), confere o resumo, o XP
+(dica com `D`, atalhos `1–4`/`V`/`F`, confiança com `N`/`M`/`S`, `Enter` para verificar e
+continuar), confere o resumo, o XP
 subindo no `GET /api/perfil`, a tela de exercício sem navegação e erros de console. Precisa de um
 banco com exercícios ainda sem resposta (ou com módulos desbloqueados). As capturas ficam em
 `docs/evidencias/`.
@@ -163,7 +164,9 @@ importação do conteúdo), semeia 15 acertos de N1-M01-001–015 para o seletor
 (Playwright) e por fim derruba o banco de teste e os processos de teste. Saída
 esperada: `RESULTADO: APROVADO (0 falhas)` + `HARNESS: APROVADO` — Monaco monta,
 colar a solução de referência habilita o **Executar**, o Judge0 passa **2 de 2 casos
-visíveis**, o **Verificar** entrega feedback de acerto, o XP sobe e não há erro de
+visíveis**, a **previsão POE** do caso 1 (feita antes do Executar) é conferida pelo
+veredito depois, a **confiança** ("Sei") portoa o **Verificar**, o feedback traz a
+**linha de calibração**, o XP sobe e não há erro de
 console. As capturas ficam em `docs/evidencias/`. O banco real (schema `javaquest`
 dentro do banco `postgres`) e os serviços ao vivo (8080/5173) nunca são tocados.
 Para manter o ambiente de pé depurando, acrescente `-Manter`. O harness é
@@ -180,13 +183,13 @@ independente do conteúdo real de `conteudo/` — justificativa em `docs/DECISOE
 cd backend; .\mvnw.cmd test
 ```
 
-Saída esperada: `Tests run: 164, Failures: 0` e `BUILD SUCCESS`.
+Saída esperada: `Tests run: 175, Failures: 0` e `BUILD SUCCESS`.
 
 ```powershell
 cd frontend; npm run lint; if ($?) { npm test }
 ```
 
-Saída esperada: lint sem achados; `Test Files 24 passed (24)` e `Tests 129 passed (129)`.
+Saída esperada: lint sem achados; `Test Files 25 passed (25)` e `Tests 146 passed (146)`.
 
 Conferir a revisão do dia (precisa de um item vencido no banco; o erro mais simples é errar um
 exercício pela API e envelhecer o item):
