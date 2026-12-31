@@ -1452,3 +1452,36 @@
   após o passo: backend **210/0**, frontend **28 arquivos/167 testes** +
   `tsc -b` + oxlint, validador **759 APROVADO** (conteúdo intocado desde
   `a2b4cde`). A seguir: E3-8 (tutor de IA — fallback offline primeiro).
+- 2026-12-31 — EVOLUCAO-3 — **E3-8 contrato** (tutor de IA — fallback
+  offline primeiro, decisão do Jorge): `POST /api/tutor/travei`
+  (`TraveiRequest { codigoExercicio, mensagem?: ≤ 500 }`) e
+  `POST /api/tutor/explicar-erro` (`ExplicarErroRequest { codigoExercicio,
+  respostaEnviada?: ≤ 2000 }`) devolvem `TutorDto { modo: "OFFLINE" | "IA",
+  mensagens: [1 a 3 strings] }` — travei = perguntas socráticas (nunca a
+  resposta), explicar-erro = explicação do engano. Erros: `404` exercício
+  inexistente; `409` `tutor_responda_primeiro` no explicar-erro sem
+  tentativa (`erroComum`/`explicacao` estão em `gabarito` — R9: só depois
+  de responder); `422` corpo inválido; `429` `tutor_rate_limit`.
+  **Fallback offline primeiro**: sem `TUTOR_API_URL`/`TUTOR_API_KEY` no
+  `.env`, ou com a IA falhando (inacessível/timeout/não-2xx/JSON inválido/
+  resposta vazia), `modo: "OFFLINE"` com banco curado de perguntas
+  socráticas por tipo (jamais traz campo de gabarito) e, na explicação, o
+  `erroComum` com introdução fixa — o site funciona sempre. **IA** (quando
+  existir chave): `chat/completions` compatível com OpenAI (`TUTOR_API_URL`,
+  `TUTOR_MODELO`, `TUTOR_API_KEY`; `TUTOR_TIMEOUT_MS` padrão 8 s) com
+  prompt de sistema vetando `respostaCorreta`/`codigoCorrigido`/
+  `saidaEsperada`/casos ocultos e mandando forma de pergunta se a resposta
+  fosse sair. **Guarda anti-spoiler de saída**: resposta da IA contendo
+  literal de gabarito (`codigoCorrigido`/`solucaoReferencia`,
+  `saidaEsperada`/`respostaCorreta` de tamanho ≥ 3) é substituída pela
+  versão OFFLINE; respostas curtas ("A"/"B") ficam a cargo do prompt
+  (contains de letra solta daria falso positivo — aresta registrada).
+  **Rate limit**: 10 requisições/min por usuário (janela deslizante, em
+  memória — instância única; rever se escalar). **Privacidade (R11)**: o
+  teor da conversa nunca vai para log (só modo/tempo/motivo do fallback/
+  limite). **Boss**: sem tutor (mesmo espírito das dicas). Endpoint/chave
+  confirmados pelo Jorge (entrada "Decisões do Jorge" acima): offline
+  agora; `TUTOR_*` quando a chave local existir (R7: nomes em
+  `.env.example`, valores só no `.env` gitignored). **Sem migração** (a
+  guarda 409 reaproveita `tentativa`). Docs: 05 §4 (linhas + DTOs + nova
+  §4.4 + §7) e 03 §10.

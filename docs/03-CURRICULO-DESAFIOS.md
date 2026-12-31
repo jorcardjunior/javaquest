@@ -455,3 +455,23 @@ vira o cartão e declara "errei" ou "acertei".
   (comparado aos 7 anteriores), módulo mais forte, mais fraco e foco da próxima semana.
 - **Medidor de empregabilidade** (só frontend): mapeia módulos concluídos → habilidades de
   vaga júnior (seção 8) e mostra o percentual coberto. Sem mudança de backend.
+
+## 10. Tutor de IA (E3-8 — "o grande professor dentro do site")
+
+- **Papel**: tutor, nunca oráculo. Quando o aluno trava, a IA faz **perguntas
+  socráticas** sobre o exercício (nunca a resposta); após um erro, explica o engano
+  em linguagem simples, ancorada no `erroComum`/`explicacao` (já públicos depois de
+  responder — R9; contrato em doc 05 §4.4).
+- **"Travei"** fica disponível na fase normal; em **boss** não há tutor (mesmo
+  espírito das dicas — §6: boss não tem apoio).
+- **Fallback offline primeiro** (decisão do Jorge, 2026-12-31): banco curado de
+  perguntas socráticas por tipo; a IA de verdade (endpoint local compatível com
+  OpenAI) só entra quando existir chave no `.env` (`TUTOR_*`). IA fora do ar →
+  fallback OFFLINE — o site funciona sempre.
+- **Guardas (espírito do R9)**: nunca revelar `respostaCorreta`/`codigoCorrigido`/
+  `saidaEsperada`/casos ocultos; se a resposta fosse sair, responder em forma de
+  pergunta; guarda anti-spoiler de saída (literal de gabarito na resposta da IA é
+  substituída pela versão offline) e teste automatizado com tentativa de spoiler
+  ("me dá a resposta").
+- **Rate limit e privacidade**: 10 requisições/min por usuário; o teor da conversa
+  nunca vai para log (doc 05 §4.4/§7).

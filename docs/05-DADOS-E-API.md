@@ -223,6 +223,8 @@ O usuário vem de `UsuarioAtual` (hoje: id 1). **Nenhum endpoint aceita `usuario
 | `POST /api/exercicios/{codigo}/autoexplicacao` | autoexplicação após erro (opção e/ou texto livre; §4.2); atualiza a última `tentativa` errada do usuário | `204` / `404` / `422` |
 | `GET /api/exercicios/{codigo}` | o exercício pelo código (deep link do desafio do dia; só conteúdo público) — E3-7 | `200 ExercicioDto` / `404` |
 | `GET /api/desafio-do-dia` | problema de síntese do dia + status de hoje + sequência de desafios (§4.3) — E3-7 | `200 DesafioDoDiaDto` / `404` |
+| `POST /api/tutor/travei` | perguntas socráticas sobre o exercício atual (nunca a resposta; §4.4) — E3-8 | `200 TutorDto` / `404` / `422` / `429` |
+| `POST /api/tutor/explicar-erro` | explicação do engano após errar (exige tentativa — R9; §4.4) — E3-8 | `200 TutorDto` / `404` / `409` / `422` / `429` |
 | `GET /api/revisao/hoje` | até 10 itens vencidos | `200 {"total":n,"itens":[ExercicioDto]}` |
 | `GET /api/revisao/caderno` | todos os itens em revisão | `200 [CadernoItemDto]` |
 | `GET /api/cartoes/hoje` | cartões de hoje: vencidos (mais antigos primeiro) + novos de módulos iniciados, até 10 (doc 03 §9.5) | `200 {"total":n,"itens":[CartaoHojeDto]}` |
@@ -262,6 +264,10 @@ PerfilDto        { nome, xpTotal, nivelJogador, xpNivelAtual, xpProximoNivel, st
                    conquistas: [{codigo, titulo, descricao, icone, obtidaEm?}] }
 DesafioDoDiaDto  { exercicio: ExercicioDto, moduloCodigo, respondidoHoje: boolean, acertouHoje: boolean,
                    sequenciaDesafios: int }  (E3-7, §4.3)
+TraveiRequest      { codigoExercicio: string, mensagem?: string (≤ 500 — onde travou; opcional) }
+ExplicarErroRequest { codigoExercicio: string, respostaEnviada?: string (≤ 2000 — a resposta errada dada) }
+TutorDto           { modo: "OFFLINE" | "IA", mensagens: [string] (1 a 3 — travei: perguntas
+                     socráticas; explicar-erro: a explicação) }  (E3-8, §4.4)
 CadernoItemDto   { exercicioCodigo, moduloCodigo, enunciado, conceitos, caixa, proximaRevisao }
 CartaoHojeDto    { codigo, moduloCodigo, pergunta, conceitos, novo, caixa?, proximaRevisao? }
 CartaoRespostaRequest { acertou: boolean }
@@ -352,6 +358,40 @@ Regras de validação da resposta: o campo certo para o tipo (`id` para MC/VF/SA
 - **Perfil "resolvedor de problemas"**: `GET /api/perfil` ganha
   `sequenciaDesafios` ao lado de `streakAtual`/`maiorStreak`.
 
+### 4.4 Tutor de IA (EVOLUCAO-3 E3-8)
+
+- **"Travei" (`POST /api/tutor/travei`)**: perguntas **socráticas** sobre o
+  exercício atual — nunca a resposta (PLANO-EVOLUCAO-3 §6: tutor, não oráculo).
+  `mensagem` (opcional, ≤ 500) é a nota do aluno sobre onde travou.
+- **"Explique este erro" (`POST /api/tutor/explicar-erro`)**: explicação do
+  engano em linguagem simples, ancorada no `erroComum`/`explicacao` do
+  exercício. **Sem tentativa, `409`** (`codigoErro: "tutor_responda_primeiro"`):
+  `erroComum`/`explicacao` estão em `gabarito` (§3) — R9 proíbe exibi-los
+  antes de o usuário responder.
+- **Fallback offline primeiro (decisão do Jorge)**: sem `TUTOR_API_URL`/
+  `TUTOR_API_KEY` no `.env`, ou com a IA falhando (inacessível, timeout,
+  não-2xx, JSON inválido, resposta vazia), a resposta é `modo: "OFFLINE"` —
+  banco curado de perguntas socráticas por tipo (jamais traz campo de
+  gabarito) e, na explicação, o `erroComum` com introdução fixa. O site
+  funciona sem IA.
+- **IA (quando existir chave)**: endpoint compatível com OpenAI
+  (`chat/completions`; `TUTOR_API_URL`, `TUTOR_MODELO`, `TUTOR_API_KEY`;
+  timeout `TUTOR_TIMEOUT_MS`, padrão 8 s). Prompt de sistema veta revelar
+  `respostaCorreta`/`codigoCorrigido`/`saidaEsperada`/casos ocultos e manda
+  responder em forma de pergunta se a resposta fosse sair.
+- **Guarda anti-spoiler de saída**: resposta da IA contendo literal de
+  gabarito (`codigoCorrigido`/`solucaoReferencia`, `saidaEsperada` ou
+  `respostaCorreta` de tamanho ≥ 3) é substituída pela versão OFFLINE — o
+  vazo nunca chega ao frontend. Respostas curtas ("A"/"B") ficam a cargo do
+  prompt (checar `contains` de letra solta daria falso positivo — aresta
+  registrada em DECISOES).
+- **Rate limit**: 10 requisições/min por usuário (janela deslizante, em
+  memória — instância única; rever se escalar). Estourou → `429`
+  ProblemDetail (`codigoErro: "tutor_rate_limit"`).
+- **Privacidade (R11 + §7)**: o teor da conversa (mensagens, exercício,
+  resposta da IA) **nunca** vai para log — só modo, tempo, motivo do
+  fallback e estouro de limite.
+
 ## 5. Fórmulas
 
 As fórmulas de XP, nível do jogador, streak, Leitner, seleção adaptativa e desbloqueio estão em **`docs/03-CURRICULO-DESAFIOS.md`, seção 6**. São a única fonte da verdade: implemente como classes puras e teste cada uma.
@@ -378,3 +418,5 @@ Submissão `CODIGO` errada entra na revisão (caixa 1) como qualquer erro (doc 0
 - Nunca registrar (log) o corpo das respostas nem o gabarito.
 - Logs sem dados pessoais. Sem stack trace para o cliente (`ProblemDetail` genérico em 500).
 - Limite de tamanho do corpo da requisição (ex.: 16 KB).
+- Tutor de IA (E3-8): o teor da conversa nunca vai para log (só modo/tempo/motivo do
+  fallback/limite); rate limit de 10 requisições/min por usuário (§4.4).
