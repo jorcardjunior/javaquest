@@ -332,6 +332,7 @@ public class ExercicioService {
                 publico.path("dicasDisponiveis").asInt(0),
                 textos(publico, "conceitos"),
                 texto(publico, "esqueleto"),
+                textos(publico, "etapas"),
                 casosVisiveis(publico));
     }
 

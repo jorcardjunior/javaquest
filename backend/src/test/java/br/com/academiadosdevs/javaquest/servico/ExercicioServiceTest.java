@@ -169,6 +169,35 @@ class ExercicioServiceTest {
     }
 
     @Test
+    void montarDtoCodigoSemEsqueletoCarregaEtapas() {
+        // Fading + planejamento (EVOLUCAO-3 E3-4): sem esqueleto a chave some
+        // do DTO; as etapas (opcional) chegam ao frontend.
+        Exercicio exercicio = new Exercicio();
+        exercicio.setCodigo("N1-M03-017");
+        exercicio.setTipo(TipoExercicio.CODIGO);
+        exercicio.setDificuldade((short) 2);
+        exercicio.setBoss(false);
+        exercicio.setPublico("""
+                {"enunciado":"Problema real sem esqueleto.",
+                 "dicasDisponiveis":3,
+                 "conceitos":["condicionais"],
+                 "etapas":["ler o valor","decidir","imprimir"],
+                 "casosVisiveis":[{"entrada":"10","saidaEsperada":"10"}]}
+                """);
+
+        ExercicioDto dto = exercicioService.montarDto(exercicio);
+
+        assertNull(dto.esqueleto(), "sem esqueleto o DTO não tem a chave");
+        assertNotNull(dto.etapas());
+        assertEquals(3, dto.etapas().size());
+        assertEquals("decidir", dto.etapas().get(1));
+
+        String json = mapper.writeValueAsString(dto);
+        assertTrue(json.contains("\"etapas\""));
+        assertFalse(json.contains("\"esqueleto\""));
+    }
+
+    @Test
     void montarDtoDeTipoSimplesNaoCarregaCamposDeCodigo() {
         Exercicio exercicio = exercicioRepository.findById("N1-M01-001").orElseThrow();
 

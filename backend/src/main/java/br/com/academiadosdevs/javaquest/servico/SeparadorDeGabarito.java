@@ -31,7 +31,7 @@ public final class SeparadorDeGabarito {
      */
     public static final List<String> CAMPOS_PUBLICOS = List.of(
             "enunciado", "codigoFonte", "trecho", "linguagem", "opcoes",
-            "linhas", "conceitos", "esqueleto");
+            "linhas", "conceitos", "esqueleto", "etapas");
 
     /**
      * Campos que jamais podem aparecer no JSON público.
@@ -186,8 +186,14 @@ public final class SeparadorDeGabarito {
      * a referência contra os casos) é do validador de conteúdo (R15).
      */
     private static void validarExercicioCodigo(JsonNode exercicio) {
-        textoObrigatorio(exercicio, "esqueleto");
+        // esqueleto é OPCIONAL (fading — EVOLUCAO-3 E3-4, doc 03 §5): ausente,
+        // o editor abre vazio; presente, exige texto preenchido (limites de
+        // linhas e recursos são verificados pelo validador de conteúdo, R15).
+        if (exercicio.has("esqueleto")) {
+            textoObrigatorio(exercicio, "esqueleto");
+        }
         textoObrigatorio(exercicio, "solucaoReferencia");
+        validarEtapas(exercicio);
 
         JsonNode casos = exercicio.get("casos");
         if (casos == null || !casos.isArray() || casos.size() == 0) {
@@ -211,6 +217,28 @@ public final class SeparadorDeGabarito {
         if (!temVisivel) {
             throw new IllegalArgumentException(
                     "Exercicio CODIGO precisa de ao menos 1 caso visivel");
+        }
+    }
+
+    /**
+     * {@code etapas} — planejamento do algoritmo (EVOLUCAO-3 E3-4, doc 03 §5):
+     * campo público opcional do CODIGO, 2 a 8 textos não vazios. Sem correção:
+     * o plano do aluno vale em qualquer ordem (não há campo de gabarito).
+     */
+    private static void validarEtapas(JsonNode exercicio) {
+        if (!exercicio.has("etapas")) {
+            return;
+        }
+        JsonNode etapas = exercicio.get("etapas");
+        if (etapas == null || !etapas.isArray() || etapas.size() < 2 || etapas.size() > 8) {
+            throw new IllegalArgumentException(
+                    "etapas do CODIGO deve ser uma lista de 2 a 8 itens");
+        }
+        for (JsonNode etapa : etapas) {
+            if (!etapa.isTextual() || etapa.asString().isBlank()) {
+                throw new IllegalArgumentException(
+                        "etapas do CODIGO precisa de textos não vazios");
+            }
         }
     }
 

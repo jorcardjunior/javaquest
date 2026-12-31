@@ -360,9 +360,12 @@ class SeparadorDeGabaritoTest {
 
     @Test
     void codigoMalFormadoERejeitado() {
+        // X-C1 (CODIGO sem esqueleto) saiu desta lista: desde o E3-4 o
+        // esqueleto é OPCIONAL (fading — DECISOES 2026-12-31); o caso virou
+        // "esqueleto presente, mas vazio", que continua inválido.
         String[] invalidas = {
                 """
-                {"codigo":"X-C1","tipo":"CODIGO","dificuldade":2,"enunciado":"e?",
+                {"codigo":"X-C1","tipo":"CODIGO","dificuldade":2,"enunciado":"e?","esqueleto":"  ",
                  "casos":[{"entrada":"1","saidaEsperada":"1","visivel":true}],
                  "solucaoReferencia":"s","dicas":[],"explicacao":"ok"}
                 """,
@@ -398,6 +401,66 @@ class SeparadorDeGabaritoTest {
                 {"codigo":"X-C8","tipo":"CODIGO","dificuldade":2,"enunciado":"e?","esqueleto":"s",
                  "casos":[{"entrada":"1","saidaEsperada":"1","visivel":true}],
                  "dicas":[],"explicacao":"ok"}
+                """};
+
+        for (String json : invalidas) {
+            assertThrows(IllegalArgumentException.class,
+                    () -> SeparadorDeGabarito.separar(exercicio(json)),
+                    "deveria rejeitar: " + json);
+        }
+    }
+
+    @Test
+    void codigoSemEsqueletoEAceitoESemChaveNoPublico() {
+        // Fading (EVOLUCAO-3 E3-4): problema real sem esqueleto — a chave nem
+        // aparece no público; os casos visíveis continuam derivados.
+        String json = """
+                {"codigo":"N1-M03-017","tipo":"CODIGO","dificuldade":2,
+                 "enunciado":"e?","casos":[{"entrada":"1","saidaEsperada":"1","visivel":true}],
+                 "solucaoReferencia":"class Main","dicas":[],"explicacao":"ok"}
+                """;
+        SeparadorDeGabarito.Separacao s = SeparadorDeGabarito.separar(exercicio(json));
+        JsonNode publico = publico(s);
+
+        assertFalse(publico.has("esqueleto"), "sem esqueleto, a chave nem aparece no público");
+        assertEquals(1, publico.get("casosVisiveis").size());
+    }
+
+    @Test
+    void etapasVaoParaOPublicoESoNoPublico() {
+        String json = """
+                {"codigo":"N1-M04-019","tipo":"CODIGO","dificuldade":2,
+                 "enunciado":"e?","esqueleto":"class Main",
+                 "etapas":["ler as notas","somar","imprimir a média"],
+                 "casos":[{"entrada":"1","saidaEsperada":"1","visivel":true}],
+                 "solucaoReferencia":"class Main","dicas":[],"explicacao":"ok"}
+                """;
+        SeparadorDeGabarito.Separacao s = SeparadorDeGabarito.separar(exercicio(json));
+
+        JsonNode publico = publico(s);
+        assertTrue(publico.get("etapas").isArray());
+        assertEquals(3, publico.get("etapas").size());
+        assertEquals("somar", publico.get("etapas").get(1).asString());
+        assertFalse(gabarito(s).has("etapas"), "etapas não é gabarito (planejamento sem correção)");
+    }
+
+    @Test
+    void etapasMalFormadasSaoRejeitadas() {
+        String[] invalidas = {
+                """
+                {"codigo":"X-E1","tipo":"CODIGO","dificuldade":2,"enunciado":"e?",
+                 "etapas":["só uma etapa"],"casos":[{"entrada":"1","saidaEsperada":"1","visivel":true}],
+                 "solucaoReferencia":"s","dicas":[],"explicacao":"ok"}
+                """,
+                """
+                {"codigo":"X-E2","tipo":"CODIGO","dificuldade":2,"enunciado":"e?",
+                 "etapas":["ler","  ","imprimir"],"casos":[{"entrada":"1","saidaEsperada":"1","visivel":true}],
+                 "solucaoReferencia":"s","dicas":[],"explicacao":"ok"}
+                """,
+                """
+                {"codigo":"X-E3","tipo":"CODIGO","dificuldade":2,"enunciado":"e?",
+                 "etapas":"ler, decidir, imprimir","casos":[{"entrada":"1","saidaEsperada":"1","visivel":true}],
+                 "solucaoReferencia":"s","dicas":[],"explicacao":"ok"}
                 """};
 
         for (String json : invalidas) {

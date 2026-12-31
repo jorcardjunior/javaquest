@@ -23,6 +23,7 @@ public record ExercicioDto(String codigo,
                            int dicasDisponiveis,
                            List<String> conceitos,
                            String esqueleto,
+                           List<String> etapas,
                            List<CasoVisivelDto> casosVisiveis) {
 
     /** Alternativa de uma questão. */
