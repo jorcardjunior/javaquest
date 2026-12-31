@@ -1,5 +1,5 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { Lightbulb, Swords, X, Zap } from 'lucide-react'
+import { LifeBuoy, Lightbulb, Swords, X, Zap } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { buscar, buscarOpcional, enviar } from '../api/cliente'
@@ -14,6 +14,8 @@ import type {
   RespostaEnviada,
   RespostaRequest,
   Resultado,
+  TutorDto,
+  TraveiRequest,
 } from '../api/tipos'
 import BarraDeProgresso from '../componentes/BarraDeProgresso'
 import BlocoDeCodigo from '../componentes/BlocoDeCodigo'
@@ -26,6 +28,7 @@ import Esqueleto from '../componentes/Esqueleto'
 import ToastDeConquista from '../componentes/ToastDeConquista'
 import ConteudoDoExercicio from '../componentes/exercicio/ConteudoDoExercicio'
 import PainelDeFeedback from '../componentes/exercicio/PainelDeFeedback'
+import RespostaDoTutor from '../componentes/exercicio/RespostaDoTutor'
 import ResumoDaSessao from '../componentes/exercicio/ResumoDaSessao'
 import SeletorDeConfianca from '../componentes/exercicio/SeletorDeConfianca'
 import { ROTULOS_DE_TIPO, TIPO_SEM_CODIGO_PROPRIO } from '../componentes/exercicio/rotulos'
@@ -123,6 +126,10 @@ export function ExercicioPage() {
   const [executando, setExecutando] = useState(false)
   const [dicas, setDicas] = useState<Dica[]>([])
   const [dicaEmAndamento, setDicaEmAndamento] = useState(false)
+  // E3-8: tutor "Travei" (perguntas socráticas — nunca a resposta; boss não tem).
+  const [traveiEmAndamento, setTraveiEmAndamento] = useState(false)
+  const [respostaDoTutor, setRespostaDoTutor] = useState<TutorDto | null>(null)
+  const [erroDoTutor, setErroDoTutor] = useState<string | null>(null)
   const [verificando, setVerificando] = useState(false)
   const [carregando, setCarregando] = useState(true)
   const [erroDeCarga, setErroDeCarga] = useState<ErroDeApi | null>(null)
@@ -179,6 +186,9 @@ export function ExercicioPage() {
         setResultado(null)
         setConfianca(null)
         setDicas([])
+        // E3-8: a pergunta ao tutor é do exercício anterior — some ao trocar.
+        setRespostaDoTutor(null)
+        setErroDoTutor(null)
         // CORRIJA (E3-5): o editor abre preenchido com o código COM BUG;
         // CODIGO abre no esqueleto (ou vazio — fading, E3-4).
         setCodigoFonte(
@@ -324,6 +334,29 @@ export function ExercicioPage() {
       setDicaEmAndamento(false)
     }
   }, [exercicio, resultado, dicas, dicaEmAndamento])
+
+  /**
+   * E3-8: "Travei" (doc 05 §4.4) — perguntas socráticas sobre o exercício,
+   * nunca a resposta. Boss não tem tutor (contrato do plano).
+   */
+  const pedirTravei = useCallback(async () => {
+    if (!exercicio || exercicio.boss || traveiEmAndamento) return
+    setTraveiEmAndamento(true)
+    setErroDoTutor(null)
+    try {
+      const pedido: TraveiRequest = { codigoExercicio: exercicio.codigo }
+      const resposta = await buscar<TutorDto>('/api/tutor/travei', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(pedido),
+      })
+      setRespostaDoTutor(resposta)
+    } catch (erro) {
+      setErroDoTutor(erro instanceof Error ? erro.message : 'Não consegui falar com o tutor.')
+    } finally {
+      setTraveiEmAndamento(false)
+    }
+  }, [exercicio, traveiEmAndamento])
 
   const avancar = useCallback(() => {
     setCarregando(true)
@@ -761,6 +794,14 @@ export function ExercicioPage() {
               : ''}
           </div>
 
+          {/* E3-8: resposta do tutor "Travei" (assíncrona, como a dica). */}
+          <RespostaDoTutor
+            titulo="Tutor"
+            resposta={respostaDoTutor}
+            carregando={traveiEmAndamento}
+            erro={erroDoTutor}
+          />
+
           {avisoDeAcao && (
             <p role="alert" className="rounded-md border border-danger bg-danger/10 px-4 py-3 text-sm text-danger">
               {avisoDeAcao}
@@ -790,6 +831,20 @@ export function ExercicioPage() {
                   <span className="inline-flex items-center gap-2">
                     <Lightbulb className="size-4" aria-hidden="true" focusable="false" />
                     Dica (-25% XP)
+                  </span>
+                </Botao>
+              )}
+              {/* E3-8: "Travei" — tutor socrático; boss não tem tutor. */}
+              {!exercicio.boss && (
+                <Botao
+                  variante="secundario"
+                  onClick={() => void pedirTravei()}
+                  disabled={traveiEmAndamento}
+                  className="self-start"
+                >
+                  <span className="inline-flex items-center gap-2">
+                    <LifeBuoy className="size-4" aria-hidden="true" focusable="false" />
+                    Travei
                   </span>
                 </Botao>
               )}

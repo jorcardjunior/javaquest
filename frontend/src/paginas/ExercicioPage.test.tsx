@@ -268,6 +268,13 @@ beforeEach(() => {
     if (caminho.includes('/dicas/')) {
       return Promise.resolve({ numero: 1, texto: 'Use println para imprimir.' })
     }
+    if (caminho.includes('/tutor/travei')) {
+      // E3-8: resposta offline do tutor (pergunta socrática).
+      return Promise.resolve({
+        modo: 'OFFLINE',
+        mensagens: ['O que o enunciado pede exatamente?'],
+      })
+    }
     return Promise.resolve(MODULO)
   })
   buscarOpcionalMock
@@ -830,5 +837,64 @@ describe('ExercicioPage', () => {
     await usuario.click(screen.getByRole('button', { name: 'Sair da sessão' }))
     await usuario.click(screen.getByRole('button', { name: 'Sair' }))
     expect(navigateMock).toHaveBeenCalledWith('/hoje')
+  })
+
+  it('Travei pergunta ao tutor e mostra as perguntas socráticas (E3-8)', async () => {
+    const usuario = userEvent.setup()
+    montar()
+
+    await screen.findByRole('heading', { level: 1, name: 'O que o programa imprime?' })
+
+    await usuario.click(screen.getByRole('button', { name: /Travei/ }))
+
+    expect(await screen.findByText('O que o enunciado pede exatamente?')).toBeInTheDocument()
+    expect(screen.getByText('Curado')).toBeInTheDocument()
+
+    const chamada = buscarMock.mock.calls.find(([caminho]) =>
+      String(caminho).includes('/tutor/travei'),
+    )
+    expect(chamada).toBeDefined()
+    const [, opcoesDaRequisicao] = chamada as [string, RequestInit]
+    expect(JSON.parse(String(opcoesDaRequisicao.body))).toEqual({
+      codigoExercicio: 'N1-M04-001',
+    })
+  })
+
+  it('falha do tutor mostra o alerta sem travar o estudo (E3-8)', async () => {
+    const usuario = userEvent.setup()
+    // Rate limit (429) e afins: o erro aparece, mas o "Verificar" continua lá.
+    buscarMock.mockImplementation((caminho: string) => {
+      if (caminho.includes('/tutor/travei')) {
+        return Promise.reject(
+          new Error('Você fez muitas perguntas ao tutor em pouco tempo.'),
+        )
+      }
+      return Promise.resolve(MODULO)
+    })
+    montar()
+
+    await screen.findByRole('heading', { level: 1, name: 'O que o programa imprime?' })
+    await usuario.click(screen.getByRole('button', { name: /Travei/ }))
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Você fez muitas perguntas ao tutor em pouco tempo.',
+    )
+    expect(screen.getByRole('button', { name: 'Verificar' })).toBeInTheDocument()
+  })
+
+  it('Travei nao aparece em exercício de chefe (E3-8)', async () => {
+    const usuario = userEvent.setup()
+    parametros.valor = new URLSearchParams('fase=BOSS')
+    buscarOpcionalMock.mockReset()
+    buscarOpcionalMock.mockResolvedValueOnce(EXERCICIO_CHEFE)
+    buscarMock.mockImplementation(() => Promise.resolve(MODULO_CHEFE))
+    montar()
+
+    await usuario.click(await screen.findByRole('button', { name: 'Enfrentar o chefe' }))
+    await screen.findByRole('heading', { level: 1, name: EXERCICIO_CHEFE.enunciado })
+
+    // Contrato do plano: boss não tem tutor (nem dica).
+    expect(screen.queryByRole('button', { name: /Travei/ })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /Dica/ })).not.toBeInTheDocument()
   })
 })
