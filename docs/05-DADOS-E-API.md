@@ -199,6 +199,29 @@ create table projeto_progresso (
 );
 ```
 
+### 2.3 Migração `V9__config_ia.sql` (aba Tutor — pedido do Jorge, 2026-12-31)
+
+Configuração de IA **por pessoa** para o tutor (doc 03 §10; contrato em §4.4):
+uma linha por usuário com a IA que ele escolheu (URL/chave/modelo). A chave
+fica em texto puro no banco local do MVP — a cifragem em repouso entra com o
+deploy público (Fase 5, DECISOES); pela API a chave é **write-only** (nunca
+volta ao frontend nem vai para log — R11):
+
+```sql
+-- JavaQuest: configuracao de IA por usuario para o tutor (aba Tutor -
+-- pedido do Jorge, 2026-12-31; doc 05 secao 4.4).
+-- A chave fica em texto puro no banco local do MVP; cifragem em repouso
+-- entra com o deploy publico (Fase 5 - DECISOES). A chave nunca sai pela
+-- API (write-only) nem vai para log (R11).
+create table config_ia (
+  usuario_id      bigint       primary key references usuario(id),
+  api_url         varchar(500) not null,
+  api_key         varchar(500),
+  modelo          varchar(200) not null,
+  atualizado_em   timestamptz  not null default now()
+);
+```
+
 ## 3. Divisão público x gabarito (importador)
 
 | Campo do JSON de conteúdo | Vai para |
@@ -257,6 +280,8 @@ O usuário vem de `UsuarioAtual` (hoje: id 1). **Nenhum endpoint aceita `usuario
 | `GET /api/desafio-do-dia` | problema de síntese do dia + status de hoje + sequência de desafios (§4.3) — E3-7 | `200 DesafioDoDiaDto` / `404` |
 | `POST /api/tutor/travei` | perguntas socráticas sobre o exercício atual (nunca a resposta; §4.4) — E3-8 | `200 TutorDto` / `404` / `422` / `429` |
 | `POST /api/tutor/explicar-erro` | explicação do engano após errar (exige tentativa — R9; §4.4) — E3-8 | `200 TutorDto` / `404` / `409` / `422` / `429` |
+| `GET /api/tutor/configuracao` | "Minha IA": URL/modelo salvos pela pessoa + se a chave existe (write-only — a chave nunca volta) + se o `.env` do site tem IA (§4.4) — aba Tutor | `200 ConfiguracaoIaDto` |
+| `PUT /api/tutor/configuracao` | salva a IA desta pessoa (URL/modelo obrigatórios; chave opcional — vazia mantém a atual; §4.4) — aba Tutor | `200 ConfiguracaoIaDto` / `422` |
 | `GET /api/revisao/hoje` | até 10 itens vencidos | `200 {"total":n,"itens":[ExercicioDto]}` |
 | `GET /api/revisao/caderno` | todos os itens em revisão | `200 [CadernoItemDto]` |
 | `GET /api/cartoes/hoje` | cartões de hoje: vencidos (mais antigos primeiro) + novos de módulos iniciados, até 10 (doc 03 §9.5) | `200 {"total":n,"itens":[CartaoHojeDto]}` |
@@ -415,6 +440,17 @@ Regras de validação da resposta: o campo certo para o tipo (`id` para MC/VF/SA
   provedor: README "Ligando a sua IA". Prompt de sistema veta revelar
   `respostaCorreta`/`codigoCorrigido`/`saidaEsperada`/casos ocultos e manda
   responder em forma de pergunta se a resposta fosse sair.
+- **"Minha IA" (aba Tutor — configuração por pessoa, pedido do Jorge
+  2026-12-31)**: cada pessoa guarda a própria IA em `config_ia` (V9; §2.3) —
+  `GET/PUT /api/tutor/configuracao`. O `PUT` exige `apiUrl` (começa com
+  `http://`/`https://`, ≤ 500; barras no fim são removidas) e `modelo`
+  (≤ 200); `apiKey` é opcional (≤ 500) e **vazia mantém a chave atual** — a
+  chave é *write-only*: o `GET` devolve `apiUrl`/`modelo` +
+  `chaveConfigurada` (só se existe) + `globalConfigurada` (o `.env` do site
+  tem IA?), nunca a chave. **Prioridade no tutor**: IA da pessoa (URL +
+  modelo) > `.env` global > OFFLINE; linha pessoal incompleta cai no
+  global. Guardas iguais para qualquer uma (anti-spoiler, fallback, rate
+  limit 10/min, teor nunca vai log). Cifragem em repouso: Fase 5 (DECISOES).
 - **Guarda anti-spoiler de saída**: resposta da IA contendo literal de
   gabarito (`codigoCorrigido`/`solucaoReferencia`, `saidaEsperada` ou
   `respostaCorreta` de tamanho ≥ 3) é substituída pela versão OFFLINE — o

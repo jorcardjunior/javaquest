@@ -475,6 +475,11 @@ vira o cartão e declara "errei" ou "acertei".
   ("me dá a resposta").
 - **Rate limit e privacidade**: 10 requisições/min por usuário; o teor da conversa
   nunca vai para log (doc 05 §4.4/§7).
+- **"Minha IA" (aba Tutor, pedido do Jorge 2026-12-31)**: a pessoa pode
+  guardar a própria IA (URL/chave/modelo em `config_ia`, V9) e ela tem
+  prioridade sobre o `.env` do site; a chave é *write-only* (nunca volta ao
+  frontend nem vai para log). Quem não configura nada continua com o fluxo
+  offline/global de sempre. Contrato: doc 05 §4.4.
 
 ## 11. Mini-projetos guiados (E3-9 — início da Fase 3 Portfólio)
 

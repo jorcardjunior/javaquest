@@ -815,6 +815,28 @@ usuário só, então a chave aberta é global (`.env`). O backend dele **não
 precisa de restart imediato**: sem `TUTOR_*` no `.env` o comportamento é
 idêntico (OFFLINE); o próximo restart compila o código novo sozinho.
 
+## Plano da sessão (aba Tutor — "Minha IA" por pessoa - pedido do Jorge, fora do PLANO-EVOLUCAO)
+
+Jorge: "se tivesse uma aba adicione sua ia de preferencia tutor ou professor
+e ai a pessoa coloca o endpoint a url e a chave" → escolheu **"Agora: salvar
++ status"** (quando perguntado). Nome da aba: **Tutor**. Prefixo de commit:
+`tutor-aba:`.
+
+1. Contrato: DECISOES + doc 05 (§2.3 V9 `config_ia`, tabela de endpoints,
+   §4.4 "Minha IA") + doc 03 §10.
+2. Backend A: migração `V9__config_ia.sql` + entidade `ConfigIa` +
+   `ConfigIaRepository` (3 arquivos novos) + suíte no `javaquest_test`.
+3. Backend B: `ConfiguracaoIaDto` + `ConfiguracaoIaRequest` +
+   `ConfiguracaoIaService` + endpoints no `TutorController` +
+   `ClienteTutorDeIA.para()` + prioridade no `TutorService` + suíte.
+4. Backend C: testes (prioridade da pessoa, upsert, chave write-only,
+   validações, HTTP) + suíte.
+5. Frontend: rota `/tutor` + item de navegação + `TutorPage` (status +
+   formulário "Minha IA") + tipos + testes (vitest/tsc/oxlint).
+6. Docs: PROGRESSO + DECISOES (implementação) + README. Restart único do
+   Jorge (houve mudança de código — permitido) + verificação ao vivo
+   (navigation-only) + backup novo.
+
 ## Log de sessões
 
 - 2026-12-16 — F0 — CONCLUÍDA — repo, backend Spring Boot 4.2.0 com `GET /api/saude`, frontend Vite 8 + React 19 + Tailwind 4, README. Verificado com Postgres 17 local em Docker (`.env` aponta para ele; será trocado pelo Supabase).

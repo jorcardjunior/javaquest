@@ -1651,3 +1651,35 @@
   para log. "Qualquer outra" = qualquer coisa que fale o formato OpenAI
   (`model` + `messages` → `choices[0].message.content`); se a IA nativa fala
   outra língua, o litellm do Jorge (:4000) traduz no meio.
+- 2026-12-31 — Aba Tutor (configuração de IA por pessoa) — **pedido do Jorge
+  (fora do PLANO-EVOLUCAO; prefixo de commit `tutor-aba:`): "se tivesse uma
+  aba adicione sua ia de preferencia tutor ou professor e ai a pessoa coloca
+  o endpoint a url e a chave"**. Escolha dele (perguntada): **"Agora: salvar
+  + status"** (sem "Testar conexão"). Decisões: (1) **Nome da aba: "Tutor"**
+  (Jorge abriu "tutor ou professor"; "Tutor" mantém consistência com o
+  produto — os botões já são "Travei"/tutor de IA). (2) **Tabela `config_ia`
+  (V9)**: 1 linha por usuário (`usuario_id` PK/FK), `api_url`/`modelo`
+  obrigatórios, `api_key` opcional, `atualizado_em`. (3) **Chave write-only**:
+  `GET /api/tutor/configuracao` devolve `apiUrl`/`modelo` +
+  `chaveConfigurada` (boolean) + `globalConfigurada` (o `.env` do site tem
+  IA?) — a chave **nunca volta ao frontend nem vai para log** (R11); no
+  `PUT`, chave vazia/nula **mantém a atual** (o formulário não vê a chave
+  para reapresentá-la); **remover a chave** fica para um `DELETE` futuro
+  (registrado aqui). (4) **Chave em texto puro no banco local** do MVP é
+  aceito por ora (banco do Jorge; R7 só veta arquivo versionado); **cifragem
+  em repouso entra com o deploy público (Fase 5)** — registrado para não
+  esquecer. (5) **Prioridade no TutorService**: IA da pessoa (URL + modelo
+  preenchidos) > `.env` global > OFFLINE; linha pessoal incompleta (não
+  criável pelo PUT validado, mas possível à mão) cai no global. Guardas
+  idênticas para qualquer fonte: prompt só com dado público, anti-spoiler
+  ≥ 3 chars, fallback OFFLINE em qualquer falha, rate limit 10/min, teor da
+  conversa nunca vai log. (6) **Validação do PUT** (422 via
+  `RespostaInvalidaException`): `apiUrl` não vazia, ≤ 500, começa com
+  `http://`/`https://` (barras no fim removidas — `baseUrl` +
+  `/chat/completions` não pode duplicar barra); `modelo` não vazio, ≤ 200;
+  `apiKey` ≤ 500. Corpo ausente → 422 (padrão `@RequestBody(required=false)`
+  do projeto). (7) **`ClienteTutorDeIA.para(url, chave, modelo)`**
+  reaproveita a regra de chave aberta (header `Authorization` só com chave) e
+  o timeout do `.env` — a IA da pessoa passa pelas mesmas guardas. (8) **R14**:
+  nenhum teste enfraquecido — cobertura ampliada (prioridade da pessoa,
+  upsert, chave mantida, validações, DTO sem chave).
