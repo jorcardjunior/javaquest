@@ -536,6 +536,25 @@ Passos (um por vez, commit por passo, prefixo `bug:` — registrado em DECISOES)
    Jorge; não perde progresso (voltar à trilha mostra M02 CONCLUÍDO; "Tentar de novo" então
    mostra vitória, pois `modulo.data.bossAprovado` já foi atualizado pela invalidação).
 
+## Plano da sessão (EVOLUCAO-3 — Destravar a lógica + tutor de IA)
+
+Jorge aprovou em 2026-12-31 (após pesquisa na internet com firecrawl — 13 buscas + 2
+aprofundamentos, fontes no plano): **todas as ideias** da análise de lacunas
+"Destravar a Lógica" + **tutor de IA** ("a pessoa também pode ligar uma IA aos seus
+estudos") + "**sempre documente fase a fase**". Plano completo em
+`docs/PLANO-EVOLUCAO-3.md` (complementa o PLANO-EVOLUCAO; prefixo `evolucao-3:`).
+
+Passos:
+1. ~~E3-0 — documento do plano~~ **EM ANDAMENTO**: `PLANO-EVOLUCAO-3.md` + decisões
+   da sessão em DECISOES (infra do tutor: litellm `:4000` e freellmapi `:3001` exigem
+   chave — verificado ao vivo; nenhuma chave procurada, R7) + commit.
+2. Confirmar com o Jorge a **ordem de execução**: a mensagem dele sugere antecipar o
+   tutor; a recomendação do §8 do plano é E3-1 (E2E do Monaco) → E3-2/E3-3 → … →
+   E3-8 (tutor).
+3. Primeira fase de trabalho na ordem confirmada (cada uma: docs → testes → commit;
+   conteúdo passa no validador R15; testes de backend no `javaquest_test` —
+   preservam o progresso do Jorge; navegação ao vivo não responde exercício por ele).
+
 ## Log de sessões
 
 - 2026-12-16 — F0 — CONCLUÍDA — repo, backend Spring Boot 4.2.0 com `GET /api/saude`, frontend Vite 8 + React 19 + Tailwind 4, README. Verificado com Postgres 17 local em Docker (`.env` aponta para ele; será trocado pelo Supabase).
