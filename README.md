@@ -183,13 +183,13 @@ independente do conteúdo real de `conteudo/` — justificativa em `docs/DECISOE
 cd backend; .\mvnw.cmd test
 ```
 
-Saída esperada: `Tests run: 259, Failures: 0` e `BUILD SUCCESS`.
+Saída esperada: `Tests run: 272, Failures: 0` e `BUILD SUCCESS`.
 
 ```powershell
 cd frontend; npm run lint; if ($?) { npm test }
 ```
 
-Saída esperada: lint sem achados; `Test Files 31 passed (31)` e `Tests 189 passed (189)`.
+Saída esperada: lint sem achados; `Test Files 32 passed (32)` e `Tests 194 passed (194)`.
 
 Conferir a revisão do dia (precisa de um item vencido no banco; o erro mais simples é errar um
 exercício pela API e envelhecer o item):
@@ -211,7 +211,7 @@ de ontem; `/api/revisao/hoje` com `total: 1` e o exercício; `/api/revisao/cader
 
 Conferir as telas no navegador (backend e frontend rodando): `/revisao` (Revisão de hoje + Caderno
 de erros com filtros), `/perfil` (XP, sequência, meta diária, conquistas e "Meus projetos"),
-`/projetos` (mini-projetos guiados por mundo — E3-9) e
+`/projetos` (mini-projetos guiados por mundo — E3-9), `/tutor` (status do tutor + "Minha IA") e
 `/modulos/N1-M01?fase=BOSS` (cartão de entrada do chefe; com conteúdo de exemplo os chefes não
 existem — a tela de bloqueio/entrada é o esperado).
 
@@ -331,10 +331,12 @@ Desde o **E3-8** o tutor de IA acompanha o estudo: **"Travei"** (antes de respon
 pede perguntas socráticas sobre o exercício — nunca a resposta — e **"Explique este
 erro"** (depois de errar) explica o engano em linguagem simples. O modo **offline
 viria primeiro**: banco curado de perguntas por tipo e o `erroComum` do exercício; a IA
-de verdade (`TUTOR_API_URL`/`TUTOR_API_KEY`/`TUTOR_MODELO` no `.env`, endpoint
-compatível com OpenAI) entra quando existir chave local — com guarda anti-spoiler de
-saída, rate limit de 10 perguntas/min e privacidade total (o teor da conversa nunca vai
-para log). Chefes (boss) não têm tutor.
+de verdade (endpoint compatível com OpenAI — global no `.env` ou **pessoal na aba
+Tutor**) entra quando existir — com guarda anti-spoiler de saída, rate limit de 10
+perguntas/min e privacidade total (o teor da conversa nunca vai para log). Chefes
+(boss) não têm tutor. Desde a **aba Tutor** (`/tutor`, pedido do Jorge, 2026-12-31)
+cada pessoa pode ligar a **própria IA** ("Minha IA": URL/chave/modelo, chave
+write-only) com prioridade sobre o `.env` do site.
 
 Desde o **E3-9** cada mundo tem um **mini-projeto guiado** (navegação "Projetos" →
 `/projetos`): o artefato é construído na máquina do aluno e o site orienta, rastreia e
@@ -350,8 +352,14 @@ recompensa. O perfil traz a seção **"Meus projetos"** (só os não bloqueados)
 ## Ligando a sua IA ao tutor (chave aberta)
 
 O tutor (E3-8) funciona **sem IA** (perguntas curadas — o site funciona sempre) e
-aceita **qualquer provedor compatível com OpenAI** (`chat/completions`). Para ligar,
-coloque no `.env` da raiz (gitignored — R7) e reinicie o backend:
+aceita **qualquer provedor compatível com OpenAI** (`chat/completions`). Há dois
+caminhos para ligar (prioridade: **aba Tutor** > `.env` > offline):
+
+- **Aba Tutor (`/tutor`, "Minha IA")** — sem mexer em arquivo nem reiniciar: a
+  pessoa preenche URL/chave/modelo na própria tela (a chave é write-only — nunca
+  volta para a tela nem vai para log; vazia, mantém a atual). É o caminho
+  recomendado a partir de 2026-12-31 (pedido do Jorge).
+- **`.env` global** — coloque na raiz (gitignored — R7) e reinicie o backend:
 
 | IA | `TUTOR_API_URL` | `TUTOR_API_KEY` | `TUTOR_MODELO` |
 |---|---|---|---|

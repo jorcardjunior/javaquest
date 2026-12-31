@@ -1271,3 +1271,43 @@ e ai a pessoa coloca o endpoint a url e a chave" → escolheu **"Agora: salvar
     [INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.179 s
     [INFO] Tests run: 261, Failures: 0, Errors: 0, Skipped: 0
     [INFO] BUILD SUCCESS    (exit 0; javaquest_test descartado)
+
+- 2026-12-31 — Aba Tutor ("Minha IA" por pessoa) — CONCLUÍDO — pedido do
+  Jorge (fora do PLANO-EVOLUCAO; prefixo `tutor-aba:`): "se tivesse uma aba
+  adicione sua ia de preferencia tutor ou professor e ai a pessoa coloca o
+  endpoint a url e a chave" — escolheu **"Agora: salvar + status"** (quando
+  perguntado). Nome da aba: **Tutor** ("Professor" registrado como
+  alternativa em DECISOES). **Contrato** (`016cb05`): DECISOES + doc 05
+  (§2.3 V9 `config_ia`, endpoints GET/PUT `/api/tutor/configuracao` na
+  tabela, §4.4 "Minha IA") + doc 03 §10. **Backend** (`c03baef` + `77fa4bb`
+  + `179e601`): V9 + `ConfigIa` + `ConfigIaRepository`;
+  `ConfiguracaoIaDto/Request` + `ConfiguracaoIaService` (upsert 1 linha por
+  usuário, validação 422, chave write-only — vazia mantém a atual, URL
+  `http(s)://` com barras do fim removidas); endpoints no `TutorController`;
+  `ClienteTutorDeIA.para()` (chave aberta + timeout do env); prioridade no
+  `TutorService` (pessoa > `.env` > OFFLINE; linha incompleta cai no
+  global). **Frontend** (`5b14b3d`): `TutorPage` em `/tutor` (status "sua IA
+  / IA do site / sem IA" + formulário "Minha IA" com rascunho local e PUT
+  único) + item de navegação + tipos. **Restart único do Jorge** (houve
+  mudança de código — permitido): a 1ª tentativa (cmd oculto + redirect,
+  formato da sessão anterior) morreu em silêncio logo após o bootstrapping
+  (sem hs_err, sem erro no log, Flyway parado em V8); o restart seguiu **o
+  formato do launcher oficial** (`Start-Process powershell -NoExit` com
+  `mvnw.cmd spring-boot:run` — o mesmo padrão do Vite, que sobrevive) e subiu
+  certo: V9 aplicada no banco dele, progresso intocado (749 exercícios, 50
+  tentativas, XP 1299; `config_ia` com 0 linhas).
+
+  Evidência (final da saída real):
+
+    [INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.597 s -- in br.com.academiadosdevs.javaquest.servico.ConfiguracaoIaServiceTest
+    [INFO] Tests run: 12, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.630 s -- in br.com.academiadosdevs.javaquest.servico.TutorServiceTest
+    [INFO] Tests run: 10, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.274 s -- in br.com.academiadosdevs.javaquest.web.TutorControllerTest
+    [INFO] Tests run: 272, Failures: 0, Errors: 0, Skipped: 0
+    [INFO] BUILD SUCCESS    (exit 0; javaquest_test descartado)
+
+    Test Files  32 passed (32)
+         Tests  194 passed (194)
+
+  Ao vivo (navigation-only): `GET /api/tutor/configuracao` → 200
+  `{"apiUrl":null,"modelo":null,"chaveConfigurada":false,"globalConfigurada":false}`;
+  Vite `/tutor` → 200; Flyway em v9; `/api/saude` ok/ok.

@@ -1683,3 +1683,29 @@
   o timeout do `.env` — a IA da pessoa passa pelas mesmas guardas. (8) **R14**:
   nenhum teste enfraquecido — cobertura ampliada (prioridade da pessoa,
   upsert, chave mantida, validações, DTO sem chave).
+- 2026-12-31 — Aba Tutor — **decisões de implementação** (o contrato acima
+  não mudou). (1) `ConfiguracaoIaService` cuida do GET/PUT (upsert de 1
+  linha por usuário); o `TutorService` só lê `config_ia` para escolher o
+  cliente (`clienteDoUsuario()`: pessoa > `.env` > offline). (2) URL
+  validada no save: `http://`/`https://` + **barras do fim removidas**
+  (`baseUrl` + `/chat/completions` não duplica barra; `"http://"` vira
+  `"http:"` e cai no 422). (3) `ClienteTutorDeIA.para(url, chave, modelo)`
+  cria cliente sob demanda com o mesmo timeout do `.env` — a IA da pessoa
+  passa pelas mesmas guardas; o bean global continua sendo o fallback.
+  (4) **Erros no caminho** (transparência): o construtor sem argumento de
+  `ConfigIa` é `protected` — outro pacote não referencia (uso do
+  construtor completo no `orElseGet`); e o stub do controller test usava
+  `apiKey=""` mas corpo JSON sem o campo desserializa `null` (record
+  compara por valor) — 1 teste falhou na 1ª run, corrigido e rerodado.
+  (5) Frontend: rascunho local + PUT único (mesmo padrão do checklist do
+  E3-9); após salvar, invalida `['tutor', 'configuracao']` e o status
+  reflete a nova IA; o campo de chave começa vazio (write-only). (6)
+  **Restart do Jorge fora do formato anterior**: o cmd oculto com redirect
+  (formato da sessão anterior) morreu em silêncio no boot desta (sem
+  hs_err/erro/log); usei o formato do launcher oficial (`powershell -NoExit`
+  + `mvnw.cmd spring-boot:run` — o padrão do Vite, que sobrevive).
+  Registrado para as próximas. (7) **Evidências**: backend **272/0**
+  (`ConfiguracaoIaServiceTest` 5/0, `TutorServiceTest` 12/0,
+  `TutorControllerTest` 10/0), frontend **32 arquivos/194 testes** + tsc +
+  oxlint; ao vivo: `GET /api/tutor/configuracao` 200, V9 no banco dele,
+  `/tutor` 200 no Vite, progresso intocado.
