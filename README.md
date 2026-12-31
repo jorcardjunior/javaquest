@@ -183,13 +183,13 @@ independente do conteúdo real de `conteudo/` — justificativa em `docs/DECISOE
 cd backend; .\mvnw.cmd test
 ```
 
-Saída esperada: `Tests run: 175, Failures: 0` e `BUILD SUCCESS`.
+Saída esperada: `Tests run: 179, Failures: 0` e `BUILD SUCCESS`.
 
 ```powershell
 cd frontend; npm run lint; if ($?) { npm test }
 ```
 
-Saída esperada: lint sem achados; `Test Files 25 passed (25)` e `Tests 146 passed (146)`.
+Saída esperada: lint sem achados; `Test Files 26 passed (26)` e `Tests 153 passed (153)`.
 
 Conferir a revisão do dia (precisa de um item vencido no banco; o erro mais simples é errar um
 exercício pela API e envelhecer o item):
@@ -232,8 +232,8 @@ python ferramentas/validar_conteudo.py conteudo/
 
 Linux/macOS: `python3 ferramentas/validar_conteudo.py conteudo/`.
 
-Saída esperada: `RESULTADO: APROVADO` com o resumo `Arquivos: 61 | Exercícios: 748 |
-Cartões: 307 | Erros: 0 | Avisos: 0` (748 = 738 de n1–n5 + 10 de `exemplos/`;
+Saída esperada: `RESULTADO: APROVADO` com o resumo `Arquivos: 61 | Exercícios: 753 |
+Cartões: 307 | Erros: 0 | Avisos: 0` (753 = 743 de n1–n5 + 10 de `exemplos/`;
 307 = 305 de n1–n5 + 2 de `exemplos/`).
 
 ### Importar o conteúdo para o banco
@@ -257,8 +257,8 @@ Conferir no banco (com o container `javaquest-pg` rodando):
 docker exec javaquest-pg psql -U postgres -d postgres -c "select count(*) from javaquest.exercicio;"
 ```
 
-Resultado esperado: `738` (todo o conteúdo real de `conteudo/n1/` a `conteudo/n5/`). Com
-`APP_CONTEUDO_INCLUIR_EXEMPLOS=true`, `748` (738 + os 10 de `conteudo/exemplos/`). Repetir o
+Resultado esperado: `743` (todo o conteúdo real de `conteudo/n1/` a `conteudo/n5/`). Com
+`APP_CONTEUDO_INCLUIR_EXEMPLOS=true`, `753` (743 + os 10 de `conteudo/exemplos/`). Repetir o
 comando depois de subir o app de novo: o número não muda (upsert por código).
 
 Os cartões se conferem do mesmo jeito:
@@ -294,12 +294,15 @@ JSON com informações da máquina = API no ar. Linux/macOS: mesmos comandos (aj
 da pasta). Setup completo (workaround cgroup v2, limites de memória, evidências): entrada
 EVOLUCAO-2 passo 1 em `docs/DECISOES.md`.
 
-No site, os exercícios do tipo **CODIGO** ("escreva você" — 27 na trilha, 1 por módulo de
-Java puro) abrem um editor Monaco e rodam o código do aluno nesse sandbox via
-`POST /api/exercicios/{codigo}/execucoes` (backend → `127.0.0.1:2358`, config `app.judge0`).
-Se o Judge0 estiver fora do ar, a API responde `503` com código `judge0_indisponivel` —
-ligue o compose acima e tente de novo. A correção (gabarito com casos ocultos) só depois
-de enviar a resposta, via `POST /api/exercicios/{codigo}/respostas`.
+No site, os exercícios do tipo **CODIGO** ("escreva você" — 32 na trilha: 27 com esqueleto +
+5 problemas reais sem esqueleto do E3-4) abrem um editor Monaco e rodam o código do aluno
+nesse sandbox via `POST /api/exercicios/{codigo}/execucoes` (backend → `127.0.0.1:2358`,
+config `app.judge0`). Se o Judge0 estiver fora do ar, a API responde `503` com código
+`judge0_indisponivel` — ligue o compose acima e tente de novo. A correção (gabarito com
+casos ocultos) só depois de enviar a resposta, via `POST /api/exercicios/{codigo}/respostas`.
+Desde o E3-4 os problemas reais abrem o editor **vazio** (fading: o apoio diminui com a
+dificuldade) e, quando o exercício traz `etapas`, um painel **"Planeje o algoritmo"**
+(etapas reordenáveis, sem correção) aparece acima do editor.
 
 ## Backup e restauração do banco
 
