@@ -497,4 +497,125 @@ class SeparadorDeGabaritoTest {
         assertThrows(IllegalStateException.class,
                 () -> SeparadorDeGabarito.separar(exercicio(json)));
     }
+
+    // ---------------------------------------------------------------- E3-5
+
+    @Test
+    void corrijaMandaCodigoFonteECasosVisiveisParaOPublico() {
+        // EVOLUCAO-3 E3-5: o ponto de partida do editor é o codigoFonte COM
+        // BUG (público); casos inteiros e solucaoReferencia ficam no gabarito.
+        String json = """
+                {"codigo":"N1-M04-090","tipo":"CORRIJA","dificuldade":2,
+                  "enunciado":"O programa tem um defeito: os testes falham. Conserte.",
+                  "codigoFonte":"public class Main { /* com bug */ }",
+                  "casos":[{"entrada":"4","saidaEsperada":"10","visivel":true},
+                           {"entrada":"1","saidaEsperada":"1","visivel":false}],
+                  "solucaoReferencia":"public class Main { /* consertado */ }",
+                  "dicas":["d1","d2"],"explicacao":"O laco parou antes do n."}
+                """;
+        SeparadorDeGabarito.Separacao s = SeparadorDeGabarito.separar(exercicio(json));
+        JsonNode publico = publico(s);
+        JsonNode gabarito = gabarito(s);
+
+        assertTrue(publico.get("codigoFonte").asString().contains("com bug"),
+                "codigoFonte com bug é o ponto de partida do editor");
+        assertEquals(1, publico.get("casosVisiveis").size(), "só o caso visível deriva");
+        assertEquals("4", publico.get("casosVisiveis").get(0).get("entrada").asString());
+        assertFalse(publico.get("casosVisiveis").get(0).has("visivel"));
+        assertFalse(publico.has("casos"), "casos inteiros não derivam para o público");
+        assertNull(publico.get("solucaoReferencia"));
+        assertEquals(2, gabarito.get("casos").size(), "gabarito recebe todos os casos");
+        assertTrue(gabarito.get("solucaoReferencia").asString().contains("consertado"));
+        // saidaEsperada DENTRO de casosVisiveis é exceção legítima (doc 05,
+        // seção 3 — DECISOES EVOLUCAO-2 passo 2.2): a checagem estrutural de
+        // vazamento é do separador; aqui, chaves de gabarito que não podem
+        // derivar para o público.
+        assertFalse(publico.has("explicacao"), "explicacao não deriva para o público");
+        assertFalse(publico.has("dicas"), "dicas não deriva para o público");
+        assertFalse(publico.has("respostaCorreta"));
+    }
+
+    @Test
+    void corrijaMalFormadoERejeitado() {
+        String[] invalidas = {
+                """
+                {"codigo":"X-R1","tipo":"CORRIJA","dificuldade":2,"enunciado":"e?",
+                 "casos":[{"entrada":"1","saidaEsperada":"1","visivel":true}],
+                 "solucaoReferencia":"s","dicas":[],"explicacao":"ok"}
+                """,
+                """
+                {"codigo":"X-R2","tipo":"CORRIJA","dificuldade":2,"enunciado":"e?",
+                 "codigoFonte":"  ",
+                 "casos":[{"entrada":"1","saidaEsperada":"1","visivel":true}],
+                 "solucaoReferencia":"s","dicas":[],"explicacao":"ok"}
+                """,
+                """
+                {"codigo":"X-R3","tipo":"CORRIJA","dificuldade":2,"enunciado":"e?",
+                 "codigoFonte":"class Main","casos":[],"solucaoReferencia":"s",
+                 "dicas":[],"explicacao":"ok"}
+                """,
+                """
+                {"codigo":"X-R4","tipo":"CORRIJA","dificuldade":2,"enunciado":"e?",
+                 "codigoFonte":"class Main",
+                 "casos":[{"entrada":"1","saidaEsperada":"1","visivel":false}],
+                 "solucaoReferencia":"s","dicas":[],"explicacao":"ok"}
+                """,
+                """
+                {"codigo":"X-R5","tipo":"CORRIJA","dificuldade":2,"enunciado":"e?",
+                 "codigoFonte":"class Main",
+                 "casos":[{"entrada":"1","saidaEsperada":"1","visivel":true}],
+                 "dicas":[],"explicacao":"ok"}
+                """};
+
+        for (String json : invalidas) {
+            assertThrows(IllegalArgumentException.class,
+                    () -> SeparadorDeGabarito.separar(exercicio(json)),
+                    "deveria rejeitar: " + json);
+        }
+    }
+
+    @Test
+    void diagnosticoPilhaEPublicaESemElaRejeitada() {
+        // EVOLUCAO-3 E3-5: a pilha de execução real é o enunciado (pública);
+        // respostaCorreta e explicacao ficam no gabarito.
+        String json = """
+                {"codigo":"N1-M06-090","tipo":"DIAGNOSTICO","dificuldade":3,
+                  "enunciado":"Leia a pilha e escolha a causa do erro.",
+                  "codigoFonte":"public class Main { /* com bug */ }",
+                  "pilha":"Exception in thread \\"main\\" java.lang.ArrayIndexOutOfBoundsException\\n\\tat Main.main(Main.java:6)",
+                  "opcoes":[{"id":"A","texto":"causa um"},{"id":"B","texto":"causa dois"}],
+                  "respostaCorreta":"A","dicas":["d1"],"explicacao":"O i passou do fim."}
+                """;
+        SeparadorDeGabarito.Separacao s = SeparadorDeGabarito.separar(exercicio(json));
+        JsonNode publico = publico(s);
+        JsonNode gabarito = gabarito(s);
+
+        assertTrue(publico.get("pilha").asString().contains("ArrayIndexOutOfBoundsException"));
+        assertTrue(publico.get("codigoFonte").asString().contains("com bug"));
+        assertEquals(2, publico.get("opcoes").size());
+        assertEquals("A", gabarito.get("respostaCorreta").asString());
+        assertEquals("O i passou do fim.", gabarito.get("explicacao").asString());
+        assertNull(publico.get("respostaCorreta"));
+        assertSemCamposProibidos(s.publico());
+
+        String semPilha = """
+                {"codigo":"X-D1","tipo":"DIAGNOSTICO","dificuldade":3,"enunciado":"e?",
+                  "codigoFonte":"class Main",
+                  "opcoes":[{"id":"A","texto":"a"}],"respostaCorreta":"A",
+                  "dicas":[],"explicacao":"ok"}
+                """;
+        assertThrows(IllegalArgumentException.class,
+                () -> SeparadorDeGabarito.separar(exercicio(semPilha)),
+                "DIAGNOSTICO sem pilha deveria ser rejeitado");
+
+        String pilhaVazia = """
+                {"codigo":"X-D2","tipo":"DIAGNOSTICO","dificuldade":3,"enunciado":"e?",
+                  "codigoFonte":"class Main","pilha":"   ",
+                  "opcoes":[{"id":"A","texto":"a"}],"respostaCorreta":"A",
+                  "dicas":[],"explicacao":"ok"}
+                """;
+        assertThrows(IllegalArgumentException.class,
+                () -> SeparadorDeGabarito.separar(exercicio(pilhaVazia)),
+                "DIAGNOSTICO com pilha vazia deveria ser rejeitado");
+    }
 }

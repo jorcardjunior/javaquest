@@ -208,6 +208,36 @@ class ExercicioServiceTest {
     }
 
     @Test
+    void montarDtoDiagnosticoCarregaPilhaECodigoComBug() {
+        // EVOLUCAO-3 E3-5: a pilha de execução real é pública (é o enunciado);
+        // respostaCorreta/explicacao nunca chegam ao DTO.
+        Exercicio exercicio = new Exercicio();
+        exercicio.setCodigo("N1-M06-090");
+        exercicio.setTipo(TipoExercicio.DIAGNOSTICO);
+        exercicio.setDificuldade((short) 3);
+        exercicio.setBoss(false);
+        exercicio.setPublico("""
+                {"enunciado":"Leia a pilha e escolha a causa do erro.",
+                 "codigoFonte":"public class Main { /* com bug */ }",
+                 "pilha":"Exception in thread \\"main\\" java.lang.NullPointerException\\n\\tat Main.main(Main.java:7)",
+                 "dicasDisponiveis":2,
+                 "conceitos":["depuração"],
+                 "opcoes":[{"id":"A","texto":"causa um"},{"id":"B","texto":"causa dois"}]}
+                """);
+
+        ExercicioDto dto = exercicioService.montarDto(exercicio);
+
+        assertEquals("Exception in thread \"main\" java.lang.NullPointerException",
+                dto.pilha().split("\n")[0], "a pilha chega inteira ao frontend");
+        assertEquals(2, dto.opcoes().size());
+
+        String json = mapper.writeValueAsString(dto);
+        assertTrue(json.contains("\"pilha\""));
+        assertFalse(json.contains("\"respostaCorreta\""));
+        assertFalse(json.contains("\"explicacao\""));
+    }
+
+    @Test
     void executarRodaSoOsCasosVisiveisEDevolveTudoPorCaso() {
         criarExercicioCodigo("N1-M01-COD9", 990);
         given(executorDeCodigo.executar(anyString(), anyList()))
@@ -253,6 +283,27 @@ class ExercicioServiceTest {
     void executarEmExercicioInexistenteLanca404() {
         assertThrows(NaoEncontradoException.class,
                 () -> exercicioService.executar("ZZZ-9999", new ExecucaoRequest("x")));
+    }
+
+    @Test
+    void executarEmCorrijaRodaOsCasosVisiveis() {
+        // EVOLUCAO-3 E3-5: CORRIJA reusa o pipeline do CODIGO no botão Executar
+        // (casos visíveis, Judge0) — sem XP, sem streak, sem revisão.
+        criarExercicioCorrija("N1-M01-COR9", 991);
+        given(executorDeCodigo.executar(anyString(), anyList()))
+                .willReturn(new ExecutorDeCodigo.Execucao(true, null, List.of(
+                        new ExecutorDeCodigo.Resultado(1, false, "6\n", "diferente", 80, 38000),
+                        new ExecutorDeCodigo.Resultado(2, true, "1\n", null, 90, 38500))));
+
+        ExecucaoResultadoDto dto = exercicioService.executar("N1-M01-COR9",
+                new ExecucaoRequest("public class Main { }"));
+
+        verify(executorDeCodigo).executar("public class Main { }",
+                List.of(new ExecutorDeCodigo.Caso("4", "10"),
+                        new ExecutorDeCodigo.Caso("1", "1")));
+        assertEquals(2, dto.resultados().size());
+        assertFalse(dto.resultados().get(0).passou());
+        assertTrue(dto.resultados().get(1).passou());
     }
 
     @Test
@@ -362,6 +413,37 @@ class ExercicioServiceTest {
                  "solucaoReferencia":"public class Main { }",
                  "explicacao":"Use a soma com +.",
                  "dicas":["Procure pelo operador +."]}
+                """);
+        exercicio.setAtivo(true);
+        exercicioRepository.save(exercicio);
+    }
+
+    private void criarExercicioCorrija(String codigo, int ordem) {
+        // EVOLUCAO-3 E3-5: CORRIJA — o público traz o codigoFonte COM BUG
+        // (ponto de partida do editor) e os casos visíveis derivados.
+        Modulo modulo = moduloRepository.findById("N1-M01").orElseThrow();
+        Exercicio exercicio = new Exercicio();
+        exercicio.setCodigo(codigo);
+        exercicio.setModulo(modulo);
+        exercicio.setOrdem(ordem);
+        exercicio.setTipo(TipoExercicio.CORRIJA);
+        exercicio.setDificuldade((short) 2);
+        exercicio.setBoss(false);
+        exercicio.setPublico("""
+                {"enunciado":"O programa tem um defeito: os testes falham. Conserte.",
+                 "codigoFonte":"public class Main { /* com bug */ }",
+                 "dicasDisponiveis":1,
+                 "conceitos":["laços"],
+                 "casosVisiveis":[{"entrada":"4","saidaEsperada":"10"},
+                                  {"entrada":"1","saidaEsperada":"1"}]}
+                """);
+        exercicio.setGabarito("""
+                {"casos":[{"entrada":"4","saidaEsperada":"10","visivel":true},
+                          {"entrada":"1","saidaEsperada":"1","visivel":true},
+                          {"entrada":"2","saidaEsperada":"2","visivel":false}],
+                 "solucaoReferencia":"public class Main { /* consertado */ }",
+                 "explicacao":"O laco parou antes do n.",
+                 "dicas":["Procure o <= no laco."]}
                 """);
         exercicio.setAtivo(true);
         exercicioRepository.save(exercicio);

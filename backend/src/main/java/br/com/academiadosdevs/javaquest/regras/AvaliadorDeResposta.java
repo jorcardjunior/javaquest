@@ -9,7 +9,8 @@ import java.util.List;
  * Corrige a resposta segundo o tipo do exercício (doc 05, seção 6). Classe pura, sem Spring.
  *
  * <ul>
- *   <li>MULTIPLA_ESCOLHA, VERDADEIRO_FALSO, SAIDA_DO_CODIGO, LACUNA, ACHE_O_BUG:
+ *   <li>MULTIPLA_ESCOLHA, VERDADEIRO_FALSO, SAIDA_DO_CODIGO, LACUNA, ACHE_O_BUG
+ *       e DIAGNOSTICO (EVOLUCAO-3 E3-5 — a causa do erro é a opção certa):
  *       certo quando {@code resposta.id == gabarito.respostaCorreta}.</li>
  *   <li>ORDENAR_LINHAS: certo quando {@code resposta.ordem} é igual a
  *       {@code gabarito.ordemCorreta} (igualdade exata da lista).</li>

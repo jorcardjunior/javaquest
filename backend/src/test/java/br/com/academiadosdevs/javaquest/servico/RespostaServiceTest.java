@@ -489,6 +489,105 @@ class RespostaServiceTest {
         verifyNoInteractions(executorDeCodigo);
     }
 
+    // ------------------------------------------------------------- E3-5
+
+    @Test
+    void respostaCorrijaCertaRodaTodosOsCasosComoCodigo() {
+        // EVOLUCAO-3 E3-5: CORRIJA reusa todo o pipeline do CODIGO — roda os
+        // casos do gabarito (inclusive o oculto) no Judge0; correto só se todos
+        // passarem. O código que chega é o consertado pelo aluno.
+        criarExercicioCorrijaSintetico("N1-M01-CORX");
+        String codigo = "public class Main { /* consertado pelo aluno */ }";
+        when(executorDeCodigo.executar(anyString(), anyList()))
+                .thenReturn(new ExecutorDeCodigo.Execucao(true, null, List.of(
+                        new ExecutorDeCodigo.Resultado(1, true, "14\n", null, 82, 38688),
+                        new ExecutorDeCodigo.Resultado(2, true, "42\n", null, 90, 38500),
+                        new ExecutorDeCodigo.Resultado(3, true, "10\n", null, 70, 38000))));
+
+        ResultadoDto resultado = respostaService.responder("N1-M01-CORX",
+                new RespostaRequest(null, 0, 8000, codigo));
+
+        assertTrue(resultado.correto());
+        assertEquals(11, resultado.xpGanho(), "10 x 1,1 de streak");
+        assertFalse(resultado.entrouNaRevisao());
+        assertNotNull(resultado.codigoReferencia(), "solução de referência só depois de responder");
+
+        assertEquals(3, resultado.resultadosPorCaso().size(), "todos os casos, inclusive o oculto");
+        assertNull(resultado.resultadosPorCaso().get(2).entrada(), "caso oculto nunca vaza (R9)");
+
+        Tentativa tentativa = tentativaRepository
+                .findByUsuarioIdAndExercicioCodigoOrderByCriadoEmDesc(1L, "N1-M01-CORX").get(0);
+        assertEquals(codigo,
+                mapper.readTree(tentativa.getResposta()).path("codigoFonte").asString(),
+                "a tentativa guarda o código consertado do aluno");
+        verify(executorDeCodigo).executar(codigo, List.of(
+                new ExecutorDeCodigo.Caso("7", "14"),
+                new ExecutorDeCodigo.Caso("21", "42"),
+                new ExecutorDeCodigo.Caso("5", "10")));
+    }
+
+    @Test
+    void respostaDiagnosticoECorrigidaPelaOpcaoComoMultiplaEscolha() {
+        // EVOLUCAO-3 E3-5: DIAGNOSTICO passa pelo AvaliadorDeResposta —
+        // certo quando a causa escolhida é a respostaCorreta do gabarito.
+        Modulo modulo = moduloRepository.findById("N1-M01").orElseThrow();
+        Exercicio exercicio = new Exercicio();
+        exercicio.setCodigo("N1-M01-DIAGX");
+        exercicio.setModulo(modulo);
+        exercicio.setOrdem(991);
+        exercicio.setTipo(TipoExercicio.DIAGNOSTICO);
+        exercicio.setDificuldade((short) 1);
+        exercicio.setBoss(false);
+        exercicio.setPublico("{\"enunciado\":\"Qual a causa do erro?\","
+                + "\"codigoFonte\":\"class Main { }\",\"pilha\":\"Exception in thread \\\"main\\\" X\","
+                + "\"opcoes\":[{\"id\":\"A\",\"texto\":\"causa um\"},"
+                + "{\"id\":\"B\",\"texto\":\"causa dois\"}],"
+                + "\"dicasDisponiveis\":1,\"conceitos\":[\"depuração\"]}");
+        exercicio.setGabarito("{\"respostaCorreta\":\"B\",\"explicacao\":\"A causa é a duas.\","
+                + "\"dicas\":[\"Leia a pilha.\"]}");
+        exercicio.setAtivo(true);
+        exercicioRepository.save(exercicio);
+
+        ResultadoDto certa = respostaService.responder("N1-M01-DIAGX", enviar("B", 0));
+        assertTrue(certa.correto());
+        assertEquals(11, certa.xpGanho(), "10 x 1,1 de streak");
+        assertFalse(certa.entrouNaRevisao());
+        assertNotNull(certa.respostaCorreta());
+        assertEquals("B", certa.respostaCorreta().id(), "a causa certa chega depois de responder");
+
+        ResultadoDto errada = respostaService.responder("N1-M01-DIAGX", enviar("A", 0));
+        assertFalse(errada.correto());
+        assertEquals(0, errada.xpGanho());
+        assertTrue(errada.entrouNaRevisao(), "causa errada vai para a revisão (Leitner)");
+    }
+
+    private void criarExercicioCorrijaSintetico(String codigo) {
+        // EVOLUCAO-3 E3-5: CORRIJA sintético — público com o codigoFonte COM
+        // BUG (ponto de partida do editor) e casos visíveis derivados.
+        Modulo modulo = moduloRepository.findById("N1-M01").orElseThrow();
+        Exercicio exercicio = new Exercicio();
+        exercicio.setCodigo(codigo);
+        exercicio.setModulo(modulo);
+        exercicio.setOrdem(990);
+        exercicio.setTipo(TipoExercicio.CORRIJA);
+        exercicio.setDificuldade((short) 1);
+        exercicio.setBoss(false);
+        exercicio.setPublico("{\"enunciado\":\"O programa tem um defeito: os testes falham. Conserte.\","
+                + "\"codigoFonte\":\"public class Main { /* com bug */ }\","
+                + "\"dicasDisponiveis\":1,\"conceitos\":[\"laços\"],"
+                + "\"casosVisiveis\":[{\"entrada\":\"7\",\"saidaEsperada\":\"14\"},"
+                + "{\"entrada\":\"21\",\"saidaEsperada\":\"42\"}]}");
+        exercicio.setGabarito("{\"casos\":["
+                + "{\"entrada\":\"7\",\"saidaEsperada\":\"14\",\"visivel\":true},"
+                + "{\"entrada\":\"21\",\"saidaEsperada\":\"42\",\"visivel\":true},"
+                + "{\"entrada\":\"5\",\"saidaEsperada\":\"10\",\"visivel\":false}],"
+                + "\"solucaoReferencia\":\"public class Main { /* n * 2 */ }\","
+                + "\"explicacao\":\"Multiplique n por 2.\","
+                + "\"dicas\":[\"Procure por n * 2.\"]}");
+        exercicio.setAtivo(true);
+        exercicioRepository.save(exercicio);
+    }
+
     private void criarExercicioCodigoSintetico(String codigo) {
         Modulo modulo = moduloRepository.findById("N1-M01").orElseThrow();
         Exercicio exercicio = new Exercicio();

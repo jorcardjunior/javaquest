@@ -125,13 +125,15 @@ public class RespostaService {
         Long usuarioId = usuarioAtual.id();
         JsonNode gabarito = ler(exercicio.getGabarito(), codigoExercicio);
 
-        boolean codificado = exercicio.getTipo() == TipoExercicio.CODIGO;
+        boolean codificado = exercicio.getTipo() == TipoExercicio.CODIGO
+                || exercicio.getTipo() == TipoExercicio.CORRIJA;
         JsonNode resposta;
         boolean correto;
         List<ResultadoCasoDto> resultadosPorCaso = null;
         if (codificado) {
-            // CODIGO não passa pelo AvaliadorDeResposta (doc 05, seção 6):
-            // quem orquestra é o serviço — roda todos os casos no Judge0.
+            // CODIGO e CORRIJA não passam pelo AvaliadorDeResposta (doc 05,
+            // seção 6): quem orquestra é o serviço — roda todos os casos no
+            // Judge0 (no CORRIJA o código chega consertado pelo aluno).
             String codigoFonte = validarCodigoFonte(request.codigoFonte());
             ExecutorDeCodigo.Execucao execucao =
                     executorDeCodigo.executar(codigoFonte, casosDoGabarito(gabarito));

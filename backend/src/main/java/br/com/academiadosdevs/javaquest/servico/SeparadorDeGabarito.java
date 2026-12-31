@@ -12,9 +12,10 @@ import java.util.List;
  * Divide o JSON de um exercício em {@code publico} (pode ir para o frontend)
  * e {@code gabarito} (nunca vai antes da resposta do usuário).
  *
- * <p>Classe pura: não depende do Spring. Regra do doc 05, seção 3. Para o
- * tipo {@code CODIGO} (doc 03, seção 5), valida a estrutura e deriva a lista
- * pública de casos visíveis.</p>
+ * <p>Classe pura: não depende do Spring. Regra do doc 05, seção 3. Para os
+ * tipos com código (doc 03, seção 5), valida a estrutura e deriva a lista
+ * pública de casos visíveis: {@code CODIGO} e {@code CORRIJA} (EVOLUCAO-3
+ * E3-5); {@code DIAGNOSTICO} exige a pilha de execução (campo público).</p>
  */
 public final class SeparadorDeGabarito {
 
@@ -26,12 +27,13 @@ public final class SeparadorDeGabarito {
 
     /**
      * Campos que podem aparecer no JSON público servido ao frontend.
-     * {@code casosVisiveis} (tipo CODIGO) é derivado em {@link #separar},
-     * não é campo de origem.
+     * {@code casosVisiveis} (tipos CODIGO/CORRIJA) é derivado em {@link #separar},
+     * não é campo de origem. {@code pilha} (tipo DIAGNOSTICO — EVOLUCAO-3 E3-5)
+     * é a pilha de execução real, exibida junto do código com bug.
      */
     public static final List<String> CAMPOS_PUBLICOS = List.of(
             "enunciado", "codigoFonte", "trecho", "linguagem", "opcoes",
-            "linhas", "conceitos", "esqueleto", "etapas");
+            "linhas", "conceitos", "esqueleto", "etapas", "pilha");
 
     /**
      * Campos que jamais podem aparecer no JSON público.
@@ -63,14 +65,14 @@ public final class SeparadorDeGabarito {
 
     /**
      * Separa o exercício. Tudo que não é campo de coluna nem campo público
-     * vai para o gabarito (nada se perde e nada vaza). Para CODIGO, valida a
-     * estrutura e deriva {@code casosVisiveis} para o público (doc 05,
-     * seção 3).
+     * vai para o gabarito (nada se perde e nada vaza). Para CODIGO e CORRIJA,
+     * valida a estrutura e deriva {@code casosVisiveis} para o público (doc
+     * 05, seção 3); para DIAGNOSTICO, exige a pilha de execução (E3-5).
      *
      * @param exercicio nó JSON do exercício
      * @return os dois JSONs serializados
      * @throws IllegalArgumentException se o exercício não for um objeto ou se
-     *                                  a estrutura de CODIGO for inválida
+     *                                  a estrutura do tipo for inválida
      */
     public static Separacao separar(JsonNode exercicio) {
         if (exercicio == null || !exercicio.isObject()) {
@@ -93,9 +95,13 @@ public final class SeparadorDeGabarito {
 
         publico.put("dicasDisponiveis", contarDicas(exercicio));
 
-        if (TipoExercicio.CODIGO.name().equals(exercicio.path("tipo").asString(null))) {
-            validarExercicioCodigo(exercicio);
+        String tipo = exercicio.path("tipo").asString(null);
+        if (TipoExercicio.CODIGO.name().equals(tipo) || TipoExercicio.CORRIJA.name().equals(tipo)) {
+            validarExercicioComCasos(exercicio, tipo);
             publico.set("casosVisiveis", derivarCasosVisiveis(exercicio.get("casos")));
+        }
+        if (TipoExercicio.DIAGNOSTICO.name().equals(tipo)) {
+            validarExercicioDiagnostico(exercicio);
         }
 
         String textoPublico = MAPPER.writeValueAsString(publico);
@@ -180,43 +186,65 @@ public final class SeparadorDeGabarito {
     }
 
     /**
-     * Valida a estrutura de um exercício CODIGO (doc 03, seção 5): esqueleto,
-     * solução de referência e casos bem-formados, com ao menos 1 visível (o
-     * botão Executar precisa de alvo). A validação semântica (compilar e rodar
-     * a referência contra os casos) é do validador de conteúdo (R15).
+     * Valida a estrutura dos exercícios com código (doc 03, seção 5): CODIGO
+     * (esqueleto opcional, etapas, solução de referência, casos) e CORRIJA
+     * (ponto de partida do editor é o {@code codigoFonte} COM BUG, sem
+     * esqueleto/etapas — EVOLUCAO-3 E3-5). Casos bem-formados, com ao menos
+     * 1 visível (o botão Executar precisa de alvo). A validação semântica
+     * (compilar e rodar contra os casos) é do validador de conteúdo (R15).
      */
-    private static void validarExercicioCodigo(JsonNode exercicio) {
-        // esqueleto é OPCIONAL (fading — EVOLUCAO-3 E3-4, doc 03 §5): ausente,
-        // o editor abre vazio; presente, exige texto preenchido (limites de
-        // linhas e recursos são verificados pelo validador de conteúdo, R15).
-        if (exercicio.has("esqueleto")) {
-            textoObrigatorio(exercicio, "esqueleto");
+    private static void validarExercicioComCasos(JsonNode exercicio, String tipo) {
+        if (TipoExercicio.CORRIJA.name().equals(tipo)) {
+            // No CORRIJA o editor abre preenchido com o código com defeito:
+            // sem codigoFonte não há ponto de partida (doc 05, §4.1).
+            textoObrigatorio(exercicio, "codigoFonte", tipo);
+        } else {
+            // esqueleto é OPCIONAL (fading — EVOLUCAO-3 E3-4, doc 03 §5):
+            // ausente, o editor abre vazio; presente, exige texto preenchido
+            // (limites de linhas e recursos são verificados pelo validador
+            // de conteúdo, R15).
+            if (exercicio.has("esqueleto")) {
+                textoObrigatorio(exercicio, "esqueleto", tipo);
+            }
+            validarEtapas(exercicio, tipo);
         }
-        textoObrigatorio(exercicio, "solucaoReferencia");
-        validarEtapas(exercicio);
+        textoObrigatorio(exercicio, "solucaoReferencia", tipo);
+        validarCasos(exercicio, tipo);
+    }
 
+    /**
+     * Valida a estrutura de um exercício DIAGNOSTICO (doc 03, seção 5 —
+     * EVOLUCAO-3 E3-5): a pilha de execução real é campo público e obrigatória
+     * (é o enunciado). A conferência semântica (a pilha bate com a execução
+     * do código com bug) é do validador de conteúdo (R15).
+     */
+    private static void validarExercicioDiagnostico(JsonNode exercicio) {
+        textoObrigatorio(exercicio, "pilha", TipoExercicio.DIAGNOSTICO.name());
+    }
+
+    private static void validarCasos(JsonNode exercicio, String tipo) {
         JsonNode casos = exercicio.get("casos");
         if (casos == null || !casos.isArray() || casos.size() == 0) {
             throw new IllegalArgumentException(
-                    "Exercicio CODIGO precisa de 'casos' (lista nao vazia)");
+                    "Exercicio " + tipo + " precisa de 'casos' (lista nao vazia)");
         }
         boolean temVisivel = false;
         for (JsonNode caso : casos) {
             if (!caso.isObject()) {
-                throw new IllegalArgumentException("Cada caso do CODIGO deve ser um objeto");
+                throw new IllegalArgumentException("Cada caso do " + tipo + " deve ser um objeto");
             }
-            textoPresente(caso, "entrada");
-            textoPresente(caso, "saidaEsperada");
+            textoPresente(caso, "entrada", tipo);
+            textoPresente(caso, "saidaEsperada", tipo);
             JsonNode visivel = caso.get("visivel");
             if (visivel == null || !visivel.isBoolean()) {
                 throw new IllegalArgumentException(
-                        "Cada caso do CODIGO precisa de 'visivel' (booleano)");
+                        "Cada caso do " + tipo + " precisa de 'visivel' (booleano)");
             }
             temVisivel = temVisivel || visivel.asBoolean();
         }
         if (!temVisivel) {
             throw new IllegalArgumentException(
-                    "Exercicio CODIGO precisa de ao menos 1 caso visivel");
+                    "Exercicio " + tipo + " precisa de ao menos 1 caso visivel");
         }
     }
 
@@ -224,37 +252,38 @@ public final class SeparadorDeGabarito {
      * {@code etapas} — planejamento do algoritmo (EVOLUCAO-3 E3-4, doc 03 §5):
      * campo público opcional do CODIGO, 2 a 8 textos não vazios. Sem correção:
      * o plano do aluno vale em qualquer ordem (não há campo de gabarito).
+     * Só no CODIGO: o CORRIJA parte do código com defeito, não de planejamento.
      */
-    private static void validarEtapas(JsonNode exercicio) {
+    private static void validarEtapas(JsonNode exercicio, String tipo) {
         if (!exercicio.has("etapas")) {
             return;
         }
         JsonNode etapas = exercicio.get("etapas");
         if (etapas == null || !etapas.isArray() || etapas.size() < 2 || etapas.size() > 8) {
             throw new IllegalArgumentException(
-                    "etapas do CODIGO deve ser uma lista de 2 a 8 itens");
+                    "etapas do " + tipo + " deve ser uma lista de 2 a 8 itens");
         }
         for (JsonNode etapa : etapas) {
             if (!etapa.isTextual() || etapa.asString().isBlank()) {
                 throw new IllegalArgumentException(
-                        "etapas do CODIGO precisa de textos não vazios");
+                        "etapas do " + tipo + " precisa de textos não vazios");
             }
         }
     }
 
-    private static void textoObrigatorio(JsonNode no, String campo) {
+    private static void textoObrigatorio(JsonNode no, String campo, String tipo) {
         String valor = no.path(campo).asString(null);
         if (valor == null || valor.isBlank()) {
             throw new IllegalArgumentException(
-                    "Exercicio CODIGO precisa de '" + campo + "' preenchido");
+                    "Exercicio " + tipo + " precisa de '" + campo + "' preenchido");
         }
     }
 
-    private static void textoPresente(JsonNode no, String campo) {
+    private static void textoPresente(JsonNode no, String campo, String tipo) {
         JsonNode valor = no.get(campo);
         if (valor == null || !valor.isString()) {
             throw new IllegalArgumentException(
-                    "Cada caso do CODIGO precisa de '" + campo + "' (texto; vazio vale)");
+                    "Cada caso do " + tipo + " precisa de '" + campo + "' (texto; vazio vale)");
         }
     }
 

@@ -24,13 +24,14 @@ public record ExercicioDto(String codigo,
                            List<String> conceitos,
                            String esqueleto,
                            List<String> etapas,
+                           String pilha,
                            List<CasoVisivelDto> casosVisiveis) {
 
     /** Alternativa de uma questão. */
     public record OpcaoDto(String id, String texto) {
     }
 
-    /** Caso de teste visível de exercício CODIGO (doc 05, seção 4). */
+    /** Caso de teste visível de exercício CODIGO/CORRIJA (doc 05, seção 4). */
     public record CasoVisivelDto(String entrada, String saidaEsperada) {
     }
 }

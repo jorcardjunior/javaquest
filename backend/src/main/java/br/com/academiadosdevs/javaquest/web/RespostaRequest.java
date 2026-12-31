@@ -5,9 +5,9 @@ import java.util.List;
 /**
  * Corpo do {@code POST /api/exercicios/{codigo}/respostas} (doc 05, seção 4).
  *
- * <p>{@code id} para MULTIPLA_ESCOLHA, VERDADEIRO_FALSO, SAIDA_DO_CODIGO, LACUNA
- * e ACHE_O_BUG; {@code ordem} para ORDENAR_LINHAS; {@code codigoFonte} para
- * CODIGO (1 a 10000 caracteres, sem id/ordem).</p>
+ * <p>{@code id} para MULTIPLA_ESCOLHA, VERDADEIRO_FALSO, SAIDA_DO_CODIGO, LACUNA,
+ * ACHE_O_BUG e DIAGNOSTICO; {@code ordem} para ORDENAR_LINHAS; {@code codigoFonte}
+ * para CODIGO e CORRIJA (1 a 10000 caracteres, sem id/ordem).</p>
  *
  * <p>{@code confianca} (1 a 3, opcional) é a confiança declarada antes do
  * "Verificar" (EVOLUCAO-3 E3-2, doc 05 §4.2).</p>

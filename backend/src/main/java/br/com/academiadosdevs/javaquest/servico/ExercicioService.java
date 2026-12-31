@@ -262,13 +262,14 @@ public class ExercicioService {
      * seção 4). Não é resposta: sem XP, sem streak, sem revisão, sem desbloqueio.
      *
      * @throws NaoEncontradoException      exercício inexistente (404)
-     * @throws RespostaInvalidaException   não é CODIGO ou código inválido (422)
+     * @throws RespostaInvalidaException   não é CODIGO/CORRIJA ou código inválido (422)
      * @throws Judge0IndisponivelException Judge0 fora do ar (503)
      */
     public ExecucaoResultadoDto executar(String codigoExercicio, ExecucaoRequest request) {
         Exercicio exercicio = exercicioRepository.findById(codigoExercicio)
                 .orElseThrow(() -> new NaoEncontradoException("Exercicio nao encontrado."));
-        if (exercicio.getTipo() != TipoExercicio.CODIGO) {
+        if (exercicio.getTipo() != TipoExercicio.CODIGO
+                && exercicio.getTipo() != TipoExercicio.CORRIJA) {
             throw new RespostaInvalidaException("Este exercicio nao aceita execucao de codigo.");
         }
         String codigoFonte = request == null ? null : request.codigoFonte();
@@ -333,6 +334,7 @@ public class ExercicioService {
                 textos(publico, "conceitos"),
                 texto(publico, "esqueleto"),
                 textos(publico, "etapas"),
+                texto(publico, "pilha"),
                 casosVisiveis(publico));
     }
 
