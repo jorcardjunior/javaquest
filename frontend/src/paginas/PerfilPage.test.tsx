@@ -1,7 +1,8 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { render, screen } from '@testing-library/react'
+import { MemoryRouter } from 'react-router-dom'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import type { Perfil, Trilha } from '../api/tipos'
+import type { Perfil, ProjetoLista, Trilha } from '../api/tipos'
 import PerfilPage from './PerfilPage'
 
 const { buscarMock } = vi.hoisted(() => ({ buscarMock: vi.fn() }))
@@ -78,13 +79,53 @@ const TRILHA: Trilha = {
   ],
 }
 
+const PROJETOS: ProjetoLista = {
+  projetos: [
+    {
+      codigo: 'PRJ-N1-01',
+      nivelCodigo: 'N1',
+      nivelTitulo: 'Fundamentos',
+      titulo: 'App de tarefas no console',
+      resumo: 'Um app de tarefas com menu.',
+      status: 'EM_ANDAMENTO',
+      totalPassos: 3,
+      passosConcluidos: 1,
+      prontoParaPortfolio: false,
+    },
+    {
+      codigo: 'PRJ-N2-01',
+      nivelCodigo: 'N2',
+      nivelTitulo: 'Orientação a Objetos',
+      titulo: 'Biblioteca de mídia',
+      resumo: 'POO, collections, exceções e arquivo.',
+      status: 'CONCLUIDO',
+      totalPassos: 5,
+      passosConcluidos: 5,
+      prontoParaPortfolio: true,
+    },
+    {
+      codigo: 'PRJ-N3-01',
+      nivelCodigo: 'N3',
+      nivelTitulo: 'Java na web',
+      titulo: 'VagaTrack',
+      resumo: 'Uma API REST de acompanhamento de vagas.',
+      status: 'BLOQUEADO',
+      totalPassos: 6,
+      passosConcluidos: 0,
+      prontoParaPortfolio: false,
+    },
+  ],
+}
+
 function montar() {
   const cliente = new QueryClient({
     defaultOptions: { queries: { retry: false } },
   })
   return render(
     <QueryClientProvider client={cliente}>
-      <PerfilPage />
+      <MemoryRouter>
+        <PerfilPage />
+      </MemoryRouter>
     </QueryClientProvider>,
   )
 }
@@ -94,6 +135,7 @@ beforeEach(() => {
   buscarMock.mockImplementation((caminho: string) => {
     if (caminho === '/api/perfil') return Promise.resolve(PERFIL)
     if (caminho === '/api/trilha') return Promise.resolve(TRILHA)
+    if (caminho === '/api/projetos') return Promise.resolve(PROJETOS)
     return Promise.reject(new Error(`rota desconhecida: ${caminho}`))
   })
 })
@@ -144,6 +186,24 @@ describe('PerfilPage', () => {
     expect(screen.getByText('0% coberto · 0 de 12 habilidades')).toBeInTheDocument()
     expect(screen.getByText('Lógica de programação')).toBeInTheDocument()
     expect(screen.getByText('1/5 módulos')).toBeInTheDocument()
+  })
+
+  it('mostra meus projetos liberados, sem os bloqueados', async () => {
+    montar()
+
+    expect(
+      await screen.findByRole('heading', { name: 'Meus projetos' }),
+    ).toBeInTheDocument()
+
+    const liberado = await screen.findByRole('link', { name: /App de tarefas no console/ })
+    expect(liberado).toHaveAttribute('href', '/projetos/PRJ-N1-01')
+    expect(screen.getByRole('link', { name: /Biblioteca de mídia/ }))
+      .toHaveAttribute('href', '/projetos/PRJ-N2-01')
+    expect(screen.getByText('1/3 passos')).toBeInTheDocument()
+    expect(screen.getByText('Pronto para o portfólio')).toBeInTheDocument()
+
+    // Mundo bloqueado não aparece no perfil (só na página Projetos).
+    expect(screen.queryByText('VagaTrack')).not.toBeInTheDocument()
   })
 
   it('mostra o estado de erro quando o servidor não responde', async () => {

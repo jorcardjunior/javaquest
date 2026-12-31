@@ -1,9 +1,11 @@
 import { useQuery } from '@tanstack/react-query'
 import { Flame, Lock, Target, Trophy } from 'lucide-react'
 import { useMemo } from 'react'
+import { Link } from 'react-router-dom'
 import { buscar } from '../api/cliente'
-import type { Perfil, Trilha } from '../api/tipos'
+import type { Perfil, ProjetoLista, Trilha } from '../api/tipos'
 import BarraDeProgresso from '../componentes/BarraDeProgresso'
+import Chip from '../componentes/Chip'
 import EstadoDeErro from '../componentes/EstadoDeErro'
 import Esqueleto from '../componentes/Esqueleto'
 import MedidorDeEmpregabilidade from '../componentes/MedidorDeEmpregabilidade'
@@ -21,6 +23,10 @@ export function PerfilPage() {
   const trilha = useQuery({
     queryKey: ['trilha'],
     queryFn: () => buscar<Trilha>('/api/trilha'),
+  })
+  const projetos = useQuery({
+    queryKey: ['projetos'],
+    queryFn: () => buscar<ProjetoLista>('/api/projetos'),
   })
 
   const estatisticas = useMemo(() => {
@@ -51,6 +57,11 @@ export function PerfilPage() {
   const p = perfil.data
   const progressoMeta = p.metaDiaria > 0 ? Math.min(p.respondidasHoje / p.metaDiaria, 1) : 0
   const conquistas = p.conquistas
+  // Só os não bloqueados (doc 03 §11): o mundo bloqueado não é spoiler de
+  // progresso — ele aparece na página Projetos com o aviso de desbloqueio.
+  const liberados = (projetos.data?.projetos ?? []).filter(
+    (projeto) => projeto.status !== 'BLOQUEADO',
+  )
 
   return (
     <div className="flex flex-col gap-6">
@@ -168,6 +179,49 @@ export function PerfilPage() {
               </p>
             </div>
           </div>
+        )}
+      </section>
+
+      <section
+        aria-labelledby="titulo-projetos"
+        className="rounded-md border border-border bg-surface p-4"
+      >
+        <h2 id="titulo-projetos" className="text-lg font-bold text-text">
+          Meus projetos
+        </h2>
+        {projetos.isPending ? (
+          <div className="mt-3" aria-busy="true">
+            <Esqueleto className="h-16 w-full" />
+          </div>
+        ) : projetos.isError ? (
+          <p className="mt-3 text-sm text-muted">Sem dados de projetos no momento.</p>
+        ) : liberados.length === 0 ? (
+          <p className="mt-3 text-base text-muted">
+            Nenhum projeto liberado ainda — conclua módulos da trilha para abrir
+            novos mundos.
+          </p>
+        ) : (
+          <ul className="m-0 mt-3 flex list-none flex-col gap-2 p-0">
+            {liberados.map((projeto) => (
+              <li key={projeto.codigo}>
+                <Link
+                  to={`/projetos/${projeto.codigo}`}
+                  className="flex min-h-11 flex-wrap items-center gap-2 rounded-md border border-border bg-bg px-3 py-2 transition-colors hover:border-muted"
+                >
+                  <span className="text-base font-semibold text-text">
+                    {projeto.titulo}
+                  </span>
+                  <span className="text-sm text-muted">{projeto.nivelTitulo}</span>
+                  <span className="ml-auto text-sm text-muted">
+                    {projeto.passosConcluidos}/{projeto.totalPassos} passos
+                  </span>
+                  {projeto.prontoParaPortfolio && (
+                    <Chip tom="success">Pronto para o portfólio</Chip>
+                  )}
+                </Link>
+              </li>
+            ))}
+          </ul>
         )}
       </section>
 
