@@ -1070,3 +1070,24 @@
   (c) chefe dividido em sessões do mesmo dia pode exibir "derrota" na sessão ainda quando o
   backend concluiu o módulo (frontend conta só a sessão atual; backend conta os acertos do dia
   entre sessões — `RespostaService` linha 175); não perde progresso, só confunde.
+- 2026-12-31 — EVOLUCAO-3 — **Jorge aprovou o plano "Destravar a lógica" inteiro + tutor
+  de IA** (pedido de pesquisa na internet com firecrawl: 13 buscas + 2 aprofundamentos;
+  fontes no plano). Prefixo de commit `evolucao-3:`. Documento: `docs/PLANO-EVOLUCAO-3.md`
+  (complementa o PLANO-EVOLUCAO — mapeia as Fases 1–3 — e não o substitui). Ordem de
+  execução: a confirmar com o Jorge (mensagem dele sugere antecipar o tutor; recomendação
+  do §8: E3-1 → E3-2/E3-3 → … → E3-8).
+- 2026-12-31 — EVOLUCAO-3 — **Infra do tutor: os endpoints locais de IA exigem chave.**
+  Verificado ao vivo (2026-12-31): litellm `localhost:4000/v1/models` → 401 "No api key
+  passed in"; freellmapi `127.0.0.1:3001/v1/models` → "Invalid API key" (a 3001 também
+  serve a UI da stack de IA). Nenhuma chave procurada ou guardada (R7). Decisão de
+  design: o backend consome endpoint compatível com OpenAI (`chat/completions`) com a
+  chave no `.env` (gitignored), endpoint/modelo configuráveis por variável de ambiente;
+  IA fora do ar → fallback offline com dicas socráticas curadas. Chamada direta do
+  frontend rejeitada (exporia a chave e furaria o Controller→Service, R11). Endpoint,
+  modelo e chave: confirmar com o Jorge no primeiro passo do E3-8.
+- 2026-12-31 — EVOLUCAO-3 — **E3-1 redimensionado: os 27 CODIGO já existem na trilha**
+  (EVOLUCAO-2 passo 2.6: validador 748 APROVADO, Judge0 81/81, banco 738/27). A pausa
+  registrada em 2026-12-27 deixa apenas: E2E do Monaco no navegador (automatizado no
+  `javaquest_test` — não responde exercício na conta do Jorge) e o teste ao vivo dele
+  (que já rendeu: o bug do botão morto de 2026-12-31 foi achado por ele e corrigido no
+  commit `8407967`).
