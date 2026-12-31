@@ -299,3 +299,28 @@ export interface ProblemDetail {
   status?: number
   detail?: string
 }
+
+/** Quem respondeu o tutor (doc 05 §4.4 — EVOLUCAO-3 E3-8). */
+export type TutorModo = 'OFFLINE' | 'IA'
+
+/**
+ * Resposta do tutor (doc 05 §4.4): 1 a 3 mensagens. "Travei" traz perguntas
+ * socráticas; "explique este erro" traz a explicação do engano. Nunca traz a
+ * resposta antes de o usuário responder (R9).
+ */
+export interface TutorDto {
+  modo: TutorModo
+  mensagens: string[]
+}
+
+/** "Travei" (doc 05 §4.4): `mensagem` opcional, ≤ 500 caracteres. */
+export interface TraveiRequest {
+  codigoExercicio: string
+  mensagem?: string
+}
+
+/** "Explique este erro" (doc 05 §4.4): `respostaEnviada` opcional, ≤ 2000. */
+export interface ExplicarErroRequest {
+  codigoExercicio: string
+  respostaEnviada?: string
+}
