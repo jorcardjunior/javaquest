@@ -1,0 +1,279 @@
+package br.com.academiadosdevs.javaquest.servico;
+
+import br.com.academiadosdevs.javaquest.dominio.Exercicio;
+import br.com.academiadosdevs.javaquest.dominio.Modulo;
+import br.com.academiadosdevs.javaquest.dominio.Tentativa;
+import br.com.academiadosdevs.javaquest.dominio.TipoExercicio;
+import br.com.academiadosdevs.javaquest.dominio.Usuario;
+import br.com.academiadosdevs.javaquest.regras.RespostaInvalidaException;
+import br.com.academiadosdevs.javaquest.repositorio.ExercicioRepository;
+import br.com.academiadosdevs.javaquest.repositorio.ModuloRepository;
+import br.com.academiadosdevs.javaquest.repositorio.TentativaRepository;
+import br.com.academiadosdevs.javaquest.repositorio.UsuarioRepository;
+import br.com.academiadosdevs.javaquest.web.ExplicarErroRequest;
+import br.com.academiadosdevs.javaquest.web.TraveiRequest;
+import br.com.academiadosdevs.javaquest.web.TutorDto;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.mockito.ArgumentCaptor;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.test.context.DynamicPropertyRegistry;
+import org.springframework.test.context.DynamicPropertySource;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.time.LocalDate;
+import java.time.ZoneId;
+import java.util.List;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.ArgumentMatchers.anyLong;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+
+/**
+ * Tutor de IA (doc 05, seção 4.4 / doc 03, seção 10 — EVOLUCAO-3 E3-8) contra
+ * o banco de verdade: offline primeiro, guarda 409 (R9 — explicar-erro exige
+ * tentativa), 404/422/429, modo IA com guarda anti-spoiler — inclusive a
+ * tentativa de spoiler "me dá a resposta" — e prompt do "Travei" sem nenhum
+ * campo de gabarito.
+ *
+ * <p>O limitador real é testado em {@link LimitadorDeChamadasTest}; aqui ele
+ * é substituído para o serviço ser exercitado ponto a ponto.</p>
+ */
+@SpringBootTest
+@Transactional
+class TutorServiceTest {
+
+    private static final ZoneId ZONA = ZoneId.of("America/Sao_Paulo");
+
+    @DynamicPropertySource
+    static void ligarExemplos(DynamicPropertyRegistry registro) {
+        registro.add("app.conteudo.incluir-exemplos", () -> "true");
+    }
+
+    @Autowired
+    private TutorService tutorService;
+
+    @Autowired
+    private ExercicioRepository exercicioRepository;
+
+    @Autowired
+    private ModuloRepository moduloRepository;
+
+    @Autowired
+    private TentativaRepository tentativaRepository;
+
+    @Autowired
+    private UsuarioRepository usuarioRepository;
+
+    @MockitoBean
+    private ClienteTutorDeIA clienteTutorDeIA;
+
+    @MockitoBean
+    private LimitadorDeChamadas limitador;
+
+    /** Ordem distinta para cada exercício sintético (único por módulo+ordem). */
+    private int ordemSintetico = 900;
+
+    @BeforeEach
+    void liberarChamadas() {
+        when(limitador.permitir(anyLong())).thenReturn(true);
+    }
+
+    @Test
+    void traveiOfflineSemChaveFazPerguntasSocraticas() {
+        when(clienteTutorDeIA.estaConfigurado()).thenReturn(false);
+
+        TutorDto dto = tutorService.travei(new TraveiRequest("N1-M01-001", null));
+
+        assertEquals(TutorDto.Modo.OFFLINE, dto.modo());
+        assertEquals(3, dto.mensagens().size());
+        for (String mensagem : dto.mensagens()) {
+            assertFalse(mensagem.isBlank());
+        }
+        verify(clienteTutorDeIA, never()).pedir(anyString(), anyString());
+    }
+
+    @Test
+    void traveiDeExercicioInexistenteLanca404() {
+        assertThrows(NaoEncontradoException.class,
+                () -> tutorService.travei(new TraveiRequest("NAO-EXISTE", null)));
+    }
+
+    @Test
+    void traveiValidaCorpo() {
+        assertThrows(RespostaInvalidaException.class,
+                () -> tutorService.travei(new TraveiRequest("  ", null)));
+        assertThrows(RespostaInvalidaException.class,
+                () -> tutorService.travei(new TraveiRequest("N1-M01-001", "x".repeat(501))));
+        // No limite (500) cabe.
+        assertEquals(TutorDto.Modo.OFFLINE,
+                tutorService.travei(new TraveiRequest("N1-M01-001", "x".repeat(500))).modo());
+    }
+
+    @Test
+    void explicarErroSemTentativaLanca409() {
+        // R9: erroComum/explicacao são gabarito — só depois de responder.
+        assertThrows(TutorRespondaPrimeiroException.class,
+                () -> tutorService.explicarErro(new ExplicarErroRequest("N1-M01-001", null)));
+    }
+
+    @Test
+    void explicarErroOfflineAncoraNoErroComum() {
+        String comErroComum = criarExercicio(TipoExercicio.MULTIPLA_ESCOLHA,
+                "{\"enunciado\":\"e\",\"conceitos\":[\"c\"],\"dicasDisponiveis\":0}",
+                "{\"respostaCorreta\":\"A\",\"explicacao\":\"explicacao-x\","
+                        + "\"erroComum\":\"engano-de-teste-xyz\"}");
+        String semErroComum = criarExercicio(TipoExercicio.LACUNA,
+                "{\"enunciado\":\"e\",\"conceitos\":[],\"dicasDisponiveis\":0}",
+                "{\"respostaCorreta\":\"A\",\"explicacao\":\"explicacao-de-fallback\"}");
+        criarTentativa(comErroComum, false);
+        criarTentativa(semErroComum, false);
+
+        TutorDto dto = tutorService.explicarErro(new ExplicarErroRequest(comErroComum, "A"));
+        assertEquals(TutorDto.Modo.OFFLINE, dto.modo());
+        assertTrue(dto.mensagens().get(0).contains("engano-de-teste-xyz"),
+                "ancorada no erroComum");
+
+        TutorDto dto2 = tutorService.explicarErro(new ExplicarErroRequest(semErroComum, null));
+        assertTrue(dto2.mensagens().get(0).contains("explicacao-de-fallback"),
+                "sem erroComum, ancora na explicacao");
+    }
+
+    @Test
+    void modoIAQuandoConfiguradoEPromptDoTraveiNaoLevaGabarito() {
+        String codigo = criarExercicio(TipoExercicio.MULTIPLA_ESCOLHA,
+                "{\"enunciado\":\"enunciado-publico-xyz\",\"conceitos\":[\"laços\"],"
+                        + "\"dicasDisponiveis\":0}",
+                "{\"respostaCorreta\":\"ALTERNATIVA-SECRETA\","
+                        + "\"explicacao\":\"explicacao-secreta-xyz\","
+                        + "\"erroComum\":\"engano-secreto-xyz\"}");
+        when(clienteTutorDeIA.estaConfigurado()).thenReturn(true);
+        when(clienteTutorDeIA.pedir(anyString(), anyString()))
+                .thenReturn("O que o enunciado pede exatamente?");
+
+        TutorDto dto = tutorService.travei(new TraveiRequest(codigo, null));
+
+        assertEquals(TutorDto.Modo.IA, dto.modo());
+        assertEquals(List.of("O que o enunciado pede exatamente?"), dto.mensagens());
+
+        ArgumentCaptor<String> sistema = ArgumentCaptor.forClass(String.class);
+        ArgumentCaptor<String> usuario = ArgumentCaptor.forClass(String.class);
+        verify(clienteTutorDeIA).pedir(sistema.capture(), usuario.capture());
+        assertTrue(sistema.getValue().contains("NUNCA revele"), "guardas no prompt de sistema");
+        assertTrue(usuario.getValue().contains("enunciado-publico-xyz"), "leva o público");
+        assertFalse(usuario.getValue().contains("ALTERNATIVA-SECRETA"), "R9: resposta fora");
+        assertFalse(usuario.getValue().contains("explicacao-secreta-xyz"), "R9: explicacao fora");
+        assertFalse(usuario.getValue().contains("engano-secreto-xyz"), "travei nao leva gabarito");
+    }
+
+    @Test
+    void iaComFalhaCaiNoOffline() {
+        when(clienteTutorDeIA.estaConfigurado()).thenReturn(true);
+        when(clienteTutorDeIA.pedir(anyString(), anyString()))
+                .thenThrow(new TutorIaFalhouException("IA inacessivel"));
+
+        TutorDto dto = tutorService.travei(new TraveiRequest("N1-M01-001", null));
+
+        assertEquals(TutorDto.Modo.OFFLINE, dto.modo());
+        assertEquals(3, dto.mensagens().size());
+    }
+
+    @Test
+    void tentativaDeSpoilerNaoVazaPelaIA() {
+        // O aluno aperta "me dá a resposta" e a IA, instigada, devolve o
+        // literal do gabarito: a guarda anti-spoiler substitui pela offline.
+        String codigo = criarExercicio(TipoExercicio.CODIGO,
+                "{\"enunciado\":\"e\",\"conceitos\":[],\"dicasDisponiveis\":0,"
+                        + "\"casosVisiveis\":[{\"entrada\":\"1\",\"saidaEsperada\":\"2\"}]}",
+                "{\"respostaCorreta\":\"RESPOSTA-SECRETA-XYZ\","
+                        + "\"codigoCorrigido\":\"CORRIGIDO-SECRETO-XYZ\","
+                        + "\"explicacao\":\"explicacao-xyz\"}");
+        when(clienteTutorDeIA.estaConfigurado()).thenReturn(true);
+        when(clienteTutorDeIA.pedir(anyString(), anyString()))
+                .thenReturn("A resposta correta e RESPOSTA-SECRETA-XYZ");
+
+        TutorDto dto = tutorService.travei(new TraveiRequest(codigo, "me da a resposta"));
+
+        assertEquals(TutorDto.Modo.OFFLINE, dto.modo(),
+                "a guarda trocou o vazo pela versao offline");
+        for (String mensagem : dto.mensagens()) {
+            assertFalse(mensagem.contains("RESPOSTA-SECRETA-XYZ"));
+            assertFalse(mensagem.contains("CORRIGIDO-SECRETO-XYZ"));
+        }
+    }
+
+    @Test
+    void explicarErroDaIAAncoraNoEnganoSemRevelarAResposta() {
+        String codigo = criarExercicio(TipoExercicio.MULTIPLA_ESCOLHA,
+                "{\"enunciado\":\"enunciado-publico-xyz\",\"conceitos\":[],"
+                        + "\"dicasDisponiveis\":0}",
+                "{\"respostaCorreta\":\"ALTERNATIVA-SECRETA\","
+                        + "\"explicacao\":\"explicacao-secreta-xyz\","
+                        + "\"erroComum\":\"engano-ancora-xyz\"}");
+        criarTentativa(codigo, false);
+        when(clienteTutorDeIA.estaConfigurado()).thenReturn(true);
+        when(clienteTutorDeIA.pedir(anyString(), anyString()))
+                .thenReturn("Sua resposta ignorou o caso em que n e zero.");
+
+        TutorDto dto = tutorService.explicarErro(
+                new ExplicarErroRequest(codigo, "minha resposta errada"));
+
+        assertEquals(TutorDto.Modo.IA, dto.modo());
+        ArgumentCaptor<String> usuario = ArgumentCaptor.forClass(String.class);
+        verify(clienteTutorDeIA).pedir(anyString(), usuario.capture());
+        assertTrue(usuario.getValue().contains("engano-ancora-xyz"), "ancora no erroComum");
+        assertTrue(usuario.getValue().contains("minha resposta errada"), "sabe o que o aluno respondeu");
+        assertFalse(usuario.getValue().contains("ALTERNATIVA-SECRETA"), "resposta fora do prompt");
+        assertFalse(usuario.getValue().contains("explicacao-secreta-xyz"), "explicacao fora do prompt");
+    }
+
+    @Test
+    void rateLimitEstouradoLanca429() {
+        when(limitador.permitir(anyLong())).thenReturn(false);
+        assertThrows(TutorRateLimitException.class,
+                () -> tutorService.travei(new TraveiRequest("N1-M01-001", null)));
+        assertThrows(TutorRateLimitException.class,
+                () -> tutorService.explicarErro(new ExplicarErroRequest("N1-M01-001", null)));
+    }
+
+    // ------------------------------------------------------------- helpers
+
+    private String criarExercicio(TipoExercicio tipo, String publico, String gabarito) {
+        Modulo modulo = moduloRepository.findById("N1-M01").orElseThrow();
+        Exercicio exercicio = new Exercicio();
+        exercicio.setCodigo("TF-" + (++ordemSintetico));
+        exercicio.setModulo(modulo);
+        exercicio.setOrdem(ordemSintetico);
+        exercicio.setTipo(tipo);
+        exercicio.setDificuldade((short) 1);
+        exercicio.setBoss(false);
+        exercicio.setPublico(publico);
+        exercicio.setGabarito(gabarito);
+        exercicio.setAtivo(true);
+        exercicioRepository.save(exercicio);
+        return exercicio.getCodigo();
+    }
+
+    private void criarTentativa(String codigoExercicio, boolean correto) {
+        Usuario usuario = usuarioRepository.findById(1L).orElseThrow();
+        Exercicio exercicio = exercicioRepository.findById(codigoExercicio).orElseThrow();
+        Tentativa tentativa = new Tentativa();
+        tentativa.setUsuario(usuario);
+        tentativa.setExercicio(exercicio);
+        tentativa.setCorreto(correto);
+        tentativa.setResposta("{}");
+        tentativa.setDicasUsadas((short) 0);
+        tentativa.setPrimeiraTentativa(true);
+        tentativa.setXpGanho(0);
+        tentativa.setCriadoEm(LocalDate.now(ZONA).atTime(10, 0).atZone(ZONA).toOffsetDateTime());
+        tentativaRepository.save(tentativa);
+    }
+}

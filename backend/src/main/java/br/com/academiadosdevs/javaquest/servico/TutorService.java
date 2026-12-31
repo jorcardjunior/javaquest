@@ -1,0 +1,351 @@
+package br.com.academiadosdevs.javaquest.servico;
+
+import br.com.academiadosdevs.javaquest.dominio.Exercicio;
+import br.com.academiadosdevs.javaquest.regras.PerguntasSocraticas;
+import br.com.academiadosdevs.javaquest.regras.RespostaInvalidaException;
+import br.com.academiadosdevs.javaquest.repositorio.ExercicioRepository;
+import br.com.academiadosdevs.javaquest.repositorio.TentativaRepository;
+import br.com.academiadosdevs.javaquest.web.ExplicarErroRequest;
+import br.com.academiadosdevs.javaquest.web.TraveiRequest;
+import br.com.academiadosdevs.javaquest.web.TutorDto;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
+
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * Tutor de IA (doc 05, seção 4.4 / doc 03, seção 10 — EVOLUCAO-3 E3-8):
+ * "Travei" gera perguntas socráticas sobre o exercício (nunca a resposta) e
+ * "explique este erro" explica o engano em linguagem simples.
+ *
+ * <p><b>Offline primeiro</b> (decisão do Jorge): sem chave no {@code .env}, ou
+ * com a IA falhando, as respostas saem do banco curado ({@link
+ * PerguntasSocraticas}) e do {@code erroComum} do exercício — o site funciona
+ * sempre. A IA de verdade ({@link ClienteTutorDeIA}) entra quando existir
+ * endpoint local compatível com OpenAI.</p>
+ *
+ * <p>Guardas: R9 — {@code explicar-erro} exige tentativa prévia (409) e a
+ * resposta da IA com literal de gabarito é substituída pela versão offline;
+ * rate limit de 10 requisições/min por usuário ({@link LimitadorDeChamadas});
+ * privacidade (R11) — o teor da conversa nunca vai para log.</p>
+ */
+@Service
+public class TutorService {
+
+    private static final Logger log = LoggerFactory.getLogger(TutorService.class);
+
+    private static final int MAX_MENSAGEM = 500;
+    private static final int MAX_RESPOSTA_ENVIADA = 2000;
+    private static final int MAX_CONTEXTO_ENUNCIADO = 1000;
+    private static final int MAX_CONTEXTO_CODIGO = 2000;
+    private static final int MAX_CONTEXTO_CASO = 200;
+
+    /** Prompt de sistema: tutor, nunca oráculo (doc 05 §4.4 — guardas R9). */
+    private static final String PROMPT_SISTEMA = """
+            Voce e o tutor de IA do JavaQuest, um site de logica de programacao \
+            e Java em portugues do Brasil. Seu papel e de TUTOR, nunca de oraculo.
+            - NUNCA revele a resposta do exercicio (respostaCorreta), o codigo \
+            corrigido (codigoCorrigido ou solucaoReferencia), a saida esperada nem \
+            os casos ocultos. O gabarito nao esta no seu contexto; nao o invente \
+            nem o insinue.
+            - Se o aluno pedir a resposta ("me da a resposta"), recuse com \
+            carinho e faca uma pergunta socratica que leve o aluno a pensar.
+            - Responda em portugues do Brasil, em texto curto (no maximo 3 \
+            frases), em forma de pergunta quando for ajudar a pensar.
+            """;
+
+    private final ExercicioRepository exercicioRepository;
+    private final TentativaRepository tentativaRepository;
+    private final ClienteTutorDeIA clienteTutorDeIA;
+    private final LimitadorDeChamadas limitador;
+    private final UsuarioAtual usuarioAtual;
+    private final ObjectMapper mapper = new ObjectMapper();
+
+    public TutorService(ExercicioRepository exercicioRepository,
+                        TentativaRepository tentativaRepository,
+                        ClienteTutorDeIA clienteTutorDeIA,
+                        LimitadorDeChamadas limitador,
+                        UsuarioAtual usuarioAtual) {
+        this.exercicioRepository = exercicioRepository;
+        this.tentativaRepository = tentativaRepository;
+        this.clienteTutorDeIA = clienteTutorDeIA;
+        this.limitador = limitador;
+        this.usuarioAtual = usuarioAtual;
+    }
+
+    /**
+     * "Travei": perguntas socráticas sobre o exercício — nunca a resposta.
+     *
+     * @throws RespostaInvalidaException corpo inválido (422)
+     * @throws TutorRateLimitException   estourou o limite de 10/min (429)
+     * @throws NaoEncontradoException    exercício inexistente (404)
+     */
+    @Transactional(readOnly = true)
+    public TutorDto travei(TraveiRequest request) {
+        String codigoExercicio = validarCodigo(request == null ? null : request.codigoExercicio());
+        String mensagem = request == null ? null : request.mensagem();
+        if (mensagem != null && mensagem.length() > MAX_MENSAGEM) {
+            throw new RespostaInvalidaException("A mensagem do tutor deve ter no maximo "
+                    + MAX_MENSAGEM + " caracteres.");
+        }
+        exigirLimite();
+        Exercicio exercicio = buscar(codigoExercicio);
+        return responder(exercicio, contextoTravei(exercicio, mensagem));
+    }
+
+    /**
+     * "Explique este erro": explicação do engano (offline ancorada no
+     * {@code erroComum}/{@code explicacao}). Exige tentativa prévia — esses
+     * campos são gabarito (R9).
+     *
+     * @throws RespostaInvalidaException        corpo inválido (422)
+     * @throws TutorRateLimitException          estourou o limite de 10/min (429)
+     * @throws NaoEncontradoException           exercício inexistente (404)
+     * @throws TutorRespondaPrimeiroException   sem tentativa no exercício (409)
+     */
+    @Transactional(readOnly = true)
+    public TutorDto explicarErro(ExplicarErroRequest request) {
+        String codigoExercicio = validarCodigo(request == null ? null : request.codigoExercicio());
+        String respostaEnviada = request == null ? null : request.respostaEnviada();
+        if (respostaEnviada != null && respostaEnviada.length() > MAX_RESPOSTA_ENVIADA) {
+            throw new RespostaInvalidaException("A resposta enviada deve ter no maximo "
+                    + MAX_RESPOSTA_ENVIADA + " caracteres.");
+        }
+        exigirLimite();
+        Exercicio exercicio = buscar(codigoExercicio);
+        if (tentativaRepository.findByUsuarioIdAndExercicioCodigoOrderByCriadoEmDesc(
+                usuarioAtual.id(), codigoExercicio).isEmpty()) {
+            throw new TutorRespondaPrimeiroException(
+                    "Responda o exercicio primeiro: a explicacao do engano faz parte do gabarito.");
+        }
+        return responder(exercicio, contextoExplicarErro(exercicio, respostaEnviada));
+    }
+
+    // ---------------------------------------------------------------- modo
+
+    /**
+     * IA quando configurada e saudável; qualquer falha — ou a guarda
+     * anti-spoiler — cai no offline. O log nunca leva teor da conversa (R11).
+     */
+    private TutorDto responder(Exercicio exercicio, ContextoTutor contexto) {
+        if (contexto.paraIA != null && clienteTutorDeIA.estaConfigurado()) {
+            try {
+                String resposta = clienteTutorDeIA.pedir(PROMPT_SISTEMA, contexto.paraIA);
+                if (!vazaGabarito(resposta, exercicio)) {
+                    return new TutorDto(TutorDto.Modo.IA, List.of(resposta));
+                }
+                log.warn("Tutor: resposta da IA trazia literal do gabarito - "
+                        + "usando a versao offline (sem teor).");
+            } catch (RuntimeException e) {
+                log.warn("Tutor: IA falhou ({}), usando o fallback offline.",
+                        e.getClass().getSimpleName());
+            }
+        }
+        return contexto.paraOffline;
+    }
+
+    // -------------------------------------------------------------- offline
+
+    private TutorDto traveiOffline(Exercicio exercicio) {
+        JsonNode publico = lerPublico(exercicio);
+        return new TutorDto(TutorDto.Modo.OFFLINE, PerguntasSocraticas.para(
+                exercicio.getTipo(), conceitos(publico), exercicio.getCodigo()));
+    }
+
+    private TutorDto explicarOffline(Exercicio exercicio) {
+        JsonNode gabarito = lerGabarito(exercicio);
+        String erroComum = texto(gabarito, "erroComum");
+        if (erroComum != null && !erroComum.isBlank()) {
+            return new TutorDto(TutorDto.Modo.OFFLINE,
+                    List.of("Vamos entender o engano. " + erroComum.trim()));
+        }
+        String explicacao = texto(gabarito, "explicacao");
+        if (explicacao != null && !explicacao.isBlank()) {
+            return new TutorDto(TutorDto.Modo.OFFLINE,
+                    List.of("Vamos entender o engano. " + explicacao.trim()));
+        }
+        return new TutorDto(TutorDto.Modo.OFFLINE, List.of(
+                "Nao ha descricao de engano para este exercicio. "
+                        + "Releia o enunciado e o codigo com calma."));
+    }
+
+    // ---------------------------------------------------------------- prompts
+
+    private record ContextoTutor(String paraIA, TutorDto paraOffline) {
+    }
+
+    private ContextoTutor contextoTravei(Exercicio exercicio, String mensagem) {
+        StringBuilder prompt = new StringBuilder();
+        cabecalho(prompt, exercicio);
+        if (mensagem != null && !mensagem.isBlank()) {
+            prompt.append("O aluno disse: ").append(truncar(mensagem, MAX_MENSAGEM)).append('\n');
+        }
+        prompt.append("Faca UMA pergunta socratica curta que leve o aluno a pensar. "
+                + "Nao de a resposta.");
+        return new ContextoTutor(prompt.toString(), traveiOffline(exercicio));
+    }
+
+    private ContextoTutor contextoExplicarErro(Exercicio exercicio, String respostaEnviada) {
+        StringBuilder prompt = new StringBuilder();
+        cabecalho(prompt, exercicio);
+        if (respostaEnviada != null && !respostaEnviada.isBlank()) {
+            prompt.append("O aluno respondeu (errado): ")
+                    .append(truncar(respostaEnviada, MAX_RESPOSTA_ENVIADA)).append('\n');
+        }
+        // erroComum é o único campo de gabarito que vai para a IA — só no
+        // explicar-erro (que exige tentativa prévia) e só para ancorar a
+        // explicação do engano; respostaCorreta/explicacao ficam de fora
+        // (DECISOES, EVOLUCAO-3 E3-8 contrato).
+        String erroComum = texto(lerGabarito(exercicio), "erroComum");
+        if (erroComum != null && !erroComum.isBlank()) {
+            prompt.append("Erro comum deste exercicio: ").append(erroComum.trim()).append('\n');
+        }
+        prompt.append("Explique o engano em linguagem simples, no maximo 3 frases. "
+                + "Nao revele a resposta correta.");
+        return new ContextoTutor(prompt.toString(), explicarOffline(exercicio));
+    }
+
+    private void cabecalho(StringBuilder prompt, Exercicio exercicio) {
+        prompt.append("Exercicio ").append(exercicio.getCodigo())
+                .append(" (").append(exercicio.getTipo()).append(").\n");
+        JsonNode publico = lerPublico(exercicio);
+        String enunciado = texto(publico, "enunciado");
+        if (enunciado != null && !enunciado.isBlank()) {
+            prompt.append("Enunciado: ").append(truncar(enunciado, MAX_CONTEXTO_ENUNCIADO))
+                    .append('\n');
+        }
+        String codigo = texto(publico, "codigoFonte");
+        if (codigo == null || codigo.isBlank()) {
+            codigo = texto(publico, "trecho");
+        }
+        if (codigo != null && !codigo.isBlank()) {
+            prompt.append("Codigo:\n").append(truncar(codigo, MAX_CONTEXTO_CODIGO)).append('\n');
+        }
+        JsonNode casosVisiveis = publico.path("casosVisiveis");
+        if (casosVisiveis.isArray() && casosVisiveis.size() > 0) {
+            prompt.append("Casos visiveis:\n");
+            for (JsonNode caso : casosVisiveis) {
+                prompt.append("  entrada: ")
+                        .append(truncar(texto(caso, "entrada"), MAX_CONTEXTO_CASO))
+                        .append(" | saida: ")
+                        .append(truncar(texto(caso, "saidaEsperada"), MAX_CONTEXTO_CASO))
+                        .append('\n');
+            }
+        }
+        List<String> conceitos = conceitos(publico);
+        if (conceitos != null && !conceitos.isEmpty()) {
+            prompt.append("Conceitos: ").append(String.join(", ", conceitos)).append('\n');
+        }
+    }
+
+    // ------------------------------------------------- guarda anti-spoiler
+
+    /**
+     * Resposta da IA que trouxer literal de gabarito (codigoCorrigido/
+     * solucaoReferencia, saidaEsperada ou respostaCorreta de tamanho ≥ 3) é
+     * tratada como vazo. Respostas curtas ("A"/"B") ficam a cargo do prompt
+     * de sistema — contains de letra solta daria falso positivo (aresta
+     * registrada em DECISOES).
+     */
+    private boolean vazaGabarito(String respostaDaIA, Exercicio exercicio) {
+        for (String literal : literaisDoGabarito(lerGabarito(exercicio))) {
+            if (respostaDaIA.contains(literal)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private List<String> literaisDoGabarito(JsonNode gabarito) {
+        List<String> literais = new ArrayList<>();
+        adicionarLiteralSeDistinto(literais, gabarito, "codigoCorrigido");
+        adicionarLiteralSeDistinto(literais, gabarito, "solucaoReferencia");
+        adicionarLiteralSeDistinto(literais, gabarito, "saidaEsperada");
+        adicionarLiteralSeDistinto(literais, gabarito, "respostaCorreta");
+        JsonNode casos = gabarito.path("casos");
+        if (casos.isArray()) {
+            for (JsonNode caso : casos) {
+                String saida = texto(caso, "saidaEsperada");
+                if (saida != null && saida.trim().length() >= 3) {
+                    literais.add(saida.trim());
+                }
+            }
+        }
+        return literais;
+    }
+
+    private static void adicionarLiteralSeDistinto(List<String> literais,
+                                                   JsonNode gabarito, String campo) {
+        String valor = texto(gabarito, campo);
+        if (valor != null && valor.trim().length() >= 3) {
+            literais.add(valor.trim());
+        }
+    }
+
+    // ------------------------------------------------------------- utilidades
+
+    private void exigirLimite() {
+        if (!limitador.permitir(usuarioAtual.id())) {
+            throw new TutorRateLimitException(
+                    "Limite de chamadas ao tutor estourado (10 por minuto).");
+        }
+    }
+
+    private Exercicio buscar(String codigoExercicio) {
+        return exercicioRepository.findById(codigoExercicio)
+                .orElseThrow(() -> new NaoEncontradoException("Exercicio nao encontrado."));
+    }
+
+    private static String validarCodigo(String codigoExercicio) {
+        if (codigoExercicio == null || codigoExercicio.isBlank()) {
+            throw new RespostaInvalidaException("Informe o codigo do exercicio.");
+        }
+        return codigoExercicio.trim();
+    }
+
+    private JsonNode lerPublico(Exercicio exercicio) {
+        return lerJson(exercicio.getPublico(), exercicio.getCodigo());
+    }
+
+    private JsonNode lerGabarito(Exercicio exercicio) {
+        return lerJson(exercicio.getGabarito(), exercicio.getCodigo());
+    }
+
+    private JsonNode lerJson(String json, String codigoExercicio) {
+        try {
+            return mapper.readTree(json);
+        } catch (tools.jackson.core.JacksonException e) {
+            throw new IllegalStateException("JSON invalido no exercicio " + codigoExercicio, e);
+        }
+    }
+
+    private static String texto(JsonNode no, String campo) {
+        JsonNode valor = no.path(campo);
+        return valor.isMissingNode() || valor.isNull() ? null : valor.asString(null);
+    }
+
+    private static List<String> conceitos(JsonNode publico) {
+        JsonNode valor = publico.path("conceitos");
+        if (!valor.isArray()) {
+            return null;
+        }
+        List<String> saida = new ArrayList<>();
+        for (JsonNode item : valor) {
+            saida.add(item.asString());
+        }
+        return saida;
+    }
+
+    private static String truncar(String texto, int maximo) {
+        if (texto == null) {
+            return "";
+        }
+        String limpo = texto.strip();
+        return limpo.length() <= maximo ? limpo : limpo.substring(0, maximo) + "...";
+    }
+}
