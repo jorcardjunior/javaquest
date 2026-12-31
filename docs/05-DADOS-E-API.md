@@ -178,11 +178,14 @@ alter table modulo add column contexto_mercado text;
 Exceção: em `ACHE_O_BUG`, `codigoFonte` (com bug) **é público**; `codigoCorrigido` **não**.
 `publico` ainda carrega `dicasDisponiveis` (0 a 3) para o frontend desenhar o botão Dica.
 
-Exceção `CODIGO` (Fase 2 — roadmap F12): o arquivo traz `esqueleto`, `casos` (cada um com
-`entrada`, `saidaEsperada` e `visivel`) e `solucaoReferencia`. De `publico` saem `esqueleto`
-e `casosVisiveis` — derivado pelo importador dos casos com `visivel: true`, na mesma ordem,
-**sem** a chave `visivel`. Para `gabarito` vão `casos` inteiros e `solucaoReferencia`
-(revelada só depois da resposta, no padrão de `codigoCorrigido` do ACHE_O_BUG; R9).
+Exceção `CODIGO` (Fase 2 — roadmap F12; EVOLUCAO-3 E3-4): o arquivo traz `esqueleto`
+(**opcional** — fading: ausente, o editor abre vazio), `etapas` (**opcional**, 2 a 8
+textos não vazios — planejamento do algoritmo, sem correção; só no CODIGO), `casos`
+(cada um com `entrada`, `saidaEsperada` e `visivel`) e `solucaoReferencia`. De `publico`
+saem `esqueleto` (quando houver), `etapas` (quando houver) e `casosVisiveis` — derivado
+pelo importador dos casos com `visivel: true`, na mesma ordem, **sem** a chave `visivel`.
+Para `gabarito` vão `casos` inteiros e `solucaoReferencia` (revelada só depois da
+resposta, no padrão de `codigoCorrigido` do ACHE_O_BUG; R9).
 
 **Cartão de teoria** (doc 03, seção 9.2): em `cartao`, `codigo`, `pergunta` e `conceitos` vão
 para `publico`; `resposta` vai para `gabarito` — nunca exposto antes de o usuário responder (R9).
@@ -220,7 +223,8 @@ ModuloResumoDto  { codigo, ordem, tipo, titulo, status, respondidos, totalRegula
 ModuloDetalheDto { codigo, titulo, descricao, contextoMercado?, status, respondidos, totalRegulares, percentualAcerto, bossLiberado, bossAprovado }
 ExercicioDto     { codigo, tipo, dificuldade, boss, enunciado, codigoFonte?, trecho?, linguagem?, opcoes?: [{id, texto}],
                    linhas?: [string], dicasDisponiveis, conceitos,
-                   esqueleto?, casosVisiveis?: [{entrada, saidaEsperada}] (CODIGO) }
+                   esqueleto?, etapas?: [string] (2 a 8 — CODIGO, planejamento sem correção — E3-4),
+                   casosVisiveis?: [{entrada, saidaEsperada}] (CODIGO) }
 RespostaRequest  { resposta: { id?: "A".."D"|"V"|"F", ordem?: [int] }, dicasUsadas: 0..3, tempoMs: int,
                    confianca?: 1..3 }
                    (CODIGO: { codigoFonte: string, dicasUsadas: 0..3, tempoMs: int, confianca?: 1..3 } — sem id/ordem)

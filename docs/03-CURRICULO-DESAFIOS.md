@@ -217,7 +217,7 @@ continuam válidos. Cartões só existem em módulos NORMAL (detalhes na seção
 | `ORDENAR_LINHAS` | `codigoFonte` com a linha `//__LINHAS__`, `linhas` (embaralhadas), `ordemCorreta` (índices), `saidaEsperada` | na ordem certa roda e imprime; **trocar quaisquer duas linhas vizinhas quebra** (garante ordem única) |
 | `MULTIPLA_ESCOLHA` | `opcoes` (A–D), `respostaCorreta`; opcionais: `codigoFonte` (executável, verificado), `deveCompilar`, `saidaEsperada` | se houver `codigoFonte`, confere compilação/saída |
 | `VERDADEIRO_FALSO` | `opcoes` fixas `V` "Verdadeiro" e `F` "Falso", `respostaCorreta`; opcionais como acima | idem |
-| `CODIGO` | `esqueleto`, `casos` (cada um `{entrada, saidaEsperada, visivel}`), `solucaoReferencia` | a **solução de referência** compila (`javac --release 13`) e, para cada caso, imprime `saidaEsperada` a partir de `entrada` (stdin); `casosVisiveis` públicos = os `visivel: true`, na mesma ordem |
+| `CODIGO` | `esqueleto` (**opcional** — fading, ver abaixo), `etapas` (opcional, 2 a 8 textos), `casos` (cada um `{entrada, saidaEsperada, visivel}`), `solucaoReferencia` | a **solução de referência** compila (`javac --release 13`) e, para cada caso, imprime `saidaEsperada` a partir de `entrada` (stdin); `casosVisiveis` públicos = os `visivel: true`, na mesma ordem |
 
 Exemplos reais, **já aprovados pelo validador**, estão em `conteudo/exemplos/`. **Use-os como modelo.**
 
@@ -228,17 +228,27 @@ Exemplos reais, **já aprovados pelo validador**, estão em `conteudo/exemplos/`
 - Tamanho: até 12 linhas no N1 e até 25 nos demais.
 - Proibidos (o validador recusa): `System.exit`, `Runtime`, `ProcessBuilder`, arquivos, rede, `Thread.sleep`, reflexão.
 
-**Regras do `CODIGO` (`esqueleto` e `solucaoReferencia`)**
+**Regras do `CODIGO` (`esqueleto`, `etapas` e `solucaoReferencia`)**
 - `public class Main` com `main`; lê de `System.in` (pode usar `Scanner`) e escreve em
   `System.out`. Diferente do `codigoFonte` dos outros tipos (onde `System.in` é proibido),
   aqui a entrada do usuário é o coração do exercício.
+- **`esqueleto` é opcional (fading — EVOLUCAO-3 E3-4):** o apoio diminui conforme a
+  dificuldade e o progresso. Quando presente, vale tudo que já valia (abaixo);
+  quando ausente, o editor abre vazio e o problema é resolvido a partir do enunciado.
+  Problemas reais (lote E3-4 e futuros) nascem **sem** esqueleto — a decomposição vem
+  das `etapas`, das dicas e do enunciado em linguagem natural.
+- **`etapas` é opcional (só no CODIGO):** lista de 2 a 8 textos não vazios com os passos
+  do algoritmo. O frontend exibe as etapas embaralhadas para o aluno ordenar
+  ("Planeje o algoritmo") antes de escrever o código — **sem correção**: o plano do
+  aluno vale em qualquer ordem (todo algoritmo válido pode ter outra sequência de
+  etapas) e nada de etapas entra em resposta ou gabarito (R9 intocado).
 - **Compatível com Java 13** — o Judge0 CE só oferece OpenJDK 13.0.1 (`language_id` 62),
   embora a stack do site seja Java 21. Proibidos: `record` (16), text blocks (15), switch
   expressions (14), pattern matching para `instanceof` (16). Permitidos: `var` (10),
   `List.of` (9), streams, `String.repeat` (11). O validador compila a referência com
   `javac --release 13` para garantir isso.
 - Determinístico, sem dependências externas, sem threads.
-- Tamanho: esqueleto até 40 linhas; solução de referência até 60.
+- Tamanho: esqueleto até 40 linhas (quando presente); solução de referência até 60.
 - Proibidos nos dois (o validador recusa): `System.exit`, `Runtime`, `ProcessBuilder`,
   arquivos, rede, `Thread.sleep`, reflexão. No código digitado pelo usuário, esses limites
   são garantidos pelo sandbox (isolate: sem rede, escrita só dentro do `/box`, limites de

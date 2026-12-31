@@ -1221,3 +1221,31 @@
   descartado ao final. O script de sessão **não** foi rodado contra o banco
   real do Jorge (responderia questões por ele): o fluxo de teclado que ele
   cobre está nos testes de página ("responde uma questão só com o teclado").
+- 2026-12-31 — EVOLUCAO-3 — **E3-4 contrato (pré-código): esqueleto opcional
+  + `etapas`.** Registro feito **antes** de qualquer código (AGENTS §7; o
+  plano E3-4 — "problemas reais sem esqueleto" — foi aprovado pelo Jorge):
+  (1) No CODIGO, `esqueleto` passa de obrigatório a **opcional** (fading: o
+  apoio diminui conforme dificuldade/progresso — guia registrado no doc 03
+  §5; os CODIGO existentes mantêm o esqueleto, o lote novo nasce sem). Quem
+  declara o campo continua sujeito às mesmas regras (≤ 40 linhas,
+  `class Main`, proibidos). Consequência de teste (R14, justificado): o caso
+  `X-C1` de `codigoMalFormadoERejeitado` (CODIGO sem `esqueleto` rejeitado)
+  deixa de valer para o contrato novo — sai da lista de inválidas e entra um
+  teste afirmativo (sem esqueleto é aceito); nenhum outro teste enfraquecido.
+  (2) Campo público opcional novo **`etapas`**: lista de 2 a 8 textos não
+  vazios (etapas do algoritmo), **só no CODIGO** (outros tipos vetam). É
+  scaffold de planejamento (decompor antes de codar — lacuna 1 do plano),
+  **sem correção**: o plano do aluno não é certo/errado (todo algoritmo
+  válido pode ter outra ordem de etapas), não entra em `RespostaRequest`,
+  não vai a endpoint nenhum e não tem campo de gabarito (R9 intocado —
+  etapas não são resposta). O frontend exibe embaralhadas (a ordem do
+  conteúdo é a ordem natural de redação do autor, não um segredo).
+  (3) O painel de planejamento reaproveita a **interação** do
+  `ORDENAR_LINHAS` (arrastar + subir/descer) num componente novo
+  `PlanejamentoDeEtapas` — `OrdenarLinhas` não é tocado (R6; já testado e
+  com contrato próprio de ordem correta). (4) **Sem migração de banco**
+  (`esqueleto`/`etapas` vivem no JSON `publico`) e **sem mudança de
+  endpoint**. (5) Lote de conteúdo: 5 problemas reais sem esqueleto e com
+  `etapas` — N1-M03-017 (condicionais, d2), N1-M04-019 (laços, d2),
+  N1-M07-018 (strings, d2), N2-M06-018 (Collections, d3), N2-M10-018
+  (algoritmos, d3); casos conferidos por máquina (R15).
