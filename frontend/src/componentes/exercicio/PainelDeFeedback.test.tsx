@@ -1,8 +1,14 @@
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { describe, expect, it, vi } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type { Opcao, Resultado } from '../../api/tipos'
 import PainelDeFeedback from './PainelDeFeedback'
+
+// E3-8: o botão "explique este erro" chama POST /api/tutor/explicar-erro;
+// os testes de painel mockam o cliente (mesmo padrão de ExercicioPage.test).
+const { buscarMock } = vi.hoisted(() => ({ buscarMock: vi.fn() }))
+
+vi.mock('../../api/cliente', () => ({ buscar: buscarMock }))
 
 const OPCOES: Opcao[] = [
   { id: 'A', texto: '3.5' },
@@ -24,6 +30,10 @@ const BASE: Resultado = {
 }
 
 const LINHAS = ['        }', '        int soma = 0;', '        System.out.println(soma);']
+
+beforeEach(() => {
+  buscarMock.mockReset()
+})
 
 const CODIGO =
   'public class Main {\n    public static void main(String[] args) {\n        int idade = 18;\n        if (idade > 18) {\n            System.out.println("Maior");\n        }\n    }\n}'
@@ -281,5 +291,112 @@ describe('PainelDeFeedback', () => {
     await usuario.click(screen.getByRole('button', { name: 'Continuar' }))
 
     expect(aoAutoexplicar).not.toHaveBeenCalled()
+  })
+
+  it('explique este erro aparece no erro e envia a resposta escolhida (E3-8)', async () => {
+    const usuario = userEvent.setup()
+    buscarMock.mockResolvedValue({
+      modo: 'OFFLINE',
+      mensagens: ['Você ignorou o caso em que n é zero.'],
+    })
+    render(
+      <PainelDeFeedback
+        resultado={{ ...BASE, correto: false, respostaCorreta: { id: 'B' }, xpGanho: 0 }}
+        opcoes={OPCOES}
+        codigoExercicio="N1-M01-001"
+        respostaEscolhida={{ id: 'B' }}
+        aoContinuar={vi.fn()}
+      />,
+    )
+
+    await usuario.click(screen.getByRole('button', { name: /Explique este erro/ }))
+
+    expect(await screen.findByText('Você ignorou o caso em que n é zero.')).toBeInTheDocument()
+    expect(screen.getByText('Entendendo o engano')).toBeInTheDocument()
+    expect(screen.getByText('Curado')).toBeInTheDocument()
+
+    const chamada = buscarMock.mock.calls.find(([caminho]) =>
+      String(caminho).includes('/explicar-erro'),
+    )
+    expect(chamada).toBeDefined()
+    const [, opcoesDaRequisicao] = chamada as [string, RequestInit]
+    expect(JSON.parse(String(opcoesDaRequisicao.body))).toEqual({
+      codigoExercicio: 'N1-M01-001',
+      respostaEnviada: 'B',
+    })
+  })
+
+  it('CODIGO envia o código-fonte como respostaEnviada (E3-8)', async () => {
+    const usuario = userEvent.setup()
+    buscarMock.mockResolvedValue({ modo: 'IA', mensagens: ['Pense no caso de entrada zero.'] })
+    render(
+      <PainelDeFeedback
+        resultado={{ ...BASE, correto: false, xpGanho: 0 }}
+        opcoes={[]}
+        codigoExercicio="N1-M01-COD1"
+        codigoFonte="public class Main { }"
+        aoContinuar={vi.fn()}
+      />,
+    )
+
+    await usuario.click(screen.getByRole('button', { name: /Explique este erro/ }))
+
+    await screen.findByText('Pense no caso de entrada zero.')
+    const chamada = buscarMock.mock.calls.find(([caminho]) =>
+      String(caminho).includes('/explicar-erro'),
+    )
+    const [, opcoesDaRequisicao] = chamada as [string, RequestInit]
+    expect(JSON.parse(String(opcoesDaRequisicao.body))).toEqual({
+      codigoExercicio: 'N1-M01-COD1',
+      respostaEnviada: 'public class Main { }',
+    })
+    expect(screen.getByText('IA')).toBeInTheDocument()
+  })
+
+  it('no acerto — ou sem código do exercício — o botão não aparece (E3-8)', () => {
+    const { unmount } = render(
+      <PainelDeFeedback
+        resultado={BASE}
+        opcoes={OPCOES}
+        codigoExercicio="N1-M01-001"
+        aoContinuar={vi.fn()}
+      />,
+    )
+    expect(
+      screen.queryByRole('button', { name: /Explique este erro/ }),
+    ).not.toBeInTheDocument()
+    unmount()
+
+    render(
+      <PainelDeFeedback
+        resultado={{ ...BASE, correto: false, xpGanho: 0 }}
+        opcoes={OPCOES}
+        aoContinuar={vi.fn()}
+      />,
+    )
+    expect(
+      screen.queryByRole('button', { name: /Explique este erro/ }),
+    ).not.toBeInTheDocument()
+  })
+
+  it('falha do tutor (ex.: 409/429) mostra o alerta sem travar o painel (E3-8)', async () => {
+    const usuario = userEvent.setup()
+    buscarMock.mockRejectedValue(
+      new Error('Responda o exercicio primeiro: a explicacao do engano faz parte do gabarito.'),
+    )
+    render(
+      <PainelDeFeedback
+        resultado={{ ...BASE, correto: false, xpGanho: 0 }}
+        opcoes={OPCOES}
+        codigoExercicio="N1-M01-001"
+        aoContinuar={vi.fn()}
+      />,
+    )
+
+    await usuario.click(screen.getByRole('button', { name: /Explique este erro/ }))
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('Responda o exercicio primeiro')
+    // Continuar continua disponível.
+    expect(screen.getByRole('button', { name: 'Continuar' })).toBeEnabled()
   })
 })

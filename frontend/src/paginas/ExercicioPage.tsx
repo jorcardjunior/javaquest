@@ -817,6 +817,7 @@ export function ExercicioPage() {
               confianca={confianca}
               respostaEscolhida={resposta}
               aoAutoexplicar={autoexplicar}
+              codigoExercicio={exercicio.codigo}
               aoContinuar={continuar}
             />
           ) : (

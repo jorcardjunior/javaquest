@@ -1,13 +1,17 @@
-import { Check, X } from 'lucide-react'
+import { Check, MessageCircleQuestionMark, X } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
+import { buscar } from '../../api/cliente'
 import type {
   AutoexplicacaoRequest,
+  ExplicarErroRequest,
   Opcao,
   RespostaEnviada,
   Resultado,
+  TutorDto,
 } from '../../api/tipos'
 import BlocoDeCodigo from '../BlocoDeCodigo'
 import Botao from '../Botao'
+import RespostaDoTutor from './RespostaDoTutor'
 
 const ACERTOS = ['Isso aí!', 'Na mosca!', 'Boa leitura do código!', 'Exato.', 'Mandou bem!']
 const ERROS = ['Quase!', 'Boa tentativa.', 'Olha só este detalhe.', 'Quase lá.', 'Vale rever esta parte.']
@@ -71,6 +75,12 @@ type Props = {
   respostaEscolhida?: RespostaEnviada | null
   /** Envio opcional da reflexão (no "Continuar"; fire-and-forget na página). */
   aoAutoexplicar?: (pedido: AutoexplicacaoRequest) => void
+  /**
+   * Código do exercício (E3-8): habilita "explique este erro" — o servidor
+   * exige tentativa prévia no exercício (R9: erroComum/explicacao são
+   * gabarito; sem tentativa responde 409).
+   */
+  codigoExercicio?: string
   aoContinuar: () => void
 }
 
@@ -99,12 +109,17 @@ export function PainelDeFeedback({
   confianca,
   respostaEscolhida,
   aoAutoexplicar,
+  codigoExercicio,
   aoContinuar,
 }: Props) {
   const botao = useRef<HTMLButtonElement>(null)
   // E3-3: reflexão opcional após o erro (estado local do painel).
   const [opcaoAutoexplicacao, setOpcaoAutoexplicacao] = useState<string | null>(null)
   const [textoAutoexplicacao, setTextoAutoexplicacao] = useState('')
+  // E3-8: "explique este erro" (estado local do painel).
+  const [explicacaoEmAndamento, setExplicacaoEmAndamento] = useState(false)
+  const [respostaDoTutor, setRespostaDoTutor] = useState<TutorDto | null>(null)
+  const [erroDoTutor, setErroDoTutor] = useState<string | null>(null)
 
   useEffect(() => {
     botao.current?.focus()
@@ -133,6 +148,35 @@ export function PainelDeFeedback({
       })
     }
     aoContinuar()
+  }
+
+  /**
+   * E3-8: "explique este erro" — pede ao tutor a explicação do engano
+   * (doc 05 §4.4). A resposta que o usuário enviou ancora a explicação:
+   * o id escolhido (tipos de alternativa) ou o código-fonte (CODIGO/CORRIJA),
+   * cortado em 2000 caracteres (limite do contrato).
+   */
+  async function pedirExplicacao() {
+    if (!codigoExercicio || explicacaoEmAndamento) return
+    setExplicacaoEmAndamento(true)
+    setErroDoTutor(null)
+    try {
+      const textoDaResposta = respostaEscolhida?.id ?? codigoFonte
+      const pedido: ExplicarErroRequest = {
+        codigoExercicio,
+        respostaEnviada: textoDaResposta ? textoDaResposta.slice(0, 2000) : undefined,
+      }
+      const resposta = await buscar<TutorDto>('/api/tutor/explicar-erro', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(pedido),
+      })
+      setRespostaDoTutor(resposta)
+    } catch (erro) {
+      setErroDoTutor(erro instanceof Error ? erro.message : 'Não consegui falar com o tutor.')
+    } finally {
+      setExplicacaoEmAndamento(false)
+    }
   }
 
   return (
@@ -272,6 +316,34 @@ export function PainelDeFeedback({
                 className="rounded-md border border-border bg-bg px-3 py-2 text-base text-text placeholder:text-muted focus:border-primary"
               />
             </label>
+          </div>
+        )}
+
+        {/* E3-8: "explique este erro" — só depois de responder (R9: o servidor
+            exige tentativa prévia; sem ela responde 409 tutor_responda_primeiro). */}
+        {!resultado.correto && codigoExercicio && (
+          <div className="flex flex-col gap-2">
+            <Botao
+              variante="secundario"
+              onClick={() => void pedirExplicacao()}
+              disabled={explicacaoEmAndamento}
+              className="self-start"
+            >
+              <span className="inline-flex items-center gap-2">
+                <MessageCircleQuestionMark
+                  className="size-4"
+                  aria-hidden="true"
+                  focusable="false"
+                />
+                Explique este erro
+              </span>
+            </Botao>
+            <RespostaDoTutor
+              titulo="Entendendo o engano"
+              resposta={respostaDoTutor}
+              carregando={explicacaoEmAndamento}
+              erro={erroDoTutor}
+            />
           </div>
         )}
       </div>
