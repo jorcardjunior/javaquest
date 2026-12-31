@@ -568,6 +568,32 @@ Passos:
    mudanças de contrato (campos no JSON) registradas em DECISOES antes de codar;
    conteúdo passa no validador R15.
 
+## Plano da sessão (EVOLUCAO-3 passo E3-2+E3-3 — POE/calibração + autoexplicação) — EM ANDAMENTO
+
+1. **Contrato antes de codar** (AGENTS §7 + plano §7): entrada em DECISOES com o
+   design de E3-2 (POE só no frontend + `confianca` 1..3 em `RespostaRequest` e
+   `tentativa`, migração V5) e de E3-3 (autoexplicação via
+   `POST /api/exercicios/{codigo}/autoexplicacao` + colunas em `tentativa`,
+   migração V6; opções geradas dos distratores reais do exercício) + atualizar
+   `docs/05-DADOS-E-API.md`. Commit.
+2. **E3-2 backend**: `confianca` na request (validação 1..3 ou nulo), coluna
+   `tentativa.confianca` (V5), persistência em `RespostaService` + testes; suíte
+   rodando com `DB_URL=javaquest_test` (criar → rodar → descartar; nunca o banco
+   real). Commit.
+3. **E3-2 frontend**: POE em `DesafioDeCodigo` (previsão por caso visível antes do
+   primeiro `Executar`; `saidaEsperada` escondida até a execução; comparação
+   previsto × `saidaUsuario` depois), seletor "que confiante você está?" portão do
+   `Verificar` em `ExercicioPage` + `RevisaoPage`, linha de calibração em
+   `PainelDeFeedback`; Vitest verde. Commit.
+4. **E3-3 backend**: colunas de autoexplicação (V6), endpoint + serviço + testes.
+   Commit.
+5. **E3-3 frontend**: autoexplicação em `PainelDeFeedback` (só após erro: opções
+   dos distratores reais + texto livre opcional) + wiring nas duas páginas;
+   Vitest verde. Commit.
+6. Ajustar `ferramentas/verificar_codigo.py` (confiança antes do `Verificar`) e
+   rerodar o harness como evidência de que o fluxo CODIGO continua verde.
+7. Fechar: suítes completas, PROGRESSO/DECISOES atualizados, relatório §6.
+
 ## Log de sessões
 
 - 2026-12-16 — F0 — CONCLUÍDA — repo, backend Spring Boot 4.2.0 com `GET /api/saude`, frontend Vite 8 + React 19 + Tailwind 4, README. Verificado com Postgres 17 local em Docker (`.env` aponta para ele; será trocado pelo Supabase).
