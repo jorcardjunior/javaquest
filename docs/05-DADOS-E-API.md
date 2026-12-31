@@ -167,6 +167,38 @@ create index idx_cartao_revisao_proxima on cartao_revisao(usuario_id, proxima_re
 alter table modulo add column contexto_mercado text;
 ```
 
+### 2.2 Migração `V8__projetos.sql` (EVOLUCAO-3 E3-9; doc 03, seção 11)
+
+Mini-projetos guiados (início da Fase 3 Portfólio). O conteúdo mora em
+`conteudo/projetos/` (o importador não o varre como exercícios); o progresso e
+o checklist do recrutador ficam numa linha só por usuário+projeto:
+
+```sql
+-- JavaQuest: mini-projetos guiados (doc 03, secao 11 — EVOLUCAO-3 E3-9).
+-- Conteudo (projeto) + progresso e checklist do recrutador por usuario (projeto_progresso).
+create table projeto (
+  codigo        varchar(16) primary key,
+  nivel_codigo  varchar(4)   not null references nivel(codigo),
+  ordem         int          not null,
+  titulo        varchar(120) not null,
+  resumo        text         not null,
+  passos        jsonb        not null,
+  ativo         boolean     not null default true,
+  unique (nivel_codigo, ordem)
+);
+
+create table projeto_progresso (
+  usuario_id      bigint      not null references usuario(id),
+  projeto_codigo  varchar(16) not null references projeto(codigo),
+  passos          jsonb       not null default '[]'::jsonb,
+  roda            boolean     not null default false,
+  tem_testes      boolean     not null default false,
+  readme_explica  boolean     not null default false,
+  atualizado_em   timestamptz not null default now(),
+  primary key (usuario_id, projeto_codigo)
+);
+```
+
 ## 3. Divisão público x gabarito (importador)
 
 | Campo do JSON de conteúdo | Vai para |
@@ -391,6 +423,39 @@ Regras de validação da resposta: o campo certo para o tipo (`id` para MC/VF/SA
 - **Privacidade (R11 + §7)**: o teor da conversa (mensagens, exercício,
   resposta da IA) **nunca** vai para log — só modo, tempo, motivo do
   fallback e estouro de limite.
+
+### 4.5 Mini-projetos guiados (EVOLUCAO-3 E3-9)
+
+Início da Fase 3 Portfólio (doc 03 §11): um projeto guiado por mundo,
+construído pelo aluno na máquina dele; o site guia, registra e avalia.
+Migração V8 (`projeto` + `projeto_progresso`; doc 05 §2.2).
+
+- **`GET /api/projetos`**: lista chapa ordenada por mundo e código — cada
+  item traz `codigo`, `nivelCodigo`, `nivelTitulo`, `titulo`, `resumo`,
+  `status` (BLOQUEADO/DISPONIVEL/EM_ANDAMENTO/CONCLUIDO), `totalPassos`,
+  `passosConcluidos` (contagem) e `prontoParaPortfolio`.
+- **`GET /api/projetos/{codigo}`**: detalhe — o mesmo + `passos` (cada um
+  com `ordem`, `titulo`, `instrucao`, `criterio` e `concluido`) e
+  `checklist` (`roda`/`temTestes`/`readmeExplica`). Inexistente → **404**
+  (`codigoErro: "projeto_nao_encontrado"`). Mundo bloqueado devolve 200 com
+  status BLOQUEADO (não há gabarito a esconder).
+- **`POST /api/projetos/{codigo}/passos/{ordem}`**: marca o passo como
+  concluído, **idempotente** (repetir = 200 sem duplicar). Erros: **404**
+  projeto ou passo; **409** `codigoErro: "projeto_mundo_bloqueado"` (mundo
+  não liberado — doc 03 §11.3); **409** `codigoErro: "projeto_passo_fora_de_ordem"`
+  (o passo anterior não está concluído — ordem guiada).
+- **`POST /api/projetos/{codigo}/checklist`**: corpo
+  `{roda, temTestes, readmeExplica}` — as 3 perguntas booleanas do
+  checklist do recrutador ("roda? tem teste? README explica?"). Todas
+  obrigatórias; corpo ausente/inválido → **422 pelo serviço** (padrão do
+  projeto com `required=false`). Mundo bloqueado → **409**
+  `projeto_mundo_bloqueado`.
+- **Resposta das mutações** (`ProjetoProgressoDto`): `codigo`, `status`,
+  `totalPassos`, `passosConcluidos` (contagem), `concluido`, `checklist` e
+  `prontoParaPortfolio` (todos os passos + três "sim" no checklist).
+- **Desbloqueio**: mundo N disponível ⇔ N1 ou o BOSS do mundo N-1 está
+  CONCLUÍDO (mesma regra do primeiro módulo de nível). **Sem XP e sem
+  streak** por projeto (DECISOES).
 
 ## 5. Fórmulas
 

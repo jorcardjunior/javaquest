@@ -764,11 +764,20 @@ containers dele não param.
 13. Frontend: "Travei" + "explique este erro"; testes; fechamento.
 
 ### E3-9 — Mini-projetos guiados por mundo (Fase 3 do PLANO-EVOLUCAO)
-14. Ler a Fase 3 do PLANO-EVOLUCAO; contrato (modelo de projeto) em DECISOES.
-15. Backend: modelo de projeto + endpoints; testes.
-16. Frontend: página de projetos por mundo; testes.
-17. Fechamento final: suítes completas, PROGRESSO/DECISOES/README, relatório
-    EVOLUCAO-3.
+14. Contrato: DECISOES + doc 03 §11 + doc 05 §2.2/§4.5 (antes de codar).
+15. Backend: migração V8 + `Projeto`/`ProjetoProgresso` + importador
+    (`conteudo/projetos/`) + `ProjetoService` (desbloqueio por mundo, ordem
+    dos passos, checklist do recrutador) + `ProjetoController`; testes no
+    `javaquest_test` (criar → rodar → descartar).
+16. Frontend: `/projetos` (lista por mundo) + `/projetos/:codigo` (passos +
+    checklist "roda? tem teste? README explica?") + "Meus projetos" no
+    perfil + navegação; tipos; testes + `tsc` + lint.
+17. Conteúdo: validador de projetos + 5 projetos guiados (um por mundo);
+    árvore APROVADO (R15).
+18. Verificação isolada (harness: usuário novo, desbloqueio, guardas,
+    404/409/422) + fechamento final: suítes completas,
+    PROGRESSO/DECISOES/README/PLANO-EVOLUCAO, relatório EVOLUCAO-3,
+    **um só restart do backend do Jorge**.
 
 ## Log de sessões
 

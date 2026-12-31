@@ -1524,3 +1524,71 @@
   smoke com IA real acontece quando o Jorge tiver chave local (o formato
   OpenAI — `model`/`messages` → `choices[0].message.content` — é padrão
   estável; R7: nomes em `.env.example`, valor só no `.env`).
+- 2026-12-31 — EVOLUCAO-3 — **E3-9 contrato: mini-projetos guiados (início
+  da Fase 3 Portfólio)**. Escopo: PLANO-EVOLUCAO-3 §5/§7 ("modelo de
+  projeto/capstone") + PLANO-EVOLUCAO Fase 3 ("5 projetos capstone, um por
+  nível" + seção "Meus projetos" no perfil com checklist para recrutador).
+  Jorge: "siga até acabar todas etapas" → E3-9 fecha a EVOLUCAO-3. Design:
+  (1) **Um projeto guiado por mundo** (5 no total): N1 app console de
+  tarefas; N2 sistema de biblioteca (POO + collections + exceções +
+  persistência em arquivo); N3 VagaTrack — API REST de acompanhamento de
+  vagas (Spring Boot + JPA + PostgreSQL + Flyway + testes + Docker +
+  README); N4 a mesma API evoluindo (SOLID + padrões + CI + cache); N5
+  versão distribuída/resiliente/observável — exatamente os 5 da Fase 3. O
+  artefato é construído pelo aluno **na máquina dele** (portfólio: código
+  que roda + teste + README explicando decisões); o site **guida com
+  passos, registra progresso e avalia com checklist** — sem execução de
+  código do aluno no servidor (R8; Judge0 é por exercício, não por
+  projeto).
+  (2) **Conteúdo**: pasta nova `conteudo/projetos/`, um arquivo por
+  projeto (`PRJ-N{1..5}-01.json`), formato chapado como os arquivos de
+  módulo: `nivel`, `codigo` (`PRJ-N\d-\d{2}`), `titulo` (≤ 120), `resumo`
+  (≤ 400) e `passos` (3 a 12, `ordem` consecutiva a partir de 1; cada passo
+  com `titulo` ≤ 120, `instrucao` ≤ 1200 e `criterio` ≤ 400 — como o aluno
+  sabe que o passo ficou pronto). O importador **exclui** essa pasta da
+  varredura de exercícios (mesmo tratamento de `exemplos/`). Sem divisão
+  público/gabarito: projeto não tem gabarito — tudo é orientação (R9 não se
+  aplica).
+  (3) **Banco V8**: `projeto` (codigo PK, nivel_codigo FK nivel, ordem
+  única por mundo, titulo, resumo, `passos` jsonb, ativo) +
+  `projeto_progresso` (PK usuário+projeto: `passos` jsonb com as ordens
+  concluídas, `roda`/`tem_testes`/`readme_explica` boolean, atualizado_em).
+  O checklist do recrutador fica **embutido na linha de progresso** (1:1
+  com usuário+projeto — evita terceira tabela/entidade; mais simples sob
+  R3).
+  (4) **API** (doc 05 §4.5): `GET /api/projetos` (lista chapa com status e
+  progresso); `GET /api/projetos/{codigo}` (detalhe com passos e checklist;
+  404 inexistente); `POST /api/projetos/{codigo}/passos/{ordem}` (marca
+  passo, **idempotente** — repetir = 200 sem duplicar; 404 projeto/passo;
+  409 `projeto_mundo_bloqueado`; 409 `projeto_passo_fora_de_ordem` se o
+  passo anterior não está concluído — ordem guiada);
+  `POST /api/projetos/{codigo}/checklist` (`{roda, temTestes, readmeExplica}`
+  todos obrigatórios; corpo ausente/inválido → **422 pelo serviço** —
+  padrão do projeto com `required=false`). Resposta das mutações:
+  `ProjetoProgressoDto` com status derivado (BLOQUEADO/DISPONIVEL/
+  EM_ANDAMENTO/CONCLUIDO) e `prontoParaPortfolio` (todos os passos + três
+  "sim" no checklist — o checklist do recrutador da Fase 3: "roda? tem
+  teste? README explica?").
+  (5) **Desbloqueio**: mundo N disponível ⇔ N1 ou o BOSS do mundo N-1 está
+  CONCLUÍDO (mesma regra do primeiro módulo de nível — doc 03 §6.1/
+  `RegrasDeDesbloqueio`). Mundo bloqueado: GET devolve 200 com status
+  BLOQUEADO (não há gabarito a esconder); POST devolve 409.
+  (6) **Sem XP e sem streak** por projeto (precedente cartões: estudo de
+  teoria não dá XP; aqui o progresso é a recompensa em si).
+  (7) **Validador (R15)**: `conteudo/projetos/*.json` passa por um
+  `checar_projeto` dedicado (esquema, limites, unicidade global de código,
+  mundo do catálogo). O validador não "executa" o projeto de portfólio (o
+  artefato fica na máquina do aluno) — a verificação de máquina é esquema +
+  testes de importador/serviço.
+  (8) **Frontend**: rotas `/projetos` (lista agrupada por mundo) e
+  `/projetos/:codigo` (passos + checklist do recrutador); seção "Meus
+  projetos" no perfil mostra os projetos **não bloqueados** (compõe
+  `GET /api/projetos` — **sem mudança no `PerfilDto`**; vazio → estado
+  cheio convidando a destravar o mundo); item de navegação "Projetos"
+  (ícone `Briefcase`, conferido no lucide instalado).
+  (9) **Verificação**: harness isolado (`javaquest_test` + porta 8081,
+  conteúdo real): usuário novo → N1 DISPONIVEL, N2–N5 BLOQUEADO; guarda de
+  ordem dos passos; idempotência; 404/409/422; todos os passos + checklist
+  → CONCLUIDO + `prontoParaPortfolio`; SQL marcando N1-BOSS concluído → N2
+  disponivel; banco descartado. Restart do backend do Jorge uma só vez, no
+  fechamento da sessão (importa E3-5…E3-9 + V8).

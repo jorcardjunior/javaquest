@@ -475,3 +475,65 @@ vira o cartão e declara "errei" ou "acertei".
   ("me dá a resposta").
 - **Rate limit e privacidade**: 10 requisições/min por usuário; o teor da conversa
   nunca vai para log (doc 05 §4.4/§7).
+
+## 11. Mini-projetos guiados (E3-9 — início da Fase 3 Portfólio)
+
+A Fase 3 do PLANO-EVOLUCAO ("portfólio que abre vaga") pede 5 projetos capstone,
+um por nível, mais a seção "Meus projetos" no perfil. O E3-9 entrega o **início**
+dessa fase: **um projeto guiado por mundo**. O projeto é construído pelo aluno
+**na máquina dele** (artefato de portfólio: código que roda + teste + README
+explicando decisões); o site **guida com passos, registra o progresso e avalia com
+o checklist do recrutador** ("roda? tem teste? README explica?"). Sem execução de
+código do aluno no servidor (R8).
+
+### 11.1 Os 5 projetos
+
+| Mundo | Projeto | O que pratica |
+|---|---|---|
+| N1 | App de tarefas no console | laços, métodos, strings, arrays |
+| N2 | Sistema de biblioteca | POO + collections + exceções + persistência em arquivo |
+| N3 | VagaTrack — API REST de acompanhamento de vagas | Spring Boot + JPA + PostgreSQL + Flyway + testes + Docker + README |
+| N4 | VagaTrack, agora em produção | SOLID, padrões, CI com GitHub Actions, cache |
+| N5 | VagaTrack em escala | distribuição, resiliência, observabilidade |
+
+### 11.2 Contrato do JSON do projeto (`conteudo/projetos/`)
+
+Um arquivo por projeto (`PRJ-N{mundo}-01.json`), formato chapado como os arquivos
+de módulo:
+
+```json
+{
+  "nivel": "N1",
+  "codigo": "PRJ-N1-01",
+  "titulo": "App de tarefas no console",
+  "resumo": "Construa um app de console que gerencia tarefas: adicionar, listar, marcar como feita e remover.",
+  "passos": [
+    {
+      "ordem": 1,
+      "titulo": "Projeto e menu",
+      "instrucao": "Crie o projeto com uma classe principal que mostra um menu e roda em laço até o aluno escolher sair.",
+      "criterio": "O app compila, mostra o menu e só sai quando o aluno manda."
+    }
+  ]
+}
+```
+
+Regras cobradas por `ferramentas/validar_conteudo.py`: `codigo` casa com
+`PRJ-N\d-\d{2}` e começa com o prefixo do mundo; `nivel` existe no catálogo;
+`titulo` ≤ 120 e `resumo` ≤ 400; `passos` de 3 a 12 com `ordem` consecutiva a
+partir de 1; cada passo com `titulo` (≤ 120), `instrucao` (≤ 1200) e `criterio`
+(≤ 400) não vazios. **Sem gabarito**: projeto não tem `gabarito` — tudo é
+orientação (R9 não se aplica). A pasta `projetos/` é separada dos arquivos de
+módulo: o importador não a varre como exercícios (contrato no doc 05 §2.2/§4.5;
+decisões em DECISOES).
+
+### 11.3 Progresso, desbloqueio e portfólio
+
+O projeto de um mundo fica disponível quando **o mundo está liberado na trilha**
+(N1 sempre; N2+ exige o BOSS do mundo anterior CONCLUÍDO — mesma regra do §6.1
+para o primeiro módulo do nível). Status: BLOQUEADO, DISPONIVEL (0 passos),
+EM_ANDAMENTO (parcial) e CONCLUIDO (todos os passos). Os passos são marcados
+**em ordem** (o passo N exige o N-1 concluído). Projeto não dá XP nem mexe no
+streak. O checklist do recrutador (3 perguntas booleanas) fica salvo por
+projeto; `prontoParaPortfolio` = todos os passos + três "sim" no checklist. A
+seção "Meus projetos" do perfil mostra os projetos não bloqueados.
