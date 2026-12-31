@@ -171,7 +171,13 @@ export function ExercicioPage() {
         setResultado(null)
         setConfianca(null)
         setDicas([])
-        setCodigoFonte(proximo.esqueleto ?? '')
+        // CORRIJA (E3-5): o editor abre preenchido com o código COM BUG;
+        // CODIGO abre no esqueleto (ou vazio — fading, E3-4).
+        setCodigoFonte(
+          proximo.tipo === 'CORRIJA'
+            ? (proximo.codigoFonte ?? '')
+            : (proximo.esqueleto ?? ''),
+        )
         setExecucao(null)
         setExecutando(false)
         setCarregando(false)
@@ -191,9 +197,9 @@ export function ExercicioPage() {
     // E3-2: a confiança é declarada antes do "Verificar" (portão do botão e
     // do atalho Enter); sem ela não se envia resposta.
     if (confianca === null) return
-    const codificado = exercicio.tipo === 'CODIGO'
+    const codificado = exercicio.tipo === 'CODIGO' || exercicio.tipo === 'CORRIJA'
     if (codificado) {
-      // CODIGO não tem "resposta" escolhida: o que se envia é o código (§4).
+      // CODIGO/CORRIJA não têm "resposta" escolhida: o que se envia é o código (§4).
       if (codigoFonte.trim().length === 0) return
     } else if (!resposta) {
       return
@@ -249,7 +255,9 @@ export function ExercicioPage() {
 
   /** POST /execucoes: roda o código só nos casos visíveis, sem XP (doc 05 §4.1). */
   const executar = useCallback(async () => {
-    if (!exercicio || exercicio.tipo !== 'CODIGO' || resultado || executando) return
+    if (!exercicio
+        || (exercicio.tipo !== 'CODIGO' && exercicio.tipo !== 'CORRIJA')
+        || resultado || executando) return
     if (codigoFonte.trim().length === 0) return
     setExecutando(true)
     setAvisoDeAcao(null)
@@ -761,7 +769,7 @@ export function ExercicioPage() {
               <Botao
                 onClick={() => void verificar()}
                 disabled={
-                  (exercicio.tipo === 'CODIGO'
+                  (exercicio.tipo === 'CODIGO' || exercicio.tipo === 'CORRIJA'
                     ? codigoFonte.trim().length === 0
                     : !resposta) ||
                   confianca === null

@@ -40,6 +40,18 @@ function respostaInicial(exercicio?: ExercicioDto): RespostaEnviada | null {
     : null
 }
 
+/**
+ * Valor inicial do editor: CORRIJA (E3-5) abre preenchido com o código COM
+ * BUG (o ponto de partida é consertá-lo); CODIGO abre no esqueleto (ou
+ * vazio — fading, E3-4).
+ */
+function codigoFonteInicial(exercicio?: ExercicioDto): string {
+  if (!exercicio) return ''
+  return exercicio.tipo === 'CORRIJA'
+    ? (exercicio.codigoFonte ?? '')
+    : (exercicio.esqueleto ?? '')
+}
+
 type EstadoDaSessao = {
   itens: ExercicioDto[]
   opcoes: Opcao[]
@@ -269,7 +281,7 @@ function SessaoDeRevisao({
   const [resposta, setResposta] = useState<RespostaEnviada | null>(estado.resposta)
   const [confianca, setConfianca] = useState<number | null>(null)
   const [resultado, setResultado] = useState<Resultado | null>(null)
-  const [codigoFonte, setCodigoFonte] = useState(itens[0]?.esqueleto ?? '')
+  const [codigoFonte, setCodigoFonte] = useState(codigoFonteInicial(itens[0]))
   const [execucao, setExecucao] = useState<ExecucaoResultado | null>(null)
   const [executando, setExecutando] = useState(false)
   const [dicas, setDicas] = useState<Dica[]>([])
@@ -306,9 +318,9 @@ function SessaoDeRevisao({
     // E3-2: a confiança é declarada antes do "Verificar" (portão do botão e
     // do atalho Enter); sem ela não se envia resposta.
     if (confianca === null) return
-    const codificado = exercicio.tipo === 'CODIGO'
+    const codificado = exercicio.tipo === 'CODIGO' || exercicio.tipo === 'CORRIJA'
     if (codificado) {
-      // CODIGO não tem "resposta" escolhida: o que se envia é o código (§4).
+      // CODIGO/CORRIJA não têm "resposta" escolhida: o que se envia é o código (§4).
       if (codigoFonte.trim().length === 0) return
     } else if (!resposta) {
       return
@@ -359,7 +371,9 @@ function SessaoDeRevisao({
 
   /** POST /execucoes: roda o código só nos casos visíveis, sem XP (doc 05 §4.1). */
   const executar = useCallback(async () => {
-    if (!exercicio || exercicio.tipo !== 'CODIGO' || resultado || executando) return
+    if (!exercicio
+        || (exercicio.tipo !== 'CODIGO' && exercicio.tipo !== 'CORRIJA')
+        || resultado || executando) return
     if (codigoFonte.trim().length === 0) return
     setExecutando(true)
     setAvisoDeAcao(null)
@@ -431,7 +445,7 @@ function SessaoDeRevisao({
     setResultado(null)
     setConfianca(null)
     setDicas([])
-    setCodigoFonte(proximo.esqueleto ?? '')
+    setCodigoFonte(codigoFonteInicial(proximo))
     setExecucao(null)
     setExecutando(false)
     setAvisoDeAcao(null)
@@ -693,7 +707,7 @@ function SessaoDeRevisao({
           <Botao
             onClick={() => void verificar()}
             disabled={
-              (exercicio.tipo === 'CODIGO'
+              (exercicio.tipo === 'CODIGO' || exercicio.tipo === 'CORRIJA'
                 ? codigoFonte.trim().length === 0
                 : !resposta) ||
               confianca === null

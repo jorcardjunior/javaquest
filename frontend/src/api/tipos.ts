@@ -8,6 +8,8 @@ export type TipoExercicio =
   | 'ACHE_O_BUG'
   | 'ORDENAR_LINHAS'
   | 'CODIGO'
+  | 'DIAGNOSTICO'
+  | 'CORRIJA'
 
 export interface ModuloResumo {
   codigo: string
@@ -74,7 +76,9 @@ export interface ExercicioDto {
   esqueleto?: string
   /** Etapas do algoritmo para o aluno ordenar antes de codar (CODIGO — E3-4, sem correção). */
   etapas?: string[]
-  /** Casos visíveis do exercício CODIGO (entrada → saída esperada). */
+  /** Pilha de execução real do código com bug (DIAGNOSTICO — E3-5, doc 05 §4). */
+  pilha?: string
+  /** Casos visíveis do exercício CODIGO/CORRIJA (entrada → saída esperada). */
   casosVisiveis?: CasoVisivel[]
 }
 

@@ -183,10 +183,14 @@ export function DesafioDeCodigo({
         />
       )}
 
-      {/* key por exercício: trocar de exercício remonta o Monaco com o novo esqueleto. */}
+      {/* key por exercício: trocar de exercício remonta o Monaco com o novo
+          valor inicial — CORRIJA abre com o código COM BUG (E3-5); CODIGO,
+          com o esqueleto (ou vazio — fading, E3-4). */}
       <EditorDeCodigo
         key={exercicio.codigo}
-        valor={exercicio.esqueleto ?? ''}
+        valor={exercicio.tipo === 'CORRIJA'
+          ? (exercicio.codigoFonte ?? '')
+          : (exercicio.esqueleto ?? '')}
         aoMudar={(codigo) => aoMudarCodigo?.(codigo)}
         somenteLeitura={travado}
       />

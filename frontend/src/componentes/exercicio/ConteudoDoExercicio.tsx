@@ -1,5 +1,6 @@
 import { lazy, Suspense } from 'react'
 import AcheOBug from './AcheOBug'
+import DiagnosticoDePilha from './DiagnosticoDePilha'
 import Lacuna from './Lacuna'
 import MultiplaEscolha from './MultiplaEscolha'
 import OrdenarLinhas from './OrdenarLinhas'
@@ -9,7 +10,8 @@ import Esqueleto from '../Esqueleto'
 import type { PropsDoTipo } from './comum'
 
 // Lazy de propósito: o Monaco (~5 MB) só é baixado quando um exercício
-// CODIGO aparece — os outros tipos nem pagam por ele (DECISOES passo 2.4).
+// CODIGO/CORRIJA aparece — os outros tipos nem pagam por ele (DECISOES
+// passo 2.4; CORRIJA usa o mesmo editor, E3-5).
 const DesafioDeCodigo = lazy(() => import('./DesafioDeCodigo'))
 
 export function ConteudoDoExercicio(props: PropsDoTipo) {
@@ -26,7 +28,10 @@ export function ConteudoDoExercicio(props: PropsDoTipo) {
       return <AcheOBug {...props} />
     case 'ORDENAR_LINHAS':
       return <OrdenarLinhas {...props} />
+    case 'DIAGNOSTICO':
+      return <DiagnosticoDePilha {...props} />
     case 'CODIGO':
+    case 'CORRIJA':
       return (
         <Suspense
           fallback={
