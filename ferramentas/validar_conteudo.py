@@ -14,6 +14,11 @@ Arquivos de módulo podem trazer "cartoes" (flashcards de teoria, doc 03 seção
 o validador confere estrutura e campos (código, pergunta, resposta, conceitos).
 Cartão não tem código Java, então nada é compilado por ele.
 
+Arquivos de projeto (conteudo/projetos/PRJ-N1-01.json) são mini-projetos guiados
+(doc 03, seção 11 — EVOLUCAO-3 E3-9): orientação pura de um artefato construído
+na máquina do aluno, sem código Java e sem gabarito. O validador confere só o
+esquema (doc 05, seção 4.5): limites de texto e ordem consecutiva dos passos.
+
 IMPORTANTE: este script compila e executa código Java que vem dos arquivos JSON.
 Ele recusa trechos perigosos (lista em PROIBIDOS) e usa limite de tempo e memória,
 mas rode apenas conteúdo que você mesmo gerou ou revisou.
@@ -54,6 +59,8 @@ LINGUAGENS = {"java", "sql", "yaml", "properties", "json", "bash", "dockerfile",
 REGEX_CODIGO = re.compile(r"^N[1-5]-(M\d{2}|BOSS)-\d{3}$")
 REGEX_CODIGO_CARTAO = re.compile(r"^N[1-5]-M\d{2}-C(0[1-9]|[1-9]\d)$")  # doc 03, seção 9.2
 REGEX_MODULO = re.compile(r"^N[1-5]-(M\d{2}|BOSS)$")
+REGEX_CODIGO_PROJETO = re.compile(r"^PRJ-N\d-\d{2}$")  # doc 03, seção 11.2
+REGEX_ARQ_PROJETO = re.compile(r"^PRJ-N\d-\d{2}\.json$")
 PROIBIDOS = re.compile(
     r"System\.exit|Runtime\b|ProcessBuilder|java\.io\.File|java\.nio\.file|java\.net|"
     r"Thread\.sleep|ClassLoader|java\.lang\.reflect|Unsafe|System\.in|System\.getenv|"
@@ -492,6 +499,72 @@ def checar_cartao(ct, modulo_cod, erros):
         erro("conceitos deve ser lista com 1 a 4 textos não vazios")
 
 
+def checar_projeto(caminho, niveis):
+    """Esquema do mini-projeto guiado (doc 03, seção 11.2 — EVOLUCAO-3 E3-9).
+
+    Arquivo de projeto (conteudo/projetos/) não tem 'modulo' nem código
+    Java: é orientação pura de um artefato construído na máquina do aluno
+    (sem gabarito — R9 não se aplica). Confere o formato chapado do doc
+    05, seção 4.5: `codigo` PRJ-N{nivel}-NN coerente com o `nivel` (que
+    existe no catálogo), limites de `titulo`/`resumo` e `passos` de 3 a 12
+    com `ordem` consecutiva a partir de 1. Retorna (erros, n_passos)."""
+    def erro(msg):
+        erros.append(msg)
+
+    erros = []
+    try:
+        dados = json.loads(Path(caminho).read_text(encoding="utf-8"))
+    except Exception as e:  # noqa: BLE001
+        return [f"JSON inválido: {e}"], 0
+
+    if not isinstance(dados, dict):
+        return ["a raiz do arquivo deve ser um objeto"], 0
+
+    cod = dados.get("codigo")
+    codigo_ok = isinstance(cod, str) and REGEX_CODIGO_PROJETO.match(cod)
+    if not codigo_ok:
+        erro(f"código inválido (esperado PRJ-N1-01): {cod}")
+
+    nivel = dados.get("nivel")
+    nivel_ok = isinstance(nivel, str) and re.fullmatch(r"N[1-5]", nivel)
+    if not nivel_ok:
+        erro(f"nivel inválido (esperado N1): {nivel}")
+    elif niveis is not None and nivel not in niveis:
+        erro(f"nível {nivel} não existe em catalogo.json")
+    if codigo_ok and nivel_ok and cod.split("-")[1] != nivel:
+        erro(f"código {cod} não corresponde ao nivel {nivel}")
+
+    for campo, limite in (("titulo", 120), ("resumo", 400)):
+        valor = dados.get(campo)
+        if not isinstance(valor, str) or not valor.strip():
+            erro(f"campo '{campo}' ausente ou vazio")
+        elif len(valor) > limite:
+            erro(f"{campo} deve ter no máximo {limite} caracteres (doc 03, seção 11.2)")
+
+    passos = dados.get("passos")
+    if not isinstance(passos, list) or not 3 <= len(passos) <= 12:
+        erro("passos deve ser lista de 3 a 12 itens (doc 03, seção 11.2)")
+        return erros, len(passos) if isinstance(passos, list) else 0
+    for i, passo in enumerate(passos, 1):
+        rotulo = f"passos[{i}]"
+        if not isinstance(passo, dict):
+            erro(f"{rotulo} deve ser um objeto")
+            continue
+        extras = set(passo) - {"ordem", "titulo", "instrucao", "criterio"}
+        if extras:
+            erro(f"{rotulo} tem campos inesperados: {sorted(extras)}")
+        ordem = passo.get("ordem")
+        if not isinstance(ordem, int) or isinstance(ordem, bool) or ordem != i:
+            erro(f"{rotulo}: 'ordem' deve ser {i} (consecutiva a partir de 1)")
+        for subcampo, limite in (("titulo", 120), ("instrucao", 1200), ("criterio", 400)):
+            valor = passo.get(subcampo)
+            if not isinstance(valor, str) or not valor.strip():
+                erro(f"{rotulo}: '{subcampo}' ausente ou vazio")
+            elif len(valor) > limite:
+                erro(f"{rotulo}.{subcampo} deve ter no máximo {limite} caracteres")
+    return erros, len(passos)
+
+
 # ---------------------------------------------------------------- execução
 def checar_execucao(ex, erros):
     def erro(msg):
@@ -693,17 +766,31 @@ def checar_execucao(ex, erros):
 
 
 # ---------------------------------------------------------------- arquivos
-def carregar_catalogo(alvo):
-    """Procura conteudo/catalogo.json (no alvo ou acima). Retorna conjunto de códigos de módulos, ou None."""
-    candidatos = []
+def _dados_do_catalogo(alvo):
+    """Lê o conteudo/catalogo.json (no alvo ou acima), ou None."""
     base = alvo if alvo.is_dir() else alvo.parent
     for pasta in [base, *base.resolve().parents[:3]]:
-        candidatos.append(Path(pasta) / "catalogo.json")
-    for c in candidatos:
+        c = Path(pasta) / "catalogo.json"
         if c.exists():
-            dados = json.loads(c.read_text(encoding="utf-8"))
-            return {m["codigo"] for n in dados["niveis"] for m in n["modulos"]}
+            return json.loads(c.read_text(encoding="utf-8"))
     return None
+
+
+def carregar_catalogo(alvo):
+    """Procura conteudo/catalogo.json (no alvo ou acima). Retorna conjunto de códigos de módulos, ou None."""
+    dados = _dados_do_catalogo(alvo)
+    if dados is None:
+        return None
+    return {m["codigo"] for n in dados["niveis"] for m in n["modulos"]}
+
+
+def carregar_niveis(alvo):
+    """Mesma procura do catálogo; retorna o conjunto de códigos de níveis
+    (para os projetos — doc 03, seção 11.2), ou None."""
+    dados = _dados_do_catalogo(alvo)
+    if dados is None:
+        return None
+    return {n["codigo"] for n in dados["niveis"]}
 
 
 def validar_arquivo(caminho, so_esquema, pool, catalogo=None):
@@ -789,6 +876,7 @@ def main():
     arquivos = sorted(alvo.rglob("*.json")) if alvo.is_dir() else [alvo]
     arquivos = [a for a in arquivos if a.name != "catalogo.json"]
     catalogo = carregar_catalogo(alvo)
+    niveis = carregar_niveis(alvo)
     if not arquivos:
         print("Nenhum .json encontrado.")
         return 1
@@ -800,11 +888,24 @@ def main():
                 print(f"ERRO: '{ferramenta}' não encontrado no PATH. Instale o JDK 17+ ou use --so-esquema.")
                 return 1
 
-    total_ex, total_cartoes, total_erros, total_avisos = 0, 0, 0, 0
+    total_ex, total_cartoes, total_projetos, total_erros, total_avisos = 0, 0, 0, 0, 0
     por_tipo = {}
     enunciados, fontes = {}, {}
     with concurrent.futures.ThreadPoolExecutor(max_workers=args.jobs) as pool:
         for arq in arquivos:
+            if REGEX_ARQ_PROJETO.match(arq.name):
+                # Mini-projetos guiados (doc 03, seção 11): esquema puro,
+                # sem Java para compilar ou executar.
+                total_projetos += 1
+                erros_proj, n_passos = checar_projeto(arq, niveis)
+                if erros_proj:
+                    print(f"[ERRO] {arq}")
+                    for e in erros_proj:
+                        print(f"   - {e}")
+                    total_erros += len(erros_proj)
+                else:
+                    print(f"[ok]   {arq}  ({n_passos} passos)")
+                continue
             ret = validar_arquivo(arq, args.so_esquema, pool, catalogo)
             if len(ret) == 5:  # falha cedo
                 erros_arq, _, _, _, _ = ret
@@ -857,7 +958,7 @@ def main():
                 total_avisos += 1
 
     print("-" * 60)
-    print(f"Arquivos: {len(arquivos)} | Exercícios: {total_ex} | Cartões: {total_cartoes} | Erros: {total_erros} | Avisos: {total_avisos}")
+    print(f"Arquivos: {len(arquivos)} | Exercícios: {total_ex} | Cartões: {total_cartoes} | Projetos: {total_projetos} | Erros: {total_erros} | Avisos: {total_avisos}")
     print("Por tipo:", ", ".join(f"{k}={v}" for k, v in sorted(por_tipo.items())))
     if total_erros:
         print("RESULTADO: REPROVADO. Corrija os erros acima e rode de novo.")
