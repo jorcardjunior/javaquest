@@ -390,7 +390,9 @@ def checar_esquema(ex, modulo_cod, erros):
                       "trecho", "deveCompilar"):
             if campo in ex:
                 erro(f"DIAGNOSTICO não usa o campo '{campo}' (campos de outros tipos)")
-        return
+        # Sem return de propósito: as opções A–D são as causas e a correção é
+        # a da múltipla escolha (doc 05, seção 6) — a validação genérica de
+        # `opcoes`/`respostaCorreta` abaixo também vale para o DIAGNOSTICO.
 
     opcoes = ex.get("opcoes")
     ids_esperados = ["V", "F"] if tipo == "VERDADEIRO_FALSO" else ["A", "B", "C", "D"]
