@@ -573,8 +573,14 @@ Passos:
    calibração — `e2e_codigo.ps1` **HARNESS: APROVADO**). Suítes: backend
    **175/0**, frontend **146/146**. Conteúdo intocado (nada para o validador
    R15; o E2E reimportou os 738 exercícios sem erro).
-5. **A seguir: E3-4** (problemas reais sem esqueleto — resolvedor de
-   problemas); depois E3-5…E3-9 na ordem do §8 do plano.
+ 5. ~~E3-4 — problemas reais sem esqueleto~~ **FEITO** (2026-12-31):
+    contrato pré-código (`be6756b`); `esqueleto` opcional + `etapas`
+    (`926ce57` backend **179/0**; `f7b1b40` frontend `PlanejamentoDeEtapas`
+    **153/153**); validador com as regras novas (`d45e8fb`); lote de 5
+    problemas reais sem esqueleto e com etapas (`aaec070`, validador
+    **753/CODIGO=33 APROVADO**); regressão E2E (`a02e573`, **HARNESS:
+    APROVADO**, importador logou 743). A seguir: E3-5 (depuração com erro
+    real) na ordem do §8 do plano.
 
 ## Plano da sessão (EVOLUCAO-3 passo E3-2+E3-3 — POE/calibração + autoexplicação) — CONCLUÍDA
 
@@ -610,7 +616,7 @@ E3-3 backend `6028490` (**175/0**) → E3-3 frontend `a7a3221`
 calibração, Judge0 2/2, XP 0→66, 0 erros de console; `javaquest_test`
 criado e descartado). Os 7 passos feitos; 6 entradas de fase em DECISOES.
 
-## Plano da sessão (EVOLUCAO-3 passo E3-4 — problemas reais sem esqueleto) — EM ANDAMENTO
+## Plano da sessão (EVOLUCAO-3 passo E3-4 — problemas reais sem esqueleto) — CONCLUÍDA
 
 1. **Contrato antes de codar** (AGENTS §7 + plano §5/§7): entrada em DECISOES —
    `esqueleto` vira **opcional** no CODIGO (fading: o apoio diminui conforme a
@@ -645,6 +651,18 @@ criado e descartado). Os 7 passos feitos; 6 entradas de fase em DECISOES.
 7. **Fechar**: suítes completas, PROGRESSO/DECISOES/README, relatório §6.
    A reinicialização do backend do Jorge importa os 5 problemas novos
    (upsert do importador; progresso intocado).
+
+**Resultado (2026-12-31):** contrato `be6756b` → validador `d45e8fb`
+(sanity das regras novas 10/10; árvore segue APROVADO 748) → backend
+`926ce57` (**179/0** no `javaquest_test`; X-C1 virou "esqueleto vazio"
+com justificativa em DECISOES) → frontend `f7b1b40` (**153/153** + `tsc`
++ oxlint limpos; drive-by trocou o effect que descartava previsões por
+ajuste-durante-render) → lote `aaec070` (5 problemas reais sem esqueleto
+e com etapas; saídas pré-computadas com javac --release 13 + stdin bruto;
+validador **753/CODIGO=33 APROVADO**) → regressão `a02e573`
+(`e2e_codigo.ps1` **HARNESS: APROVADO**; importador logou 743; POE/portão/
+calibração do M01 seguem verdes). Os 7 passos feitos; progresso do Jorge
+intocado (tudo em `javaquest_test`, criado → rodado → descartado).
 
 ## Log de sessões
 
@@ -748,3 +766,36 @@ criado e descartado). Os 7 passos feitos; 6 entradas de fase em DECISOES.
   frontend **146/146** + `tsc --noEmit` limpo. Progresso do Jorge intocado:
   nenhuma suíte/E2E tocou o banco real. A seguir: E3-4 (problemas reais sem
   esqueleto).
+- 2026-12-31 — EVOLUCAO-3 (E3-4) — CONCLUÍDA — "Destravar a lógica":
+  problemas reais sem esqueleto + planejamento. **Contrato antes de codar**
+  (AGENTS §7): `esqueleto` opcional no CODIGO (fading — o apoio diminui com
+  a dificuldade) + campo público `etapas` (2 a 8 textos; scaffold de
+  planejamento **sem correção**, nada em `RespostaRequest`/gabarito) —
+  `be6756b`. **Backend** (`926ce57`): `SeparadorDeGabarito` valida o
+  esqueleto só quando presente + `validarEtapas`; `etapas` em
+  `CAMPOS_PUBLICOS` e em `ExercicioDto`; R14 justificado: X-C1 (CODIGO sem
+  esqueleto rejeitado) saiu da lista de inválidas e virou "esqueleto
+  presente, mas vazio" — suíte **179/0**. **Frontend** (`f7b1b40`):
+  `PlanejamentoDeEtapas` (arrastar + subir/descer, etapas embaralhadas fora
+  da ordem de redação, sem certo/errado) no `DesafioDeCodigo` acima do
+  editor; sem esqueleto o Monaco abre vazio; drive-by: warning
+  pré-existente `react(set-state-in-effect)` (effect do E3-2 que descartava
+  previsões) trocado por ajuste-durante-render — oxlint limpo de fato;
+  **153/153** + `tsc`. **Conteúdo** (`aaec070`): 5 problemas reais sem
+  esqueleto e com etapas — N1-M03-017 (desconto da lojinha), N1-M04-019
+  (eleição, votos nulos), N1-M07-018 (palíndromo), N2-M06-018 (frequência
+  de palavras com LinkedHashMap), N2-M10-018 (dois produtos que somam o
+  cupom); saídas esperadas pré-computadas (javac --release 13 + stdin
+  bruto, R15); validador **753 exercícios / CODIGO=33 APROVADO** (0 erros,
+  0 avisos). **Regressão E2E** (`a02e573`): `e2e_codigo.ps1` **HARNESS:
+  APROVADO** — o importador do ambiente isolado logou 743 exercícios (o
+  lote entrou sem erro) e o fluxo M01 (POE/portão/calibração/Judge0 2/2/
+  XP 0→66) segue verde; `javaquest_test` descartado. README com as
+  contagens novas (179; 26/153; 753; 743) + nota do painel de planejamento
+  e do fading. Fechamento operacional: backend do Jorge reiniciado em
+  janela própria (~15s fora do ar) — o importador subiu o banco para 743
+  exercícios e os 5 novos foram conferidos no banco e na API (o próximo do
+  Jorge é revisão, M03-009; `/proximo` é leitura pura). A única mudança no
+  progresso foi jogo dele durante a janela de reinício (tentativa 47,
+  N1-M03-016, +16 XP — registrada completa; nenhuma suíte nem E2E tocou o
+  banco real). A seguir: E3-5 (depuração com erro real).

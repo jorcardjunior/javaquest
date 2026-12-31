@@ -1249,3 +1249,43 @@
   `etapas` — N1-M03-017 (condicionais, d2), N1-M04-019 (laços, d2),
   N1-M07-018 (strings, d2), N2-M06-018 (Collections, d3), N2-M10-018
   (algoritmos, d3); casos conferidos por máquina (R15).
+- 2026-12-31 — EVOLUCAO-3 — **E3-4 entregue: esqueleto opcional + etapas
+  (planejamento sem correção) + 5 problemas reais.** Implementação fiel ao
+  contrato pré-código desta data. **Backend** (`926ce57`):
+  `SeparadorDeGabarito` valida o `esqueleto` só quando presente e as
+  `etapas` (lista de 2 a 8 textos não vazios — `IllegalArgumentException`
+  na importação); `etapas` entra em `CAMPOS_PUBLICOS` (só o público —
+  planejamento não é gabarito) e `ExercicioDto` ganhou o componente.
+  Testes: X-C1 de `codigoMalFormadoERejeitado` (CODIGO sem esqueleto)
+  deixou de valer para o contrato novo e virou "esqueleto presente, mas
+  vazio" (R14 com justificativa aqui); +3 testes do separador (sem
+  esqueleto aceito sem a chave no público; etapas só no público; etapas
+  malformadas rejeitadas) e +1 de serviço (DTO sem esqueleto carrega
+  etapas); suíte **179/0** no `javaquest_test`. **Frontend** (`f7b1b40`):
+  `PlanejamentoDeEtapas` — mesma interação do `OrdenarLinhas` (arrastar +
+  subir/descer), mas embaralha as etapas na exibição (garante ordem
+  diferente da redação quando há 2+), **sem correção** (nenhum feedback de
+  certo/errado; nada vai a endpoint nem a gabarito) e remontado por key de
+  exercício; `DesafioDeCodigo` o monta acima do editor quando `etapas`
+  tiver 2+ itens; sem esqueleto o Monaco abre vazio (o valor já vinha de
+  `?? ''`). Drive-by (R6 — dentro do arquivo tocado da fase): o warning
+  pré-existente `react(set-state-in-effect)` do effect do E3-2 que
+  descartava as previsões virou ajuste-durante-render (padrão oficial do
+  React; comportamento idêntico, coberto pelo teste "mudar o código
+  descarta as previsões") — oxlint agora limpo de fato (a baseline do
+  README dizia "lint sem achados" desde antes; o warning era do E3-2 e as
+  sessões anteriores não tinham rodado oxlint). **Conteúdo** (`aaec070`):
+  os 5 problemas do contrato (N1-M03-017 desconto da lojinha, N1-M04-019
+  eleição/nulos, N1-M07-018 palíndromo, N2-M06-018 frequência de palavras
+  com LinkedHashMap, N2-M10-018 dois produtos que somam o cupom), sem
+  esqueleto, com etapas, enunciado em linguagem natural + contexto real;
+  saídas esperadas pré-computadas por script espelhando o validador (R15 —
+  nada de cabeça) e conferidas de novo por ele: **753 exercícios /
+  CODIGO=33, 0 erros, 0 avisos**. **Regressão** (`a02e573`):
+  `e2e_codigo.ps1` **HARNESS: APROVADO** — o importador do ambiente
+  isolado logou 743 exercícios (o lote entrou sem erro) e o fluxo M01
+  (POE/portão/calibração/Judge0 2/2/XP 0→66) segue verde. Nota de
+  cobertura: o E2E não navega até um exercício sem esqueleto (o seed do
+  harness é do M01); o fluxo novo está coberto por testes de
+  componente/serviço/separador e pelo validador — um E2E do fluxo sem
+  esqueleto fica como passo futuro do harness.
