@@ -1,8 +1,10 @@
 package br.com.academiadosdevs.javaquest.servico;
 
+import br.com.academiadosdevs.javaquest.dominio.ConfigIa;
 import br.com.academiadosdevs.javaquest.dominio.Exercicio;
 import br.com.academiadosdevs.javaquest.regras.PerguntasSocraticas;
 import br.com.academiadosdevs.javaquest.regras.RespostaInvalidaException;
+import br.com.academiadosdevs.javaquest.repositorio.ConfigIaRepository;
 import br.com.academiadosdevs.javaquest.repositorio.ExercicioRepository;
 import br.com.academiadosdevs.javaquest.repositorio.TentativaRepository;
 import br.com.academiadosdevs.javaquest.web.ExplicarErroRequest;
@@ -17,17 +19,20 @@ import tools.jackson.databind.ObjectMapper;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 /**
  * Tutor de IA (doc 05, seção 4.4 / doc 03, seção 10 — EVOLUCAO-3 E3-8):
  * "Travei" gera perguntas socráticas sobre o exercício (nunca a resposta) e
  * "explique este erro" explica o engano em linguagem simples.
  *
- * <p><b>Offline primeiro</b> (decisão do Jorge): sem URL/modelo no {@code .env}
- * (a chave é opcional — chave aberta) ou com a IA falhando, as respostas saem
- * do banco curado ({@link PerguntasSocraticas}) e do {@code erroComum} do
- * exercício — o site funciona sempre. A IA de verdade ({@link
- * ClienteTutorDeIA}) aceita qualquer endpoint compatível com OpenAI.</p>
+ * <p><b>Offline primeiro</b> (decisão do Jorge): a IA <b>desta pessoa</b>
+ * (aba Tutor — URL/modelo em {@code config_ia}) tem prioridade sobre o
+ * {@code .env} do site; sem IA configurada (pessoal ou global) ou com a IA
+ * falhando, as respostas saem do banco curado ({@link PerguntasSocraticas})
+ * e do {@code erroComum} do exercício — o site funciona sempre. A IA de
+ * verdade ({@link ClienteTutorDeIA}) aceita qualquer endpoint compatível
+ * com OpenAI.</p>
  *
  * <p>Guardas: R9 — {@code explicar-erro} exige tentativa prévia (409) e a
  * resposta da IA com literal de gabarito é substituída pela versão offline;
@@ -62,6 +67,7 @@ public class TutorService {
     private final ExercicioRepository exercicioRepository;
     private final TentativaRepository tentativaRepository;
     private final ClienteTutorDeIA clienteTutorDeIA;
+    private final ConfigIaRepository configIaRepository;
     private final LimitadorDeChamadas limitador;
     private final UsuarioAtual usuarioAtual;
     private final ObjectMapper mapper = new ObjectMapper();
@@ -69,11 +75,13 @@ public class TutorService {
     public TutorService(ExercicioRepository exercicioRepository,
                         TentativaRepository tentativaRepository,
                         ClienteTutorDeIA clienteTutorDeIA,
+                        ConfigIaRepository configIaRepository,
                         LimitadorDeChamadas limitador,
                         UsuarioAtual usuarioAtual) {
         this.exercicioRepository = exercicioRepository;
         this.tentativaRepository = tentativaRepository;
         this.clienteTutorDeIA = clienteTutorDeIA;
+        this.configIaRepository = configIaRepository;
         this.limitador = limitador;
         this.usuarioAtual = usuarioAtual;
     }
@@ -133,9 +141,10 @@ public class TutorService {
      * anti-spoiler — cai no offline. O log nunca leva teor da conversa (R11).
      */
     private TutorDto responder(Exercicio exercicio, ContextoTutor contexto) {
-        if (contexto.paraIA != null && clienteTutorDeIA.estaConfigurado()) {
+        ClienteTutorDeIA cliente = clienteDoUsuario();
+        if (contexto.paraIA != null && cliente.estaConfigurado()) {
             try {
-                String resposta = clienteTutorDeIA.pedir(PROMPT_SISTEMA, contexto.paraIA);
+                String resposta = cliente.pedir(PROMPT_SISTEMA, contexto.paraIA);
                 if (!vazaGabarito(resposta, exercicio)) {
                     return new TutorDto(TutorDto.Modo.IA, List.of(resposta));
                 }
@@ -147,6 +156,24 @@ public class TutorService {
             }
         }
         return contexto.paraOffline;
+    }
+
+    /**
+     * A IA desta pessoa tem prioridade sobre a do {@code .env} (aba Tutor —
+     * doc 05, seção 4.4): com URL + modelo salvos em {@code config_ia}, o
+     * tutor fala com a IA que ela escolheu; sem configuração (ou linha
+     * incompleta — não criável pelo PUT validado, mas possível à mão), volta
+     * ao cliente global do {@code .env}. As guardas (anti-spoiler, fallback,
+     * rate limit, privacidade) valem iguais para qualquer uma.
+     */
+    private ClienteTutorDeIA clienteDoUsuario() {
+        Optional<ConfigIa> config = configIaRepository.findById(usuarioAtual.id());
+        if (config.isPresent() && config.get().temUrlEModelo()) {
+            ConfigIa pessoa = config.get();
+            return clienteTutorDeIA.para(pessoa.getApiUrl(), pessoa.getApiKey(),
+                    pessoa.getModelo());
+        }
+        return clienteTutorDeIA;
     }
 
     // -------------------------------------------------------------- offline

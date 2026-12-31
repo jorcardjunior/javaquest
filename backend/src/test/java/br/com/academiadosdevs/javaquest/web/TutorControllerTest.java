@@ -1,6 +1,7 @@
 package br.com.academiadosdevs.javaquest.web;
 
 import br.com.academiadosdevs.javaquest.regras.RespostaInvalidaException;
+import br.com.academiadosdevs.javaquest.servico.ConfiguracaoIaService;
 import br.com.academiadosdevs.javaquest.servico.NaoEncontradoException;
 import br.com.academiadosdevs.javaquest.servico.TutorRateLimitException;
 import br.com.academiadosdevs.javaquest.servico.TutorRespondaPrimeiroException;
@@ -33,6 +34,9 @@ class TutorControllerTest {
 
     @MockitoBean
     private TutorService tutorService;
+
+    @MockitoBean
+    private ConfiguracaoIaService configuracaoIaService;
 
     @Test
     void traveiResponde200ComModoEMensagens() throws Exception {

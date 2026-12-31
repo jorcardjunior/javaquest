@@ -45,6 +45,7 @@ public class ClienteTutorDeIA {
     private final RestClient restClient;
     private final String modelo;
     private final boolean configurado;
+    private final long timeoutMs;
     private final ObjectMapper mapper = new ObjectMapper();
 
     @Autowired
@@ -52,15 +53,31 @@ public class ClienteTutorDeIA {
                             @Value("${TUTOR_API_KEY:}") String apiKey,
                             @Value("${TUTOR_MODELO:}") String modelo,
                             @Value("${TUTOR_TIMEOUT_MS:8000}") long timeoutMs) {
-        this(construir(url, apiKey, timeoutMs), modelo);
+        this(construir(url, apiKey, timeoutMs), modelo, timeoutMs);
     }
 
     ClienteTutorDeIA(RestClient restClient, String modelo) {
+        this(restClient, modelo, 8000);
+    }
+
+    ClienteTutorDeIA(RestClient restClient, String modelo, long timeoutMs) {
         this.restClient = restClient;
         this.modelo = modelo;
+        this.timeoutMs = timeoutMs;
         // Chave aberta (DECISOES 2026-12-31): configura com URL + modelo; a
         // chave é opcional (IA local sem autenticação não exige credencial).
         this.configurado = restClient != null && modelo != null && !modelo.isBlank();
+    }
+
+    /**
+     * Cliente para a configuração que o usuário guardou na aba Tutor (doc 05,
+     * seção 4.4 — pedido do Jorge, 2026-12-31): mesma regra de chave aberta
+     * (o header {@code Authorization} só vai com chave) e o mesmo timeout do
+     * {@code .env}. O {@link TutorService} usa quando existe configuração
+     * pessoal; as guardas (anti-spoiler, fallback, privacidade) valem iguais.
+     */
+    public ClienteTutorDeIA para(String apiUrl, String apiKey, String modelo) {
+        return new ClienteTutorDeIA(construir(apiUrl, apiKey, timeoutMs), modelo, timeoutMs);
     }
 
     private static RestClient construir(String url, String apiKey, long timeoutMs) {
