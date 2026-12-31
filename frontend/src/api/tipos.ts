@@ -72,6 +72,8 @@ export interface ExercicioDto {
   conceitos?: string[]
   /** Esqueleto para o usuário completar (CODIGO — doc 05 §4). */
   esqueleto?: string
+  /** Etapas do algoritmo para o aluno ordenar antes de codar (CODIGO — E3-4, sem correção). */
+  etapas?: string[]
   /** Casos visíveis do exercício CODIGO (entrada → saída esperada). */
   casosVisiveis?: CasoVisivel[]
 }

@@ -1,8 +1,9 @@
 import { Check, Play, X } from 'lucide-react'
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import type { ExecucaoResultado, ResultadoCaso } from '../../api/tipos'
 import Botao from '../Botao'
 import EditorDeCodigo from './EditorDeCodigo'
+import { PlanejamentoDeEtapas } from './PlanejamentoDeEtapas'
 import type { PropsDoTipo } from './comum'
 
 /** Tempo e memória amigáveis (o Judge0 manda KB inteiros). */
@@ -149,9 +150,14 @@ export function DesafioDeCodigo({
 
   // Mudar o código ou o exercício invalida as previsões (mesmo espírito de
   // descartar o resultado da execução: o que se previu já não vale).
-  useEffect(() => {
+  // Ajuste durante o render (não em effect — lint react(set-state-in-effect)):
+  // ao detectar a mudança, React re-executa o componente antes de pintar.
+  const contexto = `${exercicio.codigo}|${codigoFonte}`
+  const [contextoAnterior, setContextoAnterior] = useState(contexto)
+  if (contexto !== contextoAnterior) {
+    setContextoAnterior(contexto)
     setPrevisoes([])
-  }, [exercicio.codigo, codigoFonte])
+  }
 
   function prever(indice: number, texto: string) {
     setPrevisoes((atual) => {
@@ -167,6 +173,16 @@ export function DesafioDeCodigo({
 
   return (
     <section aria-label="Escreva o seu código" className="flex flex-col gap-4">
+      {/* Planejamento (E3-4): decompor antes de codar — sem correção.
+          key por exercício: trocar de exercício remonta com as novas etapas. */}
+      {exercicio.etapas && exercicio.etapas.length >= 2 && (
+        <PlanejamentoDeEtapas
+          key={exercicio.codigo}
+          etapas={exercicio.etapas}
+          travado={travado}
+        />
+      )}
+
       {/* key por exercício: trocar de exercício remonta o Monaco com o novo esqueleto. */}
       <EditorDeCodigo
         key={exercicio.codigo}

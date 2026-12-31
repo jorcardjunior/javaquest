@@ -222,4 +222,36 @@ describe('DesafioDeCodigo', () => {
     renderizar({ travado: true })
     expect(editorProps.atual?.somenteLeitura).toBe(true)
   })
+
+  it('sem etapas não há painel de planejamento', () => {
+    renderizar()
+    expect(screen.queryByText('Planeje o algoritmo')).not.toBeInTheDocument()
+  })
+
+  it('com etapas o plano aparece antes do editor (decompor antes de codar)', () => {
+    renderizar({
+      exercicio: {
+        ...EXERCICIO,
+        etapas: ['ler as notas', 'somar', 'imprimir a média'],
+      },
+    })
+
+    expect(screen.getByText('Planeje o algoritmo')).toBeInTheDocument()
+    expect(screen.getByText('somar')).toBeInTheDocument()
+    // O resto do fluxo CODIGO continua no lugar.
+    expect(screen.getByText('Casos de teste')).toBeInTheDocument()
+    const plano = screen.getByText('Planeje o algoritmo')
+    const editor = screen.getByTestId('editor-falso')
+    expect(
+      plano.compareDocumentPosition(editor) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy()
+  })
+
+  it('sem esqueleto o editor abre vazio (fading do E3-4)', () => {
+    const semEsqueleto = { ...EXERCICIO }
+    delete semEsqueleto.esqueleto
+    renderizar({ exercicio: semEsqueleto })
+
+    expect(editorProps.atual?.valor).toBe('')
+  })
 })
