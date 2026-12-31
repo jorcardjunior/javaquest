@@ -1338,3 +1338,29 @@
   acontece **uma única vez**, no fechamento final da sessão (E3-5…E3-9
   entram juntos no importador; menos janela fora do ar e o progresso dele
   intocado até lá). A seguir: E3-6 (rastreio passo a passo).
+- 2026-12-31 — EVOLUCAO-3 — **E3-6 contrato** (rastreio passo a passo
+  interativo): novo campo público `rastreio` (opcional) de exercícios
+  `SAIDA_DO_CODIGO` — lista de 2 a 40 passos em ordem **cronológica** (laço
+  pode revisitar a mesma linha), cada um `{linha, explicacao, estado,
+  saidaAcumulada}`: `linha` é a linha (1-based) do `codigoFonte` executada no
+  passo; `estado` os valores das variáveis em escopo **depois** de executar
+  aquela linha (em linha de cabeçalho `for`: os valores na checagem daquela
+  volta; variável que saiu do bloco não aparece); `saidaAcumulada` tudo que
+  foi impresso até ali (string vazia vale). **Sem correção** (igual `etapas`
+  do E3-4): o stepper é apoio de aprendizado; nada de `rastreio` entra em
+  resposta ou gabarito (R9 intocado). Frontend: componente
+  `RastreioPassoAPasso` (destaque da linha no código, tabela de variáveis,
+  saída até agora, explicação do passo, "Passo anterior/Próximo passo")
+  dentro de `SaidaDoCodigo` — `RevisaoPage` usa o mesmo componente de graça.
+  Backend: **sem migração** (a coluna `publico` é JSON); `rastreio` entra em
+  `CAMPOS_PUBLICOS`, com validação **estrutural** no `SeparadorDeGabarito` e
+  DTOs `PassoRastreioDto`/`EstadoVariavelDto`. Validador (R15): `rastreio`
+  só é permitido em `SAIDA_DO_CODIGO`; estrutura + semântica — `linha` dentro
+  do arquivo, variáveis de `estado` existem no código, `saidaAcumulada`
+  cresce monotonicamente (cada uma é prefixo da seguinte) e **a última bate
+  com a execução real** (normalizada). Conteúdo: `rastreio` nos 6
+  `SAIDA_DO_CODIGO` de N1-M05 (001, 002, 003, 006, 011, 015), gerado por
+  script de simulação do subconjunto de Java com conferência cruzada
+  (saída final da simulação == execução real == `saidaEsperada`) — nada de
+  cabeça. Campo opcional: os outros 137 `SAIDA_DO_CODIGO` da trilha seguem
+  funcionando sem stepper; módulos futuros podem adotar o campo.

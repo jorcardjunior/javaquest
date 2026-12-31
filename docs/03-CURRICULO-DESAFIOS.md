@@ -214,12 +214,13 @@ continuam válidos. Cartões só existem em módulos NORMAL (detalhes na seção
 | `erroComum` | recomendado | qual engano o principal distrator representa |
 | `origem` | opcional | por exemplo "bug real do StreamVerse" |
 | `trecho` + `linguagem` | opcional | código só para exibir (não compila). `linguagem`: java, sql, yaml, properties, json, bash, dockerfile, http, xml |
+| `rastreio` | opcional (só `SAIDA_DO_CODIGO` — E3-6) | traço passo a passo: 2 a 40 passos `{linha, explicacao, estado: [{variavel, valor}], saidaAcumulada}`; **sem correção** (ver abaixo) |
 
 **Campos por tipo**
 
 | Tipo | Campos específicos | O que o validador confere rodando o Java |
 |---|---|---|
-| `SAIDA_DO_CODIGO` | `codigoFonte`, `saidaEsperada`, `opcoes` (A–D), `respostaCorreta` | compila, roda e imprime exatamente `saidaEsperada`; **uma** opção igual à saída real |
+| `SAIDA_DO_CODIGO` | `codigoFonte`, `saidaEsperada`, `opcoes` (A–D), `respostaCorreta`; opcional `rastreio` (E3-6, sem correção) | compila, roda e imprime exatamente `saidaEsperada`; **uma** opção igual à saída real; se houver `rastreio`, a última `saidaAcumulada` bate com a execução real |
 | `LACUNA` | `codigoFonte` com **uma** `___`, `saidaEsperada`, `opcoes`, `respostaCorreta` | a opção certa produz a saída; **cada distrator falha** (compila errado ou saída diferente) |
 | `ACHE_O_BUG` | `codigoFonte` (com bug), `codigoCorrigido`, `linhaDoBug`, `saidaEsperada`, `opcoes` ("Linha N"), `respostaCorreta` | corrigido imprime a saída; o com bug **não**; as versões diferem **só** na `linhaDoBug` |
 | `ORDENAR_LINHAS` | `codigoFonte` com a linha `//__LINHAS__`, `linhas` (embaralhadas), `ordemCorreta` (índices), `saidaEsperada` | na ordem certa roda e imprime; **trocar quaisquer duas linhas vizinhas quebra** (garante ordem única) |
@@ -285,6 +286,26 @@ Exemplos reais, **já aprovados pelo validador**, estão em `conteudo/exemplos/`
   visível (testes falhando de verdade); a referência passa em todos. A correção é a
   do CODIGO: `/execucoes` roda os casos visíveis (botão Executar) e `/respostas`
   roda todos no Judge0 — correto só se todos passarem.
+
+**Rastreio passo a passo (`rastreio` — EVOLUCAO-3 E3-6)**
+- Campo opcional de `SAIDA_DO_CODIGO` (por ora só N1-M05 tem): lista de 2 a 40
+  passos em ordem **cronológica** — laço pode revisitar a mesma linha. Cada
+  passo: `linha` (a linha, 1-based, do `codigoFonte` executada no passo),
+  `explicacao` (o que aconteceu; não cita letras de opção), `estado` (valores
+  das variáveis em escopo **depois** de executar aquela linha — em linha de
+  cabeçalho `for`: os valores na checagem daquela volta; variável que saiu do
+  bloco não aparece) e `saidaAcumulada` (tudo que foi impresso até ali;
+  string vazia vale).
+- **Sem correção**: o frontend exibe um stepper ("Passo anterior/Próximo
+  passo") com destaque da linha no código, tabela de variáveis, saída até
+  agora e a explicação do passo — apoio de aprendizado; nada de `rastreio`
+  entra em resposta ou gabarito (R9 intocado, igual `etapas` do E3-4).
+- Validador (R15): `rastreio` só é permitido em `SAIDA_DO_CODIGO`; `linha`
+  tem de estar dentro do arquivo, as variáveis de `estado` têm de existir no
+  código e a `saidaAcumulada` cresce monotonicamente — **a última bate com a
+  execução real** (normalizada). Os traços são gerados por script (simulação
+  do subconjunto de Java dos exercícios), com conferência cruzada contra a
+  execução real — nada de cabeça.
 
 **Regras das alternativas**
 - Sempre 4 (A–D). Cada errada precisa corresponder a **um engano plausível**; tamanhos parecidos.

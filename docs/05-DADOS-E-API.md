@@ -195,6 +195,13 @@ partida do editor), `casosVisiveis` (derivado como no CODIGO) são públicos; `c
 inteiros e `solucaoReferencia` vão para `gabarito` (R9). A correção do `CORRIJA`
 reaproveita o pipeline do CODIGO (§4.1).
 
+Exceção `rastreio` (EVOLUCAO-3 E3-6): campo público opcional de
+`SAIDA_DO_CODIGO` — traço passo a passo (2 a 40 passos de
+`{linha, explicacao, estado: [{variavel, valor}], saidaAcumulada}`, **sem
+correção**). Vai para `publico` inteiro; a semântica (a última
+`saidaAcumulada` bate com a execução real) é garantida pelo validador de
+conteúdo (R15) e a estrutura pelo importador.
+
 **Cartão de teoria** (doc 03, seção 9.2): em `cartao`, `codigo`, `pergunta` e `conceitos` vão
 para `publico`; `resposta` vai para `gabarito` — nunca exposto antes de o usuário responder (R9).
 `contextoMercado` do módulo vai para a coluna `modulo.contexto_mercado` (pública).
@@ -233,6 +240,8 @@ ExercicioDto     { codigo, tipo, dificuldade, boss, enunciado, codigoFonte?, tre
                    linhas?: [string], dicasDisponiveis, conceitos,
                    esqueleto?, etapas?: [string] (2 a 8 — CODIGO, planejamento sem correção — E3-4),
                    pilha?: string (DIAGNOSTICO — stack trace real — E3-5),
+                   rastreio?: [{linha, explicacao, estado: [{variavel, valor}], saidaAcumulada}]
+                          (SAIDA_DO_CODIGO — traço passo a passo, sem correção — E3-6),
                    casosVisiveis?: [{entrada, saidaEsperada}] (CODIGO/CORRIJA) }
 RespostaRequest  { resposta: { id?: "A".."D"|"V"|"F", ordem?: [int] }, dicasUsadas: 0..3, tempoMs: int,
                    confianca?: 1..3 }

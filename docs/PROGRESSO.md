@@ -702,10 +702,25 @@ containers dele não param.
    (importa E3-5…E3-9 de uma vez). Segue: E3-6.
 
 ### E3-6 — Rastreio passo a passo interativo
-7. Contrato (campo público `rastreio` — passos com estado das variáveis) + docs;
-   componente stepper no frontend nos exercícios de rastreio (N1-M05); testes.
-8. Conteúdo: `rastreio` em exercícios escolhidos de N1-M05 (conferido por
-   máquina); validador; fechamento.
+1. Contrato (campo público `rastreio` — passos `{linha, explicacao, estado,
+   saidaAcumulada}`; sem correção; só `SAIDA_DO_CODIGO`, conteúdo em N1-M05)
+   em DECISOES + docs 03 §3/§5 e 05 §3/§4.
+2. Validador: `rastreio` só em `SAIDA_DO_CODIGO` — estrutura + semântica
+   (`linha` no arquivo, variáveis existem no código, `saidaAcumulada` cresce
+   monotonicamente e a última bate com a execução real) + sanidade.
+3. Backend: `rastreio` em `CAMPOS_PUBLICOS` + validação estrutural no
+   `SeparadorDeGabarito` + `ExercicioDto` (`PassoRastreioDto`/`EstadoVariavelDto`)
+   + `montarDto`; **sem migração** (coluna `publico` é JSON); testes no
+   `javaquest_test`.
+4. Frontend: `RastreioPassoAPasso` (stepper: destaque da linha, tabela de
+   variáveis, saída até agora, explicação do passo; "Passo anterior/Próximo
+   passo"; sem correção) dentro de `SaidaDoCodigo` — a revisão usa o mesmo
+   componente de graça; tipos; testes + `tsc` + lint.
+5. Conteúdo: `rastreio` nos 6 `SAIDA_DO_CODIGO` de N1-M05 (001, 002, 003,
+   006, 011, 015), gerado por script de simulação com conferência cruzada
+   (saída final da simulação == execução real == `saidaEsperada`; R15 — nada
+   de cabeça); validador.
+6. Regressão E2E + fechamento (PROGRESSO/DECISOES/README).
 
 ### E3-7 — Desafio do dia
 9. Contrato (endpoint do desafio diário + sequência) + docs 05; backend + testes
