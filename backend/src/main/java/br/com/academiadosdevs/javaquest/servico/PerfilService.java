@@ -27,7 +27,8 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * Perfil do usuário (doc 05, seção 4): XP, nível, sequência e conquistas.
+ * Perfil do usuário (doc 05, seção 4): XP, nível, sequência de estudo,
+ * sequência de desafios (E3-7, doc 05 §4.3) e conquistas.
  */
 @Service
 public class PerfilService {
@@ -38,6 +39,7 @@ public class PerfilService {
     private final TentativaRepository tentativaRepository;
     private final ConquistaRepository conquistaRepository;
     private final UsuarioConquistaRepository usuarioConquistaRepository;
+    private final DesafioDoDiaService desafioDoDiaService;
     private final UsuarioAtual usuarioAtual;
     private final ZoneId zona;
 
@@ -45,12 +47,14 @@ public class PerfilService {
                          TentativaRepository tentativaRepository,
                          ConquistaRepository conquistaRepository,
                          UsuarioConquistaRepository usuarioConquistaRepository,
+                         DesafioDoDiaService desafioDoDiaService,
                          UsuarioAtual usuarioAtual,
                          @Value("${app.fuso:America/Sao_Paulo}") String fuso) {
         this.usuarioRepository = usuarioRepository;
         this.tentativaRepository = tentativaRepository;
         this.conquistaRepository = conquistaRepository;
         this.usuarioConquistaRepository = usuarioConquistaRepository;
+        this.desafioDoDiaService = desafioDoDiaService;
         this.usuarioAtual = usuarioAtual;
         this.zona = ZoneId.of(fuso);
     }
@@ -64,6 +68,10 @@ public class PerfilService {
         OffsetDateTime inicioDoDia = hoje.atStartOfDay(zona).minusNanos(1).toOffsetDateTime();
         long respondidasHoje = tentativaRepository.countByUsuarioIdAndCriadoEmAfter(
                 usuario.getId(), inicioDoDia);
+
+        // Sequência de desafios (E3-7, doc 05 §4.3): o perfil nunca quebra
+        // por causa do desafio — sem pool em nenhuma dificuldade, vem 0.
+        int sequenciaDesafios = desafioDoDiaService.sequenciaDeDesafios();
 
         List<ConquistaDto> conquistas = new ArrayList<>();
         Map<String, Conquista> catalogo = new LinkedHashMap<>();
@@ -103,6 +111,7 @@ public class PerfilService {
                 usuario.getMaiorStreak(),
                 usuario.getMetaDiaria(),
                 (int) respondidasHoje,
+                sequenciaDesafios,
                 conquistas);
     }
 }

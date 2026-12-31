@@ -39,6 +39,9 @@ class PerfilServiceTest {
     private PerfilService perfilService;
 
     @Autowired
+    private DesafioDoDiaService desafioDoDiaService;
+
+    @Autowired
     private ExercicioRepository exercicioRepository;
 
     @Autowired
@@ -63,6 +66,7 @@ class PerfilServiceTest {
         assertEquals(0, perfil.maiorStreak());
         assertTrue(perfil.metaDiaria() > 0, "meta diaria vem da migracao");
         assertEquals(0, perfil.respondidasHoje());
+        assertEquals(0, perfil.sequenciaDesafios(), "sem tentativas: sequencia de desafios 0");
         assertFalse(perfil.conquistas().isEmpty(), "a grade mostra todas as conquistas");
         assertTrue(perfil.conquistas().stream().allMatch((c) -> c.obtidaEm() == null),
                 "comeco sem nenhuma conquista obtida");
@@ -77,6 +81,20 @@ class PerfilServiceTest {
         tentativaRepository.save(tentativa(usuario, exercicio, OffsetDateTime.now().minusDays(1)));
 
         assertEquals(1, perfilService.perfil().respondidasHoje());
+    }
+
+    @Test
+    void sequenciaDeDesafiosVemDoDesafioDoDia() {
+        Usuario usuario = usuarioRepository.findById(1L).orElseThrow();
+        String codigoDoDesafio = desafioDoDiaService.hoje().exercicio().codigo();
+        Exercicio doDesafio = exercicioRepository.findById(codigoDoDesafio).orElseThrow();
+
+        assertEquals(0, perfilService.perfil().sequenciaDesafios(),
+                "sem tentativas: sequencia de desafios 0");
+
+        // Acerto no desafio de hoje: a sequência do perfil passa a 1.
+        tentativaRepository.save(tentativa(usuario, doDesafio, OffsetDateTime.now()));
+        assertEquals(1, perfilService.perfil().sequenciaDesafios());
     }
 
     @Test

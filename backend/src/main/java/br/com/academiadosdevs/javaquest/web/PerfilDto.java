@@ -14,5 +14,6 @@ public record PerfilDto(String nome,
                         int maiorStreak,
                         int metaDiaria,
                         int respondidasHoje,
+                        int sequenciaDesafios,
                         List<ConquistaDto> conquistas) {
 }
