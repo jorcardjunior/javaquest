@@ -46,8 +46,10 @@ CAMPOS_CONTEUDO_DUP = (
 TIPOS = {
     "MULTIPLA_ESCOLHA", "VERDADEIRO_FALSO", "SAIDA_DO_CODIGO",
     "LACUNA", "ACHE_O_BUG", "ORDENAR_LINHAS", "CODIGO",
+    "DIAGNOSTICO", "CORRIJA",  # EVOLUCAO-3 E3-5 (doc 03, seção 5)
 }
-TIPOS_COM_CODIGO_OBRIGATORIO = {"SAIDA_DO_CODIGO", "LACUNA", "ACHE_O_BUG", "ORDENAR_LINHAS"}
+TIPOS_COM_CODIGO_OBRIGATORIO = {"SAIDA_DO_CODIGO", "LACUNA", "ACHE_O_BUG", "ORDENAR_LINHAS",
+                                "DIAGNOSTICO", "CORRIJA"}
 LINGUAGENS = {"java", "sql", "yaml", "properties", "json", "bash", "dockerfile", "http", "xml"}
 REGEX_CODIGO = re.compile(r"^N[1-5]-(M\d{2}|BOSS)-\d{3}$")
 REGEX_CODIGO_CARTAO = re.compile(r"^N[1-5]-M\d{2}-C(0[1-9]|[1-9]\d)$")  # doc 03, seção 9.2
@@ -122,6 +124,42 @@ def rodar_java(codigo):
     return resultado
 
 
+def rodar_excecao(codigo):
+    """Compila e executa capturando o stderr INTEIRO (DIAGNOSTICO — E3-5).
+
+    Igual ao rodar_java, mas sem truncar o detalhe: a pilha conferida pelo
+    validador precisa das linhas reais do stack trace. Retorna
+    (status, stdout, stderr), com status: OK | ERRO_COMPILACAO |
+    ERRO_EXECUCAO | TIMEOUT | PROIBIDO.
+    """
+    if PROIBIDOS.search(codigo):
+        return ("PROIBIDO", "", "código usa recurso proibido (veja PROIBIDOS no validador)")
+    with tempfile.TemporaryDirectory(prefix="jq_") as pasta:
+        origem = Path(pasta) / "Main.java"
+        origem.write_text(codigo, encoding="utf-8")
+        saida = Path(pasta) / "out"
+        try:
+            c = subprocess.run(
+                ["javac", "-encoding", "UTF-8", "-proc:none", "-d", str(saida), str(origem)],
+                capture_output=True, text=True, timeout=TIMEOUT_COMPILAR, cwd=pasta)
+        except subprocess.TimeoutExpired:
+            return ("TIMEOUT", "", "javac demorou demais")
+        if c.returncode != 0:
+            detalhe = "\n".join(l for l in c.stderr.splitlines() if "Picked up" not in l)
+            return ("ERRO_COMPILACAO", "", detalhe)
+        try:
+            e = subprocess.run(
+                ["java", "-Xmx128m", "-Xss1m", "-cp", str(saida), "Main"],
+                capture_output=True, text=True, timeout=TIMEOUT_EXECUTAR, cwd=pasta,
+                stdin=subprocess.DEVNULL)
+        except subprocess.TimeoutExpired:
+            return ("TIMEOUT", "", f"execução passou de {TIMEOUT_EXECUTAR}s")
+        if e.returncode != 0:
+            stderr = "\n".join(l for l in e.stderr.splitlines() if "Picked up" not in l)
+            return ("ERRO_EXECUCAO", e.stdout, stderr)
+        return ("OK", e.stdout, "")
+
+
 def acertou_saida(codigo, esperado):
     """True se compila, roda e imprime exatamente o esperado."""
     status, saida, _ = rodar_java(codigo)
@@ -193,6 +231,32 @@ def montar_com_ordem(moldura, linhas, ordem):
         else:
             saida.append(l)
     return "\n".join(saida)
+
+
+def checar_casos(ex, erros, rotulo):
+    """Valida a lista 'casos' (contrato do CODIGO, reusado pelo CORRIJA — E3-5)."""
+    def erro(msg):
+        erros.append(msg)
+
+    casos = ex.get("casos")
+    if not isinstance(casos, list) or not casos:
+        erro(f"{rotulo}: casos deve ser lista com ao menos 1 item")
+        return
+    tem_visivel = False
+    for i, caso in enumerate(casos, 1):
+        if not isinstance(caso, dict):
+            erro(f"{rotulo} caso {i} deve ser um objeto")
+            continue
+        if not isinstance(caso.get("entrada"), str):
+            erro(f"{rotulo} caso {i}: 'entrada' deve ser texto (vazio vale)")
+        if not isinstance(caso.get("saidaEsperada"), str):
+            erro(f"{rotulo} caso {i}: 'saidaEsperada' deve ser texto (vazio vale)")
+        if isinstance(caso.get("visivel"), bool):
+            tem_visivel = tem_visivel or caso["visivel"]
+        else:
+            erro(f"{rotulo} caso {i}: 'visivel' deve ser true/false")
+    if not tem_visivel:
+        erro(f"{rotulo}: ao menos 1 caso precisa ser visível (o botão Executar precisa de alvo)")
 
 
 # ---------------------------------------------------------------- esquema
@@ -280,30 +344,52 @@ def checar_esquema(ex, modulo_cod, erros):
             if (not isinstance(etapas, list) or not 2 <= len(etapas) <= 8
                     or not all(isinstance(e, str) and e.strip() for e in etapas)):
                 erro("etapas deve ser lista de 2 a 8 textos não vazios (doc 03, seção 5)")
-        casos = ex.get("casos")
-        if not isinstance(casos, list) or not casos:
-            erro("casos deve ser lista com ao menos 1 item")
-        else:
-            tem_visivel = False
-            for i, caso in enumerate(casos, 1):
-                if not isinstance(caso, dict):
-                    erro(f"caso {i} deve ser um objeto")
-                    continue
-                if not isinstance(caso.get("entrada"), str):
-                    erro(f"caso {i}: 'entrada' deve ser texto (vazio vale)")
-                if not isinstance(caso.get("saidaEsperada"), str):
-                    erro(f"caso {i}: 'saidaEsperada' deve ser texto (vazio vale)")
-                if isinstance(caso.get("visivel"), bool):
-                    tem_visivel = tem_visivel or caso["visivel"]
-                else:
-                    erro(f"caso {i}: 'visivel' deve ser true/false")
-            if not tem_visivel:
-                erro("ao menos 1 caso precisa ser visível (o botão Executar precisa de alvo)")
+        checar_casos(ex, erros, "CODIGO")
         for campo in ("opcoes", "codigoFonte", "respostaCorreta", "saidaEsperada",
                       "linhas", "ordemCorreta", "codigoCorrigido", "linhaDoBug",
                       "trecho", "deveCompilar"):
             if campo in ex:
                 erro(f"CODIGO não usa o campo '{campo}' (campos de outros tipos)")
+        return
+
+    if tipo == "CORRIJA":
+        # Doc 03, seção 5 (regras do CORRIJA — EVOLUCAO-3 E3-5): mesma estrutura
+        # de CODIGO para casos/solução de referência, mas o ponto de partida do
+        # editor é o codigoFonte COM BUG (público) e não há esqueleto/etapas.
+        for campo, limite in (("codigoFonte", 40), ("solucaoReferencia", 60)):
+            if campo not in ex:
+                erro(f"{campo} obrigatório (texto não vazio)")
+                continue
+            valor = ex[campo]
+            if not isinstance(valor, str) or not valor.strip():
+                erro(f"{campo} deve ser texto não vazio")
+            elif valor.count("\n") + 1 > limite:
+                erro(f"{campo} tem mais de {limite} linhas (doc 03, seção 5)")
+            elif not re.search(r"\bclass\s+Main\b", valor):
+                erro(f"{campo} precisa declarar 'class Main' (o Judge0 salva o arquivo como Main.java)")
+            elif PROIBIDOS_CODIGO.search(valor):
+                erro(f"{campo} usa recurso proibido (no CORRIJA, System.in é permitido)")
+        checar_casos(ex, erros, "CORRIJA")
+        for campo in ("esqueleto", "opcoes", "respostaCorreta", "saidaEsperada",
+                      "linhas", "ordemCorreta", "codigoCorrigido", "linhaDoBug",
+                      "trecho", "deveCompilar", "pilha"):
+            if campo in ex:
+                erro(f"CORRIJA não usa o campo '{campo}' (campos de outros tipos)")
+        return
+
+    if tipo == "DIAGNOSTICO":
+        # Doc 03, seção 5 (regras do DIAGNOSTICO — EVOLUCAO-3 E3-5): a pilha é
+        # conferida na execução (checar_execucao roda o código com bug e compara
+        # a linha da exceção + os frames "at Main..."); o codigoFonte segue as
+        # regras dos outros tipos que o têm (sem System.in).
+        pilha = ex.get("pilha")
+        if not isinstance(pilha, str) or not pilha.strip():
+            erro("DIAGNOSTICO: 'pilha' obrigatória (texto não vazio — stack trace real)")
+        for campo in ("esqueleto", "casos", "solucaoReferencia", "saidaEsperada",
+                      "linhas", "ordemCorreta", "codigoCorrigido", "linhaDoBug",
+                      "trecho", "deveCompilar"):
+            if campo in ex:
+                erro(f"DIAGNOSTICO não usa o campo '{campo}' (campos de outros tipos)")
         return
 
     opcoes = ex.get("opcoes")
@@ -403,6 +489,75 @@ def checar_execucao(ex, erros):
             erro(f"solucaoReferencia excedeu o tempo: {det}")
             return
         for i, (caso, (passou, relatorio)) in enumerate(zip(ex["casos"], resultados), 1):
+            if not passou:
+                erro(f"caso {i} (entrada {caso.get('entrada')!r}, visível={caso.get('visivel')}): "
+                     f"esperado {caso.get('saidaEsperada')!r} — {relatorio}")
+        return
+
+    if tipo == "DIAGNOSTICO":
+        # R15 (E3-5): a pilha é conferida de verdade — roda o código com bug e
+        # exige exceção real; a pilha do arquivo deve conter a linha real da
+        # exceção e TODOS os frames "at Main..." (nos dois sentidos: frames de
+        # java.base são opcionais do autor, frames do Main são obrigatórios).
+        status, _, detalhe = rodar_excecao(codigo)
+        if status == "PROIBIDO":
+            erro("codigoFonte usa recurso proibido (DIAGNOSTICO segue as regras dos outros tipos)")
+            return
+        if status == "ERRO_COMPILACAO":
+            erro(f"codigoFonte não compila: {detalhe[:200]}")
+            return
+        if status == "TIMEOUT":
+            erro("codigoFonte (com bug) travou — o bug precisa arremessar exceção, não loop")
+            return
+        if status != "ERRO_EXECUCAO":
+            erro(f"DIAGNOSTICO exige exceção real: o código terminou sem lançar (status {status})")
+            return
+        pilha = [l.strip() for l in ex.get("pilha", "").splitlines() if l.strip()]
+        reais = [l.strip() for l in detalhe.splitlines() if l.strip()]
+        cabecalho = reais[0] if reais else ""
+        if cabecalho and cabecalho not in pilha:
+            erro(f"pilha não contém a linha real da exceção: {cabecalho!r}")
+        frames = [l for l in reais if l.startswith("at Main.")]
+        if not frames:
+            erro("a execução real não gerou frame 'at Main...' — a pilha colada não é deste código")
+        for frame in frames:
+            if frame not in pilha:
+                erro(f"pilha não contém o frame real {frame!r}")
+        for linha in pilha:
+            if linha.startswith("at Main.") and linha not in frames:
+                erro(f"pilha contém frame que a execução real não gera: {linha!r}")
+        return
+
+    if tipo == "CORRIJA":
+        # R15 (E3-5): o código com bug compila (--release 13), termina e falha
+        # em ao menos 1 caso visível (testes falhando de verdade); a solução de
+        # referência passa em todos os casos. Nunca se escreve saidaEsperada
+        # de cabeça.
+        status_bug, resultados_bug, det = rodar_casos_codigo(codigo, ex["casos"])
+        if status_bug == "ERRO_COMPILACAO":
+            erro(f"codigoFonte (com bug) não compila com --release 13: {det[:200]}")
+            return
+        if status_bug == "TIMEOUT":
+            erro("codigoFonte (com bug) travou — o defeito precisa terminar nos casos")
+            return
+        if status_bug != "OK":
+            erro(f"codigoFonte (com bug): {det[:200]}")
+            return
+        falhas_visiveis = sum(
+            1 for caso, (passou, _rel) in zip(ex["casos"], resultados_bug)
+            if caso.get("visivel") and not passou
+        )
+        if falhas_visiveis == 0:
+            erro("codigoFonte (com bug) passa em todos os casos visíveis: não há teste falhando")
+            return
+        status_ref, resultados_ref, det = rodar_casos_codigo(ex["solucaoReferencia"], ex["casos"])
+        if status_ref == "ERRO_COMPILACAO":
+            erro(f"solucaoReferencia não compila com --release 13: {det[:200]}")
+            return
+        if status_ref == "TIMEOUT":
+            erro(f"solucaoReferencia excedeu o tempo: {det}")
+            return
+        for i, (caso, (passou, relatorio)) in enumerate(zip(ex["casos"], resultados_ref), 1):
             if not passou:
                 erro(f"caso {i} (entrada {caso.get('entrada')!r}, visível={caso.get('visivel')}): "
                      f"esperado {caso.get('saidaEsperada')!r} — {relatorio}")
