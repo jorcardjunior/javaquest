@@ -60,6 +60,43 @@ describe('SaidaDoCodigo', () => {
     expect(screen.getByRole('button', { name: /linha um\nlinha dois/ })).toBeInTheDocument()
   })
 
+  it('com traço, troca o bloco estático pelo stepper', async () => {
+    const usuario = userEvent.setup()
+    render(
+      <SaidaDoCodigo
+        exercicio={{
+          ...EXERCICIO,
+          codigoFonte: 'public class Main {\n    int x = 5;\n    System.out.println(x);\n}',
+          rastreio: [
+            {
+              linha: 2,
+              explicacao: 'x começa valendo 5.',
+              estado: [{ variavel: 'x', valor: '5' }],
+              saidaAcumulada: '',
+            },
+            {
+              linha: 3,
+              explicacao: 'imprime o valor de x.',
+              estado: [{ variavel: 'x', valor: '5' }],
+              saidaAcumulada: '5',
+            },
+          ],
+        }}
+        opcoes={OPCOES}
+        resposta={null}
+        resultado={null}
+        travado={false}
+        aoEscolher={vi.fn()}
+      />,
+    )
+
+    expect(screen.getByLabelText('Rastreio passo a passo')).toBeInTheDocument()
+    expect(screen.getByText('Passo 1 de 2')).toBeInTheDocument()
+
+    await usuario.click(screen.getByLabelText('Próximo passo'))
+    expect(screen.getByText('imprime o valor de x.')).toBeInTheDocument()
+  })
+
   it('fica travado depois de verificar', async () => {
     const usuario = userEvent.setup()
     const { aoEscolher } = montar(OPCOES, true)

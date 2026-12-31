@@ -78,8 +78,28 @@ export interface ExercicioDto {
   etapas?: string[]
   /** Pilha de execução real do código com bug (DIAGNOSTICO — E3-5, doc 05 §4). */
   pilha?: string
+  /** Traço passo a passo do SAIDA_DO_CODIGO (E3-6, doc 05 §4, sem correção). */
+  rastreio?: PassoRastreio[]
   /** Casos visíveis do exercício CODIGO/CORRIJA (entrada → saída esperada). */
   casosVisiveis?: CasoVisivel[]
+}
+
+/** Um passo do traço de SAIDA_DO_CODIGO (doc 05 §4 — EVOLUCAO-3 E3-6). */
+export interface PassoRastreio {
+  /** Linha (1-based) do `codigoFonte` executada no passo. */
+  linha: number
+  /** O que aconteceu no passo. */
+  explicacao: string
+  /** Valores das variáveis em escopo depois de a linha executar. */
+  estado: EstadoVariavel[]
+  /** Tudo que foi impresso até o passo (string vazia vale). */
+  saidaAcumulada: string
+}
+
+/** Valor de uma variável em um passo do traço. */
+export interface EstadoVariavel {
+  variavel: string
+  valor: string
 }
 
 /** Caso de teste visível (doc 05 §4): `entrada` vai no stdin, `saidaEsperada` sai no stdout. */

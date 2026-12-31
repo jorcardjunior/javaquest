@@ -1,14 +1,23 @@
 import BlocoDeCodigo from '../BlocoDeCodigo'
 import type { PropsDoTipo } from './comum'
+import { RastreioPassoAPasso } from './RastreioPassoAPasso'
 
 const base =
   'flex min-h-11 w-full items-center gap-3 rounded-md border px-4 py-3 text-left transition-colors'
 
 export function SaidaDoCodigo({ exercicio, opcoes, resposta, travado, aoEscolher }: PropsDoTipo) {
+  // E3-6: com traço, o stepper (código com destaque de linha + tabela de
+  // variáveis + saída até agora) substitui o bloco estático; sem traço, o
+  // comportamento de sempre. A revisão usa o mesmo componente.
+  const rastreio = exercicio.rastreio ?? []
   return (
     <div className="flex flex-col gap-3">
-      {exercicio.codigoFonte && (
-        <BlocoDeCodigo codigo={exercicio.codigoFonte} rotulo="Código do programa" />
+      {exercicio.codigoFonte && rastreio.length > 0 ? (
+        <RastreioPassoAPasso codigo={exercicio.codigoFonte} passos={rastreio} />
+      ) : (
+        exercicio.codigoFonte && (
+          <BlocoDeCodigo codigo={exercicio.codigoFonte} rotulo="Código do programa" />
+        )
       )}
 
       <div role="group" aria-label="Saídas possíveis" className="grid gap-2 sm:grid-cols-2">
