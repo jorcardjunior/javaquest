@@ -183,13 +183,13 @@ independente do conteúdo real de `conteudo/` — justificativa em `docs/DECISOE
 cd backend; .\mvnw.cmd test
 ```
 
-Saída esperada: `Tests run: 189, Failures: 0` e `BUILD SUCCESS`.
+Saída esperada: `Tests run: 210, Failures: 0` e `BUILD SUCCESS`.
 
 ```powershell
 cd frontend; npm run lint; if ($?) { npm test }
 ```
 
-Saída esperada: lint sem achados; `Test Files 28 passed (28)` e `Tests 161 passed (161)`.
+Saída esperada: lint sem achados; `Test Files 28 passed (28)` e `Tests 167 passed (167)`.
 
 Conferir a revisão do dia (precisa de um item vencido no banco; o erro mais simples é errar um
 exercício pela API e envelhecer o item):
@@ -315,6 +315,15 @@ Desde o **E3-6** os 6 exercícios de rastreio de N1-M05 trazem `rastreio`: um st
 tabela de variáveis com seus valores e a saída até agora — apoio de aprendizado **sem
 correção** (a revisão usa o mesmo componente). O campo é opcional: qualquer
 `SAIDA_DO_CODIGO` futuro pode trazê-lo.
+
+Desde o **E3-7** a página de hoje (`/hoje`) traz a seção **"Desafio do dia"**: um problema
+de síntese diário — exercício ativo não boss dos módulos disponíveis, d5 primeiro com
+fallback d4→d1 e escolha determinística pela data (mesmo dia, mesmo problema). Acertar
+constrói a **sequência de desafios** (dias seguidos com acerto; hoje em andamento não
+quebra; teto de 365 dias), que aparece no perfil ("Desafios seguidos"). O desafio é
+respondido pelo mesmo endpoint de respostas (XP, sequência de estudo, revisão Leitner e
+conquistas valem de graça) e o deep link `GET /api/exercicios/{codigo}` abre o exercício
+sem gate de desbloqueio.
 
 ## Backup e restauração do banco
 

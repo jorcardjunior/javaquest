@@ -976,3 +976,59 @@ containers dele não param.
   verde; `javaquest_test` descartado). O progresso do Jorge não foi
   tocado. Restart do backend dele: um só, no fechamento final da sessão.
   A seguir: E3-7 (desafio do dia).
+- 2026-12-31 — EVOLUCAO-3 — E3-7 — CONCLUÍDA — Desafio do dia. **Contrato**
+  (`713a441`): `GET /api/desafio-do-dia` (`DesafioDoDiaDto`: exercício +
+  módulo + status de hoje + sequência de desafios), `GET
+  /api/exercicios/{codigo}` (deep link, sem gate de desbloqueio) e
+  `PerfilDto` += `sequenciaDesafios`; docs 05 §4.3 + 03 §9.5. **Regras +
+  DTO** (`5c44115`): `RegrasDoDesafioDoDia` (pura: `poolDoDia` com
+  fallback d5→d1, `indiceDoDia` determinístico via
+  `floorMod(epochDay, tamanho)`, `contarSequencia` — hoje em andamento não
+  quebra, teto 365) + 8 testes. **Backend** (`13385cd`):
+  `DesafioDoDiaService` (pool dos módulos disponíveis reconstruído de
+  `progresso_modulo.concluido_em`; status de hoje e sequência agregando
+  `tentativa` no fuso do projeto — **sem tabela nova**) +
+  `DesafioDoDiaController` + `ExercicioService.porCodigo` (R9, sem gate);
+  suíte **207/0** no `javaquest_test`. **Perfil** (`16bee47`):
+  `PerfilService` injeta o serviço do desafio (perfil nunca quebra por
+  causa dele: sem pool → 0); `PerfilServiceTest` 5/5 +
+  `DesafioDoDiaControllerTest` 2/2; suíte **210/0**. **Frontend**
+  (`6cd1c5b`): cartão "Desafio do dia" na HojePage (entre Revisão e
+  Prática: pendente/já tentou/vencido + sequência), modo desafio
+  `?exercicio=` no ExercicioPage (tem precedência sobre `?fase=BOSS`;
+  sair/continuar invalidam `['desafio']` e voltam para /hoje) e "Desafios
+  seguidos" no PerfilPage; **28 arquivos/167 testes** + `tsc -b` + oxlint
+  limpos. **Verificação isolada** (passo 5 do plano): harness descartável
+  (banco `javaquest_test` + backend na porta 8081; 8080/5173 e containers
+  do Jorge intocados; banco descartado no fim) com convergência tripla da
+  escolha do dia (conteúdo × banco de teste × API): usuário novo → pool
+  d3 de N1-M01 (sem d5/d4 regular — só boss; 3 regulares d3), índice 1/3
+  (epochDay 20818) → **N1-M01-007** (SAIDA_DO_CODIGO); resposta pelo
+  endpoint existente → `correto=true`, XP 27, streak de estudo 1,
+  `sequenciaDesafios` 0→1 no desafio e no perfil; R9 limpo no desafio e
+  no deep link; mesma escolha em chamada repetida; 404 no exercício
+  inexistente — **27 conferências [OK], 0 falhas, `VERIFICACAO E3-7:
+  APROVADO`**. Conteúdo intocado desde o validador **759 APROVADO**
+  (último commit em `conteudo/`: `a2b4cde`). O progresso do Jorge não foi
+  tocado; o restart do backend dele segue uma só vez, no fechamento
+  final da sessão. A seguir: E3-8 (tutor de IA).
+
+  Log do harness de verificação (trecho final — linhas [OK]):
+
+    [OK] R9: nada de gabarito no DTO do desafio
+    [OK] GET /api/exercicios/N1-M01-007 -> 200
+    [OK] deep link devolve o mesmo exercício
+    [OK] R9: deep link só com público
+    [OK] mesma escolha em chamada repetida (estável no dia)
+    [OK] POST respostas -> correto=true (tipo SAIDA_DO_CODIGO)
+    [OK] XP ganho: 27
+    [OK] streak de estudo: 1
+    [OK] respondidoHoje/acertouHoje = true após responder
+    [OK] sequenciaDesafios = 1 (acerto de hoje)
+    [OK] GET /api/perfil: sequenciaDesafios = 1
+    [OK] GET /api/perfil: respondidasHoje = 1
+    [OK] GET /api/exercicios/NAO-EXISTE -> 404 (obtido: 404)
+    [OK] banco javaquest_test descartado
+    [OK] processos de teste encerrados
+
+    VERIFICACAO E3-7: APROVADO

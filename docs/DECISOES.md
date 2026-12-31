@@ -1406,7 +1406,8 @@
   o módulo `i` está disponível no dia D ⟺ todos os anteriores concluíram até
   D), misturando tipos/módulos; dificuldade **d5 primeiro, fallback
   d4→d3→d2→d1** quando o pool daquela dificuldade está vazio (o endpoint
-  nunca quebra num install fresco — N1-M01 já tem d5 regular); escolha
+  nunca quebra num install fresco — N1-M01 não tem d5 nem d4 regular, só
+  boss: no primeiro dia o fallback já cai em d3, com 3 regulares); escolha
   **determinística pela data** (pool ordenado por `codigo`, índice
   `floorMod(dia.toEpochDay(), tamanho)` — o mesmo dia devolve sempre o mesmo
   exercício e o dia seguinte rotaciona). **Sequência de desafios**: dias
@@ -1432,3 +1433,22 @@
   Docs: 05 §4 (tabela + DTOs + nova §4.3) e 03 §9.5 (o "desafio do dia"
   deixa de ser o chefe liberado — que continua na seção "Prática de hoje" —
   e passa a ser o problema de síntese diário).
+- 2026-12-31 — EVOLUCAO-3 — **E3-7 fechamento** (desafio do dia):
+  verificação isolada com harness descartável (`javaquest_test` + backend
+  na porta 8081; 8080/5173, containers e o conteúdo real intocados; banco
+  de teste descartado no fim) — **27 conferências [OK], 0 falhas,
+  `VERIFICACAO E3-7: APROVADO`**. Convergência tripla da escolha do dia
+  (conteúdo × banco de teste × API): usuário novo → pool d3 de N1-M01,
+  índice 1/3 (epochDay 20818) → N1-M01-007; resposta pelo endpoint
+  existente → `correto=true`, XP 27, streak de estudo 1,
+  `sequenciaDesafios` 0→1 (desafio e perfil); R9 limpo no desafio e no
+  deep link; mesma escolha em chamada repetida; 404 no inexistente.
+  **Correção factual no registro do contrato acima (corrigida no lugar):**
+  N1-M01 **não tem d5 nem d4 regular — só boss** (regulares: 001–010 +
+  016; boss: 011–015) — o fallback d4→d3 é exercitado já no install
+  fresco (3 regulares d3). No estado do Jorge (M01 concluído, M02 em
+  andamento) o pool do dia é o d5 regular de N1-M02 (1 exercício — a
+  escolha determinística só rotaciona quando o pool cresce). Baselines
+  após o passo: backend **210/0**, frontend **28 arquivos/167 testes** +
+  `tsc -b` + oxlint, validador **759 APROVADO** (conteúdo intocado desde
+  `a2b4cde`). A seguir: E3-8 (tutor de IA — fallback offline primeiro).
