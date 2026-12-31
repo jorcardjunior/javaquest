@@ -119,6 +119,27 @@ class RespostaServiceTest {
     }
 
     @Test
+    void confiancaDeclaradaEhPersistidaNaTentativa() {
+        RespostaRequest pedido = new RespostaRequest(
+                new RespostaRequest.RespostaCampo("A", null), 0, 1500, null, 3);
+
+        respostaService.responder(EXERCICIO, pedido);
+
+        Tentativa tentativa = tentativaRepository
+                .findByUsuarioIdAndExercicioCodigoOrderByCriadoEmDesc(1L, EXERCICIO).get(0);
+        assertEquals(3, tentativa.getConfianca().shortValue(), "confianca declarada fica na tentativa (E3-2)");
+    }
+
+    @Test
+    void confiancaForaDaFaixaEhRejeitada() {
+        RespostaRequest pedido = new RespostaRequest(
+                new RespostaRequest.RespostaCampo("A", null), 0, 1500, null, 4);
+
+        assertThrows(RespostaInvalidaException.class,
+                () -> respostaService.responder(EXERCICIO, pedido));
+    }
+
+    @Test
     void respostaCertaNaPrimeiraTentativaGanhaXp() {
         ResultadoDto resultado = respostaService.responder(EXERCICIO, enviar(respostaCerta(EXERCICIO), 0));
 

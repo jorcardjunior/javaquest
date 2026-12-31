@@ -1142,3 +1142,15 @@
   (`{opcao?, texto?}`, pelo menos um presente; atualiza as colunas da última
   `tentativa` errada do usuário — migração V6). JSON de exercício inalterado:
   conteúdo e validador (R15) não são afetados.
+- 2026-12-31 — EVOLUCAO-3 — **E3-2 backend: `confianca` em request e `tentativa`
+  (V5).** `RespostaRequest` ganhou `confianca` opcional (1..3; construtor
+  secundário de 4 argumentos mantém pedidos antigos válidos); `RespostaService`
+  valida a faixa (422 fora dela) e persiste em `tentativa.confianca` (migração
+  V5 + check constraint). Testes: `confiancaDeclaradaEhPersistidaNaTentativa` e
+  `confiancaForaDaFaixaEhRejeitada`; suíte **166/0** no `javaquest_test`.
+- 2026-12-31 — EVOLUCAO-3 — **Suíte de testes: pool Hikari pequeno.** O container
+  Postgres tem teto de conexões; a rotina antiga parava o backend antes do
+  `mvnw test`, mas o backend do Jorge não pode ser parado, e cada contexto
+  `@SpringBootTest` com o pool padrão (10) estourava o teto ("too many clients
+  already", SQLState 53300). `maximum-pool-size=4`/`minimum-idle=1` na config de
+  teste preserva o budget; semântica de teste inalterada.

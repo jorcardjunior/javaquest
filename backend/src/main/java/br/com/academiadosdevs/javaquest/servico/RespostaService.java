@@ -110,6 +110,10 @@ public class RespostaService {
         if (request == null) {
             throw new RespostaInvalidaException("Informe a resposta do exercicio.");
         }
+        if (request.confianca() != null
+                && (request.confianca() < 1 || request.confianca() > 3)) {
+            throw new RespostaInvalidaException("A confianca declarada deve ser de 1 a 3 (ou ausente).");
+        }
 
         Long usuarioId = usuarioAtual.id();
         JsonNode gabarito = ler(exercicio.getGabarito(), codigoExercicio);
@@ -156,6 +160,7 @@ public class RespostaService {
         tentativa.setTempoMs(request.tempoMs());
         tentativa.setPrimeiraTentativa(numeroTentativa == 1);
         tentativa.setXpGanho(xpResposta);
+        tentativa.setConfianca(request.confianca() == null ? null : request.confianca().shortValue());
         tentativa.setCriadoEm(OffsetDateTime.now(zona));
         tentativaRepository.save(tentativa);
 

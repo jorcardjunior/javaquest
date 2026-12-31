@@ -56,6 +56,10 @@ public class Tentativa {
     @Column(name = "criado_em", nullable = false)
     private OffsetDateTime criadoEm;
 
+    /** Confianca declarada 1..3 antes do "Verificar" (EVOLUCAO-3 E3-2); null = nao declarada. */
+    @Column(name = "confianca")
+    private Short confianca;
+
     public Tentativa() {
     }
 
@@ -137,5 +141,13 @@ public class Tentativa {
 
     public void setCriadoEm(OffsetDateTime criadoEm) {
         this.criadoEm = criadoEm;
+    }
+
+    public Short getConfianca() {
+        return confianca;
+    }
+
+    public void setConfianca(Short confianca) {
+        this.confianca = confianca;
     }
 }
