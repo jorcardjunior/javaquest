@@ -16,15 +16,19 @@ import org.springframework.test.web.servlet.MockMvc;
 import java.util.List;
 
 import static org.mockito.Mockito.when;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 /**
- * Mapeamento HTTP do tutor (doc 05, seção 4.4 — EVOLUCAO-3 E3-8):
- * POST /api/tutor/travei e /api/tutor/explicar-erro com o contrato de
- * respostas do contrato — 200 ({@code modo} + 1 a 3 mensagens), 404
- * inexistente, 409 sem tentativa (R9), 422 corpo inválido e 429 rate limit.
+ * Mapeamento HTTP do tutor (doc 05, seção 4.4 — EVOLUCAO-3 E3-8; aba Tutor
+ * de 2026-12-31): POST /api/tutor/travei e /api/tutor/explicar-erro com o
+ * contrato de respostas — 200 ({@code modo} + 1 a 3 mensagens), 404
+ * inexistente, 409 sem tentativa (R9), 422 corpo inválido e 429 rate limit —
+ * e GET/PUT /api/tutor/configuracao ("Minha IA": 200 sem a chave, 422 corpo
+ * inválido).
  */
 @WebMvcTest(TutorController.class)
 class TutorControllerTest {
@@ -116,5 +120,60 @@ class TutorControllerTest {
                         .content("{\"codigoExercicio\":\"N1-M01-001\"}"))
                 .andExpect(status().isTooManyRequests())
                 .andExpect(jsonPath("$.codigoErro").value("tutor_rate_limit"));
+    }
+
+    @Test
+    void configuracaoResponde200SemDevolverAChave() throws Exception {
+        when(configuracaoIaService.configuracao())
+                .thenReturn(new ConfiguracaoIaDto("http://localhost:11434/v1", "llama3.2", true, false));
+
+        mockMvc.perform(get("/api/tutor/configuracao"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.apiUrl").value("http://localhost:11434/v1"))
+                .andExpect(jsonPath("$.modelo").value("llama3.2"))
+                .andExpect(jsonPath("$.chaveConfigurada").value(true))
+                .andExpect(jsonPath("$.globalConfigurada").value(false))
+                .andExpect(jsonPath("$.apiKey").doesNotExist());
+    }
+
+    @Test
+    void salvarConfiguracaoResponde200() throws Exception {
+        // Corpo sem apiKey: Jackson desserializa o campo como null (o record
+        // compara por valor — o stub precisa bater com o que o controller chama).
+        when(configuracaoIaService.salvar(
+                new ConfiguracaoIaRequest("http://localhost:11434/v1", null, "llama3.2")))
+                .thenReturn(new ConfiguracaoIaDto("http://localhost:11434/v1", "llama3.2", false, false));
+
+        mockMvc.perform(put("/api/tutor/configuracao")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"apiUrl\":\"http://localhost:11434/v1\",\"modelo\":\"llama3.2\"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.apiUrl").value("http://localhost:11434/v1"));
+    }
+
+    @Test
+    void salvarComUrlInvalidaResponde422() throws Exception {
+        when(configuracaoIaService.salvar(new ConfiguracaoIaRequest("localhost:11434", null, "m")))
+                .thenThrow(new RespostaInvalidaException(
+                        "A URL da IA deve comecar com http:// ou https://."));
+
+        mockMvc.perform(put("/api/tutor/configuracao")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"apiUrl\":\"localhost:11434\",\"modelo\":\"m\"}"))
+                .andExpect(status().isUnprocessableContent())
+                .andExpect(jsonPath("$.type")
+                        .value("urn:javaquest:problema:resposta-invalida"));
+    }
+
+    @Test
+    void corpoAusenteNoPutChegaNoServicoEVira422() throws Exception {
+        // required = false no controller: sem corpo o serviço valida e
+        // responde 422 (padrão do projeto), como nos POSTs do tutor.
+        when(configuracaoIaService.salvar(null))
+                .thenThrow(new RespostaInvalidaException("Informe a URL da IA."));
+
+        mockMvc.perform(put("/api/tutor/configuracao")
+                        .contentType(MediaType.APPLICATION_JSON))
+                .andExpect(status().isUnprocessableContent());
     }
 }

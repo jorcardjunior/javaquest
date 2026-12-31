@@ -1,11 +1,13 @@
 package br.com.academiadosdevs.javaquest.servico;
 
+import br.com.academiadosdevs.javaquest.dominio.ConfigIa;
 import br.com.academiadosdevs.javaquest.dominio.Exercicio;
 import br.com.academiadosdevs.javaquest.dominio.Modulo;
 import br.com.academiadosdevs.javaquest.dominio.Tentativa;
 import br.com.academiadosdevs.javaquest.dominio.TipoExercicio;
 import br.com.academiadosdevs.javaquest.dominio.Usuario;
 import br.com.academiadosdevs.javaquest.regras.RespostaInvalidaException;
+import br.com.academiadosdevs.javaquest.repositorio.ConfigIaRepository;
 import br.com.academiadosdevs.javaquest.repositorio.ExercicioRepository;
 import br.com.academiadosdevs.javaquest.repositorio.ModuloRepository;
 import br.com.academiadosdevs.javaquest.repositorio.TentativaRepository;
@@ -24,6 +26,7 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
+import java.time.OffsetDateTime;
 import java.time.ZoneId;
 import java.util.List;
 
@@ -31,8 +34,10 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -72,6 +77,9 @@ class TutorServiceTest {
 
     @Autowired
     private UsuarioRepository usuarioRepository;
+
+    @Autowired
+    private ConfigIaRepository configIaRepository;
 
     @MockitoBean
     private ClienteTutorDeIA clienteTutorDeIA;
@@ -233,6 +241,44 @@ class TutorServiceTest {
         assertTrue(usuario.getValue().contains("minha resposta errada"), "sabe o que o aluno respondeu");
         assertFalse(usuario.getValue().contains("ALTERNATIVA-SECRETA"), "resposta fora do prompt");
         assertFalse(usuario.getValue().contains("explicacao-secreta-xyz"), "explicacao fora do prompt");
+    }
+
+    @Test
+    void configuracaoDaPessoaTemPrioridadeSobreOEnv() {
+        // A pessoa guardou a propria IA (aba Tutor): o tutor fala com ELA —
+        // mesmo ela fora do ar, o fallback e offline e a IA global do .env
+        // NEM e chamada.
+        configIaRepository.save(new ConfigIa(1L, "http://localhost:1/v1",
+                "chave-da-pessoa", "modelo-da-pessoa", OffsetDateTime.now()));
+        ClienteTutorDeIA daPessoa = mock(ClienteTutorDeIA.class);
+        when(daPessoa.estaConfigurado()).thenReturn(true);
+        when(daPessoa.pedir(anyString(), anyString()))
+                .thenThrow(new TutorIaFalhouException("IA inacessivel"));
+        when(clienteTutorDeIA.para(anyString(), any(), anyString())).thenReturn(daPessoa);
+        when(clienteTutorDeIA.estaConfigurado()).thenReturn(true);
+        when(clienteTutorDeIA.pedir(anyString(), anyString())).thenReturn("resposta-global");
+
+        TutorDto dto = tutorService.travei(new TraveiRequest("N1-M01-001", null));
+
+        assertEquals(TutorDto.Modo.OFFLINE, dto.modo(),
+                "IA da pessoa falhou -> fallback offline (nao usa a global)");
+        verify(clienteTutorDeIA)
+                .para("http://localhost:1/v1", "chave-da-pessoa", "modelo-da-pessoa");
+        verify(clienteTutorDeIA, never()).pedir(anyString(), anyString());
+    }
+
+    @Test
+    void linhaPessoalIncompletaCaiNoGlobal() {
+        // Linha a mao sem modelo (o PUT validado nao permite): volta ao .env.
+        configIaRepository.save(new ConfigIa(1L, "http://localhost:1/v1",
+                null, "  ", OffsetDateTime.now()));
+        when(clienteTutorDeIA.estaConfigurado()).thenReturn(true);
+        when(clienteTutorDeIA.pedir(anyString(), anyString())).thenReturn("resposta-global");
+
+        TutorDto dto = tutorService.travei(new TraveiRequest("N1-M01-001", null));
+
+        assertEquals(TutorDto.Modo.IA, dto.modo());
+        verify(clienteTutorDeIA, never()).para(anyString(), any(), anyString());
     }
 
     @Test
