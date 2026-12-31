@@ -1,0 +1,50 @@
+{
+  "nivel": "N4",
+  "codigo": "PRJ-N4-01",
+  "titulo": "VagaTrack, agora em produção",
+  "resumo": "Leve o VagaTrack para produção: refatoração SOLID, padrões de projeto, CI com GitHub Actions e cache. Pratique evoluir código de verdade.",
+  "passos": [
+    {
+      "ordem": 1,
+      "titulo": "Base pronta para evoluir",
+      "instrucao": "Se você construiu o VagaTrack do mundo anterior, use-o como base. Se não construiu, crie primeiro uma API REST mínima com CRUD (ou reaproveite outra API sua) — este projeto é sobre evoluir código, não começar do zero.",
+      "criterio": "Existe uma API funcional, com testes, que pode ser evoluída."
+    },
+    {
+      "ordem": 2,
+      "titulo": "Auditoria SOLID",
+      "instrucao": "Revise o código com SOLID na cabeça: responsabilidade misturada na mesma classe, código duplicado, dependência rígida entre partes. Liste pelo menos 3 problemas concretos que encontrou.",
+      "criterio": "A auditoria aponta problemas reais, com arquivo e trecho — não reclamações genéricas."
+    },
+    {
+      "ordem": 3,
+      "titulo": "Refatoração",
+      "instrucao": "Corrija pelo menos 2 dos problemas apontados: separe responsabilidades, extraia interfaces onde o acoplamento machuca, elimine duplicação. Mantenha os testes passando a cada mudança.",
+      "criterio": "A refatoração mantém os testes verdes e o código mais coeso — dá para justificar cada mudança."
+    },
+    {
+      "ordem": 4,
+      "titulo": "Padrão de projeto",
+      "instrucao": "Implemente pelo menos um padrão de projeto motivado por uma necessidade real — por exemplo: Strategy para filtros de vaga, Factory para criação de objetos ou Observer para notificar mudança de status.",
+      "criterio": "O padrão resolve um problema que a API tem de verdade; o README explica por que ele foi escolhido."
+    },
+    {
+      "ordem": 5,
+      "titulo": "CI com GitHub Actions",
+      "instrucao": "Crie um workflow (.github/workflows) que compila e roda os testes em todo push e pull request para a branch principal.",
+      "criterio": "O pipeline roda no repositório e falha quando um teste falha."
+    },
+    {
+      "ordem": 6,
+      "titulo": "Cache",
+      "instrucao": "Adicione cache às leituras caras (por exemplo, a listagem de vagas com filtros). O Spring Cache com cache em memória basta; Redis se quiser treinar. Invalidate o cache quando algo for escrito.",
+      "criterio": "Leituras repetidas são servidas do cache e escritas o invalidam — dá para demonstrar no README."
+    },
+    {
+      "ordem": 7,
+      "titulo": "Documentação da evolução",
+      "instrucao": "Atualize o README: antes e depois da refatoração, padrão escolhido e por quê, como rodar o CI e o cache localmente. Rode a suíte completa uma última vez.",
+      "criterio": "O README conta a história da evolução; tudo roda com um único comando."
+    }
+  ]
+}

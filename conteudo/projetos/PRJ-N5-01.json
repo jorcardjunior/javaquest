@@ -1,0 +1,38 @@
+{
+  "nivel": "N5",
+  "codigo": "PRJ-N5-01",
+  "titulo": "VagaTrack em escala",
+  "resumo": "Leve o VagaTrack para escala: dois serviços se comunicando, resiliência com fallback e observabilidade com logs, saúde e métricas. A peça final do portfólio.",
+  "passos": [
+    {
+      "ordem": 1,
+      "titulo": "Base em produção",
+      "instrucao": "Use o VagaTrack em produção (mundo anterior) ou outra API que você já evoluiu. Este projeto é sobre distribuir, proteger e observar — não sobre recomeçar.",
+      "criterio": "Existe uma API com testes e CI que pode ser evoluída."
+    },
+    {
+      "ordem": 2,
+      "titulo": "Dois serviços",
+      "instrucao": "Identifique uma fronteira e extraia um segundo serviço (notificações quando uma vaga muda de status, ou um serviço de relatórios, por exemplo). Os dois se comunicam por HTTP (ou fila, se quiser treinar) e sobem juntos no docker-compose.",
+      "criterio": "docker compose up sobe os dois serviços e o fluxo que cruza a fronteira funciona."
+    },
+    {
+      "ordem": 3,
+      "titulo": "Resiliência",
+      "instrucao": "Proteja a comunicação: timeout nas chamadas, retentativa com limite e fallback quando o serviço secundário está fora do ar — a API principal não pode quebrar, tem que degradar com elegância. Circuit breaker se quiser evoluir.",
+      "criterio": "Derrubar o serviço secundário não derruba o principal; a degradação aparece na resposta ou no log."
+    },
+    {
+      "ordem": 4,
+      "titulo": "Observabilidade",
+      "instrucao": "Torne as requisições rastreáveis: logs estruturados com um id de correlação que atravessa os dois serviços, endpoints de saúde e métricas expostas (Spring Actuator; Prometheus e Grafana se quiser evoluir).",
+      "criterio": "Dá para acompanhar uma requisição pelos dois serviços usando só logs ou métricas."
+    },
+    {
+      "ordem": 5,
+      "titulo": "README e próximos passos",
+      "instrucao": "Escreva um README com o diagrama da arquitetura (mesmo simples), como rodar a stack, o que quebra e como degrada, e o que você faria com mais tempo (balanceamento, fila de verdade, tracing distribuído).",
+      "criterio": "A arquitetura e as decisões de resiliência são entendíveis só lendo o README."
+    }
+  ]
+}
