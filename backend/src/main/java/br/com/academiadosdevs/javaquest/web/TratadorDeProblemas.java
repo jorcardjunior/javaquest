@@ -5,6 +5,9 @@ import br.com.academiadosdevs.javaquest.servico.BancoIndisponivelException;
 import br.com.academiadosdevs.javaquest.servico.Judge0IndisponivelException;
 import br.com.academiadosdevs.javaquest.servico.ModuloBloqueadoException;
 import br.com.academiadosdevs.javaquest.servico.NaoEncontradoException;
+import br.com.academiadosdevs.javaquest.servico.ProjetoMundoBloqueadoException;
+import br.com.academiadosdevs.javaquest.servico.ProjetoNaoEncontradoException;
+import br.com.academiadosdevs.javaquest.servico.ProjetoPassoForaDeOrdemException;
 import br.com.academiadosdevs.javaquest.servico.TutorRateLimitException;
 import br.com.academiadosdevs.javaquest.servico.TutorRespondaPrimeiroException;
 import org.slf4j.Logger;
@@ -78,6 +81,33 @@ public class TratadorDeProblemas {
                 "urn:javaquest:problema:tutor-rate-limit",
                 "Voce fez muitas perguntas ao tutor em pouco tempo. Aguarde um instante.");
         problema.setProperty("codigoErro", "tutor_rate_limit");
+        return problema;
+    }
+
+    @ExceptionHandler(ProjetoNaoEncontradoException.class)
+    public ProblemDetail projetoNaoEncontrado(ProjetoNaoEncontradoException e) {
+        log.warn("Respondendo 404: {}", e.getMessage());
+        ProblemDetail problema = problema(HttpStatus.NOT_FOUND, "Projeto nao encontrado",
+                "urn:javaquest:problema:projeto-nao-encontrado", e.getMessage());
+        problema.setProperty("codigoErro", "projeto_nao_encontrado");
+        return problema;
+    }
+
+    @ExceptionHandler(ProjetoMundoBloqueadoException.class)
+    public ProblemDetail projetoMundoBloqueado(ProjetoMundoBloqueadoException e) {
+        log.warn("Respondendo 409: {}", e.getMessage());
+        ProblemDetail problema = problema(HttpStatus.CONFLICT, "Mundo do projeto bloqueado",
+                "urn:javaquest:problema:projeto-mundo-bloqueado", e.getMessage());
+        problema.setProperty("codigoErro", "projeto_mundo_bloqueado");
+        return problema;
+    }
+
+    @ExceptionHandler(ProjetoPassoForaDeOrdemException.class)
+    public ProblemDetail projetoPassoForaDeOrdem(ProjetoPassoForaDeOrdemException e) {
+        log.warn("Respondendo 409: {}", e.getMessage());
+        ProblemDetail problema = problema(HttpStatus.CONFLICT, "Passo fora de ordem",
+                "urn:javaquest:problema:projeto-passo-fora-de-ordem", e.getMessage());
+        problema.setProperty("codigoErro", "projeto_passo_fora_de_ordem");
         return problema;
     }
 
