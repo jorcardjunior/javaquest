@@ -563,12 +563,20 @@ Passos:
    concluído mostra "Sessão concluída 0 de 0"; progresso do Jorge intacto — XP
    1.122, nível 5, M03 desbloqueado). Detalhes do harness e desvios do PowerShell
    5.1 em DECISOES.
-4. **A seguir: E3-2 + E3-3** (ordem do §8): POE/calibração ("preveja a saída" antes
-   do `Executar`, confiança antes do `Verificar`) e autoexplicação após erro;
-   mudanças de contrato (campos no JSON) registradas em DECISOES antes de codar;
-   conteúdo passa no validador R15.
+4. ~~E3-2 + E3-3 — POE/calibração + autoexplicação~~ **FEITO** (2026-12-31):
+   contrato commitado antes de codar (`26e3c0a`); E3-2 backend (`efe8e01`:
+   `confianca` 1..3 nulável + V5), E3-2 frontend (`6e85b80` + `2a96e79`:
+   portão `SeletorDeConfianca` com atalhos N/M/S, linha de calibração no
+   `PainelDeFeedback`, POE no `DesafioDeCodigo`), E3-3 (`6028490` + `a7a3221`:
+   V6 + `POST /api/exercicios/{codigo}/autoexplicacao` 204/404/422 e UI de
+   reflexão no `PainelDeFeedback`), harness (`cbf6fe0`: POE + portão +
+   calibração — `e2e_codigo.ps1` **HARNESS: APROVADO**). Suítes: backend
+   **175/0**, frontend **146/146**. Conteúdo intocado (nada para o validador
+   R15; o E2E reimportou os 738 exercícios sem erro).
+5. **A seguir: E3-4** (problemas reais sem esqueleto — resolvedor de
+   problemas); depois E3-5…E3-9 na ordem do §8 do plano.
 
-## Plano da sessão (EVOLUCAO-3 passo E3-2+E3-3 — POE/calibração + autoexplicação) — EM ANDAMENTO
+## Plano da sessão (EVOLUCAO-3 passo E3-2+E3-3 — POE/calibração + autoexplicação) — CONCLUÍDA
 
 1. **Contrato antes de codar** (AGENTS §7 + plano §7): entrada em DECISOES com o
    design de E3-2 (POE só no frontend + `confianca` 1..3 em `RespostaRequest` e
@@ -593,6 +601,14 @@ Passos:
 6. Ajustar `ferramentas/verificar_codigo.py` (confiança antes do `Verificar`) e
    rerodar o harness como evidência de que o fluxo CODIGO continua verde.
 7. Fechar: suítes completas, PROGRESSO/DECISOES atualizados, relatório §6.
+
+**Resultado (2026-12-31):** contrato `26e3c0a` → E3-2 backend `efe8e01`
+(suíte 166/0) → E3-2 frontend `6e85b80` + `2a96e79` (135/137 + POE) →
+E3-3 backend `6028490` (**175/0**) → E3-3 frontend `a7a3221`
+(**146/146** + `tsc --noEmit` limpo) → harness `cbf6fe0`
+(**HARNESS: APROVADO**: POE "20" previsto + veredito, portão "Sei",
+calibração, Judge0 2/2, XP 0→66, 0 erros de console; `javaquest_test`
+criado e descartado). Os 7 passos feitos; 6 entradas de fase em DECISOES.
 
 ## Log de sessões
 
@@ -667,3 +683,32 @@ Passos:
   fora do escopo: E2E de navegador do Monaco; MENORs estruturais das auditorias N1/N2/N3;
   Fase 3 (Portfólio) quando o Jorge der o sinal. Stack no ar ao fim (backend 8080 + frontend
   5173 + Judge0 2358 + `javaquest-pg`); árvore git limpa.
+- 2026-12-31 — EVOLUCAO-3 (E3-2+E3-3) — CONCLUÍDA — "Destravar a lógica": POE +
+  calibração + autoexplicação. **Contrato antes de codar** (AGENTS §7 + plano §7):
+  DECISOES + doc 05 §4.2 (`26e3c0a`). **E3-2 backend** (`efe8e01`): `confianca`
+  1..3 nulável em `RespostaRequest` persistida em `tentativa` (V5 + check
+  constraint), fora da faixa → 422. **E3-2 frontend** (`6e85b80`, `2a96e79`):
+  `SeletorDeConfianca` ("Que confiante você está?") portoa o botão `Verificar`
+  e o atalho Enter nas duas sessões (teclado: N/M/S); linha de calibração no
+  `PainelDeFeedback` (declarada × resultado); POE no `DesafioDeCodigo`
+  (previsão por caso visível **antes** do `Executar`, `saidaEsperada` escondida
+  até executar — exposição só diminui, R9; veredito previsão × `saidaUsuario`
+  com a normalização do doc 05 §4.1; previsões descartam ao mudar código/
+  exercício). **E3-3** (`6028490`, `a7a3221`): `POST
+  /api/exercicios/{codigo}/autoexplicacao` (`{opcao?, texto?}`, ao menos um;
+  204/404/422) atualiza a `tentativa` **errada mais recente** (V6); a UI
+  pergunta "Qual raciocínio explica seu engano?" só no erro — opções geradas
+  do **distrator real escolhido** + 3 razões metacognitivas genéricas + texto
+  livre opcional (≤ 2000); CODIGO/ORDENAR (sem `opcoes`) só texto; envio
+  opcional e fire-and-forget no "Continuar"; cliente ganhou `enviar()`
+  (204 = sucesso, diferente de `buscar`). **Harness** (`cbf6fe0`):
+  `verificar_codigo.py` preenche a previsão do caso 1 vinda do conteúdo,
+  assevera o veredito, declara "Sei" (`exact=True`) antes do `Verificar` e
+  confere a calibração; `verificar_sessao.py` prime `s` antes de esperar o
+  `Verificar` habilitar. Evidência: `e2e_codigo.ps1` (ambiente isolado
+  8081/5174) → **HARNESS: APROVADO** (POE + portão + calibração, Judge0 2/2,
+  XP 0→66, 0 erros de console; `javaquest_test` descartado). Suítes: backend
+  **175/0** (`javaquest_test` via `DB_URL`, criar → rodar → descartar),
+  frontend **146/146** + `tsc --noEmit` limpo. Progresso do Jorge intocado:
+  nenhuma suíte/E2E tocou o banco real. A seguir: E3-4 (problemas reais sem
+  esqueleto).
