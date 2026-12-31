@@ -1,0 +1,26 @@
+{
+  "nivel": "N1",
+  "codigo": "PRJ-N1-01",
+  "titulo": "App de tarefas no console",
+  "resumo": "Projeto da fixture do importador: um app de console que gerencia tarefas.",
+  "passos": [
+    {
+      "ordem": 1,
+      "titulo": "Projeto e menu",
+      "instrucao": "Crie o projeto com uma classe principal que mostra um menu e roda em laco.",
+      "criterio": "O app compila, mostra o menu e so sai quando o aluno manda."
+    },
+    {
+      "ordem": 2,
+      "titulo": "Adicionar tarefa",
+      "instrucao": "Crie um metodo que adiciona tarefas a uma lista.",
+      "criterio": "Da para adicionar tarefas pelo menu."
+    },
+    {
+      "ordem": 3,
+      "titulo": "Listar tarefas",
+      "instrucao": "Crie um metodo que lista as tarefas com numeracao.",
+      "criterio": "A lista aparece na tela com os numeros."
+    }
+  ]
+}

@@ -3,14 +3,17 @@ package br.com.academiadosdevs.javaquest.servico;
 import br.com.academiadosdevs.javaquest.dominio.Cartao;
 import br.com.academiadosdevs.javaquest.dominio.Exercicio;
 import br.com.academiadosdevs.javaquest.dominio.Modulo;
+import br.com.academiadosdevs.javaquest.dominio.Projeto;
 import br.com.academiadosdevs.javaquest.repositorio.CartaoRepository;
 import br.com.academiadosdevs.javaquest.repositorio.ExercicioRepository;
 import br.com.academiadosdevs.javaquest.repositorio.ModuloRepository;
+import br.com.academiadosdevs.javaquest.repositorio.ProjetoRepository;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
+import org.springframework.transaction.annotation.Transactional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -41,6 +44,9 @@ class ConteudoImportadorTest {
 
     @Autowired
     private ModuloRepository moduloRepository;
+
+    @Autowired
+    private ProjetoRepository projetoRepository;
 
     @Test
     void importarDuasVezesSeguidasNaoDuplicaNada() {
@@ -110,5 +116,21 @@ class ConteudoImportadorTest {
         assertNotNull(modulo.getContextoMercado(), "N1-M01 da fixture deve ter contextoMercado");
         assertTrue(modulo.getContextoMercado().contains("entrevista"),
                 "contextoMercado inesperado: " + modulo.getContextoMercado());
+    }
+
+    @Test
+    @Transactional
+    void projetosVemDaPastaDeProjetos() {
+        importador.run(null);
+        assertEquals(1, projetoRepository.count(), "a fixture deve trazer 1 projeto");
+
+        Projeto projeto = projetoRepository.findById("PRJ-N1-01").orElseThrow();
+        assertEquals("N1", projeto.getNivel().getCodigo(), "projeto deve cair no mundo do JSON");
+        assertEquals(1, projeto.getOrdem(), "ordem deriva do sufixo do codigo");
+        assertTrue(projeto.getPassos().contains("\"criterio\""), "sem criterio nos passos");
+        assertTrue(projeto.isAtivo());
+
+        importador.run(null);
+        assertEquals(1, projetoRepository.count(), "reimportar nao pode duplicar projetos");
     }
 }

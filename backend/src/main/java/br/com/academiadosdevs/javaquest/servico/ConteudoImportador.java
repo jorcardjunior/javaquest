@@ -4,12 +4,14 @@ import br.com.academiadosdevs.javaquest.dominio.Cartao;
 import br.com.academiadosdevs.javaquest.dominio.Exercicio;
 import br.com.academiadosdevs.javaquest.dominio.Modulo;
 import br.com.academiadosdevs.javaquest.dominio.Nivel;
+import br.com.academiadosdevs.javaquest.dominio.Projeto;
 import br.com.academiadosdevs.javaquest.dominio.TipoExercicio;
 import br.com.academiadosdevs.javaquest.dominio.TipoModulo;
 import br.com.academiadosdevs.javaquest.repositorio.CartaoRepository;
 import br.com.academiadosdevs.javaquest.repositorio.ExercicioRepository;
 import br.com.academiadosdevs.javaquest.repositorio.ModuloRepository;
 import br.com.academiadosdevs.javaquest.repositorio.NivelRepository;
+import br.com.academiadosdevs.javaquest.repositorio.ProjetoRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
@@ -39,7 +41,9 @@ import java.util.stream.Stream;
  * é dividido em {@code publico} e {@code gabarito} pelo
  * {@link SeparadorDeGabarito}. Arquivos de módulo podem trazer também
  * {@code cartoes} (flashcards de teoria, doc 03 seção 9) e
- * {@code contextoMercado} (doc 03 seção 9.3).</p>
+ * {@code contextoMercado} (doc 03 seção 9.3). Projetos guiados moram em
+ * {@code projetos/} (doc 03 seção 11): a pasta é varrida à parte e não é
+ * tratada como exercício.</p>
  *
  * <p>Executar de novo não duplica nada: é idempotente.</p>
  */
@@ -50,11 +54,13 @@ public class ConteudoImportador implements ApplicationRunner {
     private static final Logger log = LoggerFactory.getLogger(ConteudoImportador.class);
     private static final String ARQUIVO_CATALOGO = "catalogo.json";
     private static final String PASTA_EXEMPLOS = "exemplos";
+    private static final String PASTA_PROJETOS = "projetos";
 
     private final NivelRepository nivelRepository;
     private final ModuloRepository moduloRepository;
     private final ExercicioRepository exercicioRepository;
     private final CartaoRepository cartaoRepository;
+    private final ProjetoRepository projetoRepository;
     private final ObjectMapper mapper = new ObjectMapper();
 
     private final Path raiz;
@@ -64,12 +70,14 @@ public class ConteudoImportador implements ApplicationRunner {
                               ModuloRepository moduloRepository,
                               ExercicioRepository exercicioRepository,
                               CartaoRepository cartaoRepository,
+                              ProjetoRepository projetoRepository,
                               @Value("${app.conteudo.pasta:../conteudo}") String pasta,
                               @Value("${app.conteudo.incluir-exemplos:false}") boolean incluirExemplos) {
         this.nivelRepository = nivelRepository;
         this.moduloRepository = moduloRepository;
         this.exercicioRepository = exercicioRepository;
         this.cartaoRepository = cartaoRepository;
+        this.projetoRepository = projetoRepository;
         this.raiz = Path.of(pasta).toAbsolutePath().normalize();
         this.incluirExemplos = incluirExemplos;
     }
@@ -92,9 +100,10 @@ public class ConteudoImportador implements ApplicationRunner {
             exercicios += imp.exercicios();
             cartoes += imp.cartoes();
         }
+        int projetos = importarProjetos();
 
-        log.info("Conteudo importado de {} | niveis: {} | arquivos: {} | exercicios: {} | cartoes: {}",
-                raiz, niveis, arquivos.size(), exercicios, cartoes);
+        log.info("Conteudo importado de {} | niveis: {} | arquivos: {} | exercicios: {} | cartoes: {} | projetos: {}",
+                raiz, niveis, arquivos.size(), exercicios, cartoes, projetos);
     }
 
     private int importarCatalogo() {
@@ -138,7 +147,8 @@ public class ConteudoImportador implements ApplicationRunner {
             fluxo.filter(Files::isRegularFile)
                     .filter(caminho -> caminho.getFileName().toString().endsWith(".json"))
                     .filter(caminho -> !caminho.getFileName().toString().equals(ARQUIVO_CATALOGO))
-                    .filter(caminho -> incluirExemplos || !contemPastaDeExemplos(caminho))
+                    .filter(caminho -> incluirExemplos || !estaEmPasta(caminho, PASTA_EXEMPLOS))
+                    .filter(caminho -> !estaEmPasta(caminho, PASTA_PROJETOS))
                     .map(Path::toString)
                     .sorted()
                     .forEach(encontrados::add);
@@ -148,9 +158,9 @@ public class ConteudoImportador implements ApplicationRunner {
         return encontrados;
     }
 
-    private boolean contemPastaDeExemplos(Path caminho) {
+    private boolean estaEmPasta(Path caminho, String nomePasta) {
         for (Path parte : raiz.relativize(caminho)) {
-            if (PASTA_EXEMPLOS.equals(parte.toString())) {
+            if (nomePasta.equals(parte.toString())) {
                 return true;
             }
         }
@@ -221,6 +231,59 @@ public class ConteudoImportador implements ApplicationRunner {
             cartoes++;
         }
         return cartoes;
+    }
+
+    private int importarProjetos() {
+        Path pasta = raiz.resolve(PASTA_PROJETOS);
+        if (!Files.isDirectory(pasta)) {
+            return 0;
+        }
+        List<Path> arquivos;
+        try (Stream<Path> fluxo = Files.list(pasta)) {
+            arquivos = fluxo.filter(Files::isRegularFile)
+                    .filter(caminho -> caminho.getFileName().toString().endsWith(".json"))
+                    .sorted()
+                    .toList();
+        } catch (IOException e) {
+            throw new UncheckedIOException("Falha ao listar projetos em " + pasta, e);
+        }
+        for (Path arquivo : arquivos) {
+            importarProjeto(arquivo);
+        }
+        return arquivos.size();
+    }
+
+    private void importarProjeto(Path arquivo) {
+        JsonNode doc = ler(arquivo);
+        String codigo = obrigatorio(doc, "codigo", arquivo);
+        String codigoNivel = obrigatorio(doc, "nivel", arquivo);
+        Nivel nivel = nivelRepository.findById(codigoNivel)
+                .orElseThrow(() -> new IllegalStateException(
+                        "Nivel '" + codigoNivel + "' nao existe no catalogo (arquivo " + arquivo + ")"));
+        JsonNode passos = doc.path("passos");
+        if (!passos.isArray() || passos.size() == 0) {
+            throw new IllegalStateException("Projeto '" + codigo + "' sem passos em " + arquivo);
+        }
+        Projeto projeto = projetoRepository.findById(codigo).orElseGet(Projeto::new);
+        projeto.setCodigo(codigo);
+        projeto.setNivel(nivel);
+        projeto.setOrdem(ordemDoCodigo(codigo, arquivo));
+        projeto.setTitulo(obrigatorio(doc, "titulo", arquivo));
+        projeto.setResumo(obrigatorio(doc, "resumo", arquivo));
+        projeto.setPassos(passos.toString());
+        projeto.setAtivo(true);
+        projetoRepository.save(projeto);
+    }
+
+    /** A ordem deriva do sufixo de 2 dígitos do código (PRJ-N1-01 → 1); o
+     *  validador garante o formato PRJ-N\d-\d{2} (doc 03 seção 11.2). */
+    private int ordemDoCodigo(String codigo, Path arquivo) {
+        int fim = codigo.length();
+        if (fim < 2 || !Character.isDigit(codigo.charAt(fim - 1)) || !Character.isDigit(codigo.charAt(fim - 2))) {
+            throw new IllegalStateException(
+                    "Codigo de projeto '" + codigo + "' sem sufixo de 2 digitos em " + arquivo);
+        }
+        return Integer.parseInt(codigo.substring(fim - 2));
     }
 
     private JsonNode ler(Path arquivo) {
