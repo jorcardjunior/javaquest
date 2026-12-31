@@ -1098,3 +1098,28 @@
   Tutor de IA: **fallback offline primeiro** — dicas socráticas curadas por
   tipo/módulo; a IA de verdade (endpoint local compatível com OpenAI, chave no
   `.env`) entra quando a chave existir; nenhuma chave nova agora (R7).
+- 2026-12-31 — EVOLUCAO-3 — **E3-1 harness: ambiente isolado, o real nunca é tocado.**
+  `ferramentas/e2e_codigo.ps1` recria `javaquest_test` no container `javaquest-pg`
+  (o banco real — schema `javaquest` dentro do `postgres` — nunca entra), backend em
+  8081 com `DB_URL` para o banco de teste, frontend em 5174 com `VITE_API_TARGET`,
+  seed de 15 acertos N1-M01-001–015 (o seletor então serve o único candidato
+  restante — o CODIGO N1-M01-016), descarte do banco + kill dos processos ao final;
+  `-Manter mantém o ambiente para depurar. Run verde verificado: Judge0 2/2,
+  feedback de acerto, XP 0→66 no banco de teste, 0 erros de console (commit
+  `616ea53`).
+- 2026-12-31 — EVOLUCAO-3 — **Vite `--bypass-lock` no frontend de teste.** O plugin
+  `vite:command-lock` recusa subir um segundo dev server do mesmo projeto enquanto
+  o do Jorge (5173) está de pé — e ele não pode ser parado. A flag só afeta o
+  processo de teste (porta 5174 com `--strictPort`).
+- 2026-12-31 — EVOLUCAO-3 — **PowerShell 5.1: stderr de comando nativo +
+  `EAP=Stop` = erro terminal.** NOTICE do psql (ex.: `DROP DATABASE IF EXISTS` de
+  banco inexistente) derruba o harness mesmo com `2>$null`; todas as chamadas
+  nativas do harness passam por `Exec-Native` (EAP `Continue` temporário, captura
+  stdout+stderr). O `.ps1` precisa ser salvo em UTF-8 **com BOM**, senão o PS 5.1
+  lê os acentos como ANSI.
+- 2026-12-31 — EVOLUCAO-3 — **Digitação no Monaco no E2E: colar primeiro,
+  `insertText` de reserva.** Digitar dispara o auto-close de chaves do Monaco; o
+  paste pelo clipboard funcionou em headless (permissão `clipboard-write`
+  concedida); `keyboard.insert_text` fica como alternativa (evento de input sem
+  keydown — também sem auto-close). A solução lida vem do `conteudo/` versionado —
+  a API nunca entrega `solucaoReferencia` antes da resposta (R9).

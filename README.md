@@ -146,6 +146,29 @@ subindo no `GET /api/perfil`, a tela de exercício sem navegação e erros de co
 banco com exercícios ainda sem resposta (ou com módulos desbloqueados). As capturas ficam em
 `docs/evidencias/`.
 
+### Conferir o editor de código de ponta a ponta (EVOLUCAO-3 — E3-1)
+
+O E2E do Monaco **não usa o banco real do Jorge**. Um comando sobe um ambiente de
+teste isolado e o desmonta ao final:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File ferramentas/e2e_codigo.ps1
+```
+
+O que ele faz: recria o banco `javaquest_test` no container `javaquest-pg`, sobe o
+backend na porta **8081** com `DB_URL` apontando para o banco de teste (Flyway +
+importação do conteúdo), semeia 15 acertos de N1-M01-001–015 para o seletor servir o
+único CODIGO restante — N1-M01-016 —, sobe o frontend na porta **5174** com
+`VITE_API_TARGET` para o backend de teste, roda `ferramentas/verificar_codigo.py`
+(Playwright) e por fim derruba o banco de teste e os processos de teste. Saída
+esperada: `RESULTADO: APROVADO (0 falhas)` + `HARNESS: APROVADO` — Monaco monta,
+colar a solução de referência habilita o **Executar**, o Judge0 passa **2 de 2 casos
+visíveis**, o **Verificar** entrega feedback de acerto, o XP sobe e não há erro de
+console. As capturas ficam em `docs/evidencias/`. O banco real (schema `javaquest`
+dentro do banco `postgres`) e os serviços ao vivo (8080/5173) nunca são tocados.
+Para manter o ambiente de pé depurando, acrescente `-Manter`. O harness é
+PowerShell (Windows); em Linux/macOS reproduza os passos à mão ou via WSL.
+
 ### Conferir a gamificação (Fase 6)
 
 Testes (banco limpo para o backend — ver "Rodar o backend" acima para a rotina de reset).

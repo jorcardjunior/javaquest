@@ -545,18 +545,28 @@ estudos") + "**sempre documente fase a fase**". Plano completo em
 `docs/PLANO-EVOLUCAO-3.md` (complementa o PLANO-EVOLUCAO; prefixo `evolucao-3:`).
 
 Passos:
-1. ~~E3-0 — documento do plano~~ **EM ANDAMENTO**: `PLANO-EVOLUCAO-3.md` + decisões
+1. ~~E3-0 — documento do plano~~ **FEITO** (2026-12-31): `PLANO-EVOLUCAO-3.md` + decisões
    da sessão em DECISOES (infra do tutor: litellm `:4000` e freellmapi `:3001` exigem
-   chave — verificado ao vivo; nenhuma chave procurada, R7) + commit.
+   chave — verificado ao vivo; nenhuma chave procurada, R7) + commits
+   `3c5b4d8`/`350e431`/`d2bfab7`.
 2. ~~Confirmar com o Jorge a ordem de execução~~ **FEITO** (2026-12-31): "faça na
    ordem que é mais coerente" → recomendada do §8 do plano (E3-1 → E3-2/E3-3 → … →
    E3-8 → E3-9); tutor: **fallback offline primeiro** (IA de verdade quando a chave
    do endpoint local existir).
-3. **E3-1 EM ANDAMENTO**: E2E do Monaco com CODIGO real no navegador, seguindo o
-   padrão Python das `verificar_*.py` do README — backend num banco de teste
-   (`javaquest_test`, porta separada) + frontend com `VITE_API_TARGET`; nunca toca
-   no progresso do Jorge. (Cada fase depois: docs → testes → commit; conteúdo passa
-   no validador R15.)
+3. ~~E3-1 — E2E do Monaco com CODIGO real~~ **FEITO** (2026-12-31, commit `616ea53`):
+   `ferramentas/verificar_codigo.py` + harness isolado `ferramentas/e2e_codigo.ps1`
+   (`javaquest_test` em 8081/5174, seed N1-M01-001–015 para o seletor servir o
+   CODIGO N1-M01-016, descarte ao final). Run verde: Monaco monta, colar a solução
+   habilita Executar, **Judge0 passa 2 de 2 casos visíveis**, feedback de acerto, XP
+   0→66 no banco de teste, 0 erros de console — capturas em `docs/evidencias/` +
+   `HARNESS: APROVADO`. Smoke ao vivo em 5173 somente-leitura (módulo N1-M01
+   concluído mostra "Sessão concluída 0 de 0"; progresso do Jorge intacto — XP
+   1.122, nível 5, M03 desbloqueado). Detalhes do harness e desvios do PowerShell
+   5.1 em DECISOES.
+4. **A seguir: E3-2 + E3-3** (ordem do §8): POE/calibração ("preveja a saída" antes
+   do `Executar`, confiança antes do `Verificar`) e autoexplicação após erro;
+   mudanças de contrato (campos no JSON) registradas em DECISOES antes de codar;
+   conteúdo passa no validador R15.
 
 ## Log de sessões
 
