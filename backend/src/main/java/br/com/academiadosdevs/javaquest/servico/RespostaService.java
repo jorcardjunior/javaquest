@@ -21,6 +21,7 @@ import br.com.academiadosdevs.javaquest.repositorio.RevisaoItemRepository;
 import br.com.academiadosdevs.javaquest.repositorio.TentativaRepository;
 import br.com.academiadosdevs.javaquest.repositorio.UsuarioRepository;
 import br.com.academiadosdevs.javaquest.servico.TrilhaService.EstadoModulo;
+import br.com.academiadosdevs.javaquest.web.AutoexplicacaoRequest;
 import br.com.academiadosdevs.javaquest.web.ConquistaDto;
 import br.com.academiadosdevs.javaquest.web.RespostaRequest;
 import br.com.academiadosdevs.javaquest.web.ResultadoCasoDto;
@@ -62,6 +63,12 @@ public class RespostaService {
 
     /** Máximo de caracteres do código do usuário (doc 05, seção 4: 1 a 10000). */
     private static final int MAX_CODIGO_FONTE = 10000;
+
+    /** Máximo de caracteres do código da opção de autoexplicação (doc 05 §4.2). */
+    private static final int MAX_AUTOEXPLICACAO_OPCAO = 64;
+
+    /** Máximo de caracteres do texto livre da autoexplicação (doc 05 §4.2). */
+    private static final int MAX_AUTOEXPLICACAO_TEXTO = 2000;
 
     private final ExercicioRepository exercicioRepository;
     private final TentativaRepository tentativaRepository;
@@ -209,6 +216,61 @@ public class RespostaService {
                 entrouNaRevisao,
                 resultadosPorCaso,
                 codificado ? texto(gabarito, "solucaoReferencia") : null);
+    }
+
+    /**
+     * Registra a autoexplicação pós-erro (EVOLUCAO-3 E3-3, doc 05 §4.2):
+     * atualiza as colunas de opção/texto da tentativa ERRADA mais recente do
+     * usuário no exercício. O JSON de exercício não muda — é reflexão do
+     * usuário, não conteúdo.
+     *
+     * @throws NaoEncontradoException    exercício inexistente ou sem tentativa errada (404)
+     * @throws RespostaInvalidaException corpo inválido (422)
+     */
+    @Transactional
+    public void registrarAutoexplicacao(String codigoExercicio, AutoexplicacaoRequest request) {
+        exercicioRepository.findById(codigoExercicio)
+                .orElseThrow(() -> new NaoEncontradoException("Exercicio nao encontrado."));
+        if (request == null) {
+            throw new RespostaInvalidaException("Informe a autoexplicacao do seu engano.");
+        }
+        String opcao = aparar(request.opcao());
+        String texto = aparar(request.texto());
+        if (opcao == null && texto == null) {
+            throw new RespostaInvalidaException(
+                    "Envie ao menos uma opcao ou um texto para a autoexplicacao.");
+        }
+        if (opcao != null && opcao.length() > MAX_AUTOEXPLICACAO_OPCAO) {
+            throw new RespostaInvalidaException(
+                    "A opcao da autoexplicacao tem no maximo " + MAX_AUTOEXPLICACAO_OPCAO
+                            + " caracteres.");
+        }
+        if (texto != null && texto.length() > MAX_AUTOEXPLICACAO_TEXTO) {
+            throw new RespostaInvalidaException(
+                    "O texto da autoexplicacao tem no maximo " + MAX_AUTOEXPLICACAO_TEXTO
+                            + " caracteres.");
+        }
+
+        Tentativa ultimaErrada = tentativaRepository
+                .findByUsuarioIdAndExercicioCodigoOrderByCriadoEmDesc(usuarioAtual.id(), codigoExercicio)
+                .stream()
+                .filter(tentativa -> !tentativa.isCorreto())
+                .findFirst()
+                .orElseThrow(() -> new NaoEncontradoException(
+                        "Nenhuma tentativa errada para autoexplicar."));
+        ultimaErrada.setAutoexplicacaoOpcao(opcao);
+        ultimaErrada.setAutoexplicacaoTexto(texto);
+        tentativaRepository.save(ultimaErrada);
+        log.info("Autoexplicacao registrada em {} do usuario {}", codigoExercicio, usuarioAtual.id());
+    }
+
+    /** Aparado até null: branco (vazio ou só espaços) conta como "não existe". */
+    private static String aparar(String valor) {
+        if (valor == null) {
+            return null;
+        }
+        String aparado = valor.trim();
+        return aparado.isEmpty() ? null : aparado;
     }
 
     /**

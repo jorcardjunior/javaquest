@@ -14,6 +14,7 @@ import br.com.academiadosdevs.javaquest.repositorio.ModuloRepository;
 import br.com.academiadosdevs.javaquest.repositorio.RevisaoItemRepository;
 import br.com.academiadosdevs.javaquest.repositorio.TentativaRepository;
 import br.com.academiadosdevs.javaquest.repositorio.UsuarioRepository;
+import br.com.academiadosdevs.javaquest.web.AutoexplicacaoRequest;
 import br.com.academiadosdevs.javaquest.web.RespostaRequest;
 import br.com.academiadosdevs.javaquest.web.ResultadoCasoDto;
 import br.com.academiadosdevs.javaquest.web.ResultadoDto;
@@ -137,6 +138,73 @@ class RespostaServiceTest {
 
         assertThrows(RespostaInvalidaException.class,
                 () -> respostaService.responder(EXERCICIO, pedido));
+    }
+
+    @Test
+    void autoexplicacaoAtualizaAUltimaTentativaErrada() {
+        respostaService.responder(EXERCICIO, enviar("A", 0)); // errada
+
+        respostaService.registrarAutoexplicacao(EXERCICIO,
+                new AutoexplicacaoRequest("LEI_COM_PRESSA", "Li com pressa e esqueci a condicao."));
+
+        Tentativa tentativa = tentativaRepository
+                .findByUsuarioIdAndExercicioCodigoOrderByCriadoEmDesc(1L, EXERCICIO).get(0);
+        assertEquals("LEI_COM_PRESSA", tentativa.getAutoexplicacaoOpcao(),
+                "opcao da autoexplicacao fica na tentativa (E3-3)");
+        assertEquals("Li com pressa e esqueci a condicao.", tentativa.getAutoexplicacaoTexto());
+    }
+
+    @Test
+    void autoexplicacaoVaiParaAErradaMaisRecenteMesmoDepoisDeAcerto() {
+        respostaService.responder(EXERCICIO, enviar("A", 0)); // errada (1a)
+        respostaService.responder(EXERCICIO, enviar("B", 0)); // certa (2a)
+
+        respostaService.registrarAutoexplicacao(EXERCICIO,
+                new AutoexplicacaoRequest(null, "so texto livre"));
+
+        Tentativa errada = tentativaRepository
+                .findByUsuarioIdAndExercicioCodigoOrderByCriadoEmDesc(1L, EXERCICIO).stream()
+                .filter(tentativa -> !tentativa.isCorreto())
+                .findFirst()
+                .orElseThrow();
+        assertEquals("so texto livre", errada.getAutoexplicacaoTexto(),
+                "a autoexplicacao vai para a tentativa ERRADA mais recente (E3-3)");
+    }
+
+    @Test
+    void autoexplicacaoSemTentativaErradaDa404() {
+        respostaService.responder(EXERCICIO, enviar("B", 0)); // certa
+
+        assertThrows(NaoEncontradoException.class,
+                () -> respostaService.registrarAutoexplicacao(EXERCICIO,
+                        new AutoexplicacaoRequest("LEI_COM_PRESSA", null)));
+    }
+
+    @Test
+    void autoexplicacaoExigeAoMenosUmaOpcaoOuTexto() {
+        assertThrows(RespostaInvalidaException.class,
+                () -> respostaService.registrarAutoexplicacao(EXERCICIO,
+                        new AutoexplicacaoRequest(null, null)));
+        assertThrows(RespostaInvalidaException.class,
+                () -> respostaService.registrarAutoexplicacao(EXERCICIO,
+                        new AutoexplicacaoRequest("   ", "  ")));
+    }
+
+    @Test
+    void autoexplicacaoRespeitaLimitesDeTamanho() {
+        assertThrows(RespostaInvalidaException.class,
+                () -> respostaService.registrarAutoexplicacao(EXERCICIO,
+                        new AutoexplicacaoRequest("x".repeat(65), null)));
+        assertThrows(RespostaInvalidaException.class,
+                () -> respostaService.registrarAutoexplicacao(EXERCICIO,
+                        new AutoexplicacaoRequest(null, "x".repeat(2001))));
+    }
+
+    @Test
+    void autoexplicacaoDeExercicioInexistenteDa404() {
+        assertThrows(NaoEncontradoException.class,
+                () -> respostaService.registrarAutoexplicacao("N1-M01-ZZZ",
+                        new AutoexplicacaoRequest("LEI_COM_PRESSA", null)));
     }
 
     @Test

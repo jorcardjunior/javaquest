@@ -1180,3 +1180,12 @@
   "preveja a saída dos casos visíveis" **antes** do `Executar`); testes novos
   cobrem o ciclo previr → comparar → descartar (R14 com justificativa, nada
   enfraquecido). Suíte frontend: **137/137** + `tsc --noEmit` limpo.
+- 2026-12-31 — EVOLUCAO-3 — **E3-3 backend: autoexplicação (V6).** `POST
+  /api/exercicios/{codigo}/autoexplicacao` (`AutoexplicacaoRequest
+  {opcao?, texto?}`, pelo menos um presente; opção ≤ 64, texto ≤ 2000 —
+  violação 422) responde **204**; `RespostaService.registrarAutoexplicacao`
+  atualiza as colunas de opção/texto da `tentativa` **errada mais recente** do
+  usuário no exercício (migração V6, colunas nuláveis); exercício inexistente
+  ou sem tentativa errada → 404. A lógica ficou no `RespostaService` (dono
+  atual de `tentativa`), sem serviço novo. Testes: 6 de serviço + 3 de
+  controller; suíte **175/0** no `javaquest_test` (V6 aplicada pelo Flyway).

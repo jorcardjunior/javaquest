@@ -2,6 +2,7 @@ package br.com.academiadosdevs.javaquest.web;
 
 import br.com.academiadosdevs.javaquest.servico.ExercicioService;
 import br.com.academiadosdevs.javaquest.servico.RespostaService;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -41,5 +42,13 @@ public class ExercicioController {
     public ExecucaoResultadoDto executar(@PathVariable String codigo,
                                          @RequestBody(required = false) ExecucaoRequest request) {
         return exercicioService.executar(codigo, request);
+    }
+
+    /** Autoexplicação após erro: registra a reflexão na última tentativa errada (E3-3, doc 05 §4.2). */
+    @PostMapping("/{codigo}/autoexplicacao")
+    public ResponseEntity<Void> autoexplicar(@PathVariable String codigo,
+                                             @RequestBody AutoexplicacaoRequest request) {
+        respostaService.registrarAutoexplicacao(codigo, request);
+        return ResponseEntity.noContent().build();
     }
 }

@@ -16,6 +16,7 @@ import java.util.List;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -108,5 +109,39 @@ class ExercicioControllerTest {
                 .andExpect(status().isServiceUnavailable())
                 .andExpect(jsonPath("$.type").value("urn:javaquest:problema:judge0-indisponivel"))
                 .andExpect(jsonPath("$.codigoErro").value("judge0_indisponivel"));
+    }
+
+    @Test
+    void autoexplicacaoResponde204() throws Exception {
+        mockMvc.perform(post("/api/exercicios/N1-M01-001/autoexplicacao")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"opcao\":\"LEI_COM_PRESSA\"}"))
+                .andExpect(status().isNoContent());
+    }
+
+    @Test
+    void autoexplicacaoEmExercicioInexistenteResponde404() throws Exception {
+        doThrow(new NaoEncontradoException("Exercicio nao encontrado."))
+                .when(respostaService)
+                .registrarAutoexplicacao(eq("ZZZ"), any(AutoexplicacaoRequest.class));
+
+        mockMvc.perform(post("/api/exercicios/ZZZ/autoexplicacao")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"texto\":\"li com pressa\"}"))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.type").value("urn:javaquest:problema:nao-encontrado"));
+    }
+
+    @Test
+    void autoexplicacaoInvalidaResponde422() throws Exception {
+        doThrow(new RespostaInvalidaException("Envie ao menos uma opcao ou um texto."))
+                .when(respostaService)
+                .registrarAutoexplicacao(eq("N1-M01-001"), any(AutoexplicacaoRequest.class));
+
+        mockMvc.perform(post("/api/exercicios/N1-M01-001/autoexplicacao")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{}"))
+                .andExpect(status().isUnprocessableContent())
+                .andExpect(jsonPath("$.type").value("urn:javaquest:problema:resposta-invalida"));
     }
 }

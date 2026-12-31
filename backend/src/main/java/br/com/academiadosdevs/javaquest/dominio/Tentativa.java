@@ -60,6 +60,14 @@ public class Tentativa {
     @Column(name = "confianca")
     private Short confianca;
 
+    /** Raciocinio escolhido na autoexplicacao do engano (EVOLUCAO-3 E3-3); null = nao explicou. */
+    @Column(name = "autoexplicacao_opcao")
+    private String autoexplicacaoOpcao;
+
+    /** Texto livre da autoexplicacao do engano (EVOLUCAO-3 E3-3); null = nao escreveu. */
+    @Column(name = "autoexplicacao_texto")
+    private String autoexplicacaoTexto;
+
     public Tentativa() {
     }
 
@@ -149,5 +157,21 @@ public class Tentativa {
 
     public void setConfianca(Short confianca) {
         this.confianca = confianca;
+    }
+
+    public String getAutoexplicacaoOpcao() {
+        return autoexplicacaoOpcao;
+    }
+
+    public void setAutoexplicacaoOpcao(String autoexplicacaoOpcao) {
+        this.autoexplicacaoOpcao = autoexplicacaoOpcao;
+    }
+
+    public String getAutoexplicacaoTexto() {
+        return autoexplicacaoTexto;
+    }
+
+    public void setAutoexplicacaoTexto(String autoexplicacaoTexto) {
+        this.autoexplicacaoTexto = autoexplicacaoTexto;
     }
 }
