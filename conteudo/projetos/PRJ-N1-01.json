@@ -1,0 +1,44 @@
+{
+  "nivel": "N1",
+  "codigo": "PRJ-N1-01",
+  "titulo": "App de tarefas no console",
+  "resumo": "Construa um app de console que gerencia tarefas: adicionar, listar, marcar como feita e remover. Pratique laços, métodos, strings e arrays.",
+  "passos": [
+    {
+      "ordem": 1,
+      "titulo": "Projeto e menu",
+      "instrucao": "Crie o projeto com uma classe principal que mostra um menu numerado (adicionar, listar, marcar como feita, remover, sair) e roda em laço até o aluno escolher sair. Leia a opção do teclado.",
+      "criterio": "O app compila, mostra o menu, lê a opção e só sai quando o aluno manda."
+    },
+    {
+      "ordem": 2,
+      "titulo": "Array de tarefas",
+      "instrucao": "Crie um array de textos para guardar as tarefas e uma variável que controla quantas posições estão preenchidas. Ao listar, mostre apenas as posições preenchidas, numeradas a partir de 1.",
+      "criterio": "Listar mostra só as tarefas de verdade, com numeração a partir de 1."
+    },
+    {
+      "ordem": 3,
+      "titulo": "Adicionar tarefa",
+      "instrucao": "Crie a opção que lê a descrição da tarefa e a guarda na próxima posição livre. Se o array estiver cheio, avise em vez de deixar o app explodir.",
+      "criterio": "Nova tarefa aparece na lista e o array cheio não quebra o app."
+    },
+    {
+      "ordem": 4,
+      "titulo": "Marcar como feita",
+      "instrucao": "Adicione a opção que marca uma tarefa como feita pelo número (por exemplo, prefixando a descrição com '[x]'). A listagem precisa mostrar o estado de cada tarefa.",
+      "criterio": "Marcar muda o estado da tarefa e a listagem reflete isso."
+    },
+    {
+      "ordem": 5,
+      "titulo": "Remover tarefa",
+      "instrucao": "Permita remover uma tarefa pelo número. Você pode deslocar as tarefas restantes para fechar o buraco ou marcar a posição como removida e pulá-la na listagem — escolha uma estratégia e explique no README.",
+      "criterio": "Depois de remover, a tarefa não aparece mais na lista e a numeração continua fazendo sentido."
+    },
+    {
+      "ordem": 6,
+      "titulo": "README e fluxo completo",
+      "instrucao": "Escreva um README.md explicando o que o app faz, como compilar e rodar, e as decisões que você tomou (como a remoção funciona, limite do array). Depois teste o fluxo completo: adicionar, listar, marcar, remover e sair.",
+      "criterio": "O README permite a outra pessoa entender e rodar o app; o fluxo completo roda sem exceções."
+    }
+  ]
+}

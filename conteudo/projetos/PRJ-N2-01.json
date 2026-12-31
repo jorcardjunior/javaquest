@@ -1,0 +1,44 @@
+{
+  "nivel": "N2",
+  "codigo": "PRJ-N2-01",
+  "titulo": "Sistema de biblioteca",
+  "resumo": "Construa um sistema de biblioteca com livros, membros e empréstimos: collections, exceções próprias e persistência em arquivo. Pratique orientação a objetos.",
+  "passos": [
+    {
+      "ordem": 1,
+      "titulo": "Modelo de domínio",
+      "instrucao": "Crie as classes que representam a biblioteca: Livro (título, autor, exemplares), Membro (nome, matrícula) e Emprestimo (livro, membro, datas). Atributos privados com getters e setters — pense no que cada entidade precisa guardar.",
+      "criterio": "As classes compilam, representam as entidades da biblioteca e não exponem atributos públicos."
+    },
+    {
+      "ordem": 2,
+      "titulo": "Acervo com collections",
+      "instrucao": "Guarde os livros e os membros em coleções (List ou Map — escolha e justifique). Implemente cadastrar, remover e listar, incluindo busca por título ou autor.",
+      "criterio": "As operações funcionam sobre as coleções e a listagem filtra por título ou autor."
+    },
+    {
+      "ordem": 3,
+      "titulo": "Empréstimos e regras de negócio",
+      "instrucao": "Modele emprestar e devolver. Crie exceções próprias para as regras: emprestar um livro sem exemplares disponíveis, devolver o que não foi emprestado. O menu captura essas exceções e mostra mensagem amigável.",
+      "criterio": "Violar uma regra lança exceção própria com mensagem clara, capturada pelo menu."
+    },
+    {
+      "ordem": 4,
+      "titulo": "Menu",
+      "instrucao": "Crie um menu de console que conecte todas as operações: cadastrar livro, cadastrar membro, emprestar, devolver, listar acervo e listar empréstimos ativos.",
+      "criterio": "Todas as operações são acessíveis pelo menu sem o app quebrar."
+    },
+    {
+      "ordem": 5,
+      "titulo": "Persistência em arquivo",
+      "instrucao": "Salve o acervo e os empréstimos em um arquivo de texto (um registro por linha, com um separador definido por você) e carregue na inicialização. Reiniciar o app não pode perder dados.",
+      "criterio": "Reiniciando o app, tudo que foi cadastrado volta a estar lá."
+    },
+    {
+      "ordem": 6,
+      "titulo": "README e testes de fluxo",
+      "instrucao": "Escreva um README.md explicando o modelo, as decisões e como rodar. Teste os fluxos principais — em especial os casos de exceção (emprestar duas vezes, devolver o que não foi emprestado).",
+      "criterio": "O README explica o desenho; os casos de exceção foram testados e não derrubam o app."
+    }
+  ]
+}

@@ -1,0 +1,50 @@
+{
+  "nivel": "N3",
+  "codigo": "PRJ-N3-01",
+  "titulo": "VagaTrack — API REST de vagas",
+  "resumo": "Construa o VagaTrack: API REST de acompanhamento de vagas com Spring Boot, JPA, PostgreSQL, Flyway, testes e Docker. Primeiro artefato de portfólio.",
+  "passos": [
+    {
+      "ordem": 1,
+      "titulo": "Projeto Spring Boot",
+      "instrucao": "Crie o projeto no start.spring.io com as dependências Web, Data JPA, PostgreSQL e Flyway. O VagaTrack é uma API para acompanhar vagas de emprego e candidaturas.",
+      "criterio": "A API sobe sem erro e conecta no banco."
+    },
+    {
+      "ordem": 2,
+      "titulo": "Migração e entidade",
+      "instrucao": "Crie a migração Flyway da tabela de vagas (título, empresa, descrição, status, salário, data) e a entidade JPA correspondente. Suba a aplicação e deixe a migração rodar.",
+      "criterio": "A migração roda na subida e a tabela existe no banco com os campos da entidade."
+    },
+    {
+      "ordem": 3,
+      "titulo": "CRUD de vagas",
+      "instrucao": "Exponha os endpoints de criar, listar, buscar por id, atualizar e remover vagas. Use os status HTTP certos (201 ao criar, 404 para vaga inexistente) e teste com curl ou Insomnia.",
+      "criterio": "O CRUD funciona via HTTP; a listagem aceita filtro por título ou status."
+    },
+    {
+      "ordem": 4,
+      "titulo": "Validação e erros",
+      "instrucao": "Valide o corpo das requisições (título obrigatório, salário não negativo, status conhecido) e devolva erros com mensagem útil — dado ruim não pode chegar ao banco.",
+      "criterio": "Requisições inválidas são recusadas com mensagem clara e nada é persistido."
+    },
+    {
+      "ordem": 5,
+      "titulo": "Testes",
+      "instrucao": "Crie testes dos endpoints principais (MockMvc ou TestRestTemplate) contra um banco de teste: criar vaga, listar e 404 de inexistente.",
+      "criterio": "A suíte de testes roda e cobre criação, listagem e 404."
+    },
+    {
+      "ordem": 6,
+      "titulo": "Docker",
+      "instrucao": "Containerize a stack: Dockerfile da API e docker-compose.yml com o banco. Tudo deve subir com um único comando.",
+      "criterio": "docker compose up sobe tudo e a API responde na porta configurada."
+    },
+    {
+      "ordem": 7,
+      "titulo": "README",
+      "instrucao": "Escreva um README.md com pré-requisitos, como rodar, tabela de endpoints (método, caminho, exemplo de requisição) e as decisões que você tomou (modelo, validação, testes).",
+      "criterio": "Outra pessoa consegue rodar e consumir a API usando só o README."
+    }
+  ]
+}
