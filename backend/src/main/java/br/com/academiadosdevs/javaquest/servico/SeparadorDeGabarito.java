@@ -30,10 +30,12 @@ public final class SeparadorDeGabarito {
      * {@code casosVisiveis} (tipos CODIGO/CORRIJA) é derivado em {@link #separar},
      * não é campo de origem. {@code pilha} (tipo DIAGNOSTICO — EVOLUCAO-3 E3-5)
      * é a pilha de execução real, exibida junto do código com bug.
+     * {@code rastreio} (tipo SAIDA_DO_CODIGO — EVOLUCAO-3 E3-6) é o traço
+     * passo a passo, apoio de aprendizado sem correção.
      */
     public static final List<String> CAMPOS_PUBLICOS = List.of(
             "enunciado", "codigoFonte", "trecho", "linguagem", "opcoes",
-            "linhas", "conceitos", "esqueleto", "etapas", "pilha");
+            "linhas", "conceitos", "esqueleto", "etapas", "pilha", "rastreio");
 
     /**
      * Campos que jamais podem aparecer no JSON público.
@@ -67,7 +69,8 @@ public final class SeparadorDeGabarito {
      * Separa o exercício. Tudo que não é campo de coluna nem campo público
      * vai para o gabarito (nada se perde e nada vaza). Para CODIGO e CORRIJA,
      * valida a estrutura e deriva {@code casosVisiveis} para o público (doc
-     * 05, seção 3); para DIAGNOSTICO, exige a pilha de execução (E3-5).
+     * 05, seção 3); para DIAGNOSTICO, exige a pilha de execução (E3-5); o
+     * {@code rastreio} presente tem a estrutura validada (E3-6).
      *
      * @param exercicio nó JSON do exercício
      * @return os dois JSONs serializados
@@ -102,6 +105,9 @@ public final class SeparadorDeGabarito {
         }
         if (TipoExercicio.DIAGNOSTICO.name().equals(tipo)) {
             validarExercicioDiagnostico(exercicio);
+        }
+        if (exercicio.has("rastreio")) {
+            validarRastreio(exercicio);
         }
 
         String textoPublico = MAPPER.writeValueAsString(publico);
@@ -157,10 +163,13 @@ public final class SeparadorDeGabarito {
 
     /**
      * Garante que campos de gabarito não vazaram para o público. Verificação
-     * estrutural (chaves a qualquer profundidade) — a única exceção são os
+     * estrutural (chaves a qualquer profundidade) — as exceções são os
      * itens de {@code casosVisiveis} (tipo CODIGO), onde {@code entrada} e
      * {@code saidaEsperada} fazem parte do enunciado (doc 05, seção 3;
-     * DECISOES EVOLUCAO-2 passo 2.2).
+     * DECISOES EVOLUCAO-2 passo 2.2), e o conteúdo de {@code rastreio}
+     * (EVOLUCAO-3 E3-6), cuja estrutura — chaves exatas por passo — já foi
+     * conferida em {@link #validarRastreio}; o {@code explicacao} do passo é
+     * narração pública, não o gabarito do exercício.
      */
     private static void verificarVazamento(JsonNode publico) {
         verificarNo(publico, false);
@@ -169,6 +178,9 @@ public final class SeparadorDeGabarito {
     private static void verificarNo(JsonNode no, boolean dentroDeCasoVisivel) {
         if (no.isObject()) {
             for (String campo : no.propertyNames()) {
+                if ("rastreio".equals(campo)) {
+                    continue; // estrutura conferida em validarRastreio (E3-6)
+                }
                 boolean permitidoNoCaso = dentroDeCasoVisivel
                         && ("entrada".equals(campo) || "saidaEsperada".equals(campo));
                 if (CAMPOS_PROIBIDOS_NO_PUBLICO.contains(campo) && !permitidoNoCaso) {
@@ -267,6 +279,75 @@ public final class SeparadorDeGabarito {
             if (!etapa.isTextual() || etapa.asString().isBlank()) {
                 throw new IllegalArgumentException(
                         "etapas do " + tipo + " precisa de textos não vazios");
+            }
+        }
+    }
+
+    /**
+     * {@code rastreio} — traço passo a passo (EVOLUCAO-3 E3-6, doc 03 §5):
+     * campo público opcional de SAIDA_DO_CODIGO, 2 a 40 passos em ordem
+     * cronológica, cada um {@code {linha, explicacao, estado, saidaAcumulada}}.
+     * Sem correção (igual {@code etapas}): aqui vale só a estrutura — a
+     * semântica (a última {@code saidaAcumulada} bater com a execução real) é
+     * do validador de conteúdo (R15).
+     */
+    private static void validarRastreio(JsonNode exercicio) {
+        JsonNode rastreio = exercicio.get("rastreio");
+        if (rastreio == null || !rastreio.isArray() || rastreio.size() < 2 || rastreio.size() > 40) {
+            throw new IllegalArgumentException(
+                    "rastreio deve ser uma lista de 2 a 40 passos");
+        }
+        for (JsonNode passo : rastreio) {
+            if (!passo.isObject()) {
+                throw new IllegalArgumentException("Cada passo do rastreio deve ser um objeto");
+            }
+            // Chaves exatas: o guard de vazamento pula a recursão dentro do
+            // rastreio (o "explicacao" do passo é narração pública, não
+            // gabarito), então a estrutura tem de garantir que nada proibido
+            // entra por aqui.
+            for (String chave : passo.propertyNames()) {
+                if (!List.of("linha", "explicacao", "estado", "saidaAcumulada").contains(chave)) {
+                    throw new IllegalArgumentException(
+                            "Campo inesperado no passo do rastreio: " + chave);
+                }
+            }
+            JsonNode linha = passo.get("linha");
+            if (linha == null || !linha.isNumber() || linha.asInt() < 1) {
+                throw new IllegalArgumentException(
+                        "Cada passo do rastreio precisa de 'linha' (inteiro >= 1)");
+            }
+            String explicacao = passo.path("explicacao").asString(null);
+            if (explicacao == null || explicacao.isBlank()) {
+                throw new IllegalArgumentException(
+                        "Cada passo do rastreio precisa de 'explicacao' preenchida");
+            }
+            JsonNode acumulada = passo.get("saidaAcumulada");
+            if (acumulada == null || !acumulada.isTextual()) {
+                throw new IllegalArgumentException(
+                        "Cada passo do rastreio precisa de 'saidaAcumulada' (texto; vazio vale)");
+            }
+            JsonNode estado = passo.get("estado");
+            if (estado == null || !estado.isArray()) {
+                throw new IllegalArgumentException(
+                        "Cada passo do rastreio precisa de 'estado' (lista de variavel/valor)");
+            }
+            for (JsonNode item : estado) {
+                if (!item.isObject()) {
+                    throw new IllegalArgumentException(
+                            "Cada item de estado do rastreio precisa de {variavel, valor} texto");
+                }
+                for (String chave : item.propertyNames()) {
+                    if (!List.of("variavel", "valor").contains(chave)) {
+                        throw new IllegalArgumentException(
+                                "Campo inesperado no item de estado do rastreio: " + chave);
+                    }
+                }
+                if (!item.path("variavel").isTextual()
+                        || item.path("variavel").asString().isBlank()
+                        || !item.path("valor").isTextual()) {
+                    throw new IllegalArgumentException(
+                            "Cada item de estado do rastreio precisa de {variavel, valor} texto");
+                }
             }
         }
     }

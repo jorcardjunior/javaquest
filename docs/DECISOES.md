@@ -1364,3 +1364,15 @@
   (saída final da simulação == execução real == `saidaEsperada`) — nada de
   cabeça. Campo opcional: os outros 137 `SAIDA_DO_CODIGO` da trilha seguem
   funcionando sem stepper; módulos futuros podem adotar o campo.
+- 2026-12-31 — EVOLUCAO-3 — **E3-6 refino de implementação** (descoberto nos
+  testes do backend): o `explicacao` do passo colidia com o guard de vazamento
+  (`verificarVazamento` varre chaves proibidas **a qualquer profundidade** —
+  `explicacao` é campo de gabarito). Decisão: o guard passa a **pular a
+  recursão dentro de `rastreio`**, compensado com validação estrita de chaves
+  nas duas portas — `validarRastreio` (backend, na importação) e o validador
+  de conteúdo: o passo tem exatamente `{linha, explicacao, estado,
+  saidaAcumulada}` e o item de estado exatamente `{variavel, valor}` (campo
+  inesperado = rejeitado nas duas). O `explicacao` do passo é narração
+  pública por contrato, não o gabarito do exercício — R9 intocado (o
+  `explicacao` do exercício continua indo para `gabarito`, nunca para o
+  público). Precedente: a exceção dos itens de `casosVisiveis` (E2 passo 2.2).

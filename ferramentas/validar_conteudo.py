@@ -351,8 +351,15 @@ def checar_esquema(ex, modulo_cod, erros):
                     erro(f"rastreio[{i}].estado deve ser lista de variavel/valor")
                 else:
                     for j, item in enumerate(estado, 1):
-                        if (not isinstance(item, dict)
-                                or not isinstance(item.get("variavel"), str)
+                        if not isinstance(item, dict):
+                            erro(f"rastreio[{i}].estado[{j}] deve ser "
+                                 f"{{variavel não vazia, valor texto}}")
+                            continue
+                        extras_item = set(item) - {"variavel", "valor"}
+                        if extras_item:
+                            erro(f"rastreio[{i}].estado[{j}] tem campos inesperados: "
+                                 f"{sorted(extras_item)}")
+                        if (not isinstance(item.get("variavel"), str)
                                 or not item["variavel"].strip()
                                 or not isinstance(item.get("valor"), str)):
                             erro(f"rastreio[{i}].estado[{j}] deve ser "

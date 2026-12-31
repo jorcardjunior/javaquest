@@ -205,6 +205,7 @@ class ExercicioServiceTest {
 
         assertNull(dto.esqueleto());
         assertNull(dto.casosVisiveis());
+        assertNull(dto.rastreio(), "tipo simples não traz traço passo a passo");
     }
 
     @Test
@@ -235,6 +236,45 @@ class ExercicioServiceTest {
         assertTrue(json.contains("\"pilha\""));
         assertFalse(json.contains("\"respostaCorreta\""));
         assertFalse(json.contains("\"explicacao\""));
+    }
+
+    @Test
+    void montarDtoSaidaDoCodigoCarregaRastreio() {
+        // EVOLUCAO-3 E3-6: o traço passo a passo é apoio público (sem
+        // correção); chega ao frontend com linha, explicacao, estado e
+        // saidaAcumulada de cada passo.
+        Exercicio exercicio = new Exercicio();
+        exercicio.setCodigo("N1-M05-090");
+        exercicio.setTipo(TipoExercicio.SAIDA_DO_CODIGO);
+        exercicio.setDificuldade((short) 1);
+        exercicio.setBoss(false);
+        exercicio.setPublico("""
+                {"enunciado":"O que o programa imprime?",
+                  "codigoFonte":"public class Main { /* ... */ }",
+                  "opcoes":[{"id":"A","texto":"12"},{"id":"B","texto":"11"}],
+                  "dicasDisponiveis":3,
+                  "conceitos":["rastreio"],
+                  "rastreio":[
+                    {"linha":3,"explicacao":"x começa valendo 5.",
+                     "estado":[{"variavel":"x","valor":"5"}],"saidaAcumulada":""},
+                    {"linha":6,"explicacao":"imprime o valor de x.",
+                     "estado":[{"variavel":"x","valor":"12"}],"saidaAcumulada":"12"}]}
+                """);
+
+        ExercicioDto dto = exercicioService.montarDto(exercicio);
+
+        assertNotNull(dto.rastreio());
+        assertEquals(2, dto.rastreio().size());
+        assertEquals(3, dto.rastreio().get(0).linha());
+        assertEquals("x começa valendo 5.", dto.rastreio().get(0).explicacao());
+        assertEquals("x", dto.rastreio().get(0).estado().get(0).variavel());
+        assertEquals("5", dto.rastreio().get(0).estado().get(0).valor());
+        assertEquals("", dto.rastreio().get(0).saidaAcumulada());
+        assertEquals("12", dto.rastreio().get(1).saidaAcumulada());
+
+        String json = mapper.writeValueAsString(dto);
+        assertTrue(json.contains("\"rastreio\""));
+        assertFalse(json.contains("\"respostaCorreta\""));
     }
 
     @Test

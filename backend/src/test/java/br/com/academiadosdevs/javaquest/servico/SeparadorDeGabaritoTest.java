@@ -471,6 +471,76 @@ class SeparadorDeGabaritoTest {
     }
 
     @Test
+    void rastreioVaiParaOPublicoESoNoPublico() {
+        // EVOLUCAO-3 E3-6: traço passo a passo de SAIDA_DO_CODIGO — apoio sem
+        // correção; vai inteiro para o público e não é gabarito.
+        String json = """
+                {"codigo":"N1-M05-001","tipo":"SAIDA_DO_CODIGO","dificuldade":1,
+                 "enunciado":"e?","codigoFonte":"class Main","saidaEsperada":"12",
+                 "opcoes":[{"id":"A","texto":"12"},{"id":"B","texto":"11"},
+                           {"id":"C","texto":"6"},{"id":"D","texto":"5"}],
+                 "respostaCorreta":"A",
+                 "rastreio":[
+                   {"linha":3,"explicacao":"x começa valendo 5.",
+                    "estado":[{"variavel":"x","valor":"5"}],"saidaAcumulada":""},
+                   {"linha":6,"explicacao":"imprime o valor de x.",
+                    "estado":[{"variavel":"x","valor":"12"}],"saidaAcumulada":"12"}],
+                 "dicas":[],"explicacao":"ok"}
+                """;
+        SeparadorDeGabarito.Separacao s = SeparadorDeGabarito.separar(exercicio(json));
+
+        JsonNode publico = publico(s);
+        assertTrue(publico.get("rastreio").isArray());
+        assertEquals(2, publico.get("rastreio").size());
+        assertEquals(3, publico.get("rastreio").get(0).get("linha").asInt());
+        assertEquals("x", publico.get("rastreio").get(0).get("estado").get(0)
+                .get("variavel").asString());
+        assertFalse(gabarito(s).has("rastreio"), "rastreio não é gabarito (apoio sem correção)");
+    }
+
+    @Test
+    void rastreioMalFormadoERejeitado() {
+        String base = """
+                {"codigo":"N1-M05-002","tipo":"SAIDA_DO_CODIGO","dificuldade":1,
+                 "enunciado":"e?","codigoFonte":"class Main","saidaEsperada":"6",
+                 "opcoes":[{"id":"A","texto":"6"},{"id":"B","texto":"4"},
+                           {"id":"C","texto":"2"},{"id":"D","texto":"10"}],
+                 "respostaCorreta":"A","dicas":[],"explicacao":"ok",
+                 "rastreio":%s}
+                """;
+        String passoBom = "{\"linha\":4,\"explicacao\":\"e\",\"estado\":[],\"saidaAcumulada\":\"\"}";
+        String[] invalidas = {
+                // um passo só (precisa de 2 a 40)
+                base.formatted("[{\"linha\":3,\"explicacao\":\"e\",\"estado\":[],\"saidaAcumulada\":\"\"}]"),
+                // não é lista
+                base.formatted("\"traço\""),
+                // passo sem linha
+                base.formatted("[{\"explicacao\":\"e\",\"estado\":[],\"saidaAcumulada\":\"\"}," + passoBom + "]"),
+                // linha menor que 1
+                base.formatted("[{\"linha\":0,\"explicacao\":\"e\",\"estado\":[],\"saidaAcumulada\":\"\"}," + passoBom + "]"),
+                // explicacao em branco
+                base.formatted("[{\"linha\":3,\"explicacao\":\"  \",\"estado\":[],\"saidaAcumulada\":\"\"}," + passoBom + "]"),
+                // sem saidaAcumulada
+                base.formatted("[{\"linha\":3,\"explicacao\":\"e\",\"estado\":[],\"saidaAcumulada\":\"\"},"
+                        + "{\"linha\":4,\"explicacao\":\"e\",\"estado\":[]}]"),
+                // estado não é lista
+                base.formatted("[{\"linha\":3,\"explicacao\":\"e\",\"estado\":\"x\",\"saidaAcumulada\":\"\"}," + passoBom + "]"),
+                // item de estado sem valor
+                base.formatted("[{\"linha\":3,\"explicacao\":\"e\",\"estado\":[{\"variavel\":\"x\"}],\"saidaAcumulada\":\"\"}," + passoBom + "]"),
+                // campo inesperado no passo (chaves exatas — E3-6)
+                base.formatted("[{\"linha\":3,\"explicacao\":\"e\",\"estado\":[],\"saidaAcumulada\":\"\",\"dicas\":[]}," + passoBom + "]"),
+                // campo inesperado no item de estado
+                base.formatted("[{\"linha\":3,\"explicacao\":\"e\",\"estado\":[{\"variavel\":\"x\",\"valor\":\"5\",\"dica\":\"y\"}],\"saidaAcumulada\":\"\"}," + passoBom + "]"),
+        };
+
+        for (String json : invalidas) {
+            assertThrows(IllegalArgumentException.class,
+                    () -> SeparadorDeGabarito.separar(exercicio(json)),
+                    "deveria rejeitar: " + json);
+        }
+    }
+
+    @Test
     void campoExtraDentroDeCasoFicaSoNoGabarito() {
         String json = """
                 {"codigo":"N1-M04-012","tipo":"CODIGO","dificuldade":2,

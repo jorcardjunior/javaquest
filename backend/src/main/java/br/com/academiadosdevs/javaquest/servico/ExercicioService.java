@@ -335,6 +335,7 @@ public class ExercicioService {
                 texto(publico, "esqueleto"),
                 textos(publico, "etapas"),
                 texto(publico, "pilha"),
+                passosRastreio(publico),
                 casosVisiveis(publico));
     }
 
@@ -390,6 +391,32 @@ public class ExercicioService {
         for (JsonNode item : valor) {
             saida.add(new ExercicioDto.CasoVisivelDto(item.path("entrada").asString(),
                     item.path("saidaEsperada").asString()));
+        }
+        return saida;
+    }
+
+    /**
+     * Passos do traço de exercício SAIDA_DO_CODIGO (doc 05, seção 4 — EVOLUCAO-3
+     * E3-6, sem correção); null nos demais tipos. A estrutura já foi validada
+     * na importação ({@code SeparadorDeGabarito}); aqui é só mapear.
+     */
+    private static List<ExercicioDto.PassoRastreioDto> passosRastreio(JsonNode no) {
+        JsonNode valor = no.path("rastreio");
+        if (!valor.isArray()) {
+            return null;
+        }
+        List<ExercicioDto.PassoRastreioDto> saida = new ArrayList<>();
+        for (JsonNode passo : valor) {
+            List<ExercicioDto.EstadoVariavelDto> estado = new ArrayList<>();
+            for (JsonNode item : passo.path("estado")) {
+                estado.add(new ExercicioDto.EstadoVariavelDto(
+                        item.path("variavel").asString(),
+                        item.path("valor").asString()));
+            }
+            saida.add(new ExercicioDto.PassoRastreioDto(passo.path("linha").asInt(),
+                    passo.path("explicacao").asString(),
+                    estado,
+                    passo.path("saidaAcumulada").asString()));
         }
         return saida;
     }
