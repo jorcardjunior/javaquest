@@ -125,9 +125,10 @@ a IA responde **como tutor, nunca como oráculo**.
 (a porta 3001 também serve a UI web da stack de IA). **Nenhuma chave procurada ou
 guardada (R7).** Decisão: o backend consome um endpoint compatível com OpenAI
 (`chat/completions`) com a **chave no `.env`** (gitignored), endpoint + modelo
-configuráveis por variável de ambiente; endpoint/modelo/chave confirmados com o Jorge
-no primeiro passo do E3-8. Alternativa considerada: chamada direta do frontend —
-rejeitada (exporia a chave no navegador e furaria o padrão Controller→Service, R11).
+configuráveis por variável de ambiente. Jorge confirmou (2026-12-31): **fallback
+offline primeiro** — a IA de verdade entra quando a chave existir. Alternativa
+considerada: chamada direta do frontend — rejeitada (exporia a chave no navegador e
+furaria o padrão Controller→Service, R11).
 
 **Por que local primeiro:** alinha com a decisão "zero CDN/offline" do Monaco
 (EVOLUCAO-2 passo 2.4) e com a stack que o Jorge já mantém (~1 GiB LiteLLM).
@@ -143,17 +144,18 @@ rejeitada (exporia a chave no navegador e furaria o padrão Controller→Service
 - **E3-8:** endpoints `POST /api/tutor/...` + variáveis no `.env` (chave/endpoint/modelo).
 - **E3-9:** modelo de projeto/capstone (Fase 3 do PLANO-EVOLUCAO).
 
-## 8. Ordem de execução (recomendada — a confirmar pelo Jorge)
+## 8. Ordem de execução (CONFIRMADA pelo Jorge em 2026-12-31)
 
-Recomendação: **E3-0 → E3-1 → E3-2 + E3-3 → E3-4 → E3-5 → E3-6 → E3-7 → E3-8 → E3-9**.
+Jorge: "faça na ordem que é mais coerente" → vale a recomendação:
+**E3-0 → E3-1 → E3-2 + E3-3 → E3-4 → E3-5 → E3-6 → E3-7 → E3-8 → E3-9**.
 Racional: fechar a pausa com passo pequeno (E3-1); depois a dupla barata de alta
 evidência (E3-2/E3-3); depois o núcleo "resolvedor de problemas" (E3-4/E3-5); visual
-e hábito (E3-6/E3-7); tutor quando a infra estiver confirmada (E3-8); projetos
-fecham o ciclo (E3-9).
+e hábito (E3-6/E3-7); tutor por último (E3-8); projetos fecham o ciclo (E3-9).
+Se E3-1 se mostrar pesado demais na prática, reordenar e registrar em DECISOES.
 
-**Nota:** a mensagem do Jorge ("esse tutor pode começar") sugere antecipar o tutor.
-Se confirmado: E3-0 → **E3-8 (MVP)** → E3-1 → E3-2/E3-3 → … (E3-8 exige chave/endpoint
-do Jorge; até lá o MVP sobe com o fallback offline curado).
+**Tutor (E3-8): fallback offline primeiro** (decisão do Jorge) — dicas socráticas
+curadas por tipo/módulo; a IA de verdade entra quando a chave do endpoint local
+existir (design já previsto no §6).
 
 ## 9. Estado do ambiente (2026-12-31)
 

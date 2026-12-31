@@ -548,12 +548,15 @@ Passos:
 1. ~~E3-0 — documento do plano~~ **EM ANDAMENTO**: `PLANO-EVOLUCAO-3.md` + decisões
    da sessão em DECISOES (infra do tutor: litellm `:4000` e freellmapi `:3001` exigem
    chave — verificado ao vivo; nenhuma chave procurada, R7) + commit.
-2. Confirmar com o Jorge a **ordem de execução**: a mensagem dele sugere antecipar o
-   tutor; a recomendação do §8 do plano é E3-1 (E2E do Monaco) → E3-2/E3-3 → … →
-   E3-8 (tutor).
-3. Primeira fase de trabalho na ordem confirmada (cada uma: docs → testes → commit;
-   conteúdo passa no validador R15; testes de backend no `javaquest_test` —
-   preservam o progresso do Jorge; navegação ao vivo não responde exercício por ele).
+2. ~~Confirmar com o Jorge a ordem de execução~~ **FEITO** (2026-12-31): "faça na
+   ordem que é mais coerente" → recomendada do §8 do plano (E3-1 → E3-2/E3-3 → … →
+   E3-8 → E3-9); tutor: **fallback offline primeiro** (IA de verdade quando a chave
+   do endpoint local existir).
+3. **E3-1 EM ANDAMENTO**: E2E do Monaco com CODIGO real no navegador, seguindo o
+   padrão Python das `verificar_*.py` do README — backend num banco de teste
+   (`javaquest_test`, porta separada) + frontend com `VITE_API_TARGET`; nunca toca
+   no progresso do Jorge. (Cada fase depois: docs → testes → commit; conteúdo passa
+   no validador R15.)
 
 ## Log de sessões
 

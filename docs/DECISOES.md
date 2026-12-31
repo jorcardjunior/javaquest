@@ -1091,3 +1091,10 @@
   `javaquest_test` — não responde exercício na conta do Jorge) e o teste ao vivo dele
   (que já rendeu: o bug do botão morto de 2026-12-31 foi achado por ele e corrigido no
   commit `8407967`).
+- 2026-12-31 — EVOLUCAO-3 — **Decisões do Jorge: ordem de execução + tutor.** (1)
+  "faça na ordem que é mais coerente" → vale a ordem recomendada do §8 do
+  PLANO-EVOLUCAO-3: E3-0 → E3-1 → E3-2+E3-3 → E3-4 → E3-5 → E3-6 → E3-7 → E3-8 →
+  E3-9 (se E3-1 se mostrar pesado na prática, reordenar e registrar aqui). (2)
+  Tutor de IA: **fallback offline primeiro** — dicas socráticas curadas por
+  tipo/módulo; a IA de verdade (endpoint local compatível com OpenAI, chave no
+  `.env`) entra quando a chave existir; nenhuma chave nova agora (R7).
