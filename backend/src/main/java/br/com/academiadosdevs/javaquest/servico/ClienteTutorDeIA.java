@@ -20,10 +20,12 @@ import java.time.Duration;
 /**
  * O único componente que fala com a IA do tutor (doc 05, seção 4.4 —
  * EVOLUCAO-3 E3-8): endpoint compatível com OpenAI ({@code chat/completions}),
- * chave no {@code .env} (gitignored — R7). Configurável por variável de
- * ambiente: {@code TUTOR_API_URL} (base, ex. {@code http://localhost:4000/v1}),
- * {@code TUTOR_API_KEY}, {@code TUTOR_MODELO} e {@code TUTOR_TIMEOUT_MS}
- * (padrão 8000 ms).
+ * configurado no {@code .env} (gitignored — R7). Variáveis:
+ * {@code TUTOR_API_URL} (base, ex. {@code http://localhost:11434/v1}),
+ * {@code TUTOR_MODELO} e {@code TUTOR_TIMEOUT_MS} (padrão 8000 ms);
+ * {@code TUTOR_API_KEY} é <b>opcional</b> (chave aberta — DECISOES
+ * 2026-12-31): IA local sem autenticação (Ollama/LM Studio) funciona sem
+ * chave e o header {@code Authorization} só é mandado quando existe.
  *
  * <p>Sem configuração — ou com qualquer falha (inacessível, timeout, HTTP de
  * erro, JSON inválido, resposta vazia) — o {@link TutorService} cai no modo
@@ -50,15 +52,15 @@ public class ClienteTutorDeIA {
                             @Value("${TUTOR_API_KEY:}") String apiKey,
                             @Value("${TUTOR_MODELO:}") String modelo,
                             @Value("${TUTOR_TIMEOUT_MS:8000}") long timeoutMs) {
-        this(construir(url, apiKey, timeoutMs), apiKey, modelo);
+        this(construir(url, apiKey, timeoutMs), modelo);
     }
 
-    ClienteTutorDeIA(RestClient restClient, String apiKey, String modelo) {
+    ClienteTutorDeIA(RestClient restClient, String modelo) {
         this.restClient = restClient;
         this.modelo = modelo;
-        this.configurado = restClient != null
-                && apiKey != null && !apiKey.isBlank()
-                && modelo != null && !modelo.isBlank();
+        // Chave aberta (DECISOES 2026-12-31): configura com URL + modelo; a
+        // chave é opcional (IA local sem autenticação não exige credencial).
+        this.configurado = restClient != null && modelo != null && !modelo.isBlank();
     }
 
     private static RestClient construir(String url, String apiKey, long timeoutMs) {
@@ -68,14 +70,18 @@ public class ClienteTutorDeIA {
         SimpleClientHttpRequestFactory factory = new SimpleClientHttpRequestFactory();
         factory.setConnectTimeout(Duration.ofSeconds(2));
         factory.setReadTimeout(Duration.ofMillis(timeoutMs));
-        return RestClient.builder()
+        RestClient.Builder builder = RestClient.builder()
                 .baseUrl(url)
-                .requestFactory(factory)
-                .defaultHeader("Authorization", "Bearer " + apiKey)
-                .build();
+                .requestFactory(factory);
+        // Chave aberta: o header só vai quando existe chave (IA local sem
+        // autenticação — Ollama/LM Studio — funciona sem credencial).
+        if (apiKey != null && !apiKey.isBlank()) {
+            builder.defaultHeader("Authorization", "Bearer " + apiKey);
+        }
+        return builder.build();
     }
 
-    /** Se o tutor tem IA configurada (URL + chave + modelo no `.env`). */
+    /** Se o tutor tem IA configurada (URL + modelo no `.env`; chave opcional). */
     public boolean estaConfigurado() {
         return configurado;
     }

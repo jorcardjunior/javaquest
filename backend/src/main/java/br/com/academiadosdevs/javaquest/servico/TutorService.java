@@ -23,11 +23,11 @@ import java.util.List;
  * "Travei" gera perguntas socráticas sobre o exercício (nunca a resposta) e
  * "explique este erro" explica o engano em linguagem simples.
  *
- * <p><b>Offline primeiro</b> (decisão do Jorge): sem chave no {@code .env}, ou
- * com a IA falhando, as respostas saem do banco curado ({@link
- * PerguntasSocraticas}) e do {@code erroComum} do exercício — o site funciona
- * sempre. A IA de verdade ({@link ClienteTutorDeIA}) entra quando existir
- * endpoint local compatível com OpenAI.</p>
+ * <p><b>Offline primeiro</b> (decisão do Jorge): sem URL/modelo no {@code .env}
+ * (a chave é opcional — chave aberta) ou com a IA falhando, as respostas saem
+ * do banco curado ({@link PerguntasSocraticas}) e do {@code erroComum} do
+ * exercício — o site funciona sempre. A IA de verdade ({@link
+ * ClienteTutorDeIA}) aceita qualquer endpoint compatível com OpenAI.</p>
  *
  * <p>Guardas: R9 — {@code explicar-erro} exige tentativa prévia (409) e a
  * resposta da IA com literal de gabarito é substituída pela versão offline;

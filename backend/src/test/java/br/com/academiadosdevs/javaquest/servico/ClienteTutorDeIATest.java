@@ -18,15 +18,17 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.springframework.test.web.client.match.MockRestRequestMatchers.content;
 import static org.springframework.test.web.client.match.MockRestRequestMatchers.header;
+import static org.springframework.test.web.client.match.MockRestRequestMatchers.headerDoesNotExist;
 import static org.springframework.test.web.client.match.MockRestRequestMatchers.method;
 import static org.springframework.test.web.client.match.MockRestRequestMatchers.requestTo;
 import static org.springframework.test.web.client.response.MockRestResponseCreators.withStatus;
 import static org.springframework.test.web.client.response.MockRestResponseCreators.withSuccess;
 
 /**
- * Cliente da IA do tutor (doc 05, seção 4.4 — EVOLUCAO-3 E3-8) contra um
- * endpoint OpenAI-compatível simulado (MockRestServiceServer): corpo do
- * pedido ({@code model} + {@code messages}), chave no header, extração de
+ * Cliente da IA do tutor (doc 05, seção 4.4 — EVOLUCAO-3 E3-8; chave aberta
+ * de 2026-12-31 em DECISOES) contra um endpoint OpenAI-compatível simulado
+ * (MockRestServiceServer): corpo do pedido ({@code model} + {@code messages}),
+ * header {@code Authorization} só quando há chave, extração de
  * {@code choices[0].message.content} e cada falha virando
  * {@link TutorIaFalhouException} (o serviço cai no offline — o site funciona
  * sempre).
@@ -48,21 +50,55 @@ class ClienteTutorDeIATest {
                 .baseUrl(URL)
                 .defaultHeader("Authorization", "Bearer " + CHAVE);
         servidor = MockRestServiceServer.bindTo(builder).build();
-        cliente = new ClienteTutorDeIA(builder.build(), CHAVE, MODELO);
+        cliente = new ClienteTutorDeIA(builder.build(), MODELO);
     }
 
     @Test
-    void semUrlOuChaveNaoEstaConfigurado() {
-        assertFalse(new ClienteTutorDeIA(null, "", MODELO).estaConfigurado(),
+    void semUrlOuSemModeloNaoEstaConfigurado() {
+        assertFalse(new ClienteTutorDeIA(null, MODELO).estaConfigurado(),
                 "sem URL, sem IA");
         assertFalse(new ClienteTutorDeIA(RestClient.builder().baseUrl(URL).build(),
-                "  ", MODELO).estaConfigurado(), "chave em branco nao configura");
-        assertFalse(new ClienteTutorDeIA(RestClient.builder().baseUrl(URL).build(),
-                CHAVE, "").estaConfigurado(), "sem modelo nao configura");
+                "").estaConfigurado(), "sem modelo nao configura");
         assertTrue(cliente.estaConfigurado());
         // Pedir sem configuração nunca sai como erro 500: vira falha tratável.
         assertThrows(TutorIaFalhouException.class,
-                () -> new ClienteTutorDeIA(null, "", "").pedir("s", "u"));
+                () -> new ClienteTutorDeIA(null, "").pedir("s", "u"));
+    }
+
+    @Test
+    void chaveEOptionalConfiguraSemChave() {
+        // Chave aberta (DECISOES 2026-12-31): IA local sem autenticacao
+        // (Ollama/LM Studio) configura so com URL + modelo — pelo caminho
+        // real de construcao (construtor publico), em que apiKey e opcional.
+        assertTrue(new ClienteTutorDeIA(URL, "", MODELO, 8000).estaConfigurado(),
+                "chave vazia configura (URL + modelo)");
+        assertTrue(new ClienteTutorDeIA(URL, "   ", MODELO, 8000).estaConfigurado(),
+                "chave em branco tambem configura");
+        assertTrue(new ClienteTutorDeIA(URL, CHAVE, MODELO, 8000).estaConfigurado(),
+                "com chave tambem configura");
+        assertFalse(new ClienteTutorDeIA("", CHAVE, MODELO, 8000).estaConfigurado(),
+                "sem URL, sem IA");
+        assertFalse(new ClienteTutorDeIA(URL, CHAVE, "  ", 8000).estaConfigurado(),
+                "sem modelo nao configura");
+    }
+
+    @Test
+    void semChaveNaoMandaHeaderAuthorization() {
+        // Chave aberta: sem chave o pedido sai SEM o header Authorization
+        // (IA local sem autenticacao nao espera credencial).
+        RestClient.Builder builder = RestClient.builder().baseUrl(URL);
+        servidor = MockRestServiceServer.bindTo(builder).build();
+        ClienteTutorDeIA semChave = new ClienteTutorDeIA(builder.build(), MODELO);
+        servidor.expect(requestTo(URL + "/chat/completions"))
+                .andExpect(method(HttpMethod.POST))
+                .andExpect(headerDoesNotExist("Authorization"))
+                .andExpect(content().json(corpoEsperado("voce e o tutor", "onde travei?")))
+                .andRespond(withSuccess(conteudo("Pense no laco."), MediaType.APPLICATION_JSON));
+
+        String resposta = semChave.pedir("voce e o tutor", "onde travei?");
+
+        assertEquals("Pense no laco.", resposta);
+        servidor.verify();
     }
 
     @Test
