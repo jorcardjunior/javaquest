@@ -93,7 +93,10 @@ create table tentativa (
   tempo_ms            int,
   primeira_tentativa  boolean     not null,
   xp_ganho            int         not null default 0,
-  criado_em           timestamptz not null default now()
+  criado_em           timestamptz not null default now(),
+  confianca           smallint,                 -- E3-2 (V5): confiança declarada 1..3 ou null
+  autoexplicacao_opcao varchar(64),             -- E3-3 (V6: raciocínio escolhido
+  autoexplicacao_texto text                     -- E3-3 (V6: texto livre opcional)
 );
 create index idx_tentativa_usuario_ex on tentativa(usuario_id, exercicio_codigo, criado_em desc);
 
@@ -199,6 +202,7 @@ O usuário vem de `UsuarioAtual` (hoje: id 1). **Nenhum endpoint aceita `usuario
 | `GET /api/exercicios/{codigo}/dicas/{n}` | texto da dica `n` (1 a 3) | `200 {"numero":n,"texto":"..."}` / `404` |
 | `POST /api/exercicios/{codigo}/respostas` | corrige e atualiza tudo (CODIGO: roda todos os casos; ver §4.1) | `200 ResultadoDto` / `404` / `422` |
 | `POST /api/exercicios/{codigo}/execucoes` | roda o `codigoFonte` do usuário nos casos **visíveis** (botão Executar; não corrige, não dá XP, não conta como resposta) | `200 ExecucaoResultadoDto` / `404` / `422` / `503` |
+| `POST /api/exercicios/{codigo}/autoexplicacao` | autoexplicação após erro (opção e/ou texto livre; §4.2); atualiza a última `tentativa` errada do usuário | `204` / `404` / `422` |
 | `GET /api/revisao/hoje` | até 10 itens vencidos | `200 {"total":n,"itens":[ExercicioDto]}` |
 | `GET /api/revisao/caderno` | todos os itens em revisão | `200 [CadernoItemDto]` |
 | `GET /api/cartoes/hoje` | cartões de hoje: vencidos (mais antigos primeiro) + novos de módulos iniciados, até 10 (doc 03 §9.5) | `200 {"total":n,"itens":[CartaoHojeDto]}` |
@@ -217,8 +221,10 @@ ModuloDetalheDto { codigo, titulo, descricao, contextoMercado?, status, respondi
 ExercicioDto     { codigo, tipo, dificuldade, boss, enunciado, codigoFonte?, trecho?, linguagem?, opcoes?: [{id, texto}],
                    linhas?: [string], dicasDisponiveis, conceitos,
                    esqueleto?, casosVisiveis?: [{entrada, saidaEsperada}] (CODIGO) }
-RespostaRequest  { resposta: { id?: "A".."D"|"V"|"F", ordem?: [int] }, dicasUsadas: 0..3, tempoMs: int }
-                   (CODIGO: { codigoFonte: string, dicasUsadas: 0..3, tempoMs: int } — sem id/ordem)
+RespostaRequest  { resposta: { id?: "A".."D"|"V"|"F", ordem?: [int] }, dicasUsadas: 0..3, tempoMs: int,
+                   confianca?: 1..3 }
+                   (CODIGO: { codigoFonte: string, dicasUsadas: 0..3, tempoMs: int, confianca?: 1..3 } — sem id/ordem)
+AutoexplicacaoRequest { opcao?: string (≤ 64), texto?: string (≤ 2000) }  (pelo menos um presente — E3-3)
 ResultadoDto     { correto, respostaCorreta?: {id?, ordem?}, explicacao, saidaEsperada?, codigoCorrigido?, linhaDoBug?,
                    xpGanho, xpTotal, nivelJogador, subiuDeNivel, streakAtual,
                    conquistasNovas: [ConquistaDto], moduloConcluido, bossLiberado, entrouNaRevisao,
@@ -246,7 +252,7 @@ respostas no período, `percentualAcerto` é `null` (não divide por zero); `des
 `CartaoHojeDto.novo = true` quando o cartão ainda não tem `cartao_revisao` (nesse caso
 `caixa`/`proximaRevisao` ausentes).
 
-Regras de validação da resposta: o campo certo para o tipo (`id` para MC/VF/SAIDA/LACUNA/ACHE_O_BUG; `ordem` para ORDENAR_LINHAS; `codigoFonte` para CODIGO — 1 a 10000 caracteres); `ordem` deve ser permutação de `0..n-1`; `dicasUsadas` de 0 a 3 (0 em boss). Violação: `422`.
+Regras de validação da resposta: o campo certo para o tipo (`id` para MC/VF/SAIDA/LACUNA/ACHE_O_BUG; `ordem` para ORDENAR_LINHAS; `codigoFonte` para CODIGO — 1 a 10000 caracteres); `ordem` deve ser permutação de `0..n-1`; `dicasUsadas` de 0 a 3 (0 em boss); `confianca`, quando presente, de 1 a 3. Em `AutoexplicacaoRequest`, pelo menos um entre `opcao`/`texto` presente. Violação: `422`.
 
 ### 4.1 Execução de código (`CODIGO`) — roadmap F12 / PLANO-EVOLUCAO Fase 2
 
@@ -270,6 +276,21 @@ Regras de validação da resposta: o campo certo para o tipo (`id` para MC/VF/SA
 - Casos ocultos no `ResultadoCasoDto`: só `numero`, `passou` e — quando falham — `mensagem`
   (ex.: "tempo limite estourado"); nunca entrada/saída (roadmap F12 item 3). Com
   `compilou=false`, todos os casos ficam `passou=false` e `erroCompilacao` é preenchido.
+
+### 4.2 Previsão (POE), calibração e autoexplicação (EVOLUCAO-3 E3-2/E3-3)
+
+- **POE só no frontend**: `DesafioDeCodigo` pergunta, por caso visível, "o que o seu
+  código imprime?" antes do primeiro `Executar` e esconde a `saidaEsperada` até
+  chegar o resultado da execução (`ExercicioDto` não muda — a exposição só diminui);
+  depois do `Executar`, a UI compara previsão × `saidaUsuario` por caso.
+- **Calibração**: `confianca` (1..3) obrigatória na UI antes do `Verificar` (nulável
+  na API para pedidos antigos); persistida em `tentativa.confianca` (V5).
+  `PainelDeFeedback` mostra confiança declarada × resultado nas duas sessões
+  (exercício e revisão).
+- **Autoexplicação (E3-3)**: após erro, opção opcional (gerada dos distratores reais
+  do exercício) + texto livre, enviados em `POST .../autoexplicacao`; persistidos em
+  `tentativa.autoexplicacao_opcao`/`tentativa.autoexplicacao_texto` (V6). O JSON de
+  exercício não muda: validador (R15) não é afetado.
 
 ## 5. Fórmulas
 

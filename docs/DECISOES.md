@@ -1123,3 +1123,22 @@
   concedida); `keyboard.insert_text` fica como alternativa (evento de input sem
   keydown — também sem auto-close). A solução lida vem do `conteudo/` versionado —
   a API nunca entrega `solucaoReferencia` antes da resposta (R9).
+- 2026-12-31 — EVOLUCAO-3 — **Contrato de E3-2/E3-3, registrado antes de codar
+  (plano §7).** (1) E3-2 POE só no frontend: `DesafioDeCodigo` pergunta, por caso
+  visível, "o que o seu código imprime?" antes do primeiro `Executar` e esconde a
+  `saidaEsperada` até chegar o resultado da execução — `ExercicioDto` não muda, a
+  exposição só diminui (R9). Depois do `Executar`, a UI compara previsão ×
+  `saidaUsuario` (já no contrato desde a EVOLUCAO-2). O campo JSON opcional
+  previsto no plano ficou desnecessário: a previsão deriva de `casosVisiveis`
+  (R5: alternativa mais simples). (2) Calibração: `RespostaRequest.confianca`
+  (int 1..3, nulável — pedidos antigos sem o campo seguem válidos) persistida em
+  `tentativa.confianca` (migração V5). A UI exige a escolha antes do `Verificar`
+  nas duas sessões (exercício e revisão); `PainelDeFeedback` mostra a linha de
+  calibração (confiança × resultado), o que cobre a "calibração na revisão".
+  (3) E3-3 autoexplicação: após erro, `PainelDeFeedback` pergunta "qual
+  raciocínio explica seu engano?", com opções geradas dos distratores reais do
+  exercício (texto da opção errada escolhida + razões genéricas) + texto livre
+  opcional; enviado em `POST /api/exercicios/{codigo}/autoexplicacao`
+  (`{opcao?, texto?}`, pelo menos um presente; atualiza as colunas da última
+  `tentativa` errada do usuário — migração V6). JSON de exercício inalterado:
+  conteúdo e validador (R15) não são afetados.
