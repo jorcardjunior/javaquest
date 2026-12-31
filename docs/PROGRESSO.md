@@ -664,6 +664,58 @@ validador **753/CODIGO=33 APROVADO**) → regressão `a02e573`
 calibração do M01 seguem verdes). Os 7 passos feitos; progresso do Jorge
 intocado (tudo em `javaquest_test`, criado → rodado → descartado).
 
+## Plano da sessão (EVOLUCAO-3 passos E3-5…E3-9 — final da "Destravar a lógica") — EM ANDAMENTO
+
+Pedido do Jorge (2026-12-31): "SIGA ATÉ ACABAR TODAS ETAPAS" — executar as fases
+restantes na ordem confirmada (PLANO-EVOLUCAO-3 §8): E3-5 → E3-6 → E3-7 → E3-8 →
+E3-9. Regras de cada fase: contrato antes de codar (DECISOES + AGENTS §7), commit
+por passo (`evolucao-3:`), suíte da área tocada verde (R4), conteúdo passa no
+validador (R15), progresso do Jorge sagrado (backend/E2E no `javaquest_test`),
+containers dele não param.
+
+### E3-5 — Depuração com erro real (DIAGNOSTICO + CORRIJA)
+1. Contrato em DECISOES + docs 03 §3/§5 e 05 (inclui Flyway **V7** — CHECK de
+   `exercicio.tipo`).
+2. Validador: DIAGNOSTICO (pilha real: roda o código com bug, confere a linha da
+   exceção + os frames `at Main...`) e CORRIJA (com bug compila com --release 13,
+   termina e falha em ≥1 caso visível; referência passa em todos) + sanidade.
+3. Backend: V7 + enum + `pilha` público + CORRIJA reaproveita o pipeline CODIGO
+   (`executar`/`RespostaService`/DTO); testes no `javaquest_test`.
+4. Frontend: `DiagnosticoDePilha` (pilha + código + opções); CORRIJA via
+   `DesafioDeCodigo` com editor preenchido do `codigoFonte`; guardas de
+   `ExercicioPage`/`RevisaoPage`; testes + `tsc` + lint.
+5. Lote de 6 (evitando N1-M01 CONCLUÍDO e N1-M02 com chefe em andamento):
+   DIAGNOSTICO N1-M06-018 (arrays, d3), N1-M07-019 (strings, d2), N2-M01-016
+   (NPE, d3); CORRIJA N1-M04-020 (laços, d2), N1-M09-019 (padrões, d3),
+   N2-M06-019 (collections, d3); pilhas e saídas pré-computadas (R15).
+6. Regressão E2E + fechamento (PROGRESSO/DECISOES/README).
+
+### E3-6 — Rastreio passo a passo interativo
+7. Contrato (campo público `rastreio` — passos com estado das variáveis) + docs;
+   componente stepper no frontend nos exercícios de rastreio (N1-M05); testes.
+8. Conteúdo: `rastreio` em exercícios escolhidos de N1-M05 (conferido por
+   máquina); validador; fechamento.
+
+### E3-7 — Desafio do dia
+9. Contrato (endpoint do desafio diário + sequência) + docs 05; backend + testes
+   no `javaquest_test`.
+10. Frontend (cartão "Desafio do dia") + testes; fechamento.
+
+### E3-8 — Tutor de IA (fallback offline primeiro — decisão do Jorge)
+11. Contrato (`POST /api/tutor/...`; variáveis `TUTOR_*` no `.env`; teor da
+    conversa nunca vai log) + docs.
+12. Backend: fallback offline curado por tipo/módulo (perguntas socráticas);
+    cliente compatível OpenAI com timeout + fallback; guardas anti-spoiler
+    (prompt de sistema + teste com tentativa de spoiler); rate limit; testes.
+13. Frontend: "Travei" + "explique este erro"; testes; fechamento.
+
+### E3-9 — Mini-projetos guiados por mundo (Fase 3 do PLANO-EVOLUCAO)
+14. Ler a Fase 3 do PLANO-EVOLUCAO; contrato (modelo de projeto) em DECISOES.
+15. Backend: modelo de projeto + endpoints; testes.
+16. Frontend: página de projetos por mundo; testes.
+17. Fechamento final: suítes completas, PROGRESSO/DECISOES/README, relatório
+    EVOLUCAO-3.
+
 ## Log de sessões
 
 - 2026-12-16 — F0 — CONCLUÍDA — repo, backend Spring Boot 4.2.0 com `GET /api/saude`, frontend Vite 8 + React 19 + Tailwind 4, README. Verificado com Postgres 17 local em Docker (`.env` aponta para ele; será trocado pelo Supabase).

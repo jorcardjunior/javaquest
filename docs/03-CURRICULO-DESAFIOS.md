@@ -143,6 +143,8 @@ Dificuldade dos exercícios **regulares** deste nível: d1 0% · d2 15% · d3 35
 | `MULTIPLA_ESCOLHA` | Escolhe a melhor resposta (4 opções) | conceito, decisão |
 | `VERDADEIRO_FALSO` | Julga uma afirmação ou se o código compila | precisão conceitual |
 | `CODIGO` | **Escreve o Java** a partir de um esqueleto; o sistema compila, roda e confere os casos (stdin → stdout) | programação de verdade, testes, depuração |
+| `DIAGNOSTICO` | Lê uma **pilha de execução real** (E3-5) e escolhe a causa do erro | depuração, leitura de stack trace |
+| `CORRIJA` | **Conserta um código com defeito** cujos testes falham (E3-5); o sistema compila, roda e confere os casos | depuração sistemática, testes |
 
 Mistura alvo **por módulo** (tolerância ±10 pontos percentuais):
 
@@ -158,6 +160,12 @@ Nos módulos de framework, o código aparece em `trecho` (exibido, **não** comp
 PLANO-EVOLUCAO (Fase 2) é ao menos 1 exercício "escreva você" por módulo de Java puro
 (DECISOES, EVOLUCAO-2 passo 2.1, decisão 9). A inclusão ocorre em lotes por nível
 (N1/N2 primeiro), e cada lote precisa passar no validador (R15).
+
+`DIAGNOSTICO` e `CORRIJA` (EVOLUCAO-3 E3-5 — depuração com erro real) também são
+**adicionais** à mistura alvo (fora dos percentuais), entram em lotes por nível e
+passam pelo validador (R15): a pilha do `DIAGNOSTICO` é conferida executando o
+código com bug de verdade, e o código com defeito do `CORRIJA` precisa falhar em
+ao menos 1 caso visível (testes falhando de verdade).
 
 ## 4. Escada de dificuldade
 
@@ -218,6 +226,8 @@ continuam válidos. Cartões só existem em módulos NORMAL (detalhes na seção
 | `MULTIPLA_ESCOLHA` | `opcoes` (A–D), `respostaCorreta`; opcionais: `codigoFonte` (executável, verificado), `deveCompilar`, `saidaEsperada` | se houver `codigoFonte`, confere compilação/saída |
 | `VERDADEIRO_FALSO` | `opcoes` fixas `V` "Verdadeiro" e `F` "Falso", `respostaCorreta`; opcionais como acima | idem |
 | `CODIGO` | `esqueleto` (**opcional** — fading, ver abaixo), `etapas` (opcional, 2 a 8 textos), `casos` (cada um `{entrada, saidaEsperada, visivel}`), `solucaoReferencia` | a **solução de referência** compila (`javac --release 13`) e, para cada caso, imprime `saidaEsperada` a partir de `entrada` (stdin); `casosVisiveis` públicos = os `visivel: true`, na mesma ordem |
+| `DIAGNOSTICO` | `codigoFonte` (com bug), `pilha` (stack trace real), `opcoes` (A–D, causas), `respostaCorreta` | roda o código com bug e exige **exceção real**; a `pilha` deve conter a linha real da exceção e todos os frames `at Main...` |
+| `CORRIJA` | `codigoFonte` (com bug — ponto de partida do editor), `casos` (mesmo contrato do CODIGO), `solucaoReferencia` | o código com bug compila (`javac --release 13`), termina e **falha em ≥1 caso visível**; a solução de referência compila e passa em **todos** os casos |
 
 Exemplos reais, **já aprovados pelo validador**, estão em `conteudo/exemplos/`. **Use-os como modelo.**
 
@@ -253,6 +263,28 @@ Exemplos reais, **já aprovados pelo validador**, estão em `conteudo/exemplos/`
   arquivos, rede, `Thread.sleep`, reflexão. No código digitado pelo usuário, esses limites
   são garantidos pelo sandbox (isolate: sem rede, escrita só dentro do `/box`, limites de
   CPU/wall time e memória) — o backend não analisa o código.
+
+**Regras do `DIAGNOSTICO` e do `CORRIJA` (EVOLUCAO-3 E3-5 — depuração com erro real)**
+- `DIAGNOSTICO`: o `codigoFonte` (com bug) segue as regras dos outros tipos que o
+  têm (`class Main`, sem `System.in`, determinístico, até 12 linhas no N1 e 25 nos
+  demais, proibidos do validador) e precisa **arremessar uma exceção de verdade** —
+  o validador roda o código e exige `ERRO_EXECUCAO`. A `pilha` é o stack trace real
+  (o autor copia da execução; o validador confere): deve conter a linha da exceção
+  (`Exception in thread "main" ...`) e todos os frames `at Main...` — frames de
+  `java.base` são opcionais. As opções A–D são **causas** (texto livre); a correção
+  é a da múltipla escolha (`resposta.id == respostaCorreta`). O código é exibido ao
+  lado da pilha — ler traço × código é a habilidade treinada.
+- `CORRIJA`: o `codigoFonte` (com bug) é o **ponto de partida do editor** (público)
+  e segue as regras do `codigoFonte` do CODIGO (`class Main`, `System.in` permitido
+  — os casos têm stdin, até 40 linhas, Java 13, proibidos do CODIGO). Os `casos`
+  têm o mesmo contrato do CODIGO (`entrada`, `saidaEsperada`, `visivel`; ≥1
+  visível). A `solucaoReferencia` é obrigatória (fica só no gabarito do validador —
+  nunca vai a público; revelada ao aluno só depois de responder, no padrão de
+  `codigoReferencia` do CODIGO). **Não** usa `esqueleto` nem `etapas`. O validador
+  exige: o código com bug compila com `--release 13`, termina e falha em ≥1 caso
+  visível (testes falhando de verdade); a referência passa em todos. A correção é a
+  do CODIGO: `/execucoes` roda os casos visíveis (botão Executar) e `/respostas`
+  roda todos no Judge0 — correto só se todos passarem.
 
 **Regras das alternativas**
 - Sempre 4 (A–D). Cada errada precisa corresponder a **um engano plausível**; tamanhos parecidos.

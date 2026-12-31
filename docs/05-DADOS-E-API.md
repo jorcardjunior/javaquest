@@ -63,7 +63,8 @@ create table exercicio (
   modulo_codigo  varchar(12) not null references modulo(codigo),
   ordem          int         not null,
   tipo           varchar(24) not null check (tipo in
-                   ('MULTIPLA_ESCOLHA','VERDADEIRO_FALSO','SAIDA_DO_CODIGO','LACUNA','ACHE_O_BUG','ORDENAR_LINHAS','CODIGO')),
+                   ('MULTIPLA_ESCOLHA','VERDADEIRO_FALSO','SAIDA_DO_CODIGO','LACUNA','ACHE_O_BUG','ORDENAR_LINHAS','CODIGO','DIAGNOSTICO','CORRIJA')),
+                   -- DIAGNOSTICO e CORRIJA entraram na V7 (EVOLUCAO-3 E3-5)
   dificuldade    smallint    not null check (dificuldade between 1 and 5),
   boss           boolean     not null default false,
   publico        jsonb       not null,
@@ -171,7 +172,7 @@ alter table modulo add column contexto_mercado text;
 | Campo do JSON de conteúdo | Vai para |
 |---|---|
 | `codigo`, `tipo`, `dificuldade`, `boss` | colunas |
-| `enunciado`, `codigoFonte`, `trecho`, `linguagem`, `opcoes`, `linhas`, `conceitos` | `publico` |
+| `enunciado`, `codigoFonte`, `trecho`, `linguagem`, `opcoes`, `linhas`, `conceitos`, `pilha` | `publico` |
 | `dicas` | `gabarito` (servidas uma a uma por endpoint, nunca em lote) |
 | `respostaCorreta`, `ordemCorreta`, `saidaEsperada`, `explicacao`, `codigoCorrigido`, `linhaDoBug`, `deveCompilar`, `erroComum`, `origem` | `gabarito` |
 
@@ -186,6 +187,13 @@ saem `esqueleto` (quando houver), `etapas` (quando houver) e `casosVisiveis` —
 pelo importador dos casos com `visivel: true`, na mesma ordem, **sem** a chave `visivel`.
 Para `gabarito` vão `casos` inteiros e `solucaoReferencia` (revelada só depois da
 resposta, no padrão de `codigoCorrigido` do ACHE_O_BUG; R9).
+
+Exceções `DIAGNOSTICO` e `CORRIJA` (EVOLUCAO-3 E3-5): no `DIAGNOSTICO`, `pilha`
+(a pilha de execução real) e `codigoFonte` (com bug) são públicos; `respostaCorreta`
+e `explicacao` vão para `gabarito`. No `CORRIJA`, `codigoFonte` (com bug — ponto de
+partida do editor), `casosVisiveis` (derivado como no CODIGO) são públicos; `casos`
+inteiros e `solucaoReferencia` vão para `gabarito` (R9). A correção do `CORRIJA`
+reaproveita o pipeline do CODIGO (§4.1).
 
 **Cartão de teoria** (doc 03, seção 9.2): em `cartao`, `codigo`, `pergunta` e `conceitos` vão
 para `publico`; `resposta` vai para `gabarito` — nunca exposto antes de o usuário responder (R9).
@@ -203,7 +211,7 @@ O usuário vem de `UsuarioAtual` (hoje: id 1). **Nenhum endpoint aceita `usuario
 | `GET /api/modulos/{codigo}` | detalhe do módulo e progresso | `200 ModuloDetalheDto` / `404` |
 | `GET /api/modulos/{codigo}/proximo` | próximo exercício (regular, ou boss se liberado e solicitado com `?fase=BOSS`) | `200 ExercicioDto` / `204` / `409` se módulo bloqueado |
 | `GET /api/exercicios/{codigo}/dicas/{n}` | texto da dica `n` (1 a 3) | `200 {"numero":n,"texto":"..."}` / `404` |
-| `POST /api/exercicios/{codigo}/respostas` | corrige e atualiza tudo (CODIGO: roda todos os casos; ver §4.1) | `200 ResultadoDto` / `404` / `422` |
+| `POST /api/exercicios/{codigo}/respostas` | corrige e atualiza tudo (CODIGO/CORRIJA: roda todos os casos; ver §4.1) | `200 ResultadoDto` / `404` / `422` |
 | `POST /api/exercicios/{codigo}/execucoes` | roda o `codigoFonte` do usuário nos casos **visíveis** (botão Executar; não corrige, não dá XP, não conta como resposta) | `200 ExecucaoResultadoDto` / `404` / `422` / `503` |
 | `POST /api/exercicios/{codigo}/autoexplicacao` | autoexplicação após erro (opção e/ou texto livre; §4.2); atualiza a última `tentativa` errada do usuário | `204` / `404` / `422` |
 | `GET /api/revisao/hoje` | até 10 itens vencidos | `200 {"total":n,"itens":[ExercicioDto]}` |
@@ -224,10 +232,11 @@ ModuloDetalheDto { codigo, titulo, descricao, contextoMercado?, status, respondi
 ExercicioDto     { codigo, tipo, dificuldade, boss, enunciado, codigoFonte?, trecho?, linguagem?, opcoes?: [{id, texto}],
                    linhas?: [string], dicasDisponiveis, conceitos,
                    esqueleto?, etapas?: [string] (2 a 8 — CODIGO, planejamento sem correção — E3-4),
-                   casosVisiveis?: [{entrada, saidaEsperada}] (CODIGO) }
+                   pilha?: string (DIAGNOSTICO — stack trace real — E3-5),
+                   casosVisiveis?: [{entrada, saidaEsperada}] (CODIGO/CORRIJA) }
 RespostaRequest  { resposta: { id?: "A".."D"|"V"|"F", ordem?: [int] }, dicasUsadas: 0..3, tempoMs: int,
                    confianca?: 1..3 }
-                   (CODIGO: { codigoFonte: string, dicasUsadas: 0..3, tempoMs: int, confianca?: 1..3 } — sem id/ordem)
+                   (CODIGO/CORRIJA: { codigoFonte: string, dicasUsadas: 0..3, tempoMs: int, confianca?: 1..3 } — sem id/ordem)
 AutoexplicacaoRequest { opcao?: string (≤ 64), texto?: string (≤ 2000) }  (pelo menos um presente — E3-3)
 ResultadoDto     { correto, respostaCorreta?: {id?, ordem?}, explicacao, saidaEsperada?, codigoCorrigido?, linhaDoBug?,
                    xpGanho, xpTotal, nivelJogador, subiuDeNivel, streakAtual,
@@ -256,14 +265,17 @@ respostas no período, `percentualAcerto` é `null` (não divide por zero); `des
 `CartaoHojeDto.novo = true` quando o cartão ainda não tem `cartao_revisao` (nesse caso
 `caixa`/`proximaRevisao` ausentes).
 
-Regras de validação da resposta: o campo certo para o tipo (`id` para MC/VF/SAIDA/LACUNA/ACHE_O_BUG; `ordem` para ORDENAR_LINHAS; `codigoFonte` para CODIGO — 1 a 10000 caracteres); `ordem` deve ser permutação de `0..n-1`; `dicasUsadas` de 0 a 3 (0 em boss); `confianca`, quando presente, de 1 a 3. Em `AutoexplicacaoRequest`, pelo menos um entre `opcao`/`texto` presente. Violação: `422`.
+Regras de validação da resposta: o campo certo para o tipo (`id` para MC/VF/SAIDA/LACUNA/ACHE_O_BUG/DIAGNOSTICO; `ordem` para ORDENAR_LINHAS; `codigoFonte` para CODIGO/CORRIJA — 1 a 10000 caracteres); `ordem` deve ser permutação de `0..n-1`; `dicasUsadas` de 0 a 3 (0 em boss); `confianca`, quando presente, de 1 a 3. Em `AutoexplicacaoRequest`, pelo menos um entre `opcao`/`texto` presente. Violação: `422`.
 
-### 4.1 Execução de código (`CODIGO`) — roadmap F12 / PLANO-EVOLUCAO Fase 2
+### 4.1 Execução de código (`CODIGO` e `CORRIJA`) — roadmap F12 / PLANO-EVOLUCAO Fase 2
 
-- `POST /api/exercicios/{codigo}/respostas` com `tipo=CODIGO`: correto quando **todos** os
-  `casos` passam. Errou → revisão (Leitner) como qualquer erro (doc 03 §6.8).
-- `POST /api/exercicios/{codigo}/execucoes`: roda o código nos `casosVisiveis` apenas.
-  **Não** é resposta: sem XP, sem streak, sem revisão, sem desbloqueio.
+- `POST /api/exercicios/{codigo}/respostas` com `tipo=CODIGO` ou `tipo=CORRIJA`:
+  correto quando **todos** os `casos` passam. Errou → revisão (Leitner) como
+  qualquer erro (doc 03 §6.8).
+- `POST /api/exercicios/{codigo}/execucoes`: roda o código nos `casosVisiveis` apenas
+  (nos dois tipos). **Não** é resposta: sem XP, sem streak, sem revisão, sem desbloqueio.
+- No `CORRIJA` o editor abre preenchido com o `codigoFonte` com bug (público) — os
+  testes visíveis falham de propósito até o aluno consertar (E3-5).
 - `ExecutorDeCodigo` é o único componente que fala com o Judge0 (`app.judge0.url`, default
   `http://127.0.0.1:2358` — sempre `127.0.0.1`, nunca `localhost`: resolve IPv6 e a porta é
   mapeada só em IPv4). O backend **não** executa código do usuário localmente (R8; aceite:
@@ -306,8 +318,9 @@ As fórmulas de XP, nível do jogador, streak, Leitner, seleção adaptativa e d
 |---|---|
 | MULTIPLA_ESCOLHA, VERDADEIRO_FALSO, SAIDA_DO_CODIGO, LACUNA | `resposta.id == gabarito.respostaCorreta` |
 | ACHE_O_BUG | `resposta.id == gabarito.respostaCorreta` (a opção "Linha N" correta) |
+| DIAGNOSTICO | `resposta.id == gabarito.respostaCorreta` (a causa correta — E3-5) |
 | ORDENAR_LINHAS | `resposta.ordem == gabarito.ordemCorreta` (igualdade exata da lista) |
-| `CODIGO` | todos os `casos` passam via `ExecutorDeCodigo` (§4.1): compilou + saída normalizada igual à esperada; falha de compilação ou estouro de tempo/memória reprova o caso. **Não passa pelo `AvaliadorDeResposta`** — quem orquestra é o serviço de respostas |
+| `CODIGO` e `CORRIJA` | todos os `casos` passam via `ExecutorDeCodigo` (§4.1): compilou + saída normalizada igual à esperada; falha de compilação ou estouro de tempo/memória reprova o caso. **Não passam pelo `AvaliadorDeResposta`** — quem orquestra é o serviço de respostas |
 
 A autoavaliação do cartão (doc 03, seção 9.4) **não** passa pelo `AvaliadorDeResposta`:
 `correto` é o próprio `acertou` declarado pelo usuário em `CartaoRespostaRequest`.

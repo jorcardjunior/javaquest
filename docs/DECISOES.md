@@ -1289,3 +1289,37 @@
   harness é do M01); o fluxo novo está coberto por testes de
   componente/serviço/separador e pelo validador — um E2E do fluxo sem
   esqueleto fica como passo futuro do harness.
+- 2026-12-31 — EVOLUCAO-3 — **Contrato E3-5 (pré-código): depuração com erro
+  real** — dois tipos novos de exercício (doc 03 §3/§5, doc 05 §3/§4/§6;
+  Flyway **V7** alarga o CHECK de `exercicio.tipo` — aditivo, não toca dados).
+  **DIAGNOSTICO** (pilha de execução → causa): `pilha` é campo público novo
+  (a pilha real do código com bug); `codigoFonte` (com bug, público, sem
+  `System.in` — mesmas regras dos outros tipos) aparece ao lado da pilha;
+  opções A–D são causas; a correção é a da múltipla escolha
+  (`resposta.id == gabarito.respostaCorreta` — `AvaliadorDeResposta` não
+  muda). Validador (R15): roda o código com bug e exige exceção real
+  (`ERRO_EXECUCAO`); a `pilha` deve conter a linha real da exceção e todos
+  os frames `at Main...` (frames de `java.base` são opcionais do autor).
+  **CORRIJA** (código com defeito + testes falhando → consertar): o editor
+  abre preenchido com o `codigoFonte` com bug (público; `System.in`
+  permitido — os casos têm stdin; até 40 linhas; Java 13); `casos` com o
+  mesmo contrato do CODIGO (≥1 visível); `solucaoReferencia` obrigatória
+  (só do validador — nunca vai a público); **não** usa `esqueleto`/`etapas`
+  (o ponto de partida é o código com defeito; planejamento é do CODIGO).
+  A correção reaproveita todo o pipeline do CODIGO: `/execucoes` (casos
+  visíveis, Judge0) e `/respostas` (todos os casos; correto só se todos
+  passarem). Validador: o código com bug compila com --release 13, termina
+  e falha em ≥1 caso visível; a referência passa em todos.
+  Os dois tipos são **adicionais à mistura alvo** (fora dos percentuais,
+  como o CODIGO). Frontend: rótulos "Diagnóstico do erro" e "Corrija o
+  código"; componente novo `DiagnosticoDePilha`; CORRIJA usa o
+  `DesafioDeCodigo` (guardas "codificado" de `ExercicioPage`/`RevisaoPage`
+  passam a incluir CORRIJA; valor inicial do editor: CORRIJA → `codigoFonte`,
+  CODIGO → `esqueleto ?? ''`); `ExercicioDto` ganha `pilha`; a revisão
+  serve os dois tipos com a mesma UI.
+  Lote (6): DIAGNOSTICO em N1-M06-018 (arrays, d3), N1-M07-019 (strings,
+  d2), N2-M01-016 (NullPointerException, d3); CORRIJA em N1-M04-020 (laços,
+  d2), N1-M09-019 (padrões clássicos, d3), N2-M06-019 (collections, d3).
+  Evitando N1-M01 (CONCLUÍDO) e N1-M02 (chefe em andamento) para não
+  mexer no estado do Jorge; pilhas e saídas pré-computadas por script
+  (R15 — nada de cabeça).
