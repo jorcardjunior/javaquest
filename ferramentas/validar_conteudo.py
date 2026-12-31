@@ -319,6 +319,47 @@ def checar_esquema(ex, modulo_cod, erros):
     if tipo != "CODIGO" and "etapas" in ex:
         erro("etapas só existe no CODIGO (doc 03, seção 5)")
 
+    if tipo != "SAIDA_DO_CODIGO" and "rastreio" in ex:
+        erro("rastreio só existe no SAIDA_DO_CODIGO (doc 03, seção 5)")
+
+    if tipo == "SAIDA_DO_CODIGO" and "rastreio" in ex:
+        # Estrutura do traço passo a passo (EVOLUCAO-3 E3-6): 2 a 40 passos de
+        # {linha, explicacao, estado, saidaAcumulada}. A semântica (linha dentro
+        # do arquivo, variáveis existem no código, saidaAcumulada cresce e a
+        # última bate com a execução real) é conferida em checar_execucao.
+        rastreio = ex["rastreio"]
+        if not isinstance(rastreio, list) or not 2 <= len(rastreio) <= 40:
+            erro("rastreio deve ser lista de 2 a 40 passos (doc 03, seção 5)")
+        else:
+            for i, passo in enumerate(rastreio, 1):
+                if not isinstance(passo, dict):
+                    erro(f"rastreio[{i}] deve ser um objeto")
+                    continue
+                extras = set(passo) - {"linha", "explicacao", "estado", "saidaAcumulada"}
+                if extras:
+                    erro(f"rastreio[{i}] tem campos inesperados: {sorted(extras)}")
+                linha = passo.get("linha")
+                if not isinstance(linha, int) or isinstance(linha, bool) or linha < 1:
+                    erro(f"rastreio[{i}].linha deve ser inteiro >= 1")
+                explicacao = passo.get("explicacao")
+                if not isinstance(explicacao, str) or not explicacao.strip():
+                    erro(f"rastreio[{i}].explicacao deve ser texto não vazio")
+                elif CITA_LETRA.search(explicacao):
+                    erro(f"rastreio[{i}].explicacao cita letra de opção")
+                estado = passo.get("estado")
+                if not isinstance(estado, list):
+                    erro(f"rastreio[{i}].estado deve ser lista de variavel/valor")
+                else:
+                    for j, item in enumerate(estado, 1):
+                        if (not isinstance(item, dict)
+                                or not isinstance(item.get("variavel"), str)
+                                or not item["variavel"].strip()
+                                or not isinstance(item.get("valor"), str)):
+                            erro(f"rastreio[{i}].estado[{j}] deve ser "
+                                 f"{{variavel não vazia, valor texto}}")
+                if not isinstance(passo.get("saidaAcumulada"), str):
+                    erro(f"rastreio[{i}].saidaAcumulada deve ser texto (vazio vale)")
+
     if tipo == "CODIGO":
         # Doc 03, seção 5 (regras do CODIGO) + contrato do doc 05, seções 3/4:
         # mesma estrutura que o SeparadorDeGabarito valida na importação.
@@ -477,6 +518,37 @@ def checar_execucao(ex, erros):
         iguais = [o["id"] for o in ex["opcoes"] if normalizar(o["texto"]) == real]
         if iguais != [ex["respostaCorreta"]]:
             erro(f"a opção correta deve ser exatamente uma e igual à saída real (achei {iguais}, gabarito {ex['respostaCorreta']})")
+        # Semântica do rastreio (EVOLUCAO-3 E3-6): linha dentro do arquivo,
+        # variáveis de estado existem no código e a saidaAcumulada cresce
+        # monotonicamente — a última tem de bater com a execução real.
+        rastreio = ex.get("rastreio")
+        if isinstance(rastreio, list) and isinstance(codigo, str):
+            total_linhas = codigo.count("\n") + 1
+            anterior = ""
+            for i, passo in enumerate(rastreio, 1):
+                if not isinstance(passo, dict):
+                    continue  # a estrutura é conferida em checar_esquema
+                linha = passo.get("linha")
+                if (isinstance(linha, int) and not isinstance(linha, bool)
+                        and not 1 <= linha <= total_linhas):
+                    erro(f"rastreio[{i}].linha {linha} fora do arquivo ({total_linhas} linhas)")
+                estado = passo.get("estado")
+                if isinstance(estado, list):
+                    for item in estado:
+                        if isinstance(item, dict) and isinstance(item.get("variavel"), str):
+                            var = item["variavel"]
+                            if not re.search(rf"\b{re.escape(var)}\b", codigo):
+                                erro(f"rastreio[{i}]: variável '{var}' não existe no código")
+                acumulada = passo.get("saidaAcumulada")
+                if isinstance(acumulada, str):
+                    atual = normalizar(acumulada)
+                    if anterior and not atual.startswith(anterior):
+                        erro(f"rastreio[{i}].saidaAcumulada decresceu: "
+                             f"{atual!r} não começa com {anterior!r}")
+                    anterior = atual
+            if anterior != real:
+                erro(f"rastreio: última saidaAcumulada {anterior!r} diverge "
+                     f"da execução real {real!r}")
         return
 
     if tipo == "CODIGO":
