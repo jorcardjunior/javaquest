@@ -221,6 +221,8 @@ O usuário vem de `UsuarioAtual` (hoje: id 1). **Nenhum endpoint aceita `usuario
 | `POST /api/exercicios/{codigo}/respostas` | corrige e atualiza tudo (CODIGO/CORRIJA: roda todos os casos; ver §4.1) | `200 ResultadoDto` / `404` / `422` |
 | `POST /api/exercicios/{codigo}/execucoes` | roda o `codigoFonte` do usuário nos casos **visíveis** (botão Executar; não corrige, não dá XP, não conta como resposta) | `200 ExecucaoResultadoDto` / `404` / `422` / `503` |
 | `POST /api/exercicios/{codigo}/autoexplicacao` | autoexplicação após erro (opção e/ou texto livre; §4.2); atualiza a última `tentativa` errada do usuário | `204` / `404` / `422` |
+| `GET /api/exercicios/{codigo}` | o exercício pelo código (deep link do desafio do dia; só conteúdo público) — E3-7 | `200 ExercicioDto` / `404` |
+| `GET /api/desafio-do-dia` | problema de síntese do dia + status de hoje + sequência de desafios (§4.3) — E3-7 | `200 DesafioDoDiaDto` / `404` |
 | `GET /api/revisao/hoje` | até 10 itens vencidos | `200 {"total":n,"itens":[ExercicioDto]}` |
 | `GET /api/revisao/caderno` | todos os itens em revisão | `200 [CadernoItemDto]` |
 | `GET /api/cartoes/hoje` | cartões de hoje: vencidos (mais antigos primeiro) + novos de módulos iniciados, até 10 (doc 03 §9.5) | `200 {"total":n,"itens":[CartaoHojeDto]}` |
@@ -256,7 +258,10 @@ ExecucaoResultadoDto { compilou: boolean, erroCompilacao?: string, resultados: [
 ResultadoCasoDto    { numero: int (1-based), passou: boolean, entrada?: string, saidaEsperada?: string,
                       saidaUsuario?: string, tempoMs?: number, memoriaKb?: number, mensagem?: string }
 PerfilDto        { nome, xpTotal, nivelJogador, xpNivelAtual, xpProximoNivel, streakAtual, maiorStreak, metaDiaria, respondidasHoje,
+                   sequenciaDesafios: int (dias seguidos com acerto no desafio do dia — E3-7, §4.3),
                    conquistas: [{codigo, titulo, descricao, icone, obtidaEm?}] }
+DesafioDoDiaDto  { exercicio: ExercicioDto, moduloCodigo, respondidoHoje: boolean, acertouHoje: boolean,
+                   sequenciaDesafios: int }  (E3-7, §4.3)
 CadernoItemDto   { exercicioCodigo, moduloCodigo, enunciado, conceitos, caixa, proximaRevisao }
 CartaoHojeDto    { codigo, moduloCodigo, pergunta, conceitos, novo, caixa?, proximaRevisao? }
 CartaoRespostaRequest { acertou: boolean }
@@ -316,6 +321,36 @@ Regras de validação da resposta: o campo certo para o tipo (`id` para MC/VF/SA
   do exercício) + texto livre, enviados em `POST .../autoexplicacao`; persistidos em
   `tentativa.autoexplicacao_opcao`/`tentativa.autoexplicacao_texto` (V6). O JSON de
   exercício não muda: validador (R15) não é afetado.
+
+### 4.3 Desafio do dia (EVOLUCAO-3 E3-7)
+
+- **`GET /api/desafio-do-dia`**: o problema de síntese do dia (PLANO-EVOLUCAO-3 §4
+  lacuna 8 — "problema síntese diário (d5, misto) com sequência").
+  - **Pool**: exercícios `ativo` e **não boss** dos módulos **disponíveis** na
+    ordem da trilha (módulo `i` disponível no dia D ⟺ todos os anteriores
+    concluíram até D — reconstruído de `progresso_modulo.concluido_em`);
+    misturam tipos e módulos.
+  - **Dificuldade**: d5 primeiro; pool vazio → fallback d4→d3→d2→d1 (o
+    endpoint não quebra em install fresco). Sem pool em nenhuma
+    dificuldade → `404`.
+  - **Escolha determinística pela data**: pool ordenado por `codigo`;
+    índice `floorMod(dia.toEpochDay(), tamanho)`. Mesmo dia = mesmo
+    exercício; o dia seguinte rotaciona. (Se um módulo concluir durante o
+    dia, o pool muda no meio do dia — aresta aceita e registrada em
+    DECISOES.)
+  - **Sequência de desafios** (`sequenciaDesafios`): dias consecutivos com
+    acerto no desafio; hoje em andamento não quebra (conta até ontem —
+    mesma semântica do streak de estudo); teto de 365 dias de caminhada.
+  - **Resposta**: o desafio é respondido pelo endpoint existente
+    (`POST /api/exercicios/{codigo}/respostas`) — XP, streak de estudo,
+    revisão, conquistas e meta diária valem sem código novo. `GET
+    /api/exercicios/{codigo}` (deep link do cartão "Desafio do dia" da
+    HojePage) devolve o mesmo `ExercicioDto` público, sem gate de
+    desbloqueio (coerente com o endpoint de resposta).
+  - **Sem migração**: status e sequência derivam de `tentativa` (agregado
+    por dia no fuso do projeto) + `progresso_modulo`.
+- **Perfil "resolvedor de problemas"**: `GET /api/perfil` ganha
+  `sequenciaDesafios` ao lado de `streakAtual`/`maiorStreak`.
 
 ## 5. Fórmulas
 

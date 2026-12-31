@@ -1395,3 +1395,40 @@
   `soma=0i=1` — detectado pela narração). Restart do backend do Jorge
   segue uma só vez, no fechamento final da sessão. A seguir: E3-7
   (desafio do dia).
+- 2026-12-31 — EVOLUCAO-3 — **E3-7 contrato** (desafio do dia — problema de
+  síntese diário + sequência + perfil "resolvedor de problemas"):
+  **`GET /api/desafio-do-dia`** devolve `DesafioDoDiaDto { exercicio:
+  ExercicioDto, moduloCodigo, respondidoHoje, acertouHoje,
+  sequenciaDesafios }` — só conteúdo público (R9: o gabarito continua saindo
+  apenas pelo `POST .../respostas` depois de responder). **Pool do dia**:
+  exercícios `ativo` e não boss dos módulos **disponíveis** na ordem da
+  trilha (disponibilidade reconstruída de `progresso_modulo.concluido_em`:
+  o módulo `i` está disponível no dia D ⟺ todos os anteriores concluíram até
+  D), misturando tipos/módulos; dificuldade **d5 primeiro, fallback
+  d4→d3→d2→d1** quando o pool daquela dificuldade está vazio (o endpoint
+  nunca quebra num install fresco — N1-M01 já tem d5 regular); escolha
+  **determinística pela data** (pool ordenado por `codigo`, índice
+  `floorMod(dia.toEpochDay(), tamanho)` — o mesmo dia devolve sempre o mesmo
+  exercício e o dia seguinte rotaciona). **Sequência de desafios**: dias
+  consecutivos com acerto no desafio do dia; hoje em andamento não quebra a
+  sequência (conta até ontem, mesma semântica do `RegrasDeStreak`); teto de
+  **365 dias** de caminhada (proteção de custo) — registrado aqui porque é
+  limite de produto, não do dado. **Sem migração e sem tabela nova**:
+  respondido/acertado/sequência derivam de `tentativa` (agregado por dia no
+  fuso do projeto) + `progresso_modulo`; a resposta do desafio passa pelo
+  endpoint existente (`POST /api/exercicios/{codigo}/respostas`), então XP,
+  streak de estudo, revisão Leitner, conquistas e meta diária valem sem
+  código novo. **`GET /api/exercicios/{codigo}`** (deep link do desafio):
+  devolve o mesmo `ExercicioDto` público do `/proximo` — **sem** gate de
+  desbloqueio, coerente com o endpoint de resposta (que também não confere
+  disponibilidade; módulo bloqueado continua BLOQUEADO por mais tentativa que
+  receba — `RegrasDeDesbloqueio.status`). **`PerfilDto` +=
+  `sequenciaDesafios`** (perfil "resolvedor de problemas": a sequência do
+  desafio vive ao lado da sequência de estudo). Arestas aceitas e
+  registradas: (1) se um módulo concluir **durante** o dia, o pool muda no
+  meio do dia e a reconstrução usa o estado do fim do dia — caso raro,
+  aceitável; (2) dia sem pool em nenhuma dificuldade → `404` com mensagem
+  clara; (3) `GET /api/exercicios/{codigo}` de exercício inexistente → `404`.
+  Docs: 05 §4 (tabela + DTOs + nova §4.3) e 03 §9.5 (o "desafio do dia"
+  deixa de ser o chefe liberado — que continua na seção "Prática de hoje" —
+  e passa a ser o problema de síntese diário).

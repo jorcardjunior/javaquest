@@ -732,9 +732,28 @@ containers dele não param.
    `validarRastreio`; fluxo M01 verde). Segue: E3-7.
 
 ### E3-7 — Desafio do dia
-9. Contrato (endpoint do desafio diário + sequência) + docs 05; backend + testes
-   no `javaquest_test`.
-10. Frontend (cartão "Desafio do dia") + testes; fechamento.
+1. Contrato (DECISOES + docs 05 §4/§4.3 e 03 §9.5): `GET /api/desafio-do-dia`
+   (`DesafioDoDiaDto`: exercício + módulo + status de hoje + sequência de
+   desafios); `GET /api/exercicios/{codigo}` (deep link do desafio — só DTO
+   público); `PerfilDto` += `sequenciaDesafios`. Pool: exercícios ativos não
+   boss de módulos **disponíveis** (ordem da trilha), d5 primeiro com
+   fallback d4→d1, escolha determinística pela data; sequência = dias
+   seguidos com acerto no desafio (hoje em andamento não quebra; teto 365
+   dias). **Sem migração** (tudo derivado de `tentativa` + `progresso_modulo`);
+   a resposta passa pelo endpoint existente de respostas (XP/streak/revisão
+   de graça).
+2. Backend: `RegrasDoDesafioDoDia` (pura: escolha + sequência) +
+   `DesafioDoDiaService` + `DesafioDoDiaController` +
+   `ExercicioService.porCodigo`; testes no `javaquest_test` (criar → rodar →
+   descartar).
+3. Perfil "resolvedor de problemas": `PerfilDto`/`PerfilService` +=
+   `sequenciaDesafios`; testes.
+4. Frontend: cartão "Desafio do dia" na HojePage (status + "Enfrentar o
+   desafio" → `/modulos/{m}?exercicio={c}`); modo `?exercicio=` no
+   ExercicioPage (busca `/api/exercicios/{codigo}`; sair volta para /hoje);
+   "Desafios seguidos" no PerfilPage; tipos; testes + `tsc` + lint.
+5. Verificação do endpoint em ambiente isolado (`javaquest_test`: desafio →
+   responder → status/sequência) + fechamento (PROGRESSO/DECISOES/README).
 
 ### E3-8 — Tutor de IA (fallback offline primeiro — decisão do Jorge)
 11. Contrato (`POST /api/tutor/...`; variáveis `TUTOR_*` no `.env`; teor da

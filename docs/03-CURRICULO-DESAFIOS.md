@@ -447,9 +447,10 @@ vira o cartão e declara "errei" ou "acertei".
 - **Modo dia a dia** (frontend, rota "Hoje", composto por chamadas existentes): cartões de
   hoje (`GET /api/cartoes/hoje`, até 10: vencidos mais antigos primeiro + **novos** de módulos
   já iniciados pelo usuário — sem nenhum iniciado, de `N1-M01`) + revisão de exercícios
-  (`GET /api/revisao/hoje`) + 3 a 5 exercícios novos do módulo em andamento
-  (`GET /api/modulos/{codigo}/proximo`) + desafio do dia (o boss do módulo se liberado e não
-  aprovado; senão o próximo regular que o adaptativo 6.4 indicar).
+  (`GET /api/revisao/hoje`) + **desafio do dia** (`GET /api/desafio-do-dia` — problema de
+  síntese diário, d5 misto dos módulos disponíveis, com sequência de desafios; E3-7, doc 05
+  §4.3) + 3 a 5 exercícios novos do módulo em andamento (`GET /api/modulos/{codigo}/proximo`)
+  + o boss do módulo como "prática de hoje" quando liberado e não aprovado.
 - **Resumo semanal** (`GET /api/recap/semanal`): respostas e acertos dos últimos 7 dias
   (comparado aos 7 anteriores), módulo mais forte, mais fraco e foco da próxima semana.
 - **Medidor de empregabilidade** (só frontend): mapeia módulos concluídos → habilidades de
