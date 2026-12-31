@@ -594,6 +594,49 @@
         "resto da divisão",
         "entrada do usuário"
       ]
+    },
+    {
+      "codigo": "N1-M03-017",
+      "tipo": "CODIGO",
+      "dificuldade": 2,
+      "enunciado": "O caixa de uma lojinha precisa calcular descontos. Leia o valor da compra (inteiro, em reais) e a forma de pagamento (inteiro): 1 para dinheiro, que dá 10% de desconto; 2 para cartão, que dá 5%; qualquer outro número não dá desconto. Imprima o valor final que o cliente vai pagar.",
+      "etapas": [
+        "ler o valor da compra e a forma de pagamento",
+        "ver qual desconto a forma de pagamento merece",
+        "calcular o valor final com o desconto",
+        "imprimir o valor final"
+      ],
+      "casos": [
+        {
+          "entrada": "100 1",
+          "saidaEsperada": "90",
+          "visivel": true
+        },
+        {
+          "entrada": "200 2",
+          "saidaEsperada": "190",
+          "visivel": true
+        },
+        {
+          "entrada": "55 3",
+          "saidaEsperada": "55",
+          "visivel": false
+        }
+      ],
+      "solucaoReferencia": "import java.util.Scanner;\n\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        int preco = sc.nextInt();\n        int forma = sc.nextInt();\n        int valorFinal;\n        if (forma == 1) {\n            valorFinal = preco * 90 / 100;\n        } else if (forma == 2) {\n            valorFinal = preco * 95 / 100;\n        } else {\n            valorFinal = preco;\n        }\n        System.out.println(valorFinal);\n    }\n}",
+      "dicas": [
+        "O desconto depende só da forma de pagamento — o valor da compra entra na conta depois.",
+        "Dinheiro é 10% e cartão é 5%: guardar o valor final em uma variável dentro de cada ramo evita imprimir duas vezes.",
+        "Use if para a forma 1, else if para a forma 2 e else para as demais; calcule preco * 90 / 100 e preco * 95 / 100 e imprima uma vez, depois da decisão."
+      ],
+      "explicacao": "O if/else if/else escolhe o desconto pela forma de pagamento: dinheiro multiplica o valor por 90/100, cartão por 95/100 e as outras formas não mudam o preço. Com 100 em dinheiro, o valor final é 90; com 55 em qualquer outra forma, continua 55.",
+      "erroComum": "Aplicar desconto a toda forma de pagamento (esquecer o else sem desconto) ou imprimir o valor dentro de cada ramo e repetir a saída.",
+      "conceitos": [
+        "condicional composta",
+        "if/else if/else",
+        "aritmética inteira",
+        "problema real"
+      ]
     }
   ],
   "cartoes": [

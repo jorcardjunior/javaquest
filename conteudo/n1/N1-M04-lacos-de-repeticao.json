@@ -667,6 +667,49 @@
         "acumulador",
         "caso de borda"
       ]
+    },
+    {
+      "codigo": "N1-M04-019",
+      "tipo": "CODIGO",
+      "dificuldade": 2,
+      "enunciado": "Dia de eleição no centro acadêmico: cada eleitor vota com um número — 1 para a lista A, 2 para a lista B e 3 para voto nulo. Leia quantos eleitores foram à urna (n) e depois os n votos (inteiros separados por espaço) e imprima quantos votos nulos foram computados.",
+      "etapas": [
+        "ler quantos eleitores foram à urna",
+        "repetir a leitura n vezes, um voto por vez",
+        "contar os votos iguais a 3",
+        "imprimir a contagem de nulas"
+      ],
+      "casos": [
+        {
+          "entrada": "3\n1 3 2",
+          "saidaEsperada": "1",
+          "visivel": true
+        },
+        {
+          "entrada": "4\n3 3 1 3",
+          "saidaEsperada": "3",
+          "visivel": true
+        },
+        {
+          "entrada": "2\n1 2",
+          "saidaEsperada": "0",
+          "visivel": false
+        }
+      ],
+      "solucaoReferencia": "import java.util.Scanner;\n\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        int n = sc.nextInt();\n        int nulas = 0;\n        for (int i = 0; i < n; i++) {\n            int voto = sc.nextInt();\n            if (voto == 3) {\n                nulas++;\n            }\n        }\n        System.out.println(nulas);\n    }\n}",
+      "dicas": [
+        "Só um tipo de voto interessa para a resposta — os outros dois apenas passam pelo laço.",
+        "O contador começa em 0 antes do laço e cresce dentro dele, uma volta por eleitor.",
+        "Dentro do for, leia o voto e teste se é 3 incrementando o contador; depois do laço, imprima o contador uma única vez."
+      ],
+      "explicacao": "O laço roda exatamente n vezes, lendo um voto por eleitor. O contador de nulos só incrementa quando o voto é 3: para os votos 3, 3, 1 e 3, a contagem final é 3. Imprimir depois do laço mostra o total uma única vez — imprimir dentro repetiria os parciais.",
+      "erroComum": "Imprimir o contador dentro do laço (mostrando parciais) ou esquecer de inicializá-lo em 0 antes do laço.",
+      "conceitos": [
+        "laço for",
+        "contador",
+        "condicional",
+        "problema real"
+      ]
     }
   ],
   "cartoes": [

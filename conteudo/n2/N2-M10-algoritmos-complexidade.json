@@ -634,6 +634,50 @@
         "laço",
         "caso de borda"
       ]
+    },
+    {
+      "codigo": "N2-M10-018",
+      "tipo": "CODIGO",
+      "dificuldade": 3,
+      "enunciado": "Um e-commerce está testando um cupom: o carrinho tem n preços de produtos e o cupom vale um valor fixo. O sistema precisa achar dois produtos diferentes cujos preços somem exatamente o valor do cupom. Leia n, depois os n preços (inteiros separados por espaço) e por último o valor do cupom, e imprima os índices (começando em 0) dos dois produtos em ordem crescente, separados por espaço — ou sem par se nenhum par somar o valor.",
+      "etapas": [
+        "ler os n preços e guardá-los em uma lista",
+        "ler o valor do cupom",
+        "para cada preço, calcular o complemento que falta para somar o valor do cupom",
+        "consultar se o complemento já apareceu (mapa de preço para índice)",
+        "imprimir os dois índices quando achar; se o laço terminar, imprimir sem par"
+      ],
+      "casos": [
+        {
+          "entrada": "4\n2 7 11 15\n9",
+          "saidaEsperada": "0 1",
+          "visivel": true
+        },
+        {
+          "entrada": "3\n1 2 3\n7",
+          "saidaEsperada": "sem par",
+          "visivel": true
+        },
+        {
+          "entrada": "4\n5 1 8 2\n9",
+          "saidaEsperada": "1 2",
+          "visivel": false
+        }
+      ],
+      "solucaoReferencia": "import java.util.ArrayList;\nimport java.util.HashMap;\nimport java.util.Map;\nimport java.util.Scanner;\n\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        int n = sc.nextInt();\n        ArrayList<Integer> precos = new ArrayList<>();\n        for (int i = 0; i < n; i++) {\n            precos.add(sc.nextInt());\n        }\n        int alvo = sc.nextInt();\n        Map<Integer, Integer> vistos = new HashMap<>();\n        for (int j = 0; j < n; j++) {\n            int complemento = alvo - precos.get(j);\n            if (vistos.containsKey(complemento)) {\n                System.out.println(vistos.get(complemento) + \" \" + j);\n                return;\n            }\n            vistos.put(precos.get(j), j);\n        }\n        System.out.println(\"sem par\");\n    }\n}",
+      "dicas": [
+        "A força bruta compara todos os pares (dois laços aninhados); um mapa do que já foi visto transforma a busca em uma passada só.",
+        "Para o preço atual, o complemento é o valor do cupom menos o preço; se o complemento já está no mapa, o par foi achado.",
+        "Guarde cada preço com o índice em um HashMap à medida que avança; quando containsKey(complemento) for verdadeiro, imprima o índice guardado e o índice atual."
+      ],
+      "explicacao": "O mapa vistos guarda cada preço já percorrido com o seu índice. Para o preço 1, o complemento para somar 9 é 8 — ainda não visto; para o 8, o complemento é 1, visto no índice 1, e a resposta é '1 2'. É uma passada no vetor (tempo linear) em vez de comparar todos os pares (tempo quadrático).",
+      "erroComum": "Comparar o preço com o valor do cupom em vez do complemento, ou imprimir os índices fora de ordem (o mapa sempre devolve primeiro o índice do preço visto antes).",
+      "conceitos": [
+        "HashMap",
+        "busca de par",
+        "complexidade linear",
+        "problema real"
+      ]
     }
   ],
   "cartoes": [

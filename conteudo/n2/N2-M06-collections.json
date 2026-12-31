@@ -625,6 +625,49 @@
         "laço decrescente",
         "índices"
       ]
+    },
+    {
+      "codigo": "N2-M06-018",
+      "tipo": "CODIGO",
+      "dificuldade": 3,
+      "enunciado": "A moderação de comentários de um blog quer medir a repetição de palavras. Leia uma linha de texto (palavras separadas por espaços) e imprima cada palavra, na ordem em que apareceu pela primeira vez, seguida de quantas vezes ela apareceu no texto — uma palavra por linha, no formato palavra espaço quantidade.",
+      "etapas": [
+        "ler o texto palavra por palavra",
+        "acumular em um LinkedHashMap a contagem de cada palavra (a que ainda não apareceu começa em 0)",
+        "preservar a ordem em que cada palavra apareceu pela primeira vez",
+        "imprimir cada par: palavra, espaço e contagem"
+      ],
+      "casos": [
+        {
+          "entrada": "java java python java",
+          "saidaEsperada": "java 3\npython 1",
+          "visivel": true
+        },
+        {
+          "entrada": "o o e o",
+          "saidaEsperada": "o 3\ne 1",
+          "visivel": true
+        },
+        {
+          "entrada": "de java de",
+          "saidaEsperada": "de 2\njava 1",
+          "visivel": false
+        }
+      ],
+      "solucaoReferencia": "import java.util.LinkedHashMap;\nimport java.util.Map;\nimport java.util.Scanner;\n\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        Map<String, Integer> frequencia = new LinkedHashMap<>();\n        while (sc.hasNext()) {\n            String palavra = sc.next();\n            frequencia.put(palavra, frequencia.getOrDefault(palavra, 0) + 1);\n        }\n        for (Map.Entry<String, Integer> entrada : frequencia.entrySet()) {\n            System.out.println(entrada.getKey() + \" \" + entrada.getValue());\n        }\n    }\n}",
+      "dicas": [
+        "Você precisa de duas informações por palavra: quantas vezes apareceu e em que ordem ela surgiu no texto — uma coleção resolve as duas.",
+        "LinkedHashMap mantém a ordem de inserção; getOrDefault(palavra, 0) cobre a primeira ocorrência sem null.",
+        "Acumule com put(palavra, getOrDefault(palavra, 0) + 1) dentro do while (sc.hasNext()) e depois percorra entrySet() imprimindo getKey() e getValue()."
+      ],
+      "explicacao": "O LinkedHashMap conta com put(palavra, getOrDefault(palavra, 0) + 1) e preserva a ordem em que as palavras surgiram pela primeira vez. Para o texto 'java java python java', a saída é 'java 3' e depois 'python 1'; um HashMap comum contaria igual, mas a ordem da impressão seria arbitrária.",
+      "erroComum": "Usar HashMap (a ordem de impressão não é garantida) ou esquecer o getOrDefault e tomar NullPointerException na primeira ocorrência de cada palavra.",
+      "conceitos": [
+        "LinkedHashMap",
+        "Map",
+        "contagem de frequência",
+        "problema real"
+      ]
     }
   ],
   "cartoes": [

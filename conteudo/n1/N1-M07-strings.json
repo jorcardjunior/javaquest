@@ -624,6 +624,49 @@
         "charAt",
         "laço decrescente"
       ]
+    },
+    {
+      "codigo": "N1-M07-018",
+      "tipo": "CODIGO",
+      "dificuldade": 2,
+      "enunciado": "Um catálogo de biblioteca quer marcar palavras palíndromas — as que se leem igual de trás para frente, como ANILINA. Leia uma palavra (sem espaços) e imprima sim se ela for palíndroma ou nao caso contrário.",
+      "etapas": [
+        "ler a palavra",
+        "montar a palavra ao contrário",
+        "comparar a palavra com a versão ao contrário",
+        "imprimir sim se forem iguais, nao se forem diferentes"
+      ],
+      "casos": [
+        {
+          "entrada": "ANILINA",
+          "saidaEsperada": "sim",
+          "visivel": true
+        },
+        {
+          "entrada": "JAVA",
+          "saidaEsperada": "nao",
+          "visivel": true
+        },
+        {
+          "entrada": "OSSO",
+          "saidaEsperada": "sim",
+          "visivel": false
+        }
+      ],
+      "solucaoReferencia": "import java.util.Scanner;\n\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        String palavra = sc.next();\n        String invertida = new StringBuilder(palavra).reverse().toString();\n        if (palavra.equals(invertida)) {\n            System.out.println(\"sim\");\n        } else {\n            System.out.println(\"nao\");\n        }\n    }\n}",
+      "dicas": [
+        "Inverter a palavra gera um novo texto; a resposta depende de comparar esse texto com o original.",
+        "StringBuilder tem um reverse() que inverte de uma vez; e lembrar: comparar String em Java não se faz com ==.",
+        "Monte a invertida com new StringBuilder(palavra).reverse().toString(), compare com equals e use o if/else para imprimir sim ou nao."
+      ],
+      "explicacao": "new StringBuilder(palavra).reverse().toString() monta a palavra ao contrário. O equals compara o conteúdo (o == compara referência e não conteúdo): ANILINA invertida é ela mesma, então a resposta é sim; JAVA invertida é AVAJ, então é nao.",
+      "erroComum": "Comparar com == em vez de equals: dois textos iguais podem estar em objetos diferentes e a comparação falha.",
+      "conceitos": [
+        "String",
+        "StringBuilder",
+        "equals",
+        "palíndromo"
+      ]
     }
   ],
   "cartoes": [
