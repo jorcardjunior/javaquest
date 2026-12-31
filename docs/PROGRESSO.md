@@ -610,6 +610,42 @@ E3-3 backend `6028490` (**175/0**) → E3-3 frontend `a7a3221`
 calibração, Judge0 2/2, XP 0→66, 0 erros de console; `javaquest_test`
 criado e descartado). Os 7 passos feitos; 6 entradas de fase em DECISOES.
 
+## Plano da sessão (EVOLUCAO-3 passo E3-4 — problemas reais sem esqueleto) — EM ANDAMENTO
+
+1. **Contrato antes de codar** (AGENTS §7 + plano §5/§7): entrada em DECISOES —
+   `esqueleto` vira **opcional** no CODIGO (fading: o apoio diminui conforme a
+   dificuldade/progresso; o lote de problemas reais nasce **sem** esqueleto) +
+   campo público opcional novo `etapas` (2 a 8 textos de etapa do algoritmo —
+   scaffold pedagógico de planejamento, **sem correção**, sem mudar
+   `RespostaRequest`/endpoints); atualizar docs 03 §5, 05 §3/§4 e 04 (painel
+   de planejamento). Commit.
+2. **Validador**: `esqueleto` opcional (presente → mesmas regras: ≤ 40 linhas,
+   `class Main`, proibidos); `etapas` só no CODIGO (lista de 2 a 8 textos não
+   vazios; outros tipos vetam); rodar na árvore sem mudança de conteúdo →
+   APROVADO (748). Commit.
+3. **Backend**: `SeparadorDeGabarito` (`esqueleto` opcional; `etapas` → público
+   + validação estrutural), `ExercicioDto.etapas`; testes — o caso `X-C1` de
+   `codigoMalFormadoERejeitado` deixa de valer para o contrato novo (R14,
+   justificado em DECISOES), novos testes (CODIGO sem esqueleto aceito;
+   `etapas` vai ao público; `etapas` malformada rejeitada). Suíte com
+   `DB_URL=javaquest_test` (criar → rodar → descartar). Commit.
+4. **Frontend**: `tipos.ts` (`etapas?: string[]`); componente
+   `PlanejamentoDeEtapas` (arrastar + subir/descer, mesma interação do
+   `OrdenarLinhas`; etapas embaralhadas na exibição; sem correção) + wiring em
+   `DesafioDeCodigo` (painel acima do editor quando o exercício tem `etapas`);
+   Vitest + `tsc --noEmit`. Commit.
+5. **Lote de conteúdo (5 problemas reais, sem esqueleto, com `etapas`)**:
+   N1-M03-017 (condicionais), N1-M04-019 (laços), N1-M07-018 (strings),
+   N2-M06-018 (Collections), N2-M10-018 (algoritmos). Enunciado em linguagem
+   natural + contexto real; casos conferidos por máquina (R15 — o validador
+   compila e roda a referência). Validador APROVADO (753). Commit.
+6. **Regressão E2E**: `e2e_codigo.ps1` no ambiente isolado (8081/5174,
+   `javaquest_test`) — o fluxo M01 (com esqueleto) continua APROVADO e o
+   conteúdo novo importa na mesma subida (log do importador).
+7. **Fechar**: suítes completas, PROGRESSO/DECISOES/README, relatório §6.
+   A reinicialização do backend do Jorge importa os 5 problemas novos
+   (upsert do importador; progresso intocado).
+
 ## Log de sessões
 
 - 2026-12-16 — F0 — CONCLUÍDA — repo, backend Spring Boot 4.2.0 com `GET /api/saude`, frontend Vite 8 + React 19 + Tailwind 4, README. Verificado com Postgres 17 local em Docker (`.env` aponta para ele; será trocado pelo Supabase).
