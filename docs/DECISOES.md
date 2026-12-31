@@ -1168,3 +1168,15 @@
   `confianca` — nenhum teste foi enfraquecido; o fluxo novo é o que o plano
   E3-2 exige ("que confiante você está?" antes do `Verificar`). Suíte frontend:
   **135/0** (baseline 130 + 5 novos).
+- 2026-12-31 — EVOLUCAO-3 — **E3-2 frontend (2/2): POE no `DesafioDeCodigo`.**
+  Antes do primeiro `Executar`, previsão por caso ("o que o seu código
+  imprime?") e ocultação da `saidaEsperada` (a exposição só diminui — espírito
+  do R9; o `ExercicioDto` não muda); depois do `Executar`, o painel dos casos
+  compara previsão × `saidaUsuario` com a mesma normalização da resposta
+  (CRLF→LF, sem espaços do fim, doc 05 §4.1), e as previsões são descartadas
+  quando o código ou o exercício mudam (mesmo espírito de descartar o
+  resultado da execução). O teste unitário que assertava `saidaEsperada`
+  visível antes de executar foi invertido pela ordem do próprio plano (E3-2:
+  "preveja a saída dos casos visíveis" **antes** do `Executar`); testes novos
+  cobrem o ciclo previr → comparar → descartar (R14 com justificativa, nada
+  enfraquecido). Suíte frontend: **137/137** + `tsc --noEmit` limpo.

@@ -54,7 +54,7 @@ function renderizar(sobreposicoes: Partial<PropsDoTipo> = {}) {
 }
 
 describe('DesafioDeCodigo', () => {
-  it('leva o esqueleto ao editor e lista os casos visíveis', () => {
+  it('leva o esqueleto ao editor e pede a previsão antes do Executar (POE)', () => {
     renderizar()
 
     expect(editorProps.atual?.valor).toBe(EXERCICIO.esqueleto)
@@ -62,10 +62,71 @@ describe('DesafioDeCodigo', () => {
     expect(screen.getByText('Caso 1:')).toBeInTheDocument()
     expect(screen.getByText('Caso 2:')).toBeInTheDocument()
     expect(screen.getByText('7')).toBeInTheDocument()
-    expect(screen.getByText('14')).toBeInTheDocument()
     expect(screen.getByText('21')).toBeInTheDocument()
-    expect(screen.getByText('42')).toBeInTheDocument()
+    // E3-2: a saída esperada fica escondida até o Executar — o usuário
+    // prevê antes de ver (a exposição só diminui, espírito do R9).
+    expect(screen.queryByText('14')).not.toBeInTheDocument()
+    expect(screen.queryByText('42')).not.toBeInTheDocument()
+    expect(screen.getByLabelText('Sua previsão da saída do caso 1')).toBeInTheDocument()
+    expect(screen.getByLabelText('Sua previsão da saída do caso 2')).toBeInTheDocument()
+    expect(screen.getByText(/Preveja o que o seu código imprime/)).toBeInTheDocument()
     expect(screen.getByText(/não conta como resposta/)).toBeInTheDocument()
+  })
+
+  it('depois do Executar compara a previsão com a sua saída', async () => {
+    const usuario = userEvent.setup()
+    const { rerender, props } = renderizar()
+
+    await usuario.type(screen.getByLabelText('Sua previsão da saída do caso 1'), '14')
+    await usuario.type(screen.getByLabelText('Sua previsão da saída do caso 2'), '99')
+
+    rerender(
+      <DesafioDeCodigo
+        {...props}
+        execucao={{
+          compilou: true,
+          resultados: [
+            {
+              numero: 1,
+              passou: true,
+              entrada: '7',
+              saidaEsperada: '14',
+              saidaUsuario: '14\n',
+            },
+            {
+              numero: 2,
+              passou: false,
+              entrada: '21',
+              saidaEsperada: '42',
+              saidaUsuario: '63\n',
+            },
+          ],
+        }}
+      />,
+    )
+
+    // Esperado revelado após executar; comparação previsão × saída por caso.
+    expect(screen.getAllByText('esperado:')).toHaveLength(2)
+    expect(screen.getByText('Sua previsão bateu com a sua saída.')).toBeInTheDocument()
+    expect(
+      screen.getByText('Sua previsão não bateu — compare com a sua saída acima.'),
+    ).toBeInTheDocument()
+    // O modo previsão terminou: os campos de previsão saíram de cena.
+    expect(
+      screen.queryByLabelText('Sua previsão da saída do caso 1'),
+    ).not.toBeInTheDocument()
+  })
+
+  it('mudar o código descarta as previsões (o ciclo recomeça)', async () => {
+    const usuario = userEvent.setup()
+    const { rerender, props } = renderizar()
+
+    await usuario.type(screen.getByLabelText('Sua previsão da saída do caso 1'), '14')
+    expect(screen.getByLabelText('Sua previsão da saída do caso 1')).toHaveValue('14')
+
+    rerender(<DesafioDeCodigo {...props} codigoFonte="System.out.println(n * 2);" />)
+
+    expect(screen.getByLabelText('Sua previsão da saída do caso 1')).toHaveValue('')
   })
 
   it('propaga a digitação do editor para o pai', () => {

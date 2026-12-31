@@ -1,4 +1,5 @@
 import { Check, Play, X } from 'lucide-react'
+import { useEffect, useState } from 'react'
 import type { ExecucaoResultado, ResultadoCaso } from '../../api/tipos'
 import Botao from '../Botao'
 import EditorDeCodigo from './EditorDeCodigo'
@@ -18,6 +19,15 @@ function recursos(caso: ResultadoCaso): string | null {
   return pedacos.length > 0 ? pedacos.join(' · ') : null
 }
 
+/**
+ * Mesma normalização da comparação de resposta (doc 05 §4.1): CRLF→LF e sem
+ * espaços em branco do fim — usada na comparação previsão × saída do POE
+ * (EVOLUCAO-3 E3-2).
+ */
+function normalizarSaida(texto: string): string {
+  return texto.replace(/\r\n/g, '\n').replace(/\s+$/, '')
+}
+
 function Valor({ rotulo, texto }: { rotulo: string; texto: string }) {
   return (
     <span className="inline-flex items-baseline gap-1">
@@ -29,8 +39,17 @@ function Valor({ rotulo, texto }: { rotulo: string; texto: string }) {
   )
 }
 
-function LinhaDoCaso({ caso }: { caso: ResultadoCaso }) {
+function LinhaDoCaso({
+  caso,
+  previsao,
+}: {
+  caso: ResultadoCaso
+  /** O que o usuário previu para este caso antes do Executar (POE, E3-2). */
+  previsao?: string
+}) {
   const tempo = recursos(caso)
+  const previu = typeof previsao === 'string' && previsao.trim().length > 0
+  const bateu = previu && normalizarSaida(previsao) === normalizarSaida(caso.saidaUsuario ?? '')
   return (
     <li className="rounded border border-border bg-bg px-3 py-2">
       <div className="flex flex-wrap items-center gap-2">
@@ -52,6 +71,13 @@ function LinhaDoCaso({ caso }: { caso: ResultadoCaso }) {
           {tempo && <span className="text-muted">{tempo}</span>}
         </div>
       )}
+      {previu && (
+        <p className={`m-0 mt-1 text-sm ${bateu ? 'text-success' : 'text-danger'}`}>
+          {bateu
+            ? 'Sua previsão bateu com a sua saída.'
+            : 'Sua previsão não bateu — compare com a sua saída acima.'}
+        </p>
+      )}
     </li>
   )
 }
@@ -61,7 +87,14 @@ function LinhaDoCaso({ caso }: { caso: ResultadoCaso }) {
  * o caso a caso. Caso oculto só tem numero/passou/mensagem — o componente
  * nunca desenha o que a API não mandou (R9).
  */
-function ResultadoDaExecucao({ execucao }: { execucao: ExecucaoResultado }) {
+function ResultadoDaExecucao({
+  execucao,
+  previsoes,
+}: {
+  execucao: ExecucaoResultado
+  /** Previsões por caso visível (índice = numero do caso - 1), POE do E3-2. */
+  previsoes: string[]
+}) {
   if (!execucao.compilou) {
     return (
       <div role="alert" className="rounded-md border border-danger bg-danger/10 p-4">
@@ -88,7 +121,11 @@ function ResultadoDaExecucao({ execucao }: { execucao: ExecucaoResultado }) {
       </p>
       <ul className="m-0 mt-2 flex list-none flex-col gap-2 p-0">
         {execucao.resultados.map((caso) => (
-          <LinhaDoCaso key={caso.numero} caso={caso} />
+          <LinhaDoCaso
+            key={caso.numero}
+            caso={caso}
+            previsao={previsoes[caso.numero - 1]}
+          />
         ))}
       </ul>
     </div>
@@ -103,8 +140,31 @@ export function DesafioDeCodigo({
   executando = false,
   execucao = null,
   aoExecutar,
+  resultado,
 }: PropsDoTipo) {
   const casos = exercicio.casosVisiveis ?? []
+  // POE (E3-2): o que o usuário prevê que cada caso visível imprime,
+  // antes do primeiro Executar.
+  const [previsoes, setPrevisoes] = useState<string[]>([])
+
+  // Mudar o código ou o exercício invalida as previsões (mesmo espírito de
+  // descartar o resultado da execução: o que se previu já não vale).
+  useEffect(() => {
+    setPrevisoes([])
+  }, [exercicio.codigo, codigoFonte])
+
+  function prever(indice: number, texto: string) {
+    setPrevisoes((atual) => {
+      const novas = [...atual]
+      novas[indice] = texto
+      return novas
+    })
+  }
+
+  // Modo previsão: antes do primeiro Executar e antes da resposta — depois
+  // do Executar, o painel dos casos assume (esperado + comparação).
+  const modoPrevisao = casos.length > 0 && !execucao && !resultado
+
   return (
     <section aria-label="Escreva o seu código" className="flex flex-col gap-4">
       {/* key por exercício: trocar de exercício remonta o Monaco com o novo esqueleto. */}
@@ -115,24 +175,33 @@ export function DesafioDeCodigo({
         somenteLeitura={travado}
       />
 
-      {casos.length > 0 && (
+      {modoPrevisao && (
         <div className="rounded-md border border-border bg-surface p-4">
           <h2 className="m-0 text-sm font-semibold uppercase text-muted">Casos de teste</h2>
-          <ul className="m-0 mt-2 flex list-none flex-col gap-1 p-0">
+          <p className="m-0 mt-1 text-sm text-muted">
+            Preveja o que o seu código imprime em cada caso — a saída esperada
+            só aparece depois do Executar.
+          </p>
+          <ul className="m-0 mt-2 flex list-none flex-col gap-2 p-0">
             {casos.map((caso, indice) => (
-              <li
-                key={indice}
-                className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-text"
-              >
-                <span className="font-semibold text-muted">Caso {indice + 1}:</span>
-                <span className="text-muted">entrada</span>
-                <code className="rounded bg-surface-2 px-1.5 py-0.5 font-mono">
-                  {caso.entrada || '(vazia)'}
-                </code>
-                <span className="text-muted">→ esperado</span>
-                <code className="rounded bg-surface-2 px-1.5 py-0.5 font-mono">
-                  {caso.saidaEsperada || '(vazia)'}
-                </code>
+              <li key={indice}>
+                <label className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-text">
+                  <span className="font-semibold text-muted">Caso {indice + 1}:</span>
+                  <span className="text-muted">entrada</span>
+                  <code className="rounded bg-surface-2 px-1.5 py-0.5 font-mono">
+                    {caso.entrada || '(vazia)'}
+                  </code>
+                  <span className="text-muted">→ sua saída:</span>
+                  <input
+                    type="text"
+                    value={previsoes[indice] ?? ''}
+                    onChange={(evento) => prever(indice, evento.target.value)}
+                    disabled={travado}
+                    aria-label={`Sua previsão da saída do caso ${indice + 1}`}
+                    placeholder="o que o seu código imprime?"
+                    className="min-h-9 flex-1 rounded-md border border-border bg-bg px-2 py-1 font-mono text-text placeholder:text-muted focus:border-primary"
+                  />
+                </label>
               </li>
             ))}
           </ul>
@@ -156,7 +225,7 @@ export function DesafioDeCodigo({
         </p>
       </div>
 
-      {execucao && <ResultadoDaExecucao execucao={execucao} />}
+      {execucao && <ResultadoDaExecucao execucao={execucao} previsoes={previsoes} />}
     </section>
   )
 }
