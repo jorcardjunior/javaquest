@@ -1376,3 +1376,22 @@
   pública por contrato, não o gabarito do exercício — R9 intocado (o
   `explicacao` do exercício continua indo para `gabarito`, nunca para o
   público). Precedente: a exceção dos itens de `casosVisiveis` (E2 passo 2.2).
+- 2026-12-31 — EVOLUCAO-3 — **E3-6 fechado** (rastreio passo a passo
+  interativo): os 6 passos verdes — contrato `618581a`, validador
+  `2298d81` (sanidade 14/14 + refino 4/4), backend `33b402d` (**189/0**
+  no `javaquest_test`; sem migração — a coluna `publico` é JSON),
+  frontend `f15b15b` (**28 arquivos/161 testes** + `tsc` + oxlint
+  limpos), lote `a2b4cde` (rastreio nos 6 `SAIDA_DO_CODIGO` de N1-M05 —
+  53 passos no total — gerado por **execução instrumentada**: println de
+  estado nas linhas rastreadas com escopo calculado por chaves/laços,
+  valores reais e conferência cruzada contra a execução real; validador
+  **759 APROVADO**, diff aditivo 955+/0−) e `e2e_codigo.ps1`
+  **HARNESS: APROVADO** (importador passou os 6 rastreios pelo
+  `validarRastreio`). Duas correções de rota registradas no caminho: o
+  guard de vazamento × `explicacao` do passo (refino acima, com chaves
+  exatas como compensação) e o gerador do lote (o escopo do `i` do laço
+  vazava para depois do laço na primeira versão — a compilação do
+  instrumentado pegou; e o separador `|` dos registros colava valores —
+  `soma=0i=1` — detectado pela narração). Restart do backend do Jorge
+  segue uma só vez, no fechamento final da sessão. A seguir: E3-7
+  (desafio do dia).

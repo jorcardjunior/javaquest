@@ -183,13 +183,13 @@ independente do conteúdo real de `conteudo/` — justificativa em `docs/DECISOE
 cd backend; .\mvnw.cmd test
 ```
 
-Saída esperada: `Tests run: 186, Failures: 0` e `BUILD SUCCESS`.
+Saída esperada: `Tests run: 189, Failures: 0` e `BUILD SUCCESS`.
 
 ```powershell
 cd frontend; npm run lint; if ($?) { npm test }
 ```
 
-Saída esperada: lint sem achados; `Test Files 27 passed (27)` e `Tests 157 passed (157)`.
+Saída esperada: lint sem achados; `Test Files 28 passed (28)` e `Tests 161 passed (161)`.
 
 Conferir a revisão do dia (precisa de um item vencido no banco; o erro mais simples é errar um
 exercício pela API e envelhecer o item):
@@ -309,6 +309,12 @@ Desde o **E3-5** a trilha tem dois tipos a mais de depuração com erro real (6 
 causa) e **CORRIJA** ("Corrija o código" — o editor abre preenchido com um código com
 defeito cujos testes visíveis falham; consertar e Executar até passar). O CORRIJA roda no
 mesmo sandbox via os mesmos endpoints do CODIGO.
+
+Desde o **E3-6** os 6 exercícios de rastreio de N1-M05 trazem `rastreio`: um stepper
+("Rastreie o programa") que destaca no código a linha executada em cada passo, mostra a
+tabela de variáveis com seus valores e a saída até agora — apoio de aprendizado **sem
+correção** (a revisão usa o mesmo componente). O campo é opcional: qualquer
+`SAIDA_DO_CODIGO` futuro pode trazê-lo.
 
 ## Backup e restauração do banco
 

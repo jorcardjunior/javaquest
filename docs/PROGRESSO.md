@@ -717,10 +717,19 @@ containers dele não param.
    passo"; sem correção) dentro de `SaidaDoCodigo` — a revisão usa o mesmo
    componente de graça; tipos; testes + `tsc` + lint.
 5. Conteúdo: `rastreio` nos 6 `SAIDA_DO_CODIGO` de N1-M05 (001, 002, 003,
-   006, 011, 015), gerado por script de simulação com conferência cruzada
-   (saída final da simulação == execução real == `saidaEsperada`; R15 — nada
-   de cabeça); validador.
+   006, 011, 015), gerado por execução instrumentada com conferência
+   cruzada (última saída acumulada == execução real == `saidaEsperada`;
+   R15 — nada de cabeça); validador.
 6. Regressão E2E + fechamento (PROGRESSO/DECISOES/README).
+
+   **Resultado E3-6 (2026-12-31):** contrato `618581a` → validador
+   `2298d81` (sanidade 14/14 + refino 4/4) → backend `33b402d`
+   (**189/0** no `javaquest_test`; sem migração — `publico` é JSON) →
+   frontend `f15b15b` (**28 arquivos/161 testes** + `tsc` + oxlint
+   limpos) → lote `a2b4cde` (6 exercícios, 53 passos no total, execução
+   instrumentada; validador **759 APROVADO**) → `e2e_codigo.ps1`
+   **HARNESS: APROVADO** (o importador passou os 6 rastreios pelo
+   `validarRastreio`; fluxo M01 verde). Segue: E3-7.
 
 ### E3-7 — Desafio do dia
 9. Contrato (endpoint do desafio diário + sequência) + docs 05; backend + testes
@@ -914,3 +923,37 @@ containers dele não param.
   do backend dele fica para o fechamento final da sessão — um só restart
   para importar tudo o que as fases E3-5…E3-9 trouxerem). A seguir: E3-6
   (rastreio passo a passo).
+- 2026-12-31 — EVOLUCAO-3 — E3-6 — CONCLUÍDA — Rastreio passo a passo
+  interativo. **Contrato** (`618581a`): campo público `rastreio`
+  (opcional, só `SAIDA_DO_CODIGO`) — 2 a 40 passos em ordem cronológica
+  `{linha, explicacao, estado, saidaAcumulada}`, **sem correção** (igual
+  `etapas`); docs 03 §3/§5 e 05 §3/§4. **Validador** (`2298d81`):
+  estrutura (chaves exatas por passo/item — campo inesperado é vetado;
+  `linha` inteiro ≥ 1; `CITA_LETRA` no passo) + semântica no ramo
+  `SAIDA_DO_CODIGO` (`linha` dentro do arquivo, variáveis de `estado`
+  existem no código, `saidaAcumulada` cresce monotonicamente e a última
+  bate com a execução real); sanidade 14/14 + refino 4/4 (campos
+  inesperados). **Backend** (`33b402d`): `rastreio` em `CAMPOS_PUBLICOS`,
+  `validarRastreio` (chaves exatas), `ExercicioDto` com
+  `PassoRastreioDto`/`EstadoVariavelDto`, `passosRastreio` no `montarDto`;
+  o guard de vazamento pula a recursão dentro de `rastreio` (o
+  `explicacao` do passo é narração pública — refino no DECISOES,
+  precedente `casosVisiveis`); **sem migração** (coluna `publico` é JSON);
+  suíte **189/0** no `javaquest_test` (criar → rodar → descartar).
+  **Frontend** (`f15b15b`): `RastreioPassoAPasso` — stepper com
+  `BlocoDeCodigo` de `linhaDestacada`, tabela de variáveis, saída até
+  agora, explicação do passo e "Passo anterior/Próximo passo" com
+  `aria-live`; dentro de `SaidaDoCodigo` (a revisão usa de graça);
+  **28 arquivos/161 testes** + `tsc` + oxlint limpos. **Lote**
+  (`a2b4cde`): `rastreio` nos 6 `SAIDA_DO_CODIGO` de N1-M05 (001=4,
+  002=8, 003=6, 006=4, 011=19, 015=12 passos — 53 no total), gerado por
+  **execução instrumentada** (println de estado nas linhas rastreadas,
+  escopo por chaves/laços — o `i` do laço some do estado depois do laço,
+  como na Java de verdade) com valores reais e conferência cruzada
+  (última saída acumulada == execução real == `saidaEsperada`);
+  validador **759 APROVADO** (diff puramente aditivo: 955+, 0−).
+  **Regressão E2E**: `e2e_codigo.ps1` **HARNESS: APROVADO** (importador
+  logou 749 com os 6 rastreios passando pelo `validarRastreio`; fluxo M01
+  verde; `javaquest_test` descartado). O progresso do Jorge não foi
+  tocado. Restart do backend dele: um só, no fechamento final da sessão.
+  A seguir: E3-7 (desafio do dia).
