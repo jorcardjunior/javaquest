@@ -7,6 +7,7 @@ const HojePage = lazy(() => import('./paginas/HojePage'))
 const TrilhaPage = lazy(() => import('./paginas/TrilhaPage'))
 const RevisaoPage = lazy(() => import('./paginas/RevisaoPage'))
 const ProjetosPage = lazy(() => import('./paginas/ProjetosPage'))
+const ProjetoDetalhePage = lazy(() => import('./paginas/ProjetoDetalhePage'))
 const PerfilPage = lazy(() => import('./paginas/PerfilPage'))
 const ExercicioPage = lazy(() => import('./paginas/ExercicioPage'))
 
@@ -74,6 +75,14 @@ function App() {
               element={
                 <Suspense fallback={<Carregando />}>
                   <ProjetosPage />
+                </Suspense>
+              }
+            />
+            <Route
+              path="/projetos/:codigo"
+              element={
+                <Suspense fallback={<Carregando />}>
+                  <ProjetoDetalhePage />
                 </Suspense>
               }
             />
