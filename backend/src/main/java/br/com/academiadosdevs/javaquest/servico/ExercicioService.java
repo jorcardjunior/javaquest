@@ -237,6 +237,21 @@ public class ExercicioService {
     }
 
     /**
+     * Exercício pelo código (deep link do desafio do dia — doc 05 §4.3,
+     * E3-7): o mesmo DTO público do /proximo, sem gate de desbloqueio
+     * (coerente com o endpoint de resposta — módulo bloqueado continua
+     * bloqueado por mais tentativa que receba).
+     *
+     * @throws NaoEncontradoException se o exercício não existe (404)
+     */
+    @Transactional(readOnly = true)
+    public ExercicioDto porCodigo(String codigoExercicio) {
+        Exercicio exercicio = exercicioRepository.findById(codigoExercicio)
+                .orElseThrow(() -> new NaoEncontradoException("Exercicio nao encontrado."));
+        return montarDto(exercicio);
+    }
+
+    /**
      * Texto da dica {@code numero} (1 a 3), uma por vez.
      *
      * @throws NaoEncontradoException se o exercício ou a dica não existem

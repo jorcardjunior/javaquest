@@ -25,6 +25,12 @@ public class ExercicioController {
         this.respostaService = respostaService;
     }
 
+    /** O exercício pelo código (deep link do desafio do dia; só público — E3-7). */
+    @GetMapping("/{codigo}")
+    public ExercicioDto porCodigo(@PathVariable String codigo) {
+        return exercicioService.porCodigo(codigo);
+    }
+
     /** Dica revelada uma a uma (1 a 3). */
     @GetMapping("/{codigo}/dicas/{numero}")
     public DicaDto dica(@PathVariable String codigo, @PathVariable int numero) {

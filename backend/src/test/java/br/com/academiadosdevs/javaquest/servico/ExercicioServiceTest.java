@@ -138,6 +138,26 @@ class ExercicioServiceTest {
     }
 
     @Test
+    void porCodigoDevolveODtoPublicoDoExercicioExistente() throws Exception {
+        ExercicioDto dto = exercicioService.porCodigo("N1-M01-001");
+
+        assertEquals("N1-M01-001", dto.codigo());
+        assertNotNull(dto.enunciado());
+        // O deep link do desafio (E3-7) serve o mesmo contrato público do
+        // /proximo: nada do gabarito (R9).
+        String json = mapper.writeValueAsString(dto);
+        for (String proibido : SeparadorDeGabarito.CAMPOS_PROIBIDOS_NO_PUBLICO) {
+            assertFalse(json.contains("\"" + proibido + "\""), "vazou " + proibido + " no DTO");
+        }
+    }
+
+    @Test
+    void porCodigoDeExercicioInexistenteLanca404() {
+        assertThrows(NaoEncontradoException.class,
+                () -> exercicioService.porCodigo("NAO-EXISTE"));
+    }
+
+    @Test
     void montarDtoCodigoCarregaEsqueletoECasosVisiveis() {
         Exercicio exercicio = new Exercicio();
         exercicio.setCodigo("N1-M04-090");

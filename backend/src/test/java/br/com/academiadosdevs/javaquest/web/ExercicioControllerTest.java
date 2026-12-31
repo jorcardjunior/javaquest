@@ -1,5 +1,6 @@
 package br.com.academiadosdevs.javaquest.web;
 
+import br.com.academiadosdevs.javaquest.dominio.TipoExercicio;
 import br.com.academiadosdevs.javaquest.regras.RespostaInvalidaException;
 import br.com.academiadosdevs.javaquest.servico.ExercicioService;
 import br.com.academiadosdevs.javaquest.servico.Judge0IndisponivelException;
@@ -18,6 +19,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.when;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -143,5 +145,32 @@ class ExercicioControllerTest {
                         .content("{}"))
                 .andExpect(status().isUnprocessableContent())
                 .andExpect(jsonPath("$.type").value("urn:javaquest:problema:resposta-invalida"));
+    }
+
+    @Test
+    void exercicioPorCodigoResponde200ComSoPublico() throws Exception {
+        when(exercicioService.porCodigo("N1-M01-001"))
+                .thenReturn(new ExercicioDto("N1-M01-001", TipoExercicio.MULTIPLA_ESCOLHA, 1, false,
+                        "Qual o tipo de x?", null, null, null,
+                        List.of(new ExercicioDto.OpcaoDto("A", "int"),
+                                new ExercicioDto.OpcaoDto("B", "double")),
+                        List.of(), 2, List.of("variaveis"), null, null, null, null, null));
+
+        mockMvc.perform(get("/api/exercicios/N1-M01-001"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.codigo").value("N1-M01-001"))
+                .andExpect(jsonPath("$.tipo").value("MULTIPLA_ESCOLHA"))
+                .andExpect(jsonPath("$.enunciado").value("Qual o tipo de x?"))
+                .andExpect(jsonPath("$.opcoes[0].id").value("A"));
+    }
+
+    @Test
+    void exercicioPorCodigoInexistenteResponde404() throws Exception {
+        when(exercicioService.porCodigo("ZZZ"))
+                .thenThrow(new NaoEncontradoException("Exercicio nao encontrado."));
+
+        mockMvc.perform(get("/api/exercicios/ZZZ"))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.type").value("urn:javaquest:problema:nao-encontrado"));
     }
 }
