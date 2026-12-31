@@ -324,3 +324,64 @@ export interface ExplicarErroRequest {
   codigoExercicio: string
   respostaEnviada?: string
 }
+
+/** Status de um mini-projeto guiado (doc 05 §4.5 — EVOLUCAO-3 E3-9). */
+export type StatusProjeto = 'BLOQUEADO' | 'DISPONIVEL' | 'EM_ANDAMENTO' | 'CONCLUIDO'
+
+/** Projeto na lista chapa (o frontend agrupa por mundo). */
+export interface ProjetoItem {
+  codigo: string
+  nivelCodigo: string
+  nivelTitulo: string
+  titulo: string
+  resumo: string
+  status: StatusProjeto
+  totalPassos: number
+  passosConcluidos: number
+  prontoParaPortfolio: boolean
+}
+
+/** Resposta de `GET /api/projetos` (doc 05 §4.5). */
+export interface ProjetoLista {
+  projetos: ProjetoItem[]
+}
+
+/** Um passo do projeto (orientação pura — não há gabarito). */
+export interface ProjetoPasso {
+  ordem: number
+  titulo: string
+  instrucao: string
+  criterio: string
+  concluido: boolean
+}
+
+/** Checklist do recrutador (doc 03 §11): roda? tem teste? README explica? */
+export interface ProjetoChecklist {
+  roda: boolean
+  temTestes: boolean
+  readmeExplica: boolean
+}
+
+/** Resposta de `GET /api/projetos/{codigo}` (doc 05 §4.5). */
+export interface ProjetoDetalhe {
+  codigo: string
+  nivelCodigo: string
+  nivelTitulo: string
+  titulo: string
+  resumo: string
+  status: StatusProjeto
+  passos: ProjetoPasso[]
+  checklist: ProjetoChecklist
+  prontoParaPortfolio: boolean
+}
+
+/** Resposta das mutações: marcar passo ou responder o checklist (doc 05 §4.5). */
+export interface ProjetoProgresso {
+  codigo: string
+  status: StatusProjeto
+  totalPassos: number
+  passosConcluidos: number
+  concluido: boolean
+  checklist: ProjetoChecklist
+  prontoParaPortfolio: boolean
+}

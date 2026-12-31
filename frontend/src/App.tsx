@@ -6,6 +6,7 @@ import Layout from './layout/Layout'
 const HojePage = lazy(() => import('./paginas/HojePage'))
 const TrilhaPage = lazy(() => import('./paginas/TrilhaPage'))
 const RevisaoPage = lazy(() => import('./paginas/RevisaoPage'))
+const ProjetosPage = lazy(() => import('./paginas/ProjetosPage'))
 const PerfilPage = lazy(() => import('./paginas/PerfilPage'))
 const ExercicioPage = lazy(() => import('./paginas/ExercicioPage'))
 
@@ -65,6 +66,14 @@ function App() {
               element={
                 <Suspense fallback={<Carregando />}>
                   <RevisaoPage />
+                </Suspense>
+              }
+            />
+            <Route
+              path="/projetos"
+              element={
+                <Suspense fallback={<Carregando />}>
+                  <ProjetosPage />
                 </Suspense>
               }
             />
