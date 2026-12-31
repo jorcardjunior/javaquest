@@ -42,6 +42,52 @@
         "atribuição",
         "ordem de execução",
         "rastreio"
+      ],
+      "rastreio": [
+        {
+          "linha": 3,
+          "explicacao": "x começa valendo 5.",
+          "estado": [
+            {
+              "variavel": "x",
+              "valor": "5"
+            }
+          ],
+          "saidaAcumulada": ""
+        },
+        {
+          "linha": 4,
+          "explicacao": "x = x + 1: agora x vale 6.",
+          "estado": [
+            {
+              "variavel": "x",
+              "valor": "6"
+            }
+          ],
+          "saidaAcumulada": ""
+        },
+        {
+          "linha": 5,
+          "explicacao": "x = x * 2: agora x vale 12.",
+          "estado": [
+            {
+              "variavel": "x",
+              "valor": "12"
+            }
+          ],
+          "saidaAcumulada": ""
+        },
+        {
+          "linha": 6,
+          "explicacao": "imprime o valor de x.",
+          "estado": [
+            {
+              "variavel": "x",
+              "valor": "12"
+            }
+          ],
+          "saidaAcumulada": "12"
+        }
       ]
     },
     {
@@ -81,6 +127,120 @@
         "rastreio de laço",
         "condição",
         "acumulador"
+      ],
+      "rastreio": [
+        {
+          "linha": 3,
+          "explicacao": "soma começa valendo 0.",
+          "estado": [
+            {
+              "variavel": "soma",
+              "valor": "0"
+            }
+          ],
+          "saidaAcumulada": ""
+        },
+        {
+          "linha": 4,
+          "explicacao": "i = 1: a condição i <= 4 é verdadeira — entra no laço.",
+          "estado": [
+            {
+              "variavel": "soma",
+              "valor": "0"
+            },
+            {
+              "variavel": "i",
+              "valor": "1"
+            }
+          ],
+          "saidaAcumulada": ""
+        },
+        {
+          "linha": 4,
+          "explicacao": "i = 2: a condição i <= 4 é verdadeira — entra no laço.",
+          "estado": [
+            {
+              "variavel": "soma",
+              "valor": "0"
+            },
+            {
+              "variavel": "i",
+              "valor": "2"
+            }
+          ],
+          "saidaAcumulada": ""
+        },
+        {
+          "linha": 6,
+          "explicacao": "i = 2 é par: soma += i, agora soma vale 2.",
+          "estado": [
+            {
+              "variavel": "soma",
+              "valor": "2"
+            },
+            {
+              "variavel": "i",
+              "valor": "2"
+            }
+          ],
+          "saidaAcumulada": ""
+        },
+        {
+          "linha": 4,
+          "explicacao": "i = 3: a condição i <= 4 é verdadeira — entra no laço.",
+          "estado": [
+            {
+              "variavel": "soma",
+              "valor": "2"
+            },
+            {
+              "variavel": "i",
+              "valor": "3"
+            }
+          ],
+          "saidaAcumulada": ""
+        },
+        {
+          "linha": 4,
+          "explicacao": "i = 4: a condição i <= 4 é verdadeira — entra no laço.",
+          "estado": [
+            {
+              "variavel": "soma",
+              "valor": "2"
+            },
+            {
+              "variavel": "i",
+              "valor": "4"
+            }
+          ],
+          "saidaAcumulada": ""
+        },
+        {
+          "linha": 6,
+          "explicacao": "i = 4 é par: soma += i, agora soma vale 6.",
+          "estado": [
+            {
+              "variavel": "soma",
+              "valor": "6"
+            },
+            {
+              "variavel": "i",
+              "valor": "4"
+            }
+          ],
+          "saidaAcumulada": ""
+        },
+        {
+          "linha": 9,
+          "explicacao": "imprime o valor de soma.",
+          "estado": [
+            {
+              "variavel": "soma",
+              "valor": "6"
+            }
+          ],
+          "saidaAcumulada": "6"
+        }
       ]
     },
     {
@@ -120,6 +280,110 @@
         "rastreio",
         "variável temporária",
         "concatenação"
+      ],
+      "rastreio": [
+        {
+          "linha": 3,
+          "explicacao": "a começa valendo 3.",
+          "estado": [
+            {
+              "variavel": "a",
+              "valor": "3"
+            }
+          ],
+          "saidaAcumulada": ""
+        },
+        {
+          "linha": 4,
+          "explicacao": "b começa valendo 5.",
+          "estado": [
+            {
+              "variavel": "a",
+              "valor": "3"
+            },
+            {
+              "variavel": "b",
+              "valor": "5"
+            }
+          ],
+          "saidaAcumulada": ""
+        },
+        {
+          "linha": 5,
+          "explicacao": "t recebe a: agora t vale 3.",
+          "estado": [
+            {
+              "variavel": "a",
+              "valor": "3"
+            },
+            {
+              "variavel": "b",
+              "valor": "5"
+            },
+            {
+              "variavel": "t",
+              "valor": "3"
+            }
+          ],
+          "saidaAcumulada": ""
+        },
+        {
+          "linha": 6,
+          "explicacao": "a = b: agora a vale 5.",
+          "estado": [
+            {
+              "variavel": "a",
+              "valor": "5"
+            },
+            {
+              "variavel": "b",
+              "valor": "5"
+            },
+            {
+              "variavel": "t",
+              "valor": "3"
+            }
+          ],
+          "saidaAcumulada": ""
+        },
+        {
+          "linha": 7,
+          "explicacao": "b = t: agora b vale 3.",
+          "estado": [
+            {
+              "variavel": "a",
+              "valor": "5"
+            },
+            {
+              "variavel": "b",
+              "valor": "3"
+            },
+            {
+              "variavel": "t",
+              "valor": "3"
+            }
+          ],
+          "saidaAcumulada": ""
+        },
+        {
+          "linha": 8,
+          "explicacao": "imprime a concatenação de a e b.",
+          "estado": [
+            {
+              "variavel": "a",
+              "valor": "5"
+            },
+            {
+              "variavel": "b",
+              "valor": "3"
+            },
+            {
+              "variavel": "t",
+              "valor": "3"
+            }
+          ],
+          "saidaAcumulada": "53"
+        }
       ]
     },
     {
@@ -229,6 +493,52 @@
         "rastreio",
         "concatenação",
         "Strings"
+      ],
+      "rastreio": [
+        {
+          "linha": 3,
+          "explicacao": "s começa valendo \"a\".",
+          "estado": [
+            {
+              "variavel": "s",
+              "valor": "a"
+            }
+          ],
+          "saidaAcumulada": ""
+        },
+        {
+          "linha": 4,
+          "explicacao": "s = s + \"b\": agora s vale ab.",
+          "estado": [
+            {
+              "variavel": "s",
+              "valor": "ab"
+            }
+          ],
+          "saidaAcumulada": ""
+        },
+        {
+          "linha": 5,
+          "explicacao": "s = s + \"c\": agora s vale abc.",
+          "estado": [
+            {
+              "variavel": "s",
+              "valor": "abc"
+            }
+          ],
+          "saidaAcumulada": ""
+        },
+        {
+          "linha": 6,
+          "explicacao": "imprime o valor de s.",
+          "estado": [
+            {
+              "variavel": "s",
+              "valor": "abc"
+            }
+          ],
+          "saidaAcumulada": "abc"
+        }
       ]
     },
     {
@@ -413,6 +723,401 @@
         "rastreio de laço",
         "variável temporária",
         "sequência"
+      ],
+      "rastreio": [
+        {
+          "linha": 3,
+          "explicacao": "a começa valendo 0.",
+          "estado": [
+            {
+              "variavel": "a",
+              "valor": "0"
+            }
+          ],
+          "saidaAcumulada": ""
+        },
+        {
+          "linha": 4,
+          "explicacao": "b começa valendo 1.",
+          "estado": [
+            {
+              "variavel": "a",
+              "valor": "0"
+            },
+            {
+              "variavel": "b",
+              "valor": "1"
+            }
+          ],
+          "saidaAcumulada": ""
+        },
+        {
+          "linha": 5,
+          "explicacao": "i = 0: a condição i < 4 é verdadeira — entra no laço.",
+          "estado": [
+            {
+              "variavel": "a",
+              "valor": "0"
+            },
+            {
+              "variavel": "b",
+              "valor": "1"
+            },
+            {
+              "variavel": "i",
+              "valor": "0"
+            }
+          ],
+          "saidaAcumulada": ""
+        },
+        {
+          "linha": 6,
+          "explicacao": "temp = a + b: agora temp vale 1.",
+          "estado": [
+            {
+              "variavel": "a",
+              "valor": "0"
+            },
+            {
+              "variavel": "b",
+              "valor": "1"
+            },
+            {
+              "variavel": "i",
+              "valor": "0"
+            },
+            {
+              "variavel": "temp",
+              "valor": "1"
+            }
+          ],
+          "saidaAcumulada": ""
+        },
+        {
+          "linha": 7,
+          "explicacao": "a = b: agora a vale 1.",
+          "estado": [
+            {
+              "variavel": "a",
+              "valor": "1"
+            },
+            {
+              "variavel": "b",
+              "valor": "1"
+            },
+            {
+              "variavel": "i",
+              "valor": "0"
+            },
+            {
+              "variavel": "temp",
+              "valor": "1"
+            }
+          ],
+          "saidaAcumulada": ""
+        },
+        {
+          "linha": 8,
+          "explicacao": "b = temp: agora b vale 1.",
+          "estado": [
+            {
+              "variavel": "a",
+              "valor": "1"
+            },
+            {
+              "variavel": "b",
+              "valor": "1"
+            },
+            {
+              "variavel": "i",
+              "valor": "0"
+            },
+            {
+              "variavel": "temp",
+              "valor": "1"
+            }
+          ],
+          "saidaAcumulada": ""
+        },
+        {
+          "linha": 5,
+          "explicacao": "i = 1: a condição i < 4 é verdadeira — entra no laço.",
+          "estado": [
+            {
+              "variavel": "a",
+              "valor": "1"
+            },
+            {
+              "variavel": "b",
+              "valor": "1"
+            },
+            {
+              "variavel": "i",
+              "valor": "1"
+            }
+          ],
+          "saidaAcumulada": ""
+        },
+        {
+          "linha": 6,
+          "explicacao": "temp = a + b: agora temp vale 2.",
+          "estado": [
+            {
+              "variavel": "a",
+              "valor": "1"
+            },
+            {
+              "variavel": "b",
+              "valor": "1"
+            },
+            {
+              "variavel": "i",
+              "valor": "1"
+            },
+            {
+              "variavel": "temp",
+              "valor": "2"
+            }
+          ],
+          "saidaAcumulada": ""
+        },
+        {
+          "linha": 7,
+          "explicacao": "a = b: agora a vale 1.",
+          "estado": [
+            {
+              "variavel": "a",
+              "valor": "1"
+            },
+            {
+              "variavel": "b",
+              "valor": "1"
+            },
+            {
+              "variavel": "i",
+              "valor": "1"
+            },
+            {
+              "variavel": "temp",
+              "valor": "2"
+            }
+          ],
+          "saidaAcumulada": ""
+        },
+        {
+          "linha": 8,
+          "explicacao": "b = temp: agora b vale 2.",
+          "estado": [
+            {
+              "variavel": "a",
+              "valor": "1"
+            },
+            {
+              "variavel": "b",
+              "valor": "2"
+            },
+            {
+              "variavel": "i",
+              "valor": "1"
+            },
+            {
+              "variavel": "temp",
+              "valor": "2"
+            }
+          ],
+          "saidaAcumulada": ""
+        },
+        {
+          "linha": 5,
+          "explicacao": "i = 2: a condição i < 4 é verdadeira — entra no laço.",
+          "estado": [
+            {
+              "variavel": "a",
+              "valor": "1"
+            },
+            {
+              "variavel": "b",
+              "valor": "2"
+            },
+            {
+              "variavel": "i",
+              "valor": "2"
+            }
+          ],
+          "saidaAcumulada": ""
+        },
+        {
+          "linha": 6,
+          "explicacao": "temp = a + b: agora temp vale 3.",
+          "estado": [
+            {
+              "variavel": "a",
+              "valor": "1"
+            },
+            {
+              "variavel": "b",
+              "valor": "2"
+            },
+            {
+              "variavel": "i",
+              "valor": "2"
+            },
+            {
+              "variavel": "temp",
+              "valor": "3"
+            }
+          ],
+          "saidaAcumulada": ""
+        },
+        {
+          "linha": 7,
+          "explicacao": "a = b: agora a vale 2.",
+          "estado": [
+            {
+              "variavel": "a",
+              "valor": "2"
+            },
+            {
+              "variavel": "b",
+              "valor": "2"
+            },
+            {
+              "variavel": "i",
+              "valor": "2"
+            },
+            {
+              "variavel": "temp",
+              "valor": "3"
+            }
+          ],
+          "saidaAcumulada": ""
+        },
+        {
+          "linha": 8,
+          "explicacao": "b = temp: agora b vale 3.",
+          "estado": [
+            {
+              "variavel": "a",
+              "valor": "2"
+            },
+            {
+              "variavel": "b",
+              "valor": "3"
+            },
+            {
+              "variavel": "i",
+              "valor": "2"
+            },
+            {
+              "variavel": "temp",
+              "valor": "3"
+            }
+          ],
+          "saidaAcumulada": ""
+        },
+        {
+          "linha": 5,
+          "explicacao": "i = 3: a condição i < 4 é verdadeira — entra no laço.",
+          "estado": [
+            {
+              "variavel": "a",
+              "valor": "2"
+            },
+            {
+              "variavel": "b",
+              "valor": "3"
+            },
+            {
+              "variavel": "i",
+              "valor": "3"
+            }
+          ],
+          "saidaAcumulada": ""
+        },
+        {
+          "linha": 6,
+          "explicacao": "temp = a + b: agora temp vale 5.",
+          "estado": [
+            {
+              "variavel": "a",
+              "valor": "2"
+            },
+            {
+              "variavel": "b",
+              "valor": "3"
+            },
+            {
+              "variavel": "i",
+              "valor": "3"
+            },
+            {
+              "variavel": "temp",
+              "valor": "5"
+            }
+          ],
+          "saidaAcumulada": ""
+        },
+        {
+          "linha": 7,
+          "explicacao": "a = b: agora a vale 3.",
+          "estado": [
+            {
+              "variavel": "a",
+              "valor": "3"
+            },
+            {
+              "variavel": "b",
+              "valor": "3"
+            },
+            {
+              "variavel": "i",
+              "valor": "3"
+            },
+            {
+              "variavel": "temp",
+              "valor": "5"
+            }
+          ],
+          "saidaAcumulada": ""
+        },
+        {
+          "linha": 8,
+          "explicacao": "b = temp: agora b vale 5.",
+          "estado": [
+            {
+              "variavel": "a",
+              "valor": "3"
+            },
+            {
+              "variavel": "b",
+              "valor": "5"
+            },
+            {
+              "variavel": "i",
+              "valor": "3"
+            },
+            {
+              "variavel": "temp",
+              "valor": "5"
+            }
+          ],
+          "saidaAcumulada": ""
+        },
+        {
+          "linha": 10,
+          "explicacao": "imprime o valor de a.",
+          "estado": [
+            {
+              "variavel": "a",
+              "valor": "3"
+            },
+            {
+              "variavel": "b",
+              "valor": "5"
+            }
+          ],
+          "saidaAcumulada": "3"
+        }
       ]
     },
     {
@@ -551,6 +1256,256 @@
         "rastreio de laço",
         "condição",
         "acumulador"
+      ],
+      "rastreio": [
+        {
+          "linha": 3,
+          "explicacao": "a começa valendo 2.",
+          "estado": [
+            {
+              "variavel": "a",
+              "valor": "2"
+            }
+          ],
+          "saidaAcumulada": ""
+        },
+        {
+          "linha": 4,
+          "explicacao": "b começa valendo 3.",
+          "estado": [
+            {
+              "variavel": "a",
+              "valor": "2"
+            },
+            {
+              "variavel": "b",
+              "valor": "3"
+            }
+          ],
+          "saidaAcumulada": ""
+        },
+        {
+          "linha": 5,
+          "explicacao": "resultado começa valendo 0.",
+          "estado": [
+            {
+              "variavel": "a",
+              "valor": "2"
+            },
+            {
+              "variavel": "b",
+              "valor": "3"
+            },
+            {
+              "variavel": "resultado",
+              "valor": "0"
+            }
+          ],
+          "saidaAcumulada": ""
+        },
+        {
+          "linha": 6,
+          "explicacao": "i = 1: a condição i <= 4 é verdadeira — entra no laço.",
+          "estado": [
+            {
+              "variavel": "a",
+              "valor": "2"
+            },
+            {
+              "variavel": "b",
+              "valor": "3"
+            },
+            {
+              "variavel": "resultado",
+              "valor": "0"
+            },
+            {
+              "variavel": "i",
+              "valor": "1"
+            }
+          ],
+          "saidaAcumulada": ""
+        },
+        {
+          "linha": 8,
+          "explicacao": "i = 1 é ímpar: resultado += a, agora resultado vale 2.",
+          "estado": [
+            {
+              "variavel": "a",
+              "valor": "2"
+            },
+            {
+              "variavel": "b",
+              "valor": "3"
+            },
+            {
+              "variavel": "resultado",
+              "valor": "2"
+            },
+            {
+              "variavel": "i",
+              "valor": "1"
+            }
+          ],
+          "saidaAcumulada": ""
+        },
+        {
+          "linha": 6,
+          "explicacao": "i = 2: a condição i <= 4 é verdadeira — entra no laço.",
+          "estado": [
+            {
+              "variavel": "a",
+              "valor": "2"
+            },
+            {
+              "variavel": "b",
+              "valor": "3"
+            },
+            {
+              "variavel": "resultado",
+              "valor": "2"
+            },
+            {
+              "variavel": "i",
+              "valor": "2"
+            }
+          ],
+          "saidaAcumulada": ""
+        },
+        {
+          "linha": 10,
+          "explicacao": "i = 2 é par: resultado += b, agora resultado vale 5.",
+          "estado": [
+            {
+              "variavel": "a",
+              "valor": "2"
+            },
+            {
+              "variavel": "b",
+              "valor": "3"
+            },
+            {
+              "variavel": "resultado",
+              "valor": "5"
+            },
+            {
+              "variavel": "i",
+              "valor": "2"
+            }
+          ],
+          "saidaAcumulada": ""
+        },
+        {
+          "linha": 6,
+          "explicacao": "i = 3: a condição i <= 4 é verdadeira — entra no laço.",
+          "estado": [
+            {
+              "variavel": "a",
+              "valor": "2"
+            },
+            {
+              "variavel": "b",
+              "valor": "3"
+            },
+            {
+              "variavel": "resultado",
+              "valor": "5"
+            },
+            {
+              "variavel": "i",
+              "valor": "3"
+            }
+          ],
+          "saidaAcumulada": ""
+        },
+        {
+          "linha": 8,
+          "explicacao": "i = 3 é ímpar: resultado += a, agora resultado vale 7.",
+          "estado": [
+            {
+              "variavel": "a",
+              "valor": "2"
+            },
+            {
+              "variavel": "b",
+              "valor": "3"
+            },
+            {
+              "variavel": "resultado",
+              "valor": "7"
+            },
+            {
+              "variavel": "i",
+              "valor": "3"
+            }
+          ],
+          "saidaAcumulada": ""
+        },
+        {
+          "linha": 6,
+          "explicacao": "i = 4: a condição i <= 4 é verdadeira — entra no laço.",
+          "estado": [
+            {
+              "variavel": "a",
+              "valor": "2"
+            },
+            {
+              "variavel": "b",
+              "valor": "3"
+            },
+            {
+              "variavel": "resultado",
+              "valor": "7"
+            },
+            {
+              "variavel": "i",
+              "valor": "4"
+            }
+          ],
+          "saidaAcumulada": ""
+        },
+        {
+          "linha": 10,
+          "explicacao": "i = 4 é par: resultado += b, agora resultado vale 10.",
+          "estado": [
+            {
+              "variavel": "a",
+              "valor": "2"
+            },
+            {
+              "variavel": "b",
+              "valor": "3"
+            },
+            {
+              "variavel": "resultado",
+              "valor": "10"
+            },
+            {
+              "variavel": "i",
+              "valor": "4"
+            }
+          ],
+          "saidaAcumulada": ""
+        },
+        {
+          "linha": 13,
+          "explicacao": "imprime o valor de resultado.",
+          "estado": [
+            {
+              "variavel": "a",
+              "valor": "2"
+            },
+            {
+              "variavel": "b",
+              "valor": "3"
+            },
+            {
+              "variavel": "resultado",
+              "valor": "10"
+            }
+          ],
+          "saidaAcumulada": "10"
+        }
       ]
     },
     {
