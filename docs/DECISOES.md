@@ -1485,3 +1485,42 @@
   `.env.example`, valores só no `.env` gitignored). **Sem migração** (a
   guarda 409 reaproveita `tentativa`). Docs: 05 §4 (linhas + DTOs + nova
   §4.4 + §7) e 03 §10.
+- 2026-12-31 — EVOLUCAO-3 — **E3-8 fechamento** — decisões de implementação
+  (todas dentro do contrato acima, nada de contrato mudou):
+  (1) `TutorIaFalhouException` é exceção **interna** do cliente → serviço:
+  o `TutorService` captura qualquer `RuntimeException` do cliente e cai no
+  offline; ela nunca chega ao `TratadorDeProblemas` (o site não devolve 500
+  por IA fora do ar). (2) **Ordem no serviço**: validação do corpo (422)
+  antes do rate limit (429) — corpo inválido não consome cota; 404/409
+  consomem (a chamada chegou de fato). (3) **Contexto da IA**: só dados
+  públicos (enunciado, `codigoFonte`/`trecho`, `casosVisiveis`, conceitos)
+  + a nota/resposta do aluno; `erroComum` vai ao prompt **apenas** no
+  explicar-erro (âncora do engano, já exige tentativa); `respostaCorreta`,
+  `explicacao`, `codigoCorrigido` e casos ocultos **jamais** entram no
+  prompt. (4) **Guarda anti-spoiler**: literais ≥ 3 chars (trim) de
+  `codigoCorrigido`/`solucaoReferencia`/`saidaEsperada`/`respostaCorreta` e
+  `casos[].saidaEsperada`; vazão → versão OFFLINE + warn **sem teor**
+  (resposta curta "A"/"B" fica a cargo do prompt — aresta do contrato).
+  (5) **Boss sem tutor**: botão escondido no frontend (mesmo espírito das
+  dicas, que também só se escondem no frontend); o backend responde
+  normalmente a boss (precedente: endpoint de dicas). (6) Offline do
+  explicar-erro: introdução fixa "Vamos entender o engano. " + `erroComum`
+  (fallback: `explicacao`; sem nenhum dos dois, mensagem neutra convida a
+  reler o enunciado). (7) `@RequestBody(required=false)` no controller:
+  corpo ausente chega ao serviço e vira 422 (padrão do projeto) em vez de
+  400 do Spring. (8) `LimitadorDeChamadas`: `synchronized` em memória com
+  `Clock` injetável (teste com relógio falso); o modo offline passa pelo
+  mesmo limite (contrato uniforme dos dois endpoints). (9)
+  `ClienteTutorDeIA`: `SimpleClientHttpRequestFactory` (connect 2 s, read
+  `TUTOR_TIMEOUT_MS` padrão 8 s), Jackson 3 (`tools.jackson`), teste com
+  `MockRestServiceServer` (padrão de `ExecutorDeCodigoTest`). (10)
+  Frontend: `RespostaDoTutor` compartilhado (badge "Curado"|"IA");
+  `respostaEnviada` = id da alternativa ou código-fonte cortado em 2000;
+  estado do "Travei" reinicia ao trocar de exercício (junto com as dicas);
+  falha (429/409) vira alerta sem travar o estudo. **Evidências**: suíte
+  backend **238/0** (`javaquest_test`), frontend **29 arquivos/179 testes**
+  + `tsc -b` + oxlint, harness isolado **22 [OK], 0 falhas**
+  (`VERIFICACAO E3-8: APROVADO`); README com baselines atualizadas. O
+  smoke com IA real acontece quando o Jorge tiver chave local (o formato
+  OpenAI — `model`/`messages` → `choices[0].message.content` — é padrão
+  estável; R7: nomes em `.env.example`, valor só no `.env`).

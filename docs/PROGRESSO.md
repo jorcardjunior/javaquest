@@ -1032,3 +1032,68 @@ containers dele não param.
     [OK] processos de teste encerrados
 
     VERIFICACAO E3-7: APROVADO
+- 2026-12-31 — EVOLUCAO-3 — E3-8 — CONCLUÍDA — Tutor de IA (fallback
+  offline primeiro). **Contrato** já registrado em DECISOES antes de codar
+  (`18fe581`). **Backend** (`725e2af`→`346eda5`): `TutorDto` (modo
+  OFFLINE|IA + 1 a 3 mensagens), `PerguntasSocraticas` (banco curado por
+  tipo — os 9 tipos — com âncora nos conceitos públicos do módulo e escolha
+  determinística pelo código do exercício), `TraveiRequest`/
+  `ExplicarErroRequest`, `LimitadorDeChamadas` (10 requisições/min por
+  usuário, janela deslizante em memória, relógio injetável),
+  `ClienteTutorDeIA` (OpenAI-compatível `chat/completions`; `TUTOR_API_URL`/
+  `TUTOR_MODELO`/`TUTOR_API_KEY`/`TUTOR_TIMEOUT_MS` padrão 8 s; toda falha
+  vira `TutorIaFalhouException`), `TutorService` (offline primeiro; prompt
+  só com dados públicos — `erroComum` vai à IA apenas no explicar-erro;
+  guarda anti-spoiler troca vazão pela versão offline; guarda 409 via
+  `tentativa` (R9); teor da conversa nunca vai log — R11) e
+  `TutorController` (`@RequestBody(required=false)` → corpo ausente vira
+  validação do serviço, 422 no padrão do projeto). `TratadorDeProblemas`
+  ganhou 429 `tutor_rate_limit` e 409 `tutor_responda_primeiro`. 28 testes
+  novos: suíte **238/0** no `javaquest_test` (baseline 210 + 5 socráticas +
+  3 cliente + 4 limitador + 10 serviço + 6 controller). **Frontend**
+  (`7a6b79d`→`c8a6fd7`): tipos do tutor, `RespostaDoTutor` compartilhado
+  (badge Curado|IA, estados pensando/falha, região viva), botão **"Travei"**
+  na página do exercício (escondido em boss — mesmo espírito das dicas;
+  estado reinicia ao trocar de exercício; falha vira alerta sem travar o
+  estudo) e **"Explique este erro"** no `PainelDeFeedback` (só no erro e
+  com o código do exercício; `respostaEnviada` = id da alternativa ou
+  código-fonte cortado em 2000) — **29 arquivos/179 testes** + `tsc -b` +
+  oxlint limpos. **Verificação isolada**: harness descartável (banco
+  `javaquest_test` + backend na porta 8081 com `TUTOR_*` forçados vazios —
+  a chave do Jorge, se existir, nunca foi lida; 8080/5173 intocados; banco
+  descartado no fim): travei 200 OFFLINE com 3 perguntas (R9 limpo),
+  404/422/422, R11 (marcador da conversa fora do log), 409 +
+  `tutor_responda_primeiro` sem tentativa, resposta pelo endpoint existente
+  (`correto=true`), explicar-erro 200 OFFLINE com a introdução fixa, rate
+  limit (5×200 e 429 `tutor_rate_limit` na sexta) — **22 conferências
+  [OK], 0 falhas, `VERIFICACAO E3-8: APROVADO`**. Conteúdo intocado desde
+  o validador **759 APROVADO** (último commit em `conteudo/`: `a2b4cde`).
+  O progresso do Jorge não foi tocado; o restart do backend dele segue uma
+  só vez, no fechamento final da sessão. A seguir: E3-9 (mini-projetos
+  guiados por mundo).
+
+  Log do harness de verificação (trecho final — linhas [OK]):
+
+    [OK] POST /api/tutor/travei -> 200 (obtido: 200)
+    [OK] modo = OFFLINE (TUTOR_* vazios; obtido: OFFLINE)
+    [OK] 3 mensagens socraticas (obtidas: 3)
+    [OK] todas as mensagens nao vazias e em forma de pergunta
+    [OK] R9: resposta do travei nao traz literal de gabarito
+    [OK] travei inexistente -> 404 (obtido: 404)
+    [OK] travei codigo vazio -> 422 (obtido: 422)
+    [OK] travei mensagem 501 caracteres -> 422 (obtido: 422)
+    [OK] travei com mensagem -> 200 (obtido: 200)
+    [OK] R11: marcador da conversa NAO aparece no log do backend
+    [OK] explicar-erro sem tentativa -> 409 (obtido: 409)
+    [OK] codigoErro = tutor_responda_primeiro (obtido: tutor_responda_primeiro)
+    [OK] POST respostas -> correto=true (tipo MULTIPLA_ESCOLHA)
+    [OK] explicar-erro com tentativa -> 200 (obtido: 200)
+    [OK] modo = OFFLINE (obtido: OFFLINE)
+    [OK] 429 alcancado na iteracao 6 da martelada
+    [OK] 5 chamadas 200 na martelada (cota restante; obtidas: 5)
+    [OK] rate limit estourado -> 429 dentro da janela
+    [OK] codigoErro = tutor_rate_limit (obtido: tutor_rate_limit)
+    [OK] banco javaquest_test descartado
+    [OK] processos de teste encerrados
+
+    VERIFICACAO E3-8: APROVADO

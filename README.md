@@ -183,13 +183,13 @@ independente do conteúdo real de `conteudo/` — justificativa em `docs/DECISOE
 cd backend; .\mvnw.cmd test
 ```
 
-Saída esperada: `Tests run: 210, Failures: 0` e `BUILD SUCCESS`.
+Saída esperada: `Tests run: 238, Failures: 0` e `BUILD SUCCESS`.
 
 ```powershell
 cd frontend; npm run lint; if ($?) { npm test }
 ```
 
-Saída esperada: lint sem achados; `Test Files 28 passed (28)` e `Tests 167 passed (167)`.
+Saída esperada: lint sem achados; `Test Files 29 passed (29)` e `Tests 179 passed (179)`.
 
 Conferir a revisão do dia (precisa de um item vencido no banco; o erro mais simples é errar um
 exercício pela API e envelhecer o item):
@@ -324,6 +324,15 @@ quebra; teto de 365 dias), que aparece no perfil ("Desafios seguidos"). O desafi
 respondido pelo mesmo endpoint de respostas (XP, sequência de estudo, revisão Leitner e
 conquistas valem de graça) e o deep link `GET /api/exercicios/{codigo}` abre o exercício
 sem gate de desbloqueio.
+
+Desde o **E3-8** o tutor de IA acompanha o estudo: **"Travei"** (antes de responder)
+pede perguntas socráticas sobre o exercício — nunca a resposta — e **"Explique este
+erro"** (depois de errar) explica o engano em linguagem simples. O modo **offline
+viria primeiro**: banco curado de perguntas por tipo e o `erroComum` do exercício; a IA
+de verdade (`TUTOR_API_URL`/`TUTOR_API_KEY`/`TUTOR_MODELO` no `.env`, endpoint
+compatível com OpenAI) entra quando existir chave local — com guarda anti-spoiler de
+saída, rate limit de 10 perguntas/min e privacidade total (o teor da conversa nunca vai
+para log). Chefes (boss) não têm tutor.
 
 ## Backup e restauração do banco
 
