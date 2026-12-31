@@ -1066,4 +1066,7 @@
   diálogo "Sair da sessão"; CTAs de Hoje; 0 erros de console). Achados reportados mas NÃO
   corrigidos (esperam decisão do Jorge): (a) módulo CONCLUÍDO mostra "Sessão concluída 0/0"
   e "Próxima sessão" remonta a mesma tela; (b) "Tentar de novo" do chefe no mesmo dia remonta
-  a mesma derrota (doc 03 §6.2.4: o chefe só volta no dia seguinte ou após 5 revisões).
+  a mesma derrota (doc 03 §6.2.4: o chefe só volta no dia seguinte ou após 5 revisões);
+  (c) chefe dividido em sessões do mesmo dia pode exibir "derrota" na sessão ainda quando o
+  backend concluiu o módulo (frontend conta só a sessão atual; backend conta os acertos do dia
+  entre sessões — `RespostaService` linha 175); não perde progresso, só confunde.

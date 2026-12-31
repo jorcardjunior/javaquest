@@ -528,7 +528,13 @@ Passos (um por vez, commit por passo, prefixo `bug:` — registrado em DECISOES)
    `!bossAprovado`, então o cartão do chefe não aparece para módulo já concluído (atingível
    hoje pelo M01); (b) "Tentar de novo" do chefe no mesmo dia remonta a mesma derrota
    (comportamento testado — doc 03 §6.2.4: o chefe só volta no dia seguinte ou após 5
-   revisões do Caderno de erros).
+   revisões do Caderno de erros); (c) chefe dividido em várias sessões no mesmo dia: o
+   `desfecho` do frontend usa só os contadores da sessão atual, mas o backend
+   (`aprovarBossSeCompleto`, `RespostaService` linha 175) conta os acertos do dia entre
+   sessões — ex.: `011` certa na sessão 1 + 3 de 4 na sessão 2 → backend conclui o módulo,
+   porém a sessão mostra "O chefe resistiu desta vez" (3/5). Atingível no estado atual do
+   Jorge; não perde progresso (voltar à trilha mostra M02 CONCLUÍDO; "Tentar de novo" então
+   mostra vitória, pois `modulo.data.bossAprovado` já foi atualizado pela invalidação).
 
 ## Log de sessões
 
