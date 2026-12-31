@@ -183,13 +183,13 @@ independente do conteúdo real de `conteudo/` — justificativa em `docs/DECISOE
 cd backend; .\mvnw.cmd test
 ```
 
-Saída esperada: `Tests run: 179, Failures: 0` e `BUILD SUCCESS`.
+Saída esperada: `Tests run: 186, Failures: 0` e `BUILD SUCCESS`.
 
 ```powershell
 cd frontend; npm run lint; if ($?) { npm test }
 ```
 
-Saída esperada: lint sem achados; `Test Files 26 passed (26)` e `Tests 153 passed (153)`.
+Saída esperada: lint sem achados; `Test Files 27 passed (27)` e `Tests 157 passed (157)`.
 
 Conferir a revisão do dia (precisa de um item vencido no banco; o erro mais simples é errar um
 exercício pela API e envelhecer o item):
@@ -232,8 +232,8 @@ python ferramentas/validar_conteudo.py conteudo/
 
 Linux/macOS: `python3 ferramentas/validar_conteudo.py conteudo/`.
 
-Saída esperada: `RESULTADO: APROVADO` com o resumo `Arquivos: 61 | Exercícios: 753 |
-Cartões: 307 | Erros: 0 | Avisos: 0` (753 = 743 de n1–n5 + 10 de `exemplos/`;
+Saída esperada: `RESULTADO: APROVADO` com o resumo `Arquivos: 61 | Exercícios: 759 |
+Cartões: 307 | Erros: 0 | Avisos: 0` (759 = 749 de n1–n5 + 10 de `exemplos/`;
 307 = 305 de n1–n5 + 2 de `exemplos/`).
 
 ### Importar o conteúdo para o banco
@@ -257,8 +257,8 @@ Conferir no banco (com o container `javaquest-pg` rodando):
 docker exec javaquest-pg psql -U postgres -d postgres -c "select count(*) from javaquest.exercicio;"
 ```
 
-Resultado esperado: `743` (todo o conteúdo real de `conteudo/n1/` a `conteudo/n5/`). Com
-`APP_CONTEUDO_INCLUIR_EXEMPLOS=true`, `753` (743 + os 10 de `conteudo/exemplos/`). Repetir o
+Resultado esperado: `749` (todo o conteúdo real de `conteudo/n1/` a `conteudo/n5/`). Com
+`APP_CONTEUDO_INCLUIR_EXEMPLOS=true`, `759` (749 + os 10 de `conteudo/exemplos/`). Repetir o
 comando depois de subir o app de novo: o número não muda (upsert por código).
 
 Os cartões se conferem do mesmo jeito:
@@ -303,6 +303,12 @@ casos ocultos) só depois de enviar a resposta, via `POST /api/exercicios/{codig
 Desde o E3-4 os problemas reais abrem o editor **vazio** (fading: o apoio diminui com a
 dificuldade) e, quando o exercício traz `etapas`, um painel **"Planeje o algoritmo"**
 (etapas reordenáveis, sem correção) aparece acima do editor.
+
+Desde o **E3-5** a trilha tem dois tipos a mais de depuração com erro real (6 exercícios):
+**DIAGNOSTICO** ("Diagnóstico do erro" — lê uma pilha de execução de verdade e escolhe a
+causa) e **CORRIJA** ("Corrija o código" — o editor abre preenchido com um código com
+defeito cujos testes visíveis falham; consertar e Executar até passar). O CORRIJA roda no
+mesmo sandbox via os mesmos endpoints do CODIGO.
 
 ## Backup e restauração do banco
 
@@ -350,7 +356,7 @@ subida). No Supabase, o mesmo dump restaura com `pg_restore` apontando para o Se
 | GET | `/api/revisao/hoje` | até 10 itens vencidos, mais antigos primeiro |
 | GET | `/api/revisao/caderno` | todos os itens em revisão (caixa e próxima revisão) |
 | GET | `/api/perfil` | XP, nível, sequência, meta diária e conquistas |
-| POST | `/api/exercicios/{codigo}/execucoes` | roda o código (tipo CODIGO) só nos casos visíveis, sem XP; `503 judge0_indisponivel` se o sandbox estiver fora |
+| POST | `/api/exercicios/{codigo}/execucoes` | roda o código (tipos CODIGO/CORRIJA) só nos casos visíveis, sem XP; `503 judge0_indisponivel` se o sandbox estiver fora |
 | GET | `/api/cartoes/hoje` | até 10 cartões de teoria: vencidos + novos de módulos iniciados |
 | POST | `/api/cartoes/{codigo}/resposta` | autoavaliação do cartão (Leitner); conta para a sequência, sem XP |
 | GET | `/api/recap/semanal` | resumo dos últimos 7 dias vs os 7 anteriores (por módulo + destaques) |

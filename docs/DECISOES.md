@@ -1323,3 +1323,18 @@
   Evitando N1-M01 (CONCLUÍDO) e N1-M02 (chefe em andamento) para não
   mexer no estado do Jorge; pilhas e saídas pré-computadas por script
   (R15 — nada de cabeça).
+- 2026-12-31 — EVOLUCAO-3 — **E3-5 fechado** (depuração com erro real):
+  os 6 passos verdes — contrato `affadbe`, validador `850503f`+`76465c0`
+  (sanidade 12/12 e 5/5; as opções A–D do DIAGNOSTICO caem no bloco
+  genérico de `opcoes` — o ramo próprio voltava antes de alcançá-lo),
+  backend `e010d6f` (**186/0** no `javaquest_test`; a V7 foi conferida no
+  banco do Jorge dentro de transação com ROLLBACK — nada mudou), frontend
+  `1200576` (**157/157** + `tsc` + oxlint limpos), lote `c0a654e`
+  (6 exercícios; validador **759/CORRIJA=3/DIAGNOSTICO=3 APROVADO**),
+  `e2e_codigo.ps1` **HARNESS: APROVADO** (Flyway V1→V7 do zero;
+  importador logou 749; fluxo M01 verde). A pilha real gerada por script
+  corrigiu o texto de N1-M07-019 ("JavaQuest" tem 9 caracteres, não 10) —
+  R15 em ação. Decisão operacional: a reinicialização do backend do Jorge
+  acontece **uma única vez**, no fechamento final da sessão (E3-5…E3-9
+  entram juntos no importador; menos janela fora do ar e o progresso dele
+  intocado até lá). A seguir: E3-6 (rastreio passo a passo).

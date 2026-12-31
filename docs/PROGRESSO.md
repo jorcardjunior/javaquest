@@ -690,6 +690,17 @@ containers dele não param.
    N2-M06-019 (collections, d3); pilhas e saídas pré-computadas (R15).
 6. Regressão E2E + fechamento (PROGRESSO/DECISOES/README).
 
+   **Resultado E3-5 (2026-12-31):** contrato `affadbe` → validador
+   `850503f` + `76465c0` (sanidade 12/12 e 5/5; árvore segue APROVADO) →
+   backend `e010d6f` (**186/0** no `javaquest_test`; V7 conferida no banco
+   do Jorge com ROLLBACK) → frontend `1200576` (**157/157** + `tsc` +
+   oxlint limpos) → lote `c0a654e` (6 exercícios; validador **759/
+   CORRIJA=3/DIAGNOSTICO=3 APROVADO**; saídas e pilhas pré-computadas —
+   a pilha real corrigiu o texto de N1-M07-019) → regressão `e2e_codigo.ps1`
+   **HARNESS: APROVADO** (V1→V7 do zero; importador 749; M01 verde).
+   Restart do backend do Jorge: um só, no fechamento final da sessão
+   (importa E3-5…E3-9 de uma vez). Segue: E3-6.
+
 ### E3-6 — Rastreio passo a passo interativo
 7. Contrato (campo público `rastreio` — passos com estado das variáveis) + docs;
    componente stepper no frontend nos exercícios de rastreio (N1-M05); testes.
@@ -851,3 +862,40 @@ containers dele não param.
   progresso foi jogo dele durante a janela de reinício (tentativa 47,
   N1-M03-016, +16 XP — registrada completa; nenhuma suíte nem E2E tocou o
   banco real). A seguir: E3-5 (depuração com erro real).
+- 2026-12-31 — EVOLUCAO-3 — E3-5 — CONCLUÍDA — Depuração com erro real
+  (DIAGNOSTICO + CORRIJA). **Contrato** (`affadbe`): docs 03 §3/§5 e 05
+  §3/§4/§4.1/§6; Flyway **V7** alarga o CHECK de `exercicio.tipo`
+  (aditivo, não toca dados — os comandos foram conferidos no banco do
+  Jorge dentro de transação com ROLLBACK: nada mudou). **Validador**
+  (`850503f` + `76465c0`): DIAGNOSTICO confere a pilha contra execução
+  real (o código com bug precisa arremessar exceção de verdade; a pilha
+  deve conter a linha real da exceção e todos os frames `at Main.`, nos
+  dois sentidos — `rodar_excecao` sem truncar o stderr); CORRIJA (o bug
+  compila com --release 13, termina e falha em ≥1 caso visível; a
+  referência passa em todos); `checar_casos` extraído (CODIGO/CORRIJA);
+  opções A–D do DIAGNOSTICO caem no bloco genérico de `opcoes` (o ramo
+  próprio voltava antes — sanidade 12/12 + 5/5). **Backend** (`e010d6f`):
+  enum +2, `pilha` público, CORRIJA reaproveita todo o pipeline CODIGO
+  (`/execucoes` e `/respostas`), `ExercicioDto` +`pilha`; suíte
+  **186/0** no `javaquest_test` (criar → rodar → descartar).
+  **Frontend** (`1200576`): `DiagnosticoDePilha` (código com bug + pilha
+  lado a lado, causas A–D); CORRIJA via `DesafioDeCodigo` (editor abre
+  preenchido com o código com defeito); guardas de `ExercicioPage`/
+  `RevisaoPage` incluem CORRIJA; **157/157** + `tsc` + oxlint limpos.
+  **Lote** (`c0a654e`): 6 exercícios — DIAGNOSTICO N1-M06-018 (arrays,
+  off-by-one no laço), N1-M07-019 (strings, charAt(length())), N2-M01-016
+  (classes, NPE em referência null); CORRIJA N1-M04-020 (laços, soma
+  1..n), N1-M09-019 (padrões, FizzBuzz sem %15), N2-M06-019
+  (collections, maior do ArrayList com maior=0); pilhas e saídas
+  pré-computadas por script (R15 — a traço real até corrigiu o texto de
+  N1-M07-019: "JavaQuest" tem 9 caracteres, não 10); validador **759 /
+  CORRIJA=3 / DIAGNOSTICO=3 APROVADO** (0 erros, 0 avisos).
+  **Regressão E2E**: `e2e_codigo.ps1` **HARNESS: APROVADO** — Flyway
+  V1→V7 do zero no banco de teste, importador logou **749** exercícios
+  (o lote entrou sem erro) e o fluxo M01 (POE/portão/calibração/Judge0
+  2/2/XP 0→66) segue verde; `javaquest_test` descartado. README com o
+  parágrafo E3-5 + `/execucoes` (CODIGO/CORRIJA). O progresso do Jorge
+  não foi tocado (nenhuma suíte nem E2E tocou o banco real; a reinicialização
+  do backend dele fica para o fechamento final da sessão — um só restart
+  para importar tudo o que as fases E3-5…E3-9 trouxerem). A seguir: E3-6
+  (rastreio passo a passo).
