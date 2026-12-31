@@ -431,6 +431,37 @@ Fora do escopo desta fase (opcional do roadmap): teste de nivelamento `POST /mod
 
 Detalhe dos próximos passos em `docs/PLANO-EVOLUCAO.md` seção "Fase 1".
 
+## Plano da sessão (Auditoria geral 2026-12-31 — qualidade, sem avançar de fase)
+
+O Jorge pediu uma auditoria/qualidade geral (não é fase do PLANO-EVOLUCAO; prefixo de
+commit `auditoria:`). Passos, um por vez e sequenciais (aviso de RAM do PLANO §4):
+
+1. ~~Checagens mecânicas~~ **FEITO**: sem TODO/FIXME no backend; sem `System.out.println`/
+   `printStackTrace`; sem `Runtime.exec`/`ProcessBuilder`/`orElse(null)` (R8/R11); sem Lombok
+   (R11); nenhum segredo real em arquivo versionado (`git grep` conferido — só boilerplate do
+   `mvnw`, placeholders `${DB_PASSWORD}`, strings fake de teste e conteúdo didático);
+   `.env`/`target/`/`node_modules/` fora do git; `.env.example` só com nomes (R7).
+   Achado: `.serena/` (estado da ferramenta Serena) sem ignore → entra no `.gitignore`.
+2. Suíte backend (164 esperados) **sem tocar o progresso do Jorge** (31 tentativas, XP 800,
+   2 itens de revisão no banco dev): backup `pg_dump` do schema antes de tudo → banco de
+   teste separado `javaquest_test` (override de `DB_URL` pelo ambiente — variável de ambiente
+   vence o `spring.config.import` do `.env`) → `mvnw test` → conferir que o banco dev NÃO
+   mudou → dropar `javaquest_test`. Se o override falhar: restaurar do backup. Decisão
+   registrada em DECISOES.
+3. Suíte frontend: `npm test` (129 esperados) + `tsc -b` + oxlint + `npm run build`.
+4. Validador da árvore inteira: `python ferramentas/validar_conteudo.py conteudo/`
+   (748 exercícios APROVADO esperado; ~6 min).
+5. Spot-check ao vivo (stack no ar): `/api/saude`; R9 em `/proximo` (sem `respostaCorreta`/
+   `explicacao`); contagens no banco (738 exercícios / 305 cartões / 27 CODIGO); smoke
+   CODIGO via `POST /api/execucoes` (não grava tentativa) — Judge0 no ar (confirmado).
+6. Drift de docs (corrigir): README (baselines 138/110 → reais; contagens 711/720 → 738/748;
+   exemplos de porta 8081 → 8080, armadilha registrada no PLANO §4) + `docs/roteiro-api.http`
+   (18 requisições com 8081); relatório em `docs/auditorias/GERAL-2026-12-31.md`.
+7. `PROGRESSO`/`DECISOES` + commit por passo + relatório final §6.
+
+Fora do escopo: Fase 3 (Portfólio); E2E de navegador do Monaco (pendência registrada na
+pausa EVOLUCAO-2); MENORs estruturais das auditorias N1/N2/N3 (registrados como opcionais).
+
 ## Log de sessões
 
 - 2026-12-16 — F0 — CONCLUÍDA — repo, backend Spring Boot 4.2.0 com `GET /api/saude`, frontend Vite 8 + React 19 + Tailwind 4, README. Verificado com Postgres 17 local em Docker (`.env` aponta para ele; será trocado pelo Supabase).
