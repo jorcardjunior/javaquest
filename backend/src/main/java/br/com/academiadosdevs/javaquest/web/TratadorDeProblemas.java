@@ -5,6 +5,8 @@ import br.com.academiadosdevs.javaquest.servico.BancoIndisponivelException;
 import br.com.academiadosdevs.javaquest.servico.Judge0IndisponivelException;
 import br.com.academiadosdevs.javaquest.servico.ModuloBloqueadoException;
 import br.com.academiadosdevs.javaquest.servico.NaoEncontradoException;
+import br.com.academiadosdevs.javaquest.servico.TutorRateLimitException;
+import br.com.academiadosdevs.javaquest.servico.TutorRespondaPrimeiroException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
@@ -58,6 +60,25 @@ public class TratadorDeProblemas {
         log.warn("Respondendo 409: {}", e.getMessage());
         return problema(HttpStatus.CONFLICT, "Modulo bloqueado",
                 "urn:javaquest:problema:modulo-bloqueado", e.getMessage());
+    }
+
+    @ExceptionHandler(TutorRespondaPrimeiroException.class)
+    public ProblemDetail tutorRespondaPrimeiro(TutorRespondaPrimeiroException e) {
+        log.warn("Respondendo 409: {}", e.getMessage());
+        ProblemDetail problema = problema(HttpStatus.CONFLICT, "Responda o exercicio primeiro",
+                "urn:javaquest:problema:tutor-responda-primeiro", e.getMessage());
+        problema.setProperty("codigoErro", "tutor_responda_primeiro");
+        return problema;
+    }
+
+    @ExceptionHandler(TutorRateLimitException.class)
+    public ProblemDetail tutorRateLimit(TutorRateLimitException e) {
+        log.warn("Respondendo 429: {}", e.getMessage());
+        ProblemDetail problema = problema(HttpStatus.TOO_MANY_REQUESTS, "Muitas chamadas ao tutor",
+                "urn:javaquest:problema:tutor-rate-limit",
+                "Voce fez muitas perguntas ao tutor em pouco tempo. Aguarde um instante.");
+        problema.setProperty("codigoErro", "tutor_rate_limit");
+        return problema;
     }
 
     @ExceptionHandler(RespostaInvalidaException.class)
