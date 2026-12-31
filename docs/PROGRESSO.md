@@ -470,6 +470,43 @@ commit `auditoria:`). Passos, um por vez e sequenciais (aviso de RAM do PLANO §
 Fora do escopo: Fase 3 (Portfólio); E2E de navegador do Monaco (pendência registrada na
 pausa EVOLUCAO-2); MENORs estruturais das auditorias N1/N2/N3 (registrados como opcionais).
 
+## Plano da sessão (Bug 2026-12-31 — botão "morto" após concluir os regulares do módulo)
+
+Bug relatado pelo Jorge: ao terminar os regulares do N1-M02 e clicar no botão de avançar
+("Próxima sessão") da tela "Sessão concluída", nada acontecia; "Voltar à trilha" funciona.
+
+**Diagnóstico** (leitura de código + histórico de tentativas no banco dev — nada alterado):
+
+- Estado real: N1-M02 com 12/12 regulares respondidos (100%); o desbloqueio do chefe
+  (`bossLiberado`) vira `true` exatamente na última resposta (`N1-M02-016`, 12:19 BRT);
+  chefe = `011`–`015` (4 de 5 para vencer); `011` foi respondida às 12:52 (chegou até ela
+  voltando pela trilha, que recarrega os dados); N1-M03 com 409 — **correto** (o módulo só
+  conclui depois do chefe; `RegrasDeDesbloqueio.bossAprovado` ≥ 4/5).
+- **Causa raiz:** `verificar()` do `ExercicioPage` invalida `['perfil']` e `['trilha']`, mas
+  não invalida `['modulo']` — a query que alimenta o `chefePendente` (banner "Chefe do módulo
+  liberado" + cartão de entrada do chefe) na própria página. O desbloqueio acontece justo na
+  última resposta regular; a página continua com `bossLiberado: false` velho → o banner nunca
+  aparece → "Próxima sessão" (`reiniciarSessao`) busca 204 e remonta o mesmo resumo (0/0) =
+  botão morto. A folha da trilha recarrega (`['modulo']` fica velho após 30 s) — por isso o
+  Jorge encontrou o chefe voltando para a trilha.
+
+Passos (um por vez, commit por passo, prefixo `bug:` — registrado em DECISOES):
+
+1. ~~Diagnóstico~~ **FEITO** (acima; evidências: `ExercicioPage.tsx` — invalidações em
+   `verificar()` vs `chefePendente`; `GET /api/modulos/N1-M02` → `bossLiberado: true`;
+   tentativas 29–32 no banco; `ExercicioService.proximoBoss` devolve `012` hoje).
+2. Teste de regressão em `ExercicioPage.test.tsx`: detalhe do módulo com dado velho +
+   resposta que libera o chefe → o banner tem de aparecer e "Próxima sessão" tem de levar ao
+   cartão do chefe. Rodar antes do fix (RED) e depois (GREEN).
+3. Fix em `ExercicioPage.tsx`: invalidar `['modulo']` também em `verificar()`. Então
+   `npm test` (130 esperados), `npm run lint` e `npm run build`. Backend intocado.
+4. Conferência no navegador (trilha → M02 → chefe) — **só navegação, sem responder nada**
+   (não tocar no progresso do Jorge).
+5. `PROGRESSO`/`DECISOES` + relatório §6. Achados a reportar (não corrigir sem decisão do
+   Jorge): (a) módulo CONCLUÍDO mostra "Sessão concluída 0/0" e "Próxima sessão" remonta a
+   mesma tela; (b) "Tentar de novo" do chefe no mesmo dia remonta a mesma derrota (comportamento
+   testado — doc 03 §6.2.4: tentar de novo no dia seguinte ou após 5 revisões).
+
 ## Log de sessões
 
 - 2026-12-16 — F0 — CONCLUÍDA — repo, backend Spring Boot 4.2.0 com `GET /api/saude`, frontend Vite 8 + React 19 + Tailwind 4, README. Verificado com Postgres 17 local em Docker (`.env` aponta para ele; será trocado pelo Supabase).
