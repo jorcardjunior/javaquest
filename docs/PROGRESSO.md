@@ -1219,3 +1219,33 @@ idêntico (OFFLINE); o próximo restart compila o código novo sozinho.
     [OK] banco javaquest_test descartado
 
     VERIFICACAO E3-9: APROVADO
+
+- 2026-12-31 — Tutor com chave aberta — CONCLUÍDO — pedido do Jorge (fora
+  do PLANO-EVOLUCAO; prefixo `tutor-aberto:`): "podemos colocar chave aberta
+  pra a pessoa usar a ia que quiser?" — escolheu **"chave aberta + receitas"**
+  (quando perguntado); configuração **por pessoa** ("Minha IA" no perfil)
+  ficou para a **Fase 5** (autenticação/multiusuário). **Contrato**
+  (`1cb0bc1`): DECISOES + doc 05 §4.4 + `.env.example` — `TUTOR_API_KEY`
+  opcional (`configurado` = URL + modelo; o header `Authorization: Bearer` só
+  é mandado quando a chave não é vazia). **Código** (`473b2c1`):
+  `ClienteTutorDeIA` (header condicional + nova regra; construtor de teste sem
+  o parâmetro da chave) + javadoc do `TutorService`; testes adaptados ao
+  contrato (**R14** — mudança de contrato, cobertura ampliada: configura sem
+  chave pelo caminho real de construção + `headerDoesNotExist` + sem URL/modelo
+  continua vetado). Primeira run falhou 1 teste (erro meu: depois da mudança
+  de assinatura, o 2º argumento do construtor de teste é o `modelo` — o teste
+  usava a ordem antiga); corrigido e rerodado. **Evidência**: suíte
+  **261/0** + `BUILD SUCCESS` no `javaquest_test` (`ClienteTutorDeIATest`
+  5/0; banco descartado). **README**: seção "Ligando a sua IA ao tutor
+  (chave aberta)" — receitas (Ollama, LM Studio, LiteLLM, OpenAI, OpenRouter
+  e "qualquer outra" = formato OpenAI ou via LiteLLM traduzindo) + guardas.
+  O backend do Jorge **não precisa de restart imediato**: sem `TUTOR_*` no
+  `.env` o comportamento é idêntico (OFFLINE); o próximo restart compila o
+  código novo sozinho.
+
+  Evidência (final da saída real):
+
+    [INFO] Running br.com.academiadosdevs.javaquest.servico.ClienteTutorDeIATest
+    [INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.179 s
+    [INFO] Tests run: 261, Failures: 0, Errors: 0, Skipped: 0
+    [INFO] BUILD SUCCESS    (exit 0; javaquest_test descartado)

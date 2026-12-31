@@ -347,6 +347,34 @@ concluído (N1 é sempre livre). Projeto **não dá XP nem streak** — o progre
 recompensa. O perfil traz a seção **"Meus projetos"** (só os não bloqueados). Contrato:
 `docs/05-DADOS-E-API.md` §4.5 e DECISOES (E3-9).
 
+## Ligando a sua IA ao tutor (chave aberta)
+
+O tutor (E3-8) funciona **sem IA** (perguntas curadas — o site funciona sempre) e
+aceita **qualquer provedor compatível com OpenAI** (`chat/completions`). Para ligar,
+coloque no `.env` da raiz (gitignored — R7) e reinicie o backend:
+
+| IA | `TUTOR_API_URL` | `TUTOR_API_KEY` | `TUTOR_MODELO` |
+|---|---|---|---|
+| **Ollama** (local, sem chave) | `http://localhost:11434/v1` | *(deixe vazio)* | ex. `llama3.2` (o que você instalar) |
+| **LM Studio** (local, sem chave) | `http://localhost:1234/v1` | *(deixe vazio)* | o modelo carregado no Studio |
+| **LiteLLM** (proxy — traduz 100+ provedores) | `http://localhost:4000/v1` | a do seu LiteLLM | a do seu config |
+| **OpenAI** | `https://api.openai.com/v1` | a sua chave real | ex. `gpt-4o-mini` |
+| **OpenRouter** | `https://openrouter.ai/api/v1` | a sua chave real | ex. `openai/gpt-4o-mini` |
+
+`TUTOR_TIMEOUT_MS` é opcional (padrão 8000 ms). **A chave é opcional (chave aberta —
+decisão registrada em `docs/DECISOES.md`, 2026-12-31)**: IA local sem autenticação
+(Ollama/LM Studio) funciona com a chave vazia — o header `Authorization` só é mandado
+quando existe chave. Qualquer outra IA: se falar o formato OpenAI (vLLM, llama.cpp
+server, LocalAI, Jan, Groq, Together…) funciona direto; se só tiver API nativa, coloque
+o LiteLLM no meio para traduzir.
+
+As guardas valem para qualquer provedor: no prompt só vai dado público (enunciado,
+código/trecho, casos visíveis, conceitos) e a nota/resposta do aluno — gabarito e casos
+ocultos nunca vão; resposta da IA com literal de ≥ 3 chars do gabarito é trocada pela
+versão offline; qualquer falha cai no modo OFFLINE; rate limit de 10 perguntas/min; o
+teor da conversa nunca vai para log. A chave nunca aparece no frontend nem em arquivo
+versionado.
+
 ## Backup e restauração do banco
 
 O container local `javaquest-pg` guarda o schema `javaquest`. Para exportar tudo em um arquivo:
