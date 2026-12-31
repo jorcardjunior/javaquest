@@ -215,10 +215,15 @@ export function ExercicioPage() {
       if (r.conquistasNovas.length > 0) {
         setConquistasNoToast(r.conquistasNovas.map((conquista) => conquista.titulo))
       }
-      // A resposta muda streak/conquistas (perfil) e o progresso do módulo
-      // (trilha): o header e a trilha precisam saber agora, não só na saída.
+      // A resposta muda streak/conquistas (perfil), o progresso do módulo
+      // (trilha) e pode liberar o chefe exatamente nesta resposta: o detalhe
+      // do módulo alimenta o banner "Chefe liberado" desta página, então os
+      // três caches precisam saber agora, não só na saída (bug 2026-12-31:
+      // sem ['modulo'], o banner nunca aparecia e "Próxima sessão" remontava
+      // o mesmo resumo — botão morto para quem concluía os regulares).
       void clienteDeConsulta.invalidateQueries({ queryKey: ['perfil'] })
       void clienteDeConsulta.invalidateQueries({ queryKey: ['trilha'] })
+      void clienteDeConsulta.invalidateQueries({ queryKey: ['modulo'] })
     } catch (erro) {
       setAvisoDeAcao(erro instanceof Error ? erro.message : 'Não consegui enviar a resposta.')
     } finally {

@@ -602,6 +602,45 @@ describe('ExercicioPage', () => {
     expect(navigateMock).toHaveBeenCalledWith('/modulos/N1-M04?fase=BOSS')
   })
 
+  it('liberar o chefe na última resposta atualiza o módulo: o banner aparece e Próxima sessão leva ao chefe', async () => {
+    // Bug 2026-12-31 (relatado pelo Jorge): verificar() invalidava ['perfil']
+    // e ['trilha'], mas não ['modulo'] — o detalhe do módulo ficava com dado
+    // velho (bossLiberado=false) e o banner "Chefe do módulo liberado" nunca
+    // aparecia; "Próxima sessão" remontava o mesmo resumo (botão morto).
+    const usuario = userEvent.setup()
+    buscarOpcionalMock.mockReset()
+    buscarOpcionalMock.mockResolvedValueOnce(EXERCICIO_1).mockResolvedValue(null)
+    let buscasDeModulo = 0
+    buscarMock.mockImplementation((caminho: string) => {
+      if (caminho.includes('/respostas')) return Promise.resolve(RESULTADO_CERTO)
+      if (caminho.includes('/dicas/')) {
+        return Promise.resolve({ numero: 1, texto: 'Use println para imprimir.' })
+      }
+      // 1ª busca (montagem): chefe ainda não liberado; o refetch disparado
+      // pela resposta decisiva devolve o estado novo (chefe liberado no servidor).
+      buscasDeModulo += 1
+      return Promise.resolve(buscasDeModulo === 1 ? MODULO : MODULO_CHEFE)
+    })
+    montar()
+
+    await screen.findByRole('heading', { level: 1, name: 'O que o programa imprime?' })
+    await usuario.click(opcaoComTexto('3'))
+    await usuario.click(screen.getByRole('button', { name: 'Verificar' }))
+    await screen.findByRole('status')
+    await usuario.click(screen.getByRole('button', { name: 'Continuar' }))
+
+    expect(
+      await screen.findByRole('heading', { name: 'Chefe do módulo liberado' }),
+    ).toBeInTheDocument()
+
+    // "Próxima sessão" não pode remontar o mesmo resumo: leva ao cartão do chefe.
+    await usuario.click(screen.getByRole('button', { name: 'Próxima sessão' }))
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Chefe do módulo' }),
+    ).toBeInTheDocument()
+    expect(screen.queryByRole('heading', { name: 'Sessão concluída' })).not.toBeInTheDocument()
+  })
+
   it('joga um exercicio CODIGO: executar roda os casos visiveis e verificar envia o codigo', async () => {
     const usuario = userEvent.setup()
     buscarOpcionalMock.mockReset()
