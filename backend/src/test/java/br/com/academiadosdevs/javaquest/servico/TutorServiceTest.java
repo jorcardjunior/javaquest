@@ -183,6 +183,55 @@ class TutorServiceTest {
     }
 
     @Test
+    void promptDoTutorLevaALicaoDoModulo() {
+        // Jorcard-AI (pedido do Jorge, 2027-01-01): a licao do modulo (titulo,
+        // descricao e contexto de mercado — conteudo publico) entra no prompt;
+        // o gabarito continua de fora.
+        Modulo modulo = moduloRepository.findById("N1-M01").orElseThrow();
+        modulo.setDescricao("licao-publica-teste-xyz");
+        modulo.setContextoMercado("mercado-publico-teste-xyz");
+        moduloRepository.save(modulo);
+        String codigo = criarExercicio(TipoExercicio.MULTIPLA_ESCOLHA,
+                "{\"enunciado\":\"e\",\"conceitos\":[],\"dicasDisponiveis\":0}",
+                "{\"respostaCorreta\":\"A\",\"explicacao\":\"explicacao-x\"}");
+        when(clienteTutorDeIA.estaConfigurado()).thenReturn(true);
+        when(clienteTutorDeIA.pedir(anyString(), anyString()))
+                .thenReturn("O que o enunciado pede exatamente?");
+
+        tutorService.travei(new TraveiRequest(codigo, null));
+
+        ArgumentCaptor<String> sistema = ArgumentCaptor.forClass(String.class);
+        ArgumentCaptor<String> usuario = ArgumentCaptor.forClass(String.class);
+        verify(clienteTutorDeIA).pedir(sistema.capture(), usuario.capture());
+        assertTrue(usuario.getValue().contains("licao-publica-teste-xyz"), "licao do modulo no prompt");
+        assertTrue(usuario.getValue().contains("mercado-publico-teste-xyz"),
+                "contexto de mercado no prompt");
+        assertTrue(sistema.getValue().contains("licao do modulo"),
+                "prompt de sistema orienta usar a licao");
+        assertFalse(usuario.getValue().contains("explicacao-x"), "R9: gabarito continua fora");
+    }
+
+    @Test
+    void licaoLongaETruncadaNoPrompt() {
+        Modulo modulo = moduloRepository.findById("N1-M01").orElseThrow();
+        modulo.setDescricao("x".repeat(700));
+        moduloRepository.save(modulo);
+        String codigo = criarExercicio(TipoExercicio.LACUNA,
+                "{\"enunciado\":\"e\",\"conceitos\":[],\"dicasDisponiveis\":0}",
+                "{\"respostaCorreta\":\"A\",\"explicacao\":\"e\"}");
+        when(clienteTutorDeIA.estaConfigurado()).thenReturn(true);
+        when(clienteTutorDeIA.pedir(anyString(), anyString())).thenReturn("qualquer");
+
+        tutorService.travei(new TraveiRequest(codigo, null));
+
+        ArgumentCaptor<String> usuario = ArgumentCaptor.forClass(String.class);
+        verify(clienteTutorDeIA).pedir(anyString(), usuario.capture());
+        assertTrue(usuario.getValue().contains("x".repeat(600) + "..."),
+                "licao truncada em 600 com reticencias");
+        assertFalse(usuario.getValue().contains("x".repeat(601)), "nada alem do limite");
+    }
+
+    @Test
     void iaComFalhaCaiNoOffline() {
         when(clienteTutorDeIA.estaConfigurado()).thenReturn(true);
         when(clienteTutorDeIA.pedir(anyString(), anyString()))

@@ -2,6 +2,7 @@ package br.com.academiadosdevs.javaquest.servico;
 
 import br.com.academiadosdevs.javaquest.dominio.ConfigIa;
 import br.com.academiadosdevs.javaquest.dominio.Exercicio;
+import br.com.academiadosdevs.javaquest.dominio.Modulo;
 import br.com.academiadosdevs.javaquest.regras.PerguntasSocraticas;
 import br.com.academiadosdevs.javaquest.regras.RespostaInvalidaException;
 import br.com.academiadosdevs.javaquest.repositorio.ConfigIaRepository;
@@ -24,7 +25,9 @@ import java.util.Optional;
 /**
  * Tutor de IA (doc 05, seção 4.4 / doc 03, seção 10 — EVOLUCAO-3 E3-8):
  * "Travei" gera perguntas socráticas sobre o exercício (nunca a resposta) e
- * "explique este erro" explica o engano em linguagem simples.
+ * "explique este erro" explica o engano em linguagem simples. O prompt também
+ * leva a lição do módulo (título, descrição e contexto de mercado — conteúdo
+ * público; o gabarito nunca entra — Jorcard-AI, pedido do Jorge 2027-01-01).
  *
  * <p><b>Offline primeiro</b> (decisão do Jorge): a IA <b>desta pessoa</b>
  * (aba Tutor — URL/modelo em {@code config_ia}) tem prioridade sobre o
@@ -49,6 +52,8 @@ public class TutorService {
     private static final int MAX_CONTEXTO_ENUNCIADO = 1000;
     private static final int MAX_CONTEXTO_CODIGO = 2000;
     private static final int MAX_CONTEXTO_CASO = 200;
+    private static final int MAX_CONTEXTO_LICAO = 600;
+    private static final int MAX_CONTEXTO_MERCADO = 400;
 
     /** Prompt de sistema: tutor, nunca oráculo (doc 05 §4.4 — guardas R9). */
     private static final String PROMPT_SISTEMA = """
@@ -60,6 +65,9 @@ public class TutorService {
             nem o insinue.
             - Se o aluno pedir a resposta ("me da a resposta"), recuse com \
             carinho e faca uma pergunta socratica que leve o aluno a pensar.
+            - O contexto inclui a licao do modulo (descricao e contexto de \
+            mercado); use-a para dar exemplos e analogias uteis, sem revelar \
+            o gabarito.
             - Responda em portugues do Brasil, em texto curto (no maximo 3 \
             frases), em forma de pergunta quando for ajudar a pensar.
             """;
@@ -240,6 +248,25 @@ public class TutorService {
     private void cabecalho(StringBuilder prompt, Exercicio exercicio) {
         prompt.append("Exercicio ").append(exercicio.getCodigo())
                 .append(" (").append(exercicio.getTipo()).append(").\n");
+        // Jorcard-AI (pedido do Jorge, 2027-01-01): a licao do modulo e
+        // conteudo publico — entra no prompt; o gabarito continua de fora.
+        Modulo modulo = exercicio.getModulo();
+        if (modulo != null) {
+            String tituloModulo = modulo.getTitulo();
+            if (tituloModulo != null && !tituloModulo.isBlank()) {
+                prompt.append("Modulo: ").append(tituloModulo.strip()).append('\n');
+            }
+            String licao = modulo.getDescricao();
+            if (licao != null && !licao.isBlank()) {
+                prompt.append("Licao do modulo: ")
+                        .append(truncar(licao, MAX_CONTEXTO_LICAO)).append('\n');
+            }
+            String mercado = modulo.getContextoMercado();
+            if (mercado != null && !mercado.isBlank()) {
+                prompt.append("Contexto de mercado: ")
+                        .append(truncar(mercado, MAX_CONTEXTO_MERCADO)).append('\n');
+            }
+        }
         JsonNode publico = lerPublico(exercicio);
         String enunciado = texto(publico, "enunciado");
         if (enunciado != null && !enunciado.isBlank()) {
