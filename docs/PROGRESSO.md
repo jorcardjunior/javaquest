@@ -1362,3 +1362,21 @@ e ai a pessoa coloca o endpoint a url e a chave" → escolheu **"Agora: salvar
   Ao vivo: `/api/saude` ok/ok; `POST /api/tutor/travei` → OFFLINE com 3
   mensagens (sem IA configurada — fallback esperado); Vite `/`, `/tutor` e
   `/modulos/N1-M01` → 200.
+
+- 2027-01-01 — Jorcard-AI chat (ampliação pedida pelo Jorge — ele clicou no
+  botão fora de exercício, caiu na aba de config e "não achou o chat";
+  confirmou por pergunta: **"Sim, e com histórico da conversa"**). Contrato
+  registrado em DECISOES (endpoint novo `POST /api/tutor/perguntar`). Plano:
+  1. backend — `PerguntarTutorRequest` (mensagem ≤500; `codigoExercicio`
+     opcional — 404 se não existir; `historico` ≤4 pares, cada ≤500) +
+     `TutorService.perguntar` (contexto: exercício+lição ou geral; histórico
+     no prompt; guardas de sempre — rate limit, anti-spoiler quando há
+     exercício, fallback offline com orientação honesta) + endpoint no
+     `TutorController` + testes (serviço e controller).
+  2. frontend — `ChatTutorProvider` (histórico compartilhado entre telas —
+     sessão do app, não persistido) + `BotaoJorcardAI` vira painel de chat
+     em QUALQUER tela (bolhas aluno/tutor + chip IA/Curado, input ≤500,
+     limpar, link "Configurar minha IA"); em exercício manda o código
+     (contexto+lição), fora dele pergunta geral; testes.
+  3. docs + restart único do backend + verificação ao vivo do endpoint novo
+     + relatório §6.

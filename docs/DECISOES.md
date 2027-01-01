@@ -1747,3 +1747,38 @@
   o clique leva a `/tutor`. (5) **Evidências**: backend **274/0**, frontend
   **33 arquivos/199 testes** + tsc + oxlint 0; ao vivo: saude ok/ok, travei
   OFFLINE com 3 mensagens, Vite 200 em `/`, `/tutor` e `/modulos/N1-M01`.
+- 2027-01-01 — Jorcard-AI **chat com histórico** (ampliação pedida pelo
+  Jorge: clicou no botão fora de exercício, caiu na config e não achou o
+  chat; ele confirmou "Sim, e com histórico da conversa") — **contrato**:
+  (a) **Endpoint novo `POST /api/tutor/perguntar`**: corpo
+  `{mensagem, codigoExercicio?, historico?}` — `mensagem` obrigatória ≤500
+  (422); `codigoExercicio` opcional (se vier, tem que existir — 404);
+  `historico` opcional, ≤4 pares `{pergunta, resposta}` com cada campo
+  ≤500 (422). Rate limit de sempre (10/min → 429); corpo ausente/ilegível
+  chega ao serviço e vira 422 (padrão do projeto). Resposta: `TutorDto`
+  reutilizado (`modo` + `mensagens`).
+  (b) **Contexto do prompt**: com exercício — `cabecalho()` (exercício +
+  lição do módulo) + histórico + pergunta atual; sem exercício — pergunta
+  geral. Prompt de sistema ganha orientação de chat (continuidade pelo
+  histórico; exemplos simples em pergunta livre). Guarda anti-spoiler vale
+  quando há exercício (sem exercício não há gabarito a vazar).
+  (c) **Offline honesto**: sem IA ligada, pergunta livre não tem resposta
+  curada — o serviço devolve orientação ("na aba Tutor você liga a sua IA;
+  dentro de exercícios, Travei/Explique este erro funcionam sem IA"). Nada
+  de fingir resposta.
+  (d) **Histórico no frontend** (`ChatTutorProvider` em nível de App):
+  bolhas aluno/tutor compartilhadas entre telas — a conversa continua ao
+  navegar; cada pedido leva os últimos 4 pares (truncados em 500) no corpo.
+  Histórico é da **sessão do app** (recarregou a página, recomeça —
+  persistência em banco seria migration futura, se o Jorge pedir). Em falha,
+  a pergunta sai da lista (retry limpo).
+  (e) **Botão em qualquer tela**: `BotaoJorcardAI` deixa de navegar para
+  `/tutor` — em qualquer página ele abre o painel de chat; em exercício
+  manda o `codigoExercicio` (contexto + lição), fora dele é geral. O painel
+  traz link "Configurar minha IA" → `/tutor`. Esconder em `/tutor` continua
+  política do Layout. Boss na tela de exercício: sem chat com contexto
+  (boss não tem tutor) — o painel abre geral.
+  (f) **Testes existentes tocados (R14 — adaptação, não enfraquecimento)**:
+  `Layout.test` e `ExercicioPage.test` passam a montar com
+  `ChatTutorProvider` (o botão agora depende do provider — sem ele, o
+  componente não tem contexto).
