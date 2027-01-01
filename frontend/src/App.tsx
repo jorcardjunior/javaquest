@@ -2,6 +2,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { lazy, Suspense } from 'react'
 import { BrowserRouter, Link, Route, Routes } from 'react-router-dom'
 import Layout from './layout/Layout'
+import { ChatTutorProvider } from './layout/ChatTutorProvider'
 
 const HojePage = lazy(() => import('./paginas/HojePage'))
 const TrilhaPage = lazy(() => import('./paginas/TrilhaPage'))
@@ -45,6 +46,7 @@ function App() {
   return (
     <QueryClientProvider client={clienteDeConsulta}>
       <BrowserRouter>
+        <ChatTutorProvider>
         <Routes>
           <Route element={<Layout />}>
             <Route
@@ -114,6 +116,7 @@ function App() {
             <Route path="*" element={<PaginaNaoEncontrada titulo="Página não encontrada" />} />
           </Route>
         </Routes>
+        </ChatTutorProvider>
       </BrowserRouter>
     </QueryClientProvider>
   )

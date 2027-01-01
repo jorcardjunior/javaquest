@@ -1,8 +1,9 @@
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { MemoryRouter, Route, Routes } from 'react-router-dom'
-import { describe, expect, it, vi } from 'vitest'
+import { MemoryRouter } from 'react-router-dom'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type { TutorDto } from '../api/tipos'
+import { ChatTutorProvider } from './ChatTutorProvider'
 import BotaoJorcardAI from './BotaoJorcardAI'
 
 const { buscarMock } = vi.hoisted(() => ({ buscarMock: vi.fn() }))
@@ -11,76 +12,121 @@ vi.mock('../api/cliente', () => ({
   buscar: buscarMock,
 }))
 
-const RESPOSTA_IA: TutorDto = { modo: 'IA', mensagens: ['O que o enunciado pede exatamente?'] }
+const RESPOSTA_IA: TutorDto = { modo: 'IA', mensagens: ['Uma variavel e um espaco nomeado.'] }
 
-function montar(rota: string, codigoExercicio?: string) {
+function montar(codigoExercicio?: string) {
   return render(
-    <MemoryRouter initialEntries={[rota]}>
-      <BotaoJorcardAI codigoExercicio={codigoExercicio} />
-      <Routes>
-        <Route path="/" element={<p>Página da trilha</p>} />
-        <Route path="/modulos/:codigo" element={<p>Página do exercício</p>} />
-        <Route path="/tutor" element={<p>Tela do tutor</p>} />
-      </Routes>
+    <MemoryRouter>
+      <ChatTutorProvider>
+        <BotaoJorcardAI codigoExercicio={codigoExercicio} />
+      </ChatTutorProvider>
     </MemoryRouter>,
   )
 }
 
-describe('BotaoJorcardAI', () => {
-  it('na trilha mostra o botao e leva a pagina /tutor ao clicar', async () => {
-    const usuario = userEvent.setup()
-    montar('/')
+function corpoDaChamada(indice = 0): Record<string, unknown> {
+  const [, opcoes] = buscarMock.mock.calls[indice]
+  return JSON.parse(String(opcoes.body)) as Record<string, unknown>
+}
 
-    const botao = screen.getByRole('button', { name: /Jorcard-AI/ })
-    expect(botao).toBeInTheDocument()
-
-    await usuario.click(botao)
-
-    expect(await screen.findByText('Tela do tutor')).toBeInTheDocument()
+describe('BotaoJorcardAI (chat)', () => {
+  beforeEach(() => {
+    buscarMock.mockReset()
   })
 
-  it('na tela de exercicio abre o painel e pergunta ao tutor', async () => {
+  it('abre o painel de conversa em qualquer tela', async () => {
     const usuario = userEvent.setup()
-    buscarMock.mockResolvedValue(RESPOSTA_IA)
-    montar('/modulos/N1-M01', 'N1-M01-001')
+    montar()
 
     await usuario.click(screen.getByRole('button', { name: /Jorcard-AI/ }))
 
-    const campo = screen.getByLabelText(/pergunta para o jorcard-ai/i)
-    await usuario.type(campo, 'O que e uma variavel?')
+    expect(screen.getByRole('log', { name: /conversa com o jorcard-ai/i })).toBeInTheDocument()
+    expect(screen.getByText(/pergunte qualquer coisa/i)).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Configurar minha IA' })).toBeInTheDocument()
+  })
+
+  it('pergunta geral vai para /api/tutor/perguntar sem codigo', async () => {
+    const usuario = userEvent.setup()
+    buscarMock.mockResolvedValue(RESPOSTA_IA)
+    montar()
+
+    await usuario.click(screen.getByRole('button', { name: /Jorcard-AI/ }))
+    await usuario.type(screen.getByLabelText(/pergunta para o jorcard-ai/i), 'o que e log?')
     await usuario.click(screen.getByRole('button', { name: 'Perguntar' }))
 
-    expect(await screen.findByText('O que o enunciado pede exatamente?')).toBeInTheDocument()
+    expect(await screen.findByText('Uma variavel e um espaco nomeado.')).toBeInTheDocument()
     expect(buscarMock).toHaveBeenCalledTimes(1)
-    const [caminho, opcoes] = buscarMock.mock.calls[0]
-    expect(caminho).toBe('/api/tutor/travei')
-    expect(opcoes).toMatchObject({ method: 'POST' })
-    expect(JSON.parse(String(opcoes.body))).toEqual({
+    const [caminho] = buscarMock.mock.calls[0]
+    expect(caminho).toBe('/api/tutor/perguntar')
+    expect(corpoDaChamada()).toEqual({ mensagem: 'o que e log?', historico: [] })
+    expect(screen.getByText('o que e log?')).toBeInTheDocument()
+  })
+
+  it('em exercicio a pergunta leva o codigo do exercicio', async () => {
+    const usuario = userEvent.setup()
+    buscarMock.mockResolvedValue(RESPOSTA_IA)
+    montar('N1-M01-001')
+
+    await usuario.click(screen.getByRole('button', { name: /Jorcard-AI/ }))
+    await usuario.type(screen.getByLabelText(/pergunta para o jorcard-ai/i), 'e esse laço?')
+    await usuario.click(screen.getByRole('button', { name: 'Perguntar' }))
+
+    await screen.findByText('Uma variavel e um espaco nomeado.')
+    expect(corpoDaChamada()).toEqual({
+      mensagem: 'e esse laço?',
       codigoExercicio: 'N1-M01-001',
-      mensagem: 'O que e uma variavel?',
+      historico: [],
     })
   })
 
-  it('mostra o erro do tutor no painel sem travar (rate limit)', async () => {
+  it('a segunda pergunta leva o historico da primeira', async () => {
     const usuario = userEvent.setup()
-    buscarMock.mockRejectedValue(new Error('Você fez muitas perguntas ao tutor em pouco tempo.'))
-    montar('/modulos/N1-M01', 'N1-M01-001')
+    buscarMock
+      .mockResolvedValueOnce({ modo: 'IA', mensagens: ['primeira resposta'] })
+      .mockResolvedValueOnce({ modo: 'IA', mensagens: ['segunda resposta'] })
+    montar()
 
     await usuario.click(screen.getByRole('button', { name: /Jorcard-AI/ }))
-    await usuario.type(screen.getByLabelText(/pergunta para o jorcard-ai/i), 'alguma duvida')
+    await usuario.type(screen.getByLabelText(/pergunta para o jorcard-ai/i), 'pergunta um')
     await usuario.click(screen.getByRole('button', { name: 'Perguntar' }))
+    await screen.findByText('primeira resposta')
+    await usuario.type(screen.getByLabelText(/pergunta para o jorcard-ai/i), 'pergunta dois')
+    await usuario.click(screen.getByRole('button', { name: 'Perguntar' }))
+    await screen.findByText('segunda resposta')
 
-    expect(await screen.findByRole('alert')).toHaveTextContent(
-      'Você fez muitas perguntas ao tutor em pouco tempo.',
-    )
+    expect(corpoDaChamada(1)).toEqual({
+      mensagem: 'pergunta dois',
+      historico: [{ pergunta: 'pergunta um', resposta: 'primeira resposta' }],
+    })
   })
 
-  it('sem codigo de exercicio (boss) o clique navega para /tutor', async () => {
+  it('falha mostra o alerta e tira a pergunta da lista (retry limpo)', async () => {
     const usuario = userEvent.setup()
-    montar('/modulos/N1-M01')
+    buscarMock.mockRejectedValue(new Error('Você fez muitas perguntas ao tutor em pouco tempo.'))
+    montar()
 
     await usuario.click(screen.getByRole('button', { name: /Jorcard-AI/ }))
+    await usuario.type(screen.getByLabelText(/pergunta para o jorcard-ai/i), 'oi')
+    await usuario.click(screen.getByRole('button', { name: 'Perguntar' }))
 
-    expect(await screen.findByText('Tela do tutor')).toBeInTheDocument()
+    expect(await screen.findByRole('alert')).toHaveTextContent('muitas perguntas')
+    expect(screen.queryByText('oi')).not.toBeInTheDocument()
+  })
+
+  it('limpar conversa esvazia o log', async () => {
+    const usuario = userEvent.setup()
+    buscarMock.mockResolvedValue(RESPOSTA_IA)
+    montar()
+
+    await usuario.click(screen.getByRole('button', { name: /Jorcard-AI/ }))
+    await usuario.type(screen.getByLabelText(/pergunta para o jorcard-ai/i), 'oi')
+    await usuario.click(screen.getByRole('button', { name: 'Perguntar' }))
+    await screen.findByText('Uma variavel e um espaco nomeado.')
+
+    await usuario.click(screen.getByRole('button', { name: 'Limpar conversa' }))
+
+    expect(screen.queryByText('oi')).not.toBeInTheDocument()
+    expect(screen.queryByText('Uma variavel e um espaco nomeado.')).not.toBeInTheDocument()
+    expect(screen.getByText(/pergunte qualquer coisa/i)).toBeInTheDocument()
   })
 })

@@ -3,6 +3,7 @@ import { render, screen } from '@testing-library/react'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type { Perfil } from '../api/tipos'
+import { ChatTutorProvider } from './ChatTutorProvider'
 import Layout from './Layout'
 
 const { buscarMock } = vi.hoisted(() => ({ buscarMock: vi.fn() }))
@@ -32,13 +33,15 @@ function montar(rota: string) {
   return render(
     <QueryClientProvider client={cliente}>
       <MemoryRouter initialEntries={[rota]}>
-        <Routes>
-          <Route element={<Layout />}>
-            <Route path="/" element={<div>Página da trilha</div>} />
-            <Route path="/modulos/:codigo" element={<div>Página do exercício</div>} />
-            <Route path="/tutor" element={<div>Página do tutor</div>} />
-          </Route>
-        </Routes>
+        <ChatTutorProvider>
+          <Routes>
+            <Route element={<Layout />}>
+              <Route path="/" element={<div>Página da trilha</div>} />
+              <Route path="/modulos/:codigo" element={<div>Página do exercício</div>} />
+              <Route path="/tutor" element={<div>Página do tutor</div>} />
+            </Route>
+          </Routes>
+        </ChatTutorProvider>
       </MemoryRouter>
     </QueryClientProvider>,
   )

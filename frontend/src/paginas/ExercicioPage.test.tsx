@@ -9,6 +9,7 @@ import type {
   ModuloDetalhe,
   Resultado,
 } from '../api/tipos'
+import { ChatTutorProvider } from '../layout/ChatTutorProvider'
 import ExercicioPage from './ExercicioPage'
 
 const { navigateMock, buscarMock, buscarOpcionalMock, enviarMock, parametros } = vi.hoisted(() => ({
@@ -19,11 +20,17 @@ const { navigateMock, buscarMock, buscarOpcionalMock, enviarMock, parametros } =
   parametros: { valor: new URLSearchParams() },
 }))
 
-vi.mock('react-router-dom', () => ({
-  useNavigate: () => navigateMock,
-  useParams: () => ({ codigo: 'N1-M04' }),
-  useSearchParams: () => [parametros.valor, vi.fn()] as const,
-}))
+// O mock mantém os hooks da página trocados, mas preserva o resto do módulo
+// (o Jorcard-AI usa <Link> — adaptação do contrato, R14, DECISOES 2027-01-01).
+vi.mock('react-router-dom', async () => {
+  const real = await vi.importActual<typeof import('react-router-dom')>('react-router-dom')
+  return {
+    ...real,
+    useNavigate: () => navigateMock,
+    useParams: () => ({ codigo: 'N1-M04' }),
+    useSearchParams: () => [parametros.valor, vi.fn()] as const,
+  }
+})
 
 vi.mock('../api/cliente', () => ({
   buscar: buscarMock,
@@ -232,7 +239,9 @@ function montar() {
   })
   return render(
     <QueryClientProvider client={cliente}>
-      <ExercicioPage />
+      <ChatTutorProvider>
+        <ExercicioPage />
+      </ChatTutorProvider>
     </QueryClientProvider>,
   )
 }
