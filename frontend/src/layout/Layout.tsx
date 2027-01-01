@@ -4,6 +4,7 @@ import { buscar } from '../api/cliente'
 import type { Perfil, RevisaoHoje } from '../api/tipos'
 import Chip from '../componentes/Chip'
 import { useQuery } from '@tanstack/react-query'
+import BotaoJorcardAI from './BotaoJorcardAI'
 
 const ITENS_DE_NAVEGACAO = [
   { para: '/hoje', rotulo: 'Hoje', icone: Sun },
@@ -30,6 +31,7 @@ export function Layout() {
 }
 
 function InterfacePadrao() {
+  const { pathname } = useLocation()
   const perfil = useQuery({ queryKey: ['perfil'], queryFn: () => buscar<Perfil>('/api/perfil') })
   const revisao = useQuery({
     queryKey: ['revisao', 'hoje'],
@@ -124,6 +126,9 @@ function InterfacePadrao() {
           ))}
         </ul>
       </nav>
+
+      {/* Jorcard-AI (pedido do Jorge, 2027-01-01): some na propria pagina /tutor. */}
+      {pathname !== '/tutor' && <BotaoJorcardAI />}
     </div>
   )
 }

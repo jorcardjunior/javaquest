@@ -29,6 +29,7 @@ import ToastDeConquista from '../componentes/ToastDeConquista'
 import ConteudoDoExercicio from '../componentes/exercicio/ConteudoDoExercicio'
 import PainelDeFeedback from '../componentes/exercicio/PainelDeFeedback'
 import RespostaDoTutor from '../componentes/exercicio/RespostaDoTutor'
+import BotaoJorcardAI from '../layout/BotaoJorcardAI'
 import ResumoDaSessao from '../componentes/exercicio/ResumoDaSessao'
 import SeletorDeConfianca from '../componentes/exercicio/SeletorDeConfianca'
 import { ROTULOS_DE_TIPO, TIPO_SEM_CODIGO_PROPRIO } from '../componentes/exercicio/rotulos'
@@ -897,6 +898,14 @@ export function ExercicioPage() {
       )}
 
       <ToastDeConquista titulos={conquistasNoToast} aoEsvaziar={esvaziarToast} />
+
+      {/* Jorcard-AI (pedido do Jorge, 2027-01-01): no boss nao tem tutor —
+          sem codigo o botao leva a /tutor (contrato DECISOES). A key zero o
+          estado ao trocar de exercicio (a pergunta e do exercicio anterior). */}
+      <BotaoJorcardAI
+        key={exercicio ? exercicio.codigo : 'sem-exercicio'}
+        codigoExercicio={exercicio && !exercicio.boss ? exercicio.codigo : undefined}
+      />
     </div>
   )
 }

@@ -36,6 +36,7 @@ function montar(rota: string) {
           <Route element={<Layout />}>
             <Route path="/" element={<div>Página da trilha</div>} />
             <Route path="/modulos/:codigo" element={<div>Página do exercício</div>} />
+            <Route path="/tutor" element={<div>Página do tutor</div>} />
           </Route>
         </Routes>
       </MemoryRouter>
@@ -67,5 +68,14 @@ describe('Layout', () => {
     expect(screen.getByRole('banner')).toBeInTheDocument()
     expect(screen.getAllByText('JavaQuest').length).toBeGreaterThan(0)
     expect(await screen.findByText('1.240')).toBeInTheDocument()
+    // Jorcard-AI (pedido do Jorge, 2027-01-01): o botao flutuante aparece.
+    expect(screen.getByRole('button', { name: /Jorcard-AI/ })).toBeInTheDocument()
+  })
+
+  it('nao monta o botao Jorcard-AI na pagina /tutor', async () => {
+    montar('/tutor')
+
+    expect(await screen.findByText('Página do tutor')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /Jorcard-AI/ })).not.toBeInTheDocument()
   })
 })
