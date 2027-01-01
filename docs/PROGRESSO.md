@@ -1433,3 +1433,17 @@ e ai a pessoa coloca o endpoint a url e a chave" → escolheu **"Agora: salvar
      `http://127.0.0.1:8084/v1`) + restart único do backend + verificação ao
      vivo: `POST /api/tutor/perguntar` deve responder **modo IA** com a IA dele.
   3. docs (PROGRESSO/DECISOES/README) + relatório §6.
+
+- 2027-01-01 — Jorcard-AI chat — BUG CORRUIDO. (1) `ebc9ebd`: a URL salva
+  sem caminho ganha `/v1` automaticamente (convenção OpenAI-compatível) e o
+  chat passou a ser **honesto quando a IA ligada falha** ("não respondeu
+  agora" + dica do `/v1`, em vez de mentir "Sem IA ligada"); guarda
+  anti-spoiler no chat também explica o bloqueio. Testes: falha
+  fortalecida/renomeada (R14) + vazão da guarda + normalização `/v1` —
+  suíte **286/0** em `javaquest_test`. (2) A linha do Jorge já estava
+  corrigida por ele mesmo (re-salvou com `/v1` às 15:49 — evidência:
+  `atualizado_em`; o UPDATE de replantio casou 0 linhas). (3) Restart único
+  do backend no formato oficial (novo PID 1800) + verificação ao vivo:
+  saude ok/ok; `POST /api/tutor/perguntar` → **modo IA** — o
+  `qwen4-local` do Basalt respondeu em PT-BR com analogia (caixa de sapato).
+  Chat com IA local ligada, funcionando.

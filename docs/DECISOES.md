@@ -1803,3 +1803,30 @@
   **Evidências**: backend **284/0**, frontend **33 arquivos/201 testes** +
   tsc + oxlint 0; ao vivo: `perguntar` OFFLINE com orientação, saude ok/ok,
   Vite 200 em `/`, `/tutor` e `/modulos/N1-M01`.
+- 2027-01-01 — Jorcard-AI chat — **correção de bug** (Jorge ligou a IA local
+  `http://127.0.0.1:8084` com `qwen4-local` e o chat respondeu "Sem IA
+  ligada eu nao respondo perguntas livres"; causa raiz verificada com
+  evidência). (1) A URL salva foi **sem `/v1`**: o cliente pede
+  `{base}/chat/completions` e o servidor dele (Basalt) só responde
+  `/v1/chat/completions` — prova: `/chat/completions` → 404;
+  `/v1/chat/completions` → 200 em 1,3 s com `content` preenchido (o
+  reasoning vai em campo separado — o cliente lê `content` ✓). Decisão:
+  `ConfiguracaoIaService.validarUrl` **completa a base com `/v1` quando o
+  caminho está vazio** (convenção OpenAI-compatível — Ollama/LM Studio/
+  LiteLLM; o hint da aba Tutor já sugere `/v1`); caminho existente não é
+  tocado; URL-parseável inválido vira 422. (2) O fallback **mentia**: com a
+  IA ligada mas falhando, o chat caía no `chatOffline` ("Sem IA ligada").
+  `TutorService.responder` agora distingue (flag `chat` em `ContextoTutor`):
+  IA ligada que falha → "Sua IA esta ligada, mas ela nao respondeu agora…"
+  + dica do `/v1`; IA respondeu mas a guarda bloqueou (gabarito) → explica o
+  bloqueio. `chatOffline` fica só para quem realmente não tem IA. (3) R14 —
+  `perguntarComFalhaDaIaCaiNoOffline` renomeada/fortalecida
+  (`perguntarComIaLigadaQueFalhaNaoDizSemIa`: exige "nao respondeu" e
+  veta "Sem IA ligada") — adaptação a behavior mais honesto, não
+  enfraquecimento. (4) A linha do Jorge já tinha sido corrigida por ele
+  (re-save com `/v1` às 15:49 — evidência: `atualizado_em`; UPDATE
+  replantio casou 0 linhas). (5) **Evidências**: backend **286/0**
+  (javaquest_test); ao vivo após restart: saude ok/ok,
+  `GET /api/tutor/configuracao` → `http://127.0.0.1:8084/v1` +
+  `qwen4-local`, `POST /api/tutor/perguntar` → **modo IA** com resposta
+  real do Basalt; Vite 200.

@@ -183,7 +183,7 @@ independente do conteúdo real de `conteudo/` — justificativa em `docs/DECISOE
 cd backend; .\mvnw.cmd test
 ```
 
-Saída esperada: `Tests run: 284, Failures: 0` e `BUILD SUCCESS`.
+Saída esperada: `Tests run: 286, Failures: 0` e `BUILD SUCCESS`.
 
 ```powershell
 cd frontend; npm run lint; if ($?) { npm test }
@@ -342,7 +342,9 @@ da tela em qualquer página: o clique abre o **chat** — em exercício ela
 responde com a lição do módulo (descrição + contexto de mercado) e o código
 do exercício; fora dele, a pergunta é geral. A conversa guarda **histórico**
 (últimos pares vão no pedido, via `POST /api/tutor/perguntar`) e continua
-entre telas; sem IA ligada, o chat orienta em vez de fingir resposta.
+entre telas; sem IA ligada, o chat orienta em vez de fingir resposta — e com
+IA ligada que falha, explica em vez de dizer "sem IA". A URL base da IA é
+completada com `/v1` quando falta o caminho (convenção OpenAI-compatível).
 
 Desde o **E3-9** cada mundo tem um **mini-projeto guiado** (navegação "Projetos" →
 `/projetos`): o artefato é construído na máquina do aluno e o site orienta, rastreia e
