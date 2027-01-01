@@ -1606,3 +1606,12 @@ e ai a pessoa coloca o endpoint a url e a chave" → escolheu **"Agora: salvar
   `C:\Users\JORCARD_DEV\demo-javaquest.ps1` (subir/derrubar com `-Parar`).
   Limites documentados em DECISOES (URL temporária, PC ligado, consumo
   local de CPU/RAM; deploy permanente = fase futura).
+- 2027-01-01 — SAÍDA NO CHEFE (pedido do Jorge): o cartão de entrada do
+  chefe (`CartaoEntradaBoss`, tela do boss) só tem "Enfrentar o chefe" —
+  quem não se sente seguro fica num beco sem saída. Plano: (1) botão
+  secundário "Voltar à trilha" no cartão (mesma linguagem do chefe
+  bloqueado, que já tem esse botão), com `aoVoltar` = `navigate('/')` — a
+  trilha permite escolher outro módulo e a navegação leva à Revisão;
+  (2) passar o botão nos dois pontos que montam o cartão (deep link
+  `?fase=BOSS` e pós-conclusão do módulo com chefe pendente); (3) teste
+  novo provando a saída; (4) suítes + docs + commit.
