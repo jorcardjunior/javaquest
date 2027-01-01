@@ -1851,3 +1851,28 @@
   **286/0**, frontend **33 arquivos/203 testes** + tsc + oxlint 0; ao vivo:
   geral → orientação "abra o chat de dentro do desafio"; com código → a IA
   descreveu o N1-M03-010 exato (Condicionais, if/else if sem else).
+- 2027-01-01 — Jorcard-AI chat — **contrato: consciência de tela +
+  pedagogia** (pedido do Jorge — a mensagem dele é a aprovação):
+  (a) `POST /api/tutor/perguntar` ganha campos opcionais `tela` (rótulo da
+  tela, ≤50 → 422) e `codigoModulo` (≤16 → 422; se vier e não existir →
+  404). O frontend manda em todo pedido: o provider (nível de App, dentro
+  do BrowserRouter) rastreia a rota — Trilha, Hoje, Revisão, Exercício
+  (+ módulo da URL), Projetos, Projeto, Perfil, Tutor, não encontrada.
+  "As páginas se ligam à IA assim que abertas": o contexto sai da rota na
+  hora da página abrir, sem fiação por página (o código do exercício já
+  vem do botão da página).
+  (b) Prompt: "O aluno está na tela: X" + a lição do módulo em tela
+  (título/descrição/mercado — públicos) mesmo sem exercício aberto. O
+  gabarito nunca entra (R9) — "saber tudo sobre todos os exercícios" =
+  tudo que é público/pedagógico (enunciado, código, lição, conceitos).
+  (c) `PROMPT_SISTEMA` (pedagogia do Jorge): sempre tentar ajudar; não dar
+  a resposta de bandeja — explicar, perguntar ao aluno, deixar ele chegar
+  ao resultado; mostrar exemplos diferentes (variar cenários) e cenários
+  do dia a dia (playlist, jogos, receitas…) que façam o aluno pensar;
+  meios lúdicos (analogias, "e se…?"); resposta curta com um exemplo/
+  cenário quando ajudar.
+  (d) Escopo v1: a IA vê o exercício em que o aluno está + a lição do
+  módulo em tela; não consulta códigos arbitrários sozinha (arquitetura
+  sem tool calls — pedido de exercício específico em outra tela é fase
+  futura). Dados mais profundos por tela (progresso da sessão, contagem
+  de revisão) — iteração futura se o Jorge pedir.

@@ -1482,3 +1482,35 @@ e ai a pessoa coloca o endpoint a url e a chave" → escolheu **"Agora: salvar
   com `N1-M03-010` → "Você está no exercício N1-M03-010, do módulo de
   Condicionais… if/else if sem else". Suítes: backend **286/0**, frontend
   **33 arquivos/203 testes** + tsc + oxlint 0.
+
+- 2027-01-01 — Jorcard-AI chat — CONSCIÊNCIA DE TELA + PEDAGOGIA (pedido do
+  Jorge, na íntegra: "quero que ele saiba tudo sobre todos exercicios pagina
+  por pagina e tela por tela onde ele esta, e tbm livre mas sempre tente
+  ajudar e não de a resposta de bandeja pro aluno explique perqunte ao aluno
+  mostre exemplos diferentes que faça o aluno pensar, ache meios diferentes
+  de ajudar ludicamente, exemplos de cenarios do dia dia que ajude o aluno
+  as paginas tem que se ligar a ia assim que são abertas ela deve ver"). A
+  mensagem dele = aprovação da mudança de contrato (campos novos no
+  request). Escopo:
+  1. contrato — `PerguntarTutorRequest` ganha `tela` (rótulo da tela ≤50) e
+     `codigoModulo` (≤16; 404 se não existir); o provider (App, dentro do
+     BrowserRouter) rastreia a rota e manda tela+módulo em todo pedido —
+     "páginas se ligam à IA assim que abertas" (contexto sai da rota na
+     hora; o código do exercício já vem do botão da página). O gabarito
+     nunca entra (R9): "tudo sobre todos os exercícios" = enunciado, código,
+     lição, mercado, conceitos.
+  2. backend — prompt ganha "O aluno está na tela: X" + a lição do módulo
+     em tela (mesmo sem exercício); `PROMPT_SISTEMA` ganha a pedagogia do
+     Jorge: sempre ajudar, não dar de bandeja, explicar, perguntar ao aluno,
+     exemplos variados, ludicidade, cenários do dia a dia. Testes (serviço +
+     controller).
+  3. frontend — provider com `useLocation` → `derivarTela` (Trilha, Hoje,
+     Revisão, Exercício+módulo da URL, Projetos, Projeto, Perfil, Tutor,
+     não encontrada) + corpo do pedido; adaptações R14 (ExercicioPage.test
+     com MemoryRouter; BotaoJorcardAI.test com tela/codigoModulo no corpo)
+     + testes novos.
+  4. restart único do backend + verificação ao vivo + docs + relatório §6.
+  Nota de escopo: a IA vê o exercício em que o aluno está + a lição do
+  módulo em tela; não consulta códigos arbitrários sozinha (arquitetura sem
+  tool calls) — se o Jorge quiser, fase futura. Dados mais profundos por
+  tela (progresso da sessão, contagem de revisão) — iteração futura.
