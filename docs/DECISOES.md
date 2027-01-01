@@ -1937,3 +1937,22 @@
   Vercel (bylet, global-pet) mantêm o domínio do deploy — bylet pode
   exigir um passo no painel da Vercel se o rename desconfigurar o git
   remote do projeto (verificado só o HTTP da demo, não o redeploy).
+- 2027-01-01 — DEMO PÚBLICA VIA TUNNEL (escolha do Jorge após explicação
+  de segurança: tunnel não abre porta no PC — conexão outbound só Cloudflare
+  → edge; só a porta da demo exposta; banco real intacto). Decisões:
+  (a) stack demo isolada: banco `javaquest_demo` = cópia via
+  `pg_dump | psql` do banco real (749 exercícios + usuário) — o progresso
+  real do Jorge não é tocado; backend demo na 8081
+  (`SERVER_PORT`/`DB_URL` por env, que vencem o `.env` via
+  `spring.config.import`); Vite demo na 5174 com `VITE_API_TARGET` e
+  `--bypass-lock` (o Vite 8 tem lock de um dev server por projeto).
+  (b) `vite.config.ts` ganha `allowedHosts: ['.trycloudflare.com']` — sem
+  isso o Vite devolve 403 para o Host do tunnel (proteção de DNS rebinding
+  por padrão). Nada além do host do tunnel é aceito.
+  (c) cloudflared (53 MB) fica FORA do repo em `C:\Users\JORCARD_DEV\tools`;
+  script auxiliar `C:\Users\JORCARD_DEV\demo-javaquest.ps1` (fora do repo,
+  padrão do launcher oficial) com `-Parar`.
+  (d) Limites honestos: URL trycloudflare é temporária (morre ao fechar o
+  tunnel); o PC precisa estar ligado; visitantes consomem CPU/RAM locais
+  (Judge0 + Basalt) — rate limit de 10/min já existe. Deploy permanente
+  (Railway/Supabase/Vercel, com cadastros do Jorge) segue como fase futura.

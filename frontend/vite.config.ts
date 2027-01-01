@@ -15,6 +15,11 @@ export default defineConfig({
   plugins: [react(), tailwindcss()],
   server: {
     proxy,
+    // Demo pública via tunnel cloudflared (DECISOES 2027-01-01): o Host
+    // trycloudflare.com precisa ser aceito — o padrão (só localhost) devolve
+    // 403. Nada além disso é exposto: o tunnel é ligado ao PC só quando
+    // ligado.
+    allowedHosts: ['.trycloudflare.com'],
   },
   preview: {
     proxy,

@@ -1595,3 +1595,14 @@ e ai a pessoa coloca o endpoint a url e a chave" → escolheu **"Agora: salvar
   pin (schema não expõe), archive (`is_archived` ignorado em 3 tentativas,
   R13) — instrução manual dada ao Jorge. Demo pública do javaquest segue
   como Fase 5.
+- 2027-01-01 — DEMO PÚBLICA (tunnel, escolha do Jorge) — stack demo no ar:
+  banco `javaquest_demo` (cópia pg_dump do real), backend demo 8081,
+  Vite demo 5174 (`VITE_API_TARGET` + `--bypass-lock`), tunnel cloudflared
+  (`C:\Users\JORCARD_DEV\tools`); `vite.config.ts` com
+  `allowedHosts: ['.trycloudflare.com']` (sem isso o Vite devolve 403 no
+  Host do tunnel). Verificação pela URL pública: página HTTP 200,
+  `/api/saude` ok/ok, `/api/trilha` 5 níveis; suíte frontend 204/204 +
+  build + oxlint 0 após a mudança de config. Script
+  `C:\Users\JORCARD_DEV\demo-javaquest.ps1` (subir/derrubar com `-Parar`).
+  Limites documentados em DECISOES (URL temporária, PC ligado, consumo
+  local de CPU/RAM; deploy permanente = fase futura).
