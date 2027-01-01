@@ -1956,3 +1956,14 @@
   tunnel); o PC precisa estar ligado; visitantes consomem CPU/RAM locais
   (Judge0 + Basalt) — rate limit de 10/min já existe. Deploy permanente
   (Railway/Supabase/Vercel, com cadastros do Jorge) segue como fase futura.
+- 2027-01-01 — SAÍDA NO CHEFE (pedido do Jorge): o cartão de entrada do
+  chefe (`CartaoEntradaBoss`) só oferecia "Enfrentar o chefe" — beco sem
+  saída para quem não se sente seguro. Decisões: (a) botão secundário
+  **"Voltar à trilha"** (`navigate('/')`) em vez de `navigate(-1)`:
+  previsível mesmo com deep link aberto direto (o -1 tiraria o aluno do
+  app), e a trilha é o lugar de escolher outro módulo ou ir à Revisão.
+  (b) Mesma linguagem já existente no chefe bloqueado, que tem exatamente
+  esse botão. (c) Aplicado nos dois pontos que montam o cartão (deep link
+  `?fase=BOSS` e pós-conclusão do módulo com chefe pendente) via prop
+  `aoVoltar`. (d) Teste novo na ExercicioPage.test prova a saída; suíte
+  frontend 205/205.

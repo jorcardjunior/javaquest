@@ -1615,3 +1615,8 @@ e ai a pessoa coloca o endpoint a url e a chave" → escolheu **"Agora: salvar
   (2) passar o botão nos dois pontos que montam o cartão (deep link
   `?fase=BOSS` e pós-conclusão do módulo com chefe pendente); (3) teste
   novo provando a saída; (4) suítes + docs + commit.
+- 2027-01-01 — SAÍDA NO CHEFE — CONCLUÍDA. `CartaoEntradaBoss` ganhou o
+  botão secundário "Voltar à trilha" (prop `aoVoltar`) nos dois pontos que
+  o montam (deep link `?fase=BOSS` e pós-conclusão do módulo com chefe
+  pendente); teste novo prova a saída. Commits `753d2a7` (plano) +
+  `0e41a38` (código). Suíte frontend **205/205** + build + oxlint 0.
