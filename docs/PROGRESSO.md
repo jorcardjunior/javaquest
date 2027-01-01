@@ -1311,3 +1311,21 @@ e ai a pessoa coloca o endpoint a url e a chave" → escolheu **"Agora: salvar
   Ao vivo (navigation-only): `GET /api/tutor/configuracao` → 200
   `{"apiUrl":null,"modelo":null,"chaveConfigurada":false,"globalConfigurada":false}`;
   Vite `/tutor` → 200; Flyway em v9; `/api/saude` ok/ok.
+
+- 2027-01-01 — Jorcard-AI (pedido do Jorge, fora do PLANO-EVOLUCAO; prefixo
+  `jorcard-ai:`): botão flutuante da IA + tutor que conhece a lição. Decisões
+  do Jorge (confirmadas por pergunta): (1) **botão flutuante** fixo no canto
+  da tela; (2) a IA passa a ver a **lição do módulo** (descrição + contexto
+  de mercado — nunca o gabarito). Plano da sessão:
+  1. backend — `TutorService.cabecalho()` passa a incluir a lição do módulo
+     (titulo, descricao, contextoMercado, truncados) no "Travei" e no
+     "Explique este erro"; prompt de sistema orienta usar a lição; testes em
+     `TutorServiceTest` (lição no prompt + truncamento).
+  2. frontend — `BotaoJorcardAI` (ícone Sparkles + rótulo "Jorcard-AI", fixo
+     no canto): na tela de exercício (não-boss) abre painel com campo de
+     pergunta → `POST /api/tutor/travei` (reaproveita `RespostaDoTutor` e as
+     guardas: 10/min, anti-spoiler, fallback offline); nas demais páginas e
+     no boss, clicar → `/tutor`; some na própria página `/tutor`. Montagem no
+     Layout + ExercicioPage; testes.
+  3. docs (PROGRESSO/DECISOES/README) + restart único do backend (mudança de
+     código) + verificação ao vivo + relatório §6.

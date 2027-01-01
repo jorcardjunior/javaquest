@@ -1709,3 +1709,25 @@
   `TutorControllerTest` 10/0), frontend **32 arquivos/194 testes** + tsc +
   oxlint; ao vivo: `GET /api/tutor/configuracao` 200, V9 no banco dele,
   `/tutor` 200 no Vite, progresso intocado.
+- 2027-01-01 — Jorcard-AI (pedido do Jorge, fora do PLANO-EVOLUCAO) —
+  **contrato**. Decisões do Jorge (confirmadas por pergunta): (1) botão
+  flutuante fixo no canto da tela; (2) a IA passa a ver a lição do módulo.
+  Contrato:
+  (a) **Prompt do tutor + lição**: `TutorService.cabecalho()` (comum ao
+  "Travei" e ao "Explique este erro") inclui o `titulo`, a `descricao`
+  (truncada em 600) e o `contextoMercado` (truncado em 400) do módulo —
+  conteúdo público do módulo (gabarito fora; R9 e a guarda anti-spoiler
+  permanecem). O prompt de sistema orienta usar a lição para exemplos e
+  analogias sem revelar o gabarito.
+  (b) **Botão flutuante "Jorcard-AI"** (componente `BotaoJorcardAI`): ícone
+  Sparkles do lucide + rótulo, fixo no canto (acima da navegação inferior
+  mobile). Na tela de exercício (não-boss) o clique abre painel com campo de
+  pergunta → `POST /api/tutor/travei` com `{codigoExercicio, mensagem}` (sem
+  endpoint novo — a mensagem já é opcional e validada em 500); a resposta
+  sai pelo `RespostaDoTutor`, com as guardas de sempre (10/min, anti-spoiler,
+  fallback offline). No boss e nas demais páginas o clique → `/tutor`; na
+  própria página `/tutor` o botão some.
+  (c) **Privacidade**: o teor da pergunta nunca vai para log (regra de
+  sempre); a pergunta vai para a IA configurada (pessoa > `.env` > offline).
+  (d) Boss não tem tutor (contrato anterior): na página de boss o botão não
+  abre o painel de pergunta, navega para `/tutor`.
