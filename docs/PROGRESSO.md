@@ -1414,3 +1414,22 @@ e ai a pessoa coloca o endpoint a url e a chave" → escolheu **"Agora: salvar
   `POST /api/tutor/perguntar` → OFFLINE com orientação honesta (sem IA
   ligada); Vite 200 em `/`, `/tutor` e `/modulos/N1-M01`; progresso intacto
   (749 exercícios, 50 tentativas, XP 1299).
+
+- 2027-01-01 — Jorcard-AI chat — CORREÇÃO DE BUG (evidência do Jorge: ele
+  ligou a IA local dele em `http://127.0.0.1:8084` com o modelo
+  `qwen4-local` e o chat respondeu "Sem IA ligada eu nao respondo perguntas
+  livres"). Causa raiz verificada com evidência na hora: (1) a URL salva foi
+  **sem `/v1`** — o cliente pede `{base}/chat/completions` e o servidor do
+  Jorge (Basalt, OpenAI-compatível) só responde `/v1/chat/completions`
+  (prova: `/chat/completions` → 404; `/v1/chat/completions` → 200 em 1,3 s
+  com `content` preenchido); (2) quando a IA falha, o chat caía no
+  `chatOffline`, que diz "Sem IA ligada" — **falso** quando a IA está ligada
+  e só falhou. Plano:
+  1. backend — a URL salva completa a base com `/v1` quando o caminho estiver
+     vazio (convenção OpenAI-compatível — Ollama/LM Studio/LiteLLM) +
+     mensagem **honesta** no chat quando a IA ligada falha ou quando a guarda
+     anti-spoiler bloqueia + testes (TutorServiceTest + ConfiguracaoIaServiceTest).
+  2. corrigir a linha `config_ia` do Jorge (`http://127.0.0.1:8084` →
+     `http://127.0.0.1:8084/v1`) + restart único do backend + verificação ao
+     vivo: `POST /api/tutor/perguntar` deve responder **modo IA** com a IA dele.
+  3. docs (PROGRESSO/DECISOES/README) + relatório §6.
