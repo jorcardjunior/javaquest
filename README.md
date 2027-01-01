@@ -1,9 +1,67 @@
 # JavaQuest
 
-Site gamificado de lógica de programação e Java, do iniciante ao sênior.
-Especificação completa em `AGENTS.md` e `docs/`; radiografia do projeto
-(o que é, como é feito, como rodar, estado atual) em
-[`docs/VISAO-GERAL.md`](docs/VISAO-GERAL.md).
+**Plataforma gamificada em RPG para aprender lógica de programação e Java em
+português do Brasil** — do iniciante ao sênior: trilha de 5 níveis onde cada
+módulo só destrava com desempenho mínimo, revisão espaçada que traz os erros
+de volta no dia certo, chefes de mundo, mini-projetos guiados, desafio do
+dia e um **tutor de IA que sabe em qual tela você está e nunca entrega a
+resposta de bandeja**.
+
+Construído e usado todos os dias por quem estuda nele (estudante de Java
+rumo a vaga de backend): não é clone nem lista de tarefas — é produto
+completo com **749 exercícios validados por máquina** (o validador compila e
+roda Java de verdade).
+
+| Trilha e progresso | Exercício "escreva o código" (Monaco + sandbox) |
+|---|---|
+| <img src="docs/img/01-trilha.png" alt="Trilha com 5 mundos, progresso e chefe do mundo" width="560"> | <img src="docs/img/02-exercicio-codigo.png" alt="Exercício CODIGO com editor Monaco e casos de teste" width="560"> |
+| **Trilha**: mundos, módulos que destravam por desempenho, chefe no fim | **Sandbox**: a saída esperada só aparece depois de executar |
+
+| Tutor de IA dentro do exercício | Revisão espaçada + caderno de erros |
+|---|---|
+| <img src="docs/img/03-chat-jorcard-ai.png" alt="Chat Jorcard-AI respondendo com cenário do dia a dia e pergunta ao aluno" width="560"> | <img src="docs/img/04-revisao.png" alt="Revisão de hoje e caderno de erros com caixas de repetição" width="560"> |
+| **Jorcard-AI**: cenário do dia a dia + pergunta ao aluno, sem gabarito | **Revisão**: erros voltam em caixas espaçadas, por conceito |
+
+<img src="docs/img/05-perfil.png" alt="Perfil com XP, sequência, aproveitamento e medidor de empregabilidade" width="560">
+
+**Perfil**: XP, sequência diária, aproveitamento e um *medidor de
+empregabilidade* — quanto a trilha já cobra do que vaga júnior de Java pede.
+
+## O que torna este projeto diferente
+
+- **Engenharia de backend de verdade**: Spring Boot 4.2 com camadas estritas
+  (Controller → Service → Repository), DTOs, `ProblemDetail`, migrações
+  Flyway (V1–V9), injeção por construtor, **sem Lombok** (escolha
+  pedagógica registrada).
+- **Execução de código em sandbox**: o tipo "escreva você" roda no
+  **Judge0** (Docker) — nada de `Runtime.exec` no servidor.
+- **Tutor de IA com guardas**: chat flutuante com **consciência de tela**
+  (o provider manda tela + módulo da URL em todo pedido), guarda
+  anti-spoiler (o gabarito nunca entra no contexto), rate limit, fallback
+  honesto (sem IA ligada orienta; ligada e falhando explica; bloqueado pela
+  guarda diz que bloqueou) e **IA própria por aluno** (compatível com
+  OpenAI; chave write-only).
+- **Pedagogia combinada com o aluno**: sempre ajudar, nunca dar de bandeja —
+  explicar, perguntar ao aluno, exemplos variados + cenários do dia a dia,
+  meios lúdicos.
+- **Conteúdo verificado por máquina**: validador que compila e roda Java de
+  verdade e reprova exercício com saída esperada errada — **749 exercícios,
+  APROVADO nos 5 níveis**.
+- **Testes como cultura**: **290 testes de backend** (banco de teste isolado
+  create → run → drop) + **204 de frontend** (Vitest + Testing Library).
+- **Processo rastreável**: cada passo tem plano, commit, evidência real e
+  registro de decisão (`docs/PROGRESSO.md`, `docs/DECISOES.md`).
+
+## Stack
+
+Java 21 · Spring Boot 4.2 (Maven) · PostgreSQL em Docker + Flyway · Judge0
+(sandbox) · React + TypeScript + Vite + Tailwind CSS + React Router +
+TanStack Query · Monaco · Vitest + Testing Library.
+
+Radiografia completa do projeto (arquitetura, API, conteúdo, segurança,
+estado atual): [`docs/VISAO-GERAL.md`](docs/VISAO-GERAL.md). Regras do
+repositório: [`AGENTS.md`](AGENTS.md). Roadmap:
+[`docs/02-ROADMAP-FASES.md`](docs/02-ROADMAP-FASES.md).
 
 ## Pré-requisitos
 
