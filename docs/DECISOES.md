@@ -1875,4 +1875,27 @@
   módulo em tela; não consulta códigos arbitrários sozinha (arquitetura
   sem tool calls — pedido de exercício específico em outra tela é fase
   futura). Dados mais profundos por tela (progresso da sessão, contagem
-  de revisão) — iteração futura se o Jorge pedir.
+  de revisão) - iteração futura se o Jorge pedir.
+- 2027-01-01 — Jorcard-AI chat — **consciência de tela + pedagogia —
+  implementação**: (a) os campos `tela`/`codigoModulo` do contrato são
+  opcionais — clientes antigos seguem funcionando (construtor legado de 3
+  args); `tela` é rótulo livre (≤50) derivado da rota no frontend
+  (`derivarTela` dentro do provider — sem fiação por página: "as páginas se
+  ligam à IA assim que abertas"); `codigoModulo` só sai de `/modulos/:codigo`
+  (404 se não existir — falha cedo). (b) O prompt do backend ganha "O aluno
+  está na tela: X" + a lição do módulo em tela mesmo sem exercício aberto
+  (conteúdo público — gabarito nunca entra, R9); o ramo geral mantém a
+  orientação "abra o chat de dentro do desafio". (c) `PROMPT_SISTEMA` codifica
+  a pedagogia do Jorge em bullets: sempre tentar ajudar; não dar a resposta
+  de bandeja — explicar + perguntar ao aluno; exemplos diferentes variando
+  cenários + cenários do dia a dia; meios lúdicos (analogias, "e se…?");
+  resposta curta com UM exemplo/cenário quando ajudar. (d) R14 —
+  `BotaoJorcardAI.test` assertava o corpo exato do pedido: corpos esperados
+  passaram a levar `tela` (o contrato mudou — mensagem do Jorge é a
+  aprovação) e o teste de exercício usa a rota real `/modulos/N1-M01`
+  (asserção mais forte: tela + codigoModulo); `ExercicioPage.test`
+  embrulhado com `MemoryRouter` (o provider usa `useLocation`). (e)
+  **Evidências**: backend **290/0**, frontend **33 arquivos/204 testes** +
+  build + oxlint 0; ao vivo: a IA nomeou a tela de Revisão, explicou o
+  módulo sem exercício (cenário de delivery + pergunta ao aluno), descreveu
+  o N1-M03-010 sem dar de bandeja; 422/404 nas validações novas.

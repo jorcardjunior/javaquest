@@ -1512,5 +1512,25 @@ e ai a pessoa coloca o endpoint a url e a chave" → escolheu **"Agora: salvar
   4. restart único do backend + verificação ao vivo + docs + relatório §6.
   Nota de escopo: a IA vê o exercício em que o aluno está + a lição do
   módulo em tela; não consulta códigos arbitrários sozinha (arquitetura sem
-  tool calls) — se o Jorge quiser, fase futura. Dados mais profundos por
-  tela (progresso da sessão, contagem de revisão) — iteração futura.
+  tool calls) - se o Jorge quiser, fase futura. Dados mais profundos por
+  tela (progresso da sessão, contagem de revisão) - iteração futura.
+
+- 2027-01-01 — Jorcard-AI chat — CONSCIÊNCIA DE TELA + PEDAGOGIA —
+  CONCLUÍDA. (1) `df4172a`: backend — `PerguntarTutorRequest` ganha `tela`
+  (≤50 → 422) e `codigoModulo` (≤16 → 422; 404 se não existir) com
+  construtor legado de 3 args; `TutorService` injeta `ModuloRepository`, o
+  prompt ganha "O aluno está na tela: X" e a lição do módulo em tela mesmo
+  sem exercício (`cabecalhoModulo` extraído); `PROMPT_SISTEMA` ganha a
+  pedagogia do Jorge (sempre ajudar, não dar de bandeja, explicar +
+  perguntar ao aluno, exemplos variados + cenários do dia a dia,
+  ludicidade). Suíte **290/0** em javaquest_test. (2) `e48da93`: frontend —
+  `ChatTutorProvider` usa `useLocation` + `derivarTela` (rota → rótulo;
+  `/modulos/:codigo` leva também o módulo) e manda tela + módulo em todo
+  pedido; R14: `ExercicioPage.test` com `MemoryRouter`; `BotaoJorcardAI.test`
+  com tela no corpo + rota real `/modulos/N1-M01` (prova `codigoModulo`) +
+  teste novo da tela na Revisão. Suítes **33 arquivos/204 testes** + build +
+  oxlint 0. (3) Restart único do backend (novo PID 18732) + verificação ao
+  vivo: tela=Revisão → a IA diz "Você está na tela de Revisão…"; módulo
+  N1-M03 sem exercício → explica Condicionais com cenário de delivery +
+  pergunta ao aluno; com N1-M03-010 → descreve o exercício exato (if/else
+  if) sem dar de bandeja; tela 51 chars → 422; módulo NAO-EXISTE → 404.
