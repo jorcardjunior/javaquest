@@ -38,6 +38,7 @@ function montar(rota: string) {
             <Route element={<Layout />}>
               <Route path="/" element={<div>Página da trilha</div>} />
               <Route path="/modulos/:codigo" element={<div>Página do exercício</div>} />
+              <Route path="/revisao" element={<div>Página da revisão</div>} />
               <Route path="/tutor" element={<div>Página do tutor</div>} />
             </Route>
           </Routes>
@@ -79,6 +80,16 @@ describe('Layout', () => {
     montar('/tutor')
 
     expect(await screen.findByText('Página do tutor')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /Jorcard-AI/ })).not.toBeInTheDocument()
+  })
+
+  it('nao monta o botao Jorcard-AI na pagina /revisao (la a pagina monta o proprio, com codigo)', async () => {
+    montar('/revisao')
+
+    expect(await screen.findByText('Página da revisão')).toBeInTheDocument()
+    // Jorcard-AI (pedido do Jorge, 2027-01-01): a RevisaoPage monta o botão
+    // com o código do exercício em revisão — o genérico da Layout sairia sem
+    // contexto (DECISOES 2027-01-01).
     expect(screen.queryByRole('button', { name: /Jorcard-AI/ })).not.toBeInTheDocument()
   })
 })

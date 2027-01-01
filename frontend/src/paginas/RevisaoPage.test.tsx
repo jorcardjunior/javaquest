@@ -1,6 +1,7 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import { MemoryRouter } from 'react-router-dom'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type {
   CadernoItem,
@@ -9,6 +10,7 @@ import type {
   RevisaoHoje,
   Resultado,
 } from '../api/tipos'
+import { ChatTutorProvider } from '../layout/ChatTutorProvider'
 import RevisaoPage from './RevisaoPage'
 
 const { navigateMock, buscarMock, enviarMock } = vi.hoisted(() => ({
@@ -17,9 +19,15 @@ const { navigateMock, buscarMock, enviarMock } = vi.hoisted(() => ({
   enviarMock: vi.fn(),
 }))
 
-vi.mock('react-router-dom', () => ({
-  useNavigate: () => navigateMock,
-}))
+// O mock mantém os hooks da página trocados, mas preserva o resto do módulo
+// (o Jorcard-AI usa <Link> — adaptação do contrato, R14, DECISOES 2027-01-01).
+vi.mock('react-router-dom', async () => {
+  const real = await vi.importActual<typeof import('react-router-dom')>('react-router-dom')
+  return {
+    ...real,
+    useNavigate: () => navigateMock,
+  }
+})
 
 vi.mock('../api/cliente', () => ({
   buscar: buscarMock,
@@ -204,9 +212,15 @@ function montar() {
     defaultOptions: { queries: { retry: false } },
   })
   return render(
-    <QueryClientProvider client={cliente}>
-      <RevisaoPage />
-    </QueryClientProvider>,
+    // MemoryRouter: o painel do Jorcard-AI usa <Link> (precisa de contexto de
+    // rota); useNavigate continua trocado pelo mock (DECISOES 2027-01-01).
+    <MemoryRouter>
+      <QueryClientProvider client={cliente}>
+        <ChatTutorProvider>
+          <RevisaoPage />
+        </ChatTutorProvider>
+      </QueryClientProvider>
+    </MemoryRouter>,
   )
 }
 
@@ -267,6 +281,30 @@ describe('RevisaoPage', () => {
     ).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Revisar agora' })).not.toBeInTheDocument()
     expect(await screen.findByText('Nenhum item em revisão ainda.')).toBeInTheDocument()
+  })
+
+  it('monta o Jorcard-AI com o codigo do exercicio em revisao', async () => {
+    const usuario = userEvent.setup()
+    configurarBuscas({ total: 1, itens: [EXERCICIO_1] }, CADERNO)
+    montar()
+
+    await usuario.click(await screen.findByRole('button', { name: 'Revisar agora' }))
+    expect(await screen.findByText('Revisão · 1 item')).toBeInTheDocument()
+
+    // Jorcard-AI (pedido do Jorge, 2027-01-01): o botão existe na revisão e o
+    // pedido leva o código do exercício em revisão (a IA vê enunciado + lição).
+    await usuario.click(screen.getByRole('button', { name: /Jorcard-AI/ }))
+    buscarMock.mockResolvedValueOnce({ modo: 'IA', mensagens: ['Vejo sim.'] })
+    await usuario.type(screen.getByLabelText(/pergunta para o jorcard-ai/i), 'vc ve este desafio?')
+    await usuario.click(screen.getByRole('button', { name: 'Perguntar' }))
+
+    expect(await screen.findByText('Vejo sim.')).toBeInTheDocument()
+    const chamadaDoChat = buscarMock.mock.calls.find(([caminho]) =>
+      String(caminho).includes('/api/tutor/perguntar'),
+    )
+    expect(chamadaDoChat).toBeDefined()
+    const corpo = JSON.parse(String((chamadaDoChat as [string, RequestInit])[1].body))
+    expect(corpo.codigoExercicio).toBe(EXERCICIO_1.codigo)
   })
 
   it('joga a sessão de revisão inteira até o resumo', async () => {

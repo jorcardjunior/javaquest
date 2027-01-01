@@ -30,6 +30,7 @@ import ResumoDaSessao from '../componentes/exercicio/ResumoDaSessao'
 import SeletorDeConfianca from '../componentes/exercicio/SeletorDeConfianca'
 import { embaralhar } from '../componentes/exercicio/comum'
 import { ROTULOS_DE_TIPO, TIPO_SEM_CODIGO_PROPRIO } from '../componentes/exercicio/rotulos'
+import BotaoJorcardAI from '../layout/BotaoJorcardAI'
 import { formatarData } from '../utils/formato'
 
 /** Estado inicial das opções de um exercício (embaralhado no evento que o exibe). */
@@ -736,6 +737,15 @@ function SessaoDeRevisao({
       )}
 
       <ToastDeConquista titulos={conquistasNoToast} aoEsvaziar={esvaziarToast} />
+
+      {/* Jorcard-AI (pedido do Jorge, 2027-01-01): a revisão também tem chat
+          com contexto — o botão leva o código do exercício em revisão (a
+          Layout não monta o botão genérico em /revisao — DECISOES). A key
+          zera o estado ao trocar de exercício. */}
+      <BotaoJorcardAI
+        key={exercicio.codigo}
+        codigoExercicio={exercicio.boss ? undefined : exercicio.codigo}
+      />
     </div>
   )
 }

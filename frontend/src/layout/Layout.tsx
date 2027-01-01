@@ -127,8 +127,10 @@ function InterfacePadrao() {
         </ul>
       </nav>
 
-      {/* Jorcard-AI (pedido do Jorge, 2027-01-01): some na propria pagina /tutor. */}
-      {pathname !== '/tutor' && <BotaoJorcardAI />}
+      {/* Jorcard-AI (pedido do Jorge, 2027-01-01): some na propria pagina /tutor
+          e na /revisao — lá a página monta o botão com o código do exercício
+          em revisão (DECISOES 2027-01-01). */}
+      {pathname !== '/tutor' && !pathname.startsWith('/revisao') && <BotaoJorcardAI />}
     </div>
   )
 }
