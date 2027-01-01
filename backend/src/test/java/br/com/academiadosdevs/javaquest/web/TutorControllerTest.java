@@ -89,6 +89,21 @@ class TutorControllerTest {
     }
 
     @Test
+    void perguntarComTelaECodigoModuloChegaNoServico() throws Exception {
+        // Consciência de tela (pedido do Jorge, 2027-01-01): tela e módulo
+        // em tela chegam ao serviço.
+        when(tutorService.perguntar(new PerguntarTutorRequest(
+                "e agora?", null, null, "Trilha", "N1-M03")))
+                .thenReturn(new TutorDto(TutorDto.Modo.IA, List.of("ok")));
+
+        mockMvc.perform(post("/api/tutor/perguntar")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"mensagem\":\"e agora?\","
+                                + "\"tela\":\"Trilha\",\"codigoModulo\":\"N1-M03\"}"))
+                .andExpect(status().isOk());
+    }
+
+    @Test
     void perguntarCorpoInvalidoResponde422() throws Exception {
         when(tutorService.perguntar(new PerguntarTutorRequest("", null, null)))
                 .thenThrow(new RespostaInvalidaException("Informe a mensagem para o tutor."));

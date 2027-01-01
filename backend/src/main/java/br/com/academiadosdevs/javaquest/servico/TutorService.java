@@ -7,6 +7,7 @@ import br.com.academiadosdevs.javaquest.regras.PerguntasSocraticas;
 import br.com.academiadosdevs.javaquest.regras.RespostaInvalidaException;
 import br.com.academiadosdevs.javaquest.repositorio.ConfigIaRepository;
 import br.com.academiadosdevs.javaquest.repositorio.ExercicioRepository;
+import br.com.academiadosdevs.javaquest.repositorio.ModuloRepository;
 import br.com.academiadosdevs.javaquest.repositorio.TentativaRepository;
 import br.com.academiadosdevs.javaquest.web.ExplicarErroRequest;
 import br.com.academiadosdevs.javaquest.web.PerguntarTutorRequest;
@@ -62,8 +63,15 @@ public class TutorService {
     private static final int MAX_CONTEXTO_MERCADO = 400;
     private static final int MAX_HISTORICO_PARES = 4;
     private static final int MAX_HISTORICO_ITEM = 500;
+    private static final int MAX_TELA = 50;
+    private static final int MAX_CODIGO_MODULO = 16;
 
-    /** Prompt de sistema: tutor, nunca oráculo (doc 05 §4.4 — guardas R9). */
+    /**
+     * Prompt de sistema: tutor, nunca oráculo (doc 05 §4.4 — guardas R9) com
+     * a pedagogia pedida pelo Jorge (2027-01-01): sempre ajudar, nunca dar a
+     * resposta de bandeja — explicar, perguntar ao aluno, exemplos variados e
+     * cenários do dia a dia, meios lúdicos.
+     */
     private static final String PROMPT_SISTEMA = """
             Voce e o tutor de IA do JavaQuest, um site de logica de programacao \
             e Java em portugues do Brasil. Seu papel e de TUTOR, nunca de oraculo.
@@ -71,16 +79,26 @@ public class TutorService {
             corrigido (codigoCorrigido ou solucaoReferencia), a saida esperada nem \
             os casos ocultos. O gabarito nao esta no seu contexto; nao o invente \
             nem o insinue.
-            - Se o aluno pedir a resposta ("me da a resposta"), recuse com \
-            carinho e faca uma pergunta socratica que leve o aluno a pensar.
-            - O contexto inclui a licao do modulo (descricao e contexto de \
-            mercado); use-a para dar exemplos e analogias uteis, sem revelar \
-            o gabarito.
+            - SEMPRE tente ajudar: mesmo quando o aluno travar ou pedir a \
+            resposta, nao devolva a pergunta sem nada — explique o conceito por \
+            tras dela.
+            - Nao de a resposta de bandeja: explique, pergunte ao aluno o que ele \
+            acha que acontece e deixe-o chegar ao resultado sozinho.
+            - Mostre exemplos diferentes do mesmo conceito (varie cenarios) e use \
+            cenarios do dia a dia (playlist, jogos, receitas, conta, pixel art) \
+            que facam o aluno pensar.
+            - Ajudar de forma ludica: analogias curtas, "e se...?", pense em voz \
+            alta junto com o aluno.
+            - O contexto diz em qual tela o aluno esta e leva a licao do modulo \
+            (descricao e contexto de mercado — conteudo publico); use-o para dar \
+            exemplos e analogias uteis, sem revelar o gabarito.
             - O historico da conversa (quando enviado) da continuidade ao \
             papo — leve-o em conta. Em perguntas livres (fora de exercicio), \
             ajude a aprender com exemplos simples.
-            - Responda em portugues do Brasil, em texto curto (no maximo 3 \
-            frases), em forma de pergunta quando for ajudar a pensar.
+            - Responda em portugues do Brasil; na maior parte das vezes texto \
+            curto (no maximo 3 frases); quando um exemplo ajudar, traga UM \
+            cenario do dia a dia ou uma analogia curta, em forma de pergunta \
+            quando for ajudar a pensar.
             """;
 
     private final ExercicioRepository exercicioRepository;
@@ -89,6 +107,7 @@ public class TutorService {
     private final ConfigIaRepository configIaRepository;
     private final LimitadorDeChamadas limitador;
     private final UsuarioAtual usuarioAtual;
+    private final ModuloRepository moduloRepository;
     private final ObjectMapper mapper = new ObjectMapper();
 
     public TutorService(ExercicioRepository exercicioRepository,
@@ -96,13 +115,15 @@ public class TutorService {
                         ClienteTutorDeIA clienteTutorDeIA,
                         ConfigIaRepository configIaRepository,
                         LimitadorDeChamadas limitador,
-                        UsuarioAtual usuarioAtual) {
+                        UsuarioAtual usuarioAtual,
+                        ModuloRepository moduloRepository) {
         this.exercicioRepository = exercicioRepository;
         this.tentativaRepository = tentativaRepository;
         this.clienteTutorDeIA = clienteTutorDeIA;
         this.configIaRepository = configIaRepository;
         this.limitador = limitador;
         this.usuarioAtual = usuarioAtual;
+        this.moduloRepository = moduloRepository;
     }
 
     /**
@@ -156,13 +177,16 @@ public class TutorService {
     /**
      * "Jorcard-AI" (pedido do Jorge, 2027-01-01): chat livre — a pergunta do
      * aluno leva o contexto do exercício (+ lição do módulo) quando vier
-     * código, ou é geral; o histórico da conversa dá continuidade. Guardas
-     * de sempre: rate limit, anti-spoiler (quando há exercício), fallback
-     * offline e privacidade (o teor nunca vai para log).
+     * código, ou é geral; o histórico da conversa dá continuidade.
+     * Consciência de tela (mesmo pedido): {@code tela} e {@code codigoModulo}
+     * dizem onde o aluno está — a lição do módulo em tela entra no prompt
+     * mesmo sem exercício aberto. Guardas de sempre: rate limit,
+     * anti-spoiler (quando há exercício), fallback offline e privacidade
+     * (o teor nunca vai para log).
      *
      * @throws RespostaInvalidaException corpo inválido (422)
      * @throws TutorRateLimitException   estourou o limite de 10/min (429)
-     * @throws NaoEncontradoException    exercício inexistente (404)
+     * @throws NaoEncontradoException    exercício ou módulo inexistente (404)
      */
     @Transactional(readOnly = true)
     public TutorDto perguntar(PerguntarTutorRequest request) {
@@ -170,10 +194,15 @@ public class TutorService {
         String codigoExercicio = request == null || isBranco(request.codigoExercicio())
                 ? null
                 : validarCodigo(request.codigoExercicio());
+        String tela = validarTela(request == null ? null : request.tela());
+        String codigoModulo = request == null || isBranco(request.codigoModulo())
+                ? null
+                : validarCodigoModulo(request.codigoModulo());
         validarHistorico(request == null ? null : request.historico());
         exigirLimite();
         Exercicio exercicio = codigoExercicio == null ? null : buscar(codigoExercicio);
-        return responder(exercicio, contextoPerguntar(exercicio, mensagem,
+        Modulo modulo = codigoModulo == null ? null : buscarModulo(codigoModulo);
+        return responder(exercicio, contextoPerguntar(exercicio, modulo, tela, mensagem,
                 request == null ? null : request.historico()));
     }
 
@@ -327,11 +356,20 @@ public class TutorService {
         return new ContextoTutor(prompt.toString(), explicarOffline(exercicio), false);
     }
 
-    private ContextoTutor contextoPerguntar(Exercicio exercicio, String mensagem,
+    private ContextoTutor contextoPerguntar(Exercicio exercicio, Modulo modulo, String tela,
+                                            String mensagem,
                                             List<PerguntarTutorRequest.ParHistorico> historico) {
         StringBuilder prompt = new StringBuilder();
+        if (tela != null) {
+            prompt.append("O aluno esta na tela: ").append(tela).append('\n');
+        }
         if (exercicio != null) {
             cabecalho(prompt, exercicio);
+        } else if (modulo != null) {
+            // Consciência de tela (pedido do Jorge, 2027-01-01): a lição do
+            // módulo em tela entra mesmo sem exercício aberto.
+            cabecalhoModulo(prompt, modulo);
+            prompt.append("O aluno esta na pagina do modulo, sem exercicio aberto no momento.\n");
         } else {
             prompt.append("O aluno fez uma pergunta geral (fora de um exercicio).\n");
         }
@@ -360,25 +398,7 @@ public class TutorService {
     private void cabecalho(StringBuilder prompt, Exercicio exercicio) {
         prompt.append("Exercicio ").append(exercicio.getCodigo())
                 .append(" (").append(exercicio.getTipo()).append(").\n");
-        // Jorcard-AI (pedido do Jorge, 2027-01-01): a licao do modulo e
-        // conteudo publico — entra no prompt; o gabarito continua de fora.
-        Modulo modulo = exercicio.getModulo();
-        if (modulo != null) {
-            String tituloModulo = modulo.getTitulo();
-            if (tituloModulo != null && !tituloModulo.isBlank()) {
-                prompt.append("Modulo: ").append(tituloModulo.strip()).append('\n');
-            }
-            String licao = modulo.getDescricao();
-            if (licao != null && !licao.isBlank()) {
-                prompt.append("Licao do modulo: ")
-                        .append(truncar(licao, MAX_CONTEXTO_LICAO)).append('\n');
-            }
-            String mercado = modulo.getContextoMercado();
-            if (mercado != null && !mercado.isBlank()) {
-                prompt.append("Contexto de mercado: ")
-                        .append(truncar(mercado, MAX_CONTEXTO_MERCADO)).append('\n');
-            }
-        }
+        cabecalhoModulo(prompt, exercicio.getModulo());
         JsonNode publico = lerPublico(exercicio);
         String enunciado = texto(publico, "enunciado");
         if (enunciado != null && !enunciado.isBlank()) {
@@ -406,6 +426,32 @@ public class TutorService {
         List<String> conceitos = conceitos(publico);
         if (conceitos != null && !conceitos.isEmpty()) {
             prompt.append("Conceitos: ").append(String.join(", ", conceitos)).append('\n');
+        }
+    }
+
+    /**
+     * A licao do modulo e conteudo publico — entra no prompt; o gabarito
+     * continua de fora (Jorcard-AI, pedido do Jorge 2027-01-01). Usada pelo
+     * cabecalho do exercicio e pela pagina do modulo sem exercicio aberto
+     * (consciencia de tela, mesmo pedido).
+     */
+    private void cabecalhoModulo(StringBuilder prompt, Modulo modulo) {
+        if (modulo == null) {
+            return;
+        }
+        String tituloModulo = modulo.getTitulo();
+        if (tituloModulo != null && !tituloModulo.isBlank()) {
+            prompt.append("Modulo: ").append(tituloModulo.strip()).append('\n');
+        }
+        String licao = modulo.getDescricao();
+        if (licao != null && !licao.isBlank()) {
+            prompt.append("Licao do modulo: ")
+                    .append(truncar(licao, MAX_CONTEXTO_LICAO)).append('\n');
+        }
+        String mercado = modulo.getContextoMercado();
+        if (mercado != null && !mercado.isBlank()) {
+            prompt.append("Contexto de mercado: ")
+                    .append(truncar(mercado, MAX_CONTEXTO_MERCADO)).append('\n');
         }
     }
 
@@ -467,6 +513,11 @@ public class TutorService {
                 .orElseThrow(() -> new NaoEncontradoException("Exercicio nao encontrado."));
     }
 
+    private Modulo buscarModulo(String codigoModulo) {
+        return moduloRepository.findById(codigoModulo)
+                .orElseThrow(() -> new NaoEncontradoException("Modulo nao encontrado."));
+    }
+
     private static String validarCodigo(String codigoExercicio) {
         if (codigoExercicio == null || codigoExercicio.isBlank()) {
             throw new RespostaInvalidaException("Informe o codigo do exercicio.");
@@ -483,6 +534,28 @@ public class TutorService {
                     + MAX_MENSAGEM + " caracteres.");
         }
         return mensagem.trim();
+    }
+
+    /** Rótulo da tela em que o aluno está (consciência de tela — opcional). */
+    private static String validarTela(String tela) {
+        if (tela == null || tela.isBlank()) {
+            return null;
+        }
+        String limpo = tela.trim();
+        if (limpo.length() > MAX_TELA) {
+            throw new RespostaInvalidaException("A tela do tutor deve ter no maximo "
+                    + MAX_TELA + " caracteres.");
+        }
+        return limpo;
+    }
+
+    private static String validarCodigoModulo(String codigoModulo) {
+        String limpo = codigoModulo.trim();
+        if (limpo.length() > MAX_CODIGO_MODULO) {
+            throw new RespostaInvalidaException("O codigo do modulo deve ter no maximo "
+                    + MAX_CODIGO_MODULO + " caracteres.");
+        }
+        return limpo;
     }
 
     private static void validarHistorico(List<PerguntarTutorRequest.ParHistorico> historico) {

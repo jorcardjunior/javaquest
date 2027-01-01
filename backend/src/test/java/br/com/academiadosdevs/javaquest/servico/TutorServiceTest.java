@@ -365,6 +365,69 @@ class TutorServiceTest {
     }
 
     @Test
+    void perguntarComTelaEModuloLevaTelaELicaoNoPrompt() {
+        // Consciência de tela (pedido do Jorge, 2027-01-01): a página em que
+        // o aluno está e a lição do módulo em tela entram no prompt mesmo
+        // sem exercício aberto.
+        Modulo modulo = moduloRepository.findById("N1-M01").orElseThrow();
+        modulo.setDescricao("licao-tela-xyz");
+        modulo.setContextoMercado("mercado-tela-xyz");
+        moduloRepository.save(modulo);
+        when(clienteTutorDeIA.estaConfigurado()).thenReturn(true);
+        when(clienteTutorDeIA.pedir(anyString(), anyString()))
+                .thenReturn("Claro! Vamos pensar juntos.");
+
+        TutorDto dto = tutorService.perguntar(new PerguntarTutorRequest(
+                "o que e uma variavel?", null, null, "Exercício", "N1-M01"));
+
+        assertEquals(TutorDto.Modo.IA, dto.modo());
+        ArgumentCaptor<String> usuario = ArgumentCaptor.forClass(String.class);
+        verify(clienteTutorDeIA).pedir(anyString(), usuario.capture());
+        String prompt = usuario.getValue();
+        assertTrue(prompt.contains("O aluno esta na tela: Exercício"), "tela no prompt");
+        assertTrue(prompt.contains("licao-tela-xyz"), "licao do modulo em tela no prompt");
+        assertTrue(prompt.contains("mercado-tela-xyz"), "mercado do modulo no prompt");
+        assertTrue(prompt.contains("sem exercicio aberto"), "avisou que nao ha exercicio");
+    }
+
+    @Test
+    void perguntarValidaTelaECodigoModulo() {
+        assertThrows(RespostaInvalidaException.class,
+                () -> tutorService.perguntar(new PerguntarTutorRequest(
+                        "oi", null, null, "x".repeat(51), null)),
+                "tela longa demais (422)");
+        assertThrows(RespostaInvalidaException.class,
+                () -> tutorService.perguntar(new PerguntarTutorRequest(
+                        "oi", null, null, null, "x".repeat(17))),
+                "codigo do modulo longo demais (422)");
+        assertThrows(NaoEncontradoException.class,
+                () -> tutorService.perguntar(new PerguntarTutorRequest(
+                        "oi", null, null, "Trilha", "NAO-EXISTE")),
+                "modulo inexistente (404)");
+    }
+
+    @Test
+    void promptDeSistemaLevaAPedagogiaDoJorge() {
+        // Pedagogia pedida pelo Jorge (2027-01-01): sempre ajudar, não dar a
+        // resposta de bandeja, perguntar ao aluno, cenários do dia a dia,
+        // meios lúdicos.
+        when(clienteTutorDeIA.estaConfigurado()).thenReturn(true);
+        when(clienteTutorDeIA.pedir(anyString(), anyString()))
+                .thenReturn("Vamos pensar juntos.");
+
+        tutorService.perguntar(new PerguntarTutorRequest("oi", null, null));
+
+        ArgumentCaptor<String> sistema = ArgumentCaptor.forClass(String.class);
+        verify(clienteTutorDeIA).pedir(sistema.capture(), anyString());
+        String prompt = sistema.getValue();
+        assertTrue(prompt.contains("de bandeja"), "nao dar a resposta de bandeja");
+        assertTrue(prompt.contains("pergunte ao aluno"), "perguntar ao aluno");
+        assertTrue(prompt.contains("dia a dia"), "cenarios do dia a dia");
+        assertTrue(prompt.contains("ludica"), "ajudar de forma ludica");
+        assertTrue(prompt.contains("SEMPRE tente ajudar"), "sempre tentar ajudar");
+    }
+
+    @Test
     void iaComFalhaCaiNoOffline() {
         when(clienteTutorDeIA.estaConfigurado()).thenReturn(true);
         when(clienteTutorDeIA.pedir(anyString(), anyString()))
