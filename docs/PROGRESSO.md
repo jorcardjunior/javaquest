@@ -1558,3 +1558,20 @@ e ai a pessoa coloca o endpoint a url e a chave" → escolheu **"Agora: salvar
   (3) descrição + tópicos do repo no GitHub e fixar o repo no perfil
   (tentativa; se a autenticação não permitir, instrução manual de 2 cliques);
   (4) push + log PROGRESSO/DECISOES + relatório §6.
+- 2027-01-01 — VITRINE NO GITHUB — CONCLUÍDA (passo 1). (1) Capturas REAIS
+  do site rodando via Playwright (tema escuro, 1440×900): trilha (progresso
+  real: 1.299 XP, M03 91%, chefe do mundo), exercício CODIGO N1-M01-016 com
+  Monaco + casos de teste (saída esperada só depois de executar — R9 visível
+  na interface), chat Jorcard-AI respondendo no exercício com cenário do dia
+  a dia (entregadora) + pergunta ao aluno, revisão (3 vencidos + caderno de
+  erros com caixas), perfil (medidor de empregabilidade). Salvas em
+  `docs/img/` (2 lotes, R3). (2) README reescrito no topo como vitrine
+  (hero + 5 capturas em tabela com `<img width>` + "o que torna este projeto
+  diferente" + stack + links); seções operacionais preservadas. Commits
+  `bb5d490` (plano), `a1a5415` (capturas 1/2), lote 2 + `1d03d9e` (README);
+  push `c81d2c6..1d03d9e`. (3) GitHub: descrição do repo + 18 tópicos
+  configurados via REST API com a credencial do Git Credential Manager
+  (token nunca impresso — R7). (4) Pin no perfil: a mutação GraphQL de pin
+  de repositório não existe no schema atual (introspecção só traz pin de
+  issue/ambiente) — instrução manual de 2 cliques dada ao Jorge. (5) Deploy
+  público + login seguem como Fase 5 do PLANO-EVOLUCAO (decisão do Jorge).

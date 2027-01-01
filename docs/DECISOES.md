@@ -1899,3 +1899,17 @@
   build + oxlint 0; ao vivo: a IA nomeou a tela de Revisão, explicou o
   módulo sem exercício (cenário de delivery + pergunta ao aluno), descreveu
   o N1-M03-010 sem dar de bandeja; 422/404 nas validações novas.
+- 2027-01-01 — VITRINE NO GITHUB — decisões: (a) as capturas do README são
+  do **site real rodando** (Playwright, viewport 1440×900), não mockups —
+  evidência de produto vivo; salvas em `docs/img/` com `<img width="560">`
+  em tabela markdown (lado a lado no GitHub). (b) A descrição do repo e os
+  18 tópicos foram configurados via **REST API do GitHub** com a credencial
+  já armazenada do Git Credential Manager (`git credential fill`), sem
+  imprimir o token em lugar nenhum (R7). (c) **Pin no perfil não deu para
+  fazer por API**: a introspecção do schema GraphQL atual não expõe mutação
+  de pin de repositório (só `pinIssue`/`pinEnvironment`); a via antiga
+  (`setPinnedItems`) não existe mais. Instrução manual de 2 cliques dada ao
+  Jorge (perfil → Customize your pins → javaquest). (d) Deploy público e
+  login **não** entraram nesta sessão: são a Fase 5 do PLANO-EVOLUCAO
+  ("Compartilhar: autenticação, rate limit, deploy, licença — a fazer só
+  quando amadurecer"), decisão futura do Jorge.
