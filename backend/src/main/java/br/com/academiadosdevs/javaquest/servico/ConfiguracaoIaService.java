@@ -8,6 +8,7 @@ import br.com.academiadosdevs.javaquest.web.ConfiguracaoIaRequest;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.net.URI;
 import java.time.OffsetDateTime;
 import java.util.Locale;
 import java.util.Optional;
@@ -108,6 +109,21 @@ public class ConfiguracaoIaService {
         if (!minusculo.startsWith("http://") && !minusculo.startsWith("https://")) {
             throw new RespostaInvalidaException(
                     "A URL da IA deve comecar com http:// ou https://.");
+        }
+        // Base sem caminho ganha /v1 (convencao OpenAI-compativel: Ollama,
+        // LM Studio e LiteLLM usam /v1 — e o cliente pede {base}/chat/completions).
+        // O Jorge gravou http://127.0.0.1:8084 em 2027-01-01, bateu 404 no
+        // caminho sem /v1 e o chat respondeu "Sem IA ligada" (bug corrigido
+        // no mesmo dia — DECISOES). Caminho existente nao e tocado.
+        URI uri;
+        try {
+            uri = URI.create(limpo);
+        } catch (IllegalArgumentException e) {
+            throw new RespostaInvalidaException("A URL da IA e invalida.");
+        }
+        String caminho = uri.getPath();
+        if (caminho == null || caminho.isEmpty()) {
+            limpo = limpo + "/v1";
         }
         return limpo;
     }

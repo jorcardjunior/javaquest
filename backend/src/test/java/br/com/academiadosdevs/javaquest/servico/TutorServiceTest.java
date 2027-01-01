@@ -328,7 +328,7 @@ class TutorServiceTest {
     }
 
     @Test
-    void perguntarComFalhaDaIaCaiNoOffline() {
+    void perguntarComIaLigadaQueFalhaNaoDizSemIa() {
         when(clienteTutorDeIA.estaConfigurado()).thenReturn(true);
         when(clienteTutorDeIA.pedir(anyString(), anyString()))
                 .thenThrow(new TutorIaFalhouException("IA inacessivel"));
@@ -336,7 +336,30 @@ class TutorServiceTest {
         TutorDto dto = tutorService.perguntar(new PerguntarTutorRequest("oi", null, null));
 
         assertEquals(TutorDto.Modo.OFFLINE, dto.modo());
-        assertTrue(dto.mensagens().get(0).contains("aba Tutor"));
+        String mensagem = dto.mensagens().get(0);
+        assertTrue(mensagem.contains("nao respondeu"), "diz o que aconteceu de verdade");
+        assertFalse(mensagem.contains("Sem IA ligada"),
+                "nao mente: a IA estava ligada (bug do Jorge, 2027-01-01)");
+        assertTrue(mensagem.contains("aba Tutor"), "manda conferir a configuracao");
+    }
+
+    @Test
+    void perguntarComIaQueVazaGabaritoExplicaAGuarda() {
+        String codigo = criarExercicio(TipoExercicio.MULTIPLA_ESCOLHA,
+                "{\"enunciado\":\"e\",\"conceitos\":[],\"dicasDisponiveis\":0}",
+                "{\"respostaCorreta\":\"alternativa-secreta-xyz\",\"explicacao\":\"e\"}");
+        when(clienteTutorDeIA.estaConfigurado()).thenReturn(true);
+        when(clienteTutorDeIA.pedir(anyString(), anyString()))
+                .thenReturn("A resposta e alternativa-secreta-xyz.");
+
+        TutorDto dto = tutorService.perguntar(
+                new PerguntarTutorRequest("qual e a resposta?", codigo, null));
+
+        assertEquals(TutorDto.Modo.OFFLINE, dto.modo());
+        String mensagem = dto.mensagens().get(0);
+        assertTrue(mensagem.contains("gabarito"), "explica que a guarda bloqueou");
+        assertFalse(mensagem.contains("Sem IA ligada"),
+                "nao mente: a IA respondeu, foi bloqueada pela guarda");
     }
 
     @Test

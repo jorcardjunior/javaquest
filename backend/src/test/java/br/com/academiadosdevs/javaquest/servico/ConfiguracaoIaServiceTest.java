@@ -25,7 +25,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * "Minha IA" do tutor (doc 05, seção 4.4 — aba Tutor, pedido do Jorge,
  * 2026-12-31) contra o banco de verdade: upsert de 1 linha por usuário,
  * chave write-only (gravada no banco mas NUNCA no DTO), chave vazia mantém
- * a atual, URL/modelo validados (422) e barras do fim removidas.
+ * a atual, URL/modelo validados (422), barras do fim removidas e base sem
+ * caminho completada com /v1 (convenção OpenAI-compatível — bug do Jorge,
+ * 2027-01-01).
  */
 @SpringBootTest
 @Transactional
@@ -93,6 +95,23 @@ class ConfiguracaoIaServiceTest {
         assertEquals("http://b.com/v2", linha.get().getApiUrl());
         assertEquals("m2", linha.get().getModelo());
         assertEquals(1, configIaRepository.count(), "1 linha por usuário");
+    }
+
+    @Test
+    void salvarCompletaBaseSemCaminhoComV1() {
+        ConfiguracaoIaDto semCaminho = service.salvar(new ConfiguracaoIaRequest(
+                "http://127.0.0.1:8084/", "k", "qwen4-local"));
+        assertEquals("http://127.0.0.1:8084/v1", semCaminho.apiUrl(),
+                "base sem caminho ganha /v1 (convencao OpenAI-compativel)");
+
+        ConfiguracaoIaDto jaComV1 = service.salvar(new ConfiguracaoIaRequest(
+                "http://127.0.0.1:8084/v1", "k", "qwen4-local"));
+        assertEquals("http://127.0.0.1:8084/v1", jaComV1.apiUrl(), "nao duplica /v1");
+
+        ConfiguracaoIaDto comOutroCaminho = service.salvar(new ConfiguracaoIaRequest(
+                "http://ia.exemplo.com/openai", "k", "m"));
+        assertEquals("http://ia.exemplo.com/openai", comOutroCaminho.apiUrl(),
+                "caminho existente nao e tocado");
     }
 
     @Test

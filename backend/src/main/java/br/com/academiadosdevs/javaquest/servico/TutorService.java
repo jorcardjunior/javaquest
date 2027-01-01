@@ -31,7 +31,9 @@ import java.util.Optional;
  * público; o gabarito nunca entra — Jorcard-AI, pedido do Jorge 2027-01-01).
  * O chat livre ({@code perguntar}, mesmo pedido) responde dúvidas com
  * contexto do exercício + lição ou gerais, com histórico da conversa — sem
- * IA ligada ele orienta em vez de fingir resposta.
+ * IA ligada ele orienta em vez de fingir resposta, e com a IA ligada que
+ * falha ele explica em vez de dizer "sem IA" (correção do Jorge,
+ * 2027-01-01 — a URL dele estava sem /v1 e o fallback mentia).
  *
  * <p><b>Offline primeiro</b> (decisão do Jorge): a IA <b>desta pessoa</b>
  * (aba Tutor — URL/modelo em {@code config_ia}) tem prioridade sobre o
@@ -193,9 +195,15 @@ public class TutorService {
                 }
                 log.warn("Tutor: resposta da IA trazia literal do gabarito - "
                         + "usando a versao offline (sem teor).");
+                if (contexto.chat) {
+                    return chatBloqueadoPelaGuarda();
+                }
             } catch (RuntimeException e) {
                 log.warn("Tutor: IA falhou ({}), usando o fallback offline.",
                         e.getClass().getSimpleName());
+                if (contexto.chat) {
+                    return chatFalhouComIaLigada();
+                }
             }
         }
         return contexto.paraOffline;
@@ -260,9 +268,32 @@ public class TutorService {
         return new TutorDto(TutorDto.Modo.OFFLINE, List.of(orientacao));
     }
 
+    /**
+     * Chat com a IA ligada que nao respondeu (URL/modelo errados, servidor
+     * fora do ar, timeout): honestidade tambem aqui — a mensagem antiga
+     * dizia "Sem IA ligada", o que e mentira nesse caso (bug do Jorge,
+     * 2027-01-01: a URL dele estava sem /v1 e o fallback escondia o
+     * 404). Dizer o que aconteceu e mandar conferir na aba Tutor.
+     */
+    private TutorDto chatFalhouComIaLigada() {
+        return new TutorDto(TutorDto.Modo.OFFLINE, List.of(
+                "Sua IA esta ligada, mas ela nao respondeu agora — pode ser a URL, "
+                        + "o modelo ou o servidor fora do ar. Na aba Tutor voce confere "
+                        + "(a base de um servidor compativel com OpenAI costuma levar "
+                        + "/v1 no fim, ex. http://127.0.0.1:8084/v1) e tenta de novo."));
+    }
+
+    /** Chat cuja resposta da IA trouxe literal do gabarito (guarda R9). */
+    private TutorDto chatBloqueadoPelaGuarda() {
+        return new TutorDto(TutorDto.Modo.OFFLINE, List.of(
+                "Sua IA respondeu, mas a resposta trouxe conteudo do gabarito deste "
+                        + "exercicio — a guarda bloqueou. Tente de novo com outra "
+                        + "pergunta ou use o botao Travei."));
+    }
+
     // ---------------------------------------------------------------- prompts
 
-    private record ContextoTutor(String paraIA, TutorDto paraOffline) {
+    private record ContextoTutor(String paraIA, TutorDto paraOffline, boolean chat) {
     }
 
     private ContextoTutor contextoTravei(Exercicio exercicio, String mensagem) {
@@ -273,7 +304,7 @@ public class TutorService {
         }
         prompt.append("Faca UMA pergunta socratica curta que leve o aluno a pensar. "
                 + "Nao de a resposta.");
-        return new ContextoTutor(prompt.toString(), traveiOffline(exercicio));
+        return new ContextoTutor(prompt.toString(), traveiOffline(exercicio), false);
     }
 
     private ContextoTutor contextoExplicarErro(Exercicio exercicio, String respostaEnviada) {
@@ -293,7 +324,7 @@ public class TutorService {
         }
         prompt.append("Explique o engano em linguagem simples, no maximo 3 frases. "
                 + "Nao revele a resposta correta.");
-        return new ContextoTutor(prompt.toString(), explicarOffline(exercicio));
+        return new ContextoTutor(prompt.toString(), explicarOffline(exercicio), false);
     }
 
     private ContextoTutor contextoPerguntar(Exercicio exercicio, String mensagem,
@@ -319,7 +350,7 @@ public class TutorService {
                 ? "Responda a duvida do aluno sobre este exercicio com clareza e "
                     + "ajude-o a pensar — sem dar a resposta."
                 : "Ajude o aluno a aprender (Java e logica) com exemplos simples.");
-        return new ContextoTutor(prompt.toString(), chatOffline(exercicio != null));
+        return new ContextoTutor(prompt.toString(), chatOffline(exercicio != null), true);
     }
 
     private void cabecalho(StringBuilder prompt, Exercicio exercicio) {
