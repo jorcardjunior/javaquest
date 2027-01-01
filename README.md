@@ -1,7 +1,9 @@
 # JavaQuest
 
 Site gamificado de lógica de programação e Java, do iniciante ao sênior.
-Especificação completa em `AGENTS.md` e `docs/`.
+Especificação completa em `AGENTS.md` e `docs/`; radiografia do projeto
+(o que é, como é feito, como rodar, estado atual) em
+[`docs/VISAO-GERAL.md`](docs/VISAO-GERAL.md).
 
 ## Pré-requisitos
 
