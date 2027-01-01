@@ -1731,3 +1731,19 @@
   sempre); a pergunta vai para a IA configurada (pessoa > `.env` > offline).
   (d) Boss não tem tutor (contrato anterior): na página de boss o botão não
   abre o painel de pergunta, navega para `/tutor`.
+- 2027-01-01 — Jorcard-AI — **decisões de implementação** (o contrato acima
+  não mudou). (1) A lição entra no `TutorService.cabecalho()` — comum a
+  "Travei" e "Explique este erro" (uma mudança cobre os dois);
+  `exercicio.getModulo()` é seguro porque `travei`/`explicarErro` rodam em
+  `@Transactional`. (2) `BotaoJorcardAI` não usa `useLocation`: a política
+  "some em /tutor" fica no Layout (que já lê o `pathname`) — o componente
+  continua puro e o mock de `react-router-dom` do `ExercicioPage.test.tsx`
+  nem foi tocado (R14). Na 1ª run dos testes 21 do ExercicioPage falharam
+  com a versão do effect; corrigido sem mexer em teste existente. (3) Reset
+  do estado ao trocar de exercício via `key={codigoExercicio}` no
+  ExercicioPage (remontagem) — o oxlint acusou `set-state-in-effect` no
+  reset por effect; a key é o jeito idiomático do React e não deixa effect.
+  (4) Botão na página de boss: sem painel de pergunta (boss não tem tutor) —
+  o clique leva a `/tutor`. (5) **Evidências**: backend **274/0**, frontend
+  **33 arquivos/199 testes** + tsc + oxlint 0; ao vivo: saude ok/ok, travei
+  OFFLINE com 3 mensagens, Vite 200 em `/`, `/tutor` e `/modulos/N1-M01`.

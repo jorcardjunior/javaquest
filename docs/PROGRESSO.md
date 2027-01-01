@@ -1329,3 +1329,36 @@ e ai a pessoa coloca o endpoint a url e a chave" → escolheu **"Agora: salvar
      Layout + ExercicioPage; testes.
   3. docs (PROGRESSO/DECISOES/README) + restart único do backend (mudança de
      código) + verificação ao vivo + relatório §6.
+
+- 2027-01-01 — Jorcard-AI — CONCLUÍDO — (1) **Backend** (`c73ac5f`):
+  `TutorService.cabecalho()` (comum a "Travei" e "Explique este erro") passa a
+  incluir a lição do módulo — `titulo`, `descricao` (truncada em 600) e
+  `contextoMercado` (truncado em 400) — conteúdo público do módulo, gabarito
+  continua fora (R9 + guarda anti-spoiler intactas); prompt de sistema orienta
+  usar a lição para exemplos e analogias. 2 testes novos (lição no prompt +
+  truncamento). (2) **Frontend** (`3b2b6b0`): `BotaoJorcardAI` — botão
+  flutuante (Sparkles + rótulo "Jorcard-AI", fixo no canto acima da nav
+  mobile): na tela de exercício (não-boss) abre painel com campo de pergunta →
+  `POST /api/tutor/travei` via `RespostaDoTutor` (guardas de sempre: 10/min,
+  anti-spoiler, offline); no boss e nas demais páginas o clique leva a
+  `/tutor`; na própria `/tutor` some (política do Layout — o componente é
+  puro, sem `useLocation`, e o mock de `react-router-dom` do
+  `ExercicioPage.test` não foi tocado); `key={codigo}` zera o estado ao
+  trocar de exercício (oxlint acusou `set-state-in-effect` no reset por
+  effect — trocado por remontagem). Montado no Layout e no ExercicioPage.
+  (3) **Restart único do Jorge** (houve mudança de código — permitido):
+  formato do launcher oficial (`powershell -NoExit` + `mvnw.cmd
+  spring-boot:run`), no ar em ~6s (PID 21348, criado na hora do restart).
+
+  Evidência (final da saída real):
+
+    [INFO] Tests run: 274, Failures: 0, Errors: 0, Skipped: 0
+    [INFO] BUILD SUCCESS    (exit 0; javaquest_test descartado)
+
+     Test Files  33 passed (33)
+          Tests  199 passed (199)
+
+  oxlint exit 0 (sem achados após o ajuste da key); tsc -b + vite build ok.
+  Ao vivo: `/api/saude` ok/ok; `POST /api/tutor/travei` → OFFLINE com 3
+  mensagens (sem IA configurada — fallback esperado); Vite `/`, `/tutor` e
+  `/modulos/N1-M01` → 200.
