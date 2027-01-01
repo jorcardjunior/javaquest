@@ -1534,3 +1534,15 @@ e ai a pessoa coloca o endpoint a url e a chave" → escolheu **"Agora: salvar
   N1-M03 sem exercício → explica Condicionais com cenário de delivery +
   pergunta ao aluno; com N1-M03-010 → descreve o exercício exato (if/else
   if) sem dar de bandeja; tela 51 chars → 422; módulo NAO-EXISTE → 404.
+- 2027-01-01 — PROJETO NO GITHUB — pedido do Jorge ("suba pro github com
+  commit explicação de cada detalhe do projeto"). (1) `4559086`: novo
+  `docs/VISAO-GERAL.md` — radiografia completa (o que é o jogo, stack fixa,
+  estrutura do repo, 11 controllers + serviços, 8 páginas + 9 tipos de
+  exercício, 749 exercícios + 5 mini-projetos + validador R15, segurança
+  R7/R8/R9, Jorcard-AI com consciência de tela + pedagogia, como rodar/testar,
+  estado atual F0–F13 + EVOLUCAO-1/2/3) + README linka o documento. (2) Push
+  de **156 commits** para `origin/main`
+  (https://github.com/jorcardjunior/javaquest): `9534012..4559086`, tree
+  limpo, `main...origin/main` em dia. (3) Checagem R7: `git ls-files` só tem
+  `.env.example` (nomes de variáveis, sem valores); `.env` nunca foi
+  versionado. 447 arquivos no repo.
