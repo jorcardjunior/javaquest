@@ -280,6 +280,8 @@ class TutorServiceTest {
         verify(clienteTutorDeIA).pedir(anyString(), usuario.capture());
         assertTrue(usuario.getValue().contains("pergunta geral"), "marcou como geral");
         assertTrue(usuario.getValue().contains("pergunta-geral-anterior"), "historico no prompt");
+        assertTrue(usuario.getValue().contains("de dentro do desafio"),
+                "orienta abrir o chat de dentro do desafio (resposta honesta — Jorge, 2027-01-01)");
     }
 
     @Test

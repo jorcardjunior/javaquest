@@ -349,7 +349,11 @@ public class TutorService {
         prompt.append(exercicio != null
                 ? "Responda a duvida do aluno sobre este exercicio com clareza e "
                     + "ajude-o a pensar — sem dar a resposta."
-                : "Ajude o aluno a aprender (Java e logica) com exemplos simples.");
+                : "Ajude o aluno a aprender (Java e logica) com exemplos simples. "
+                    + "Se o aluno perguntar qual desafio ele esta fazendo e nao houver "
+                    + "exercicio no contexto, diga que nao consegue ver qual e e oriente "
+                    + "a abrir o chat de dentro do desafio (la dentro o botao leva o "
+                    + "codigo do exercicio).");
         return new ContextoTutor(prompt.toString(), chatOffline(exercicio != null), true);
     }
 
