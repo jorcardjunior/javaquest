@@ -1575,3 +1575,7 @@ e ai a pessoa coloca o endpoint a url e a chave" → escolheu **"Agora: salvar
   de repositório não existe no schema atual (introspecção só traz pin de
   issue/ambiente) — instrução manual de 2 cliques dada ao Jorge. (5) Deploy
   público + login seguem como Fase 5 do PLANO-EVOLUCAO (decisão do Jorge).
+- 2027-01-01 — REPO PUBLICADO (OK do Jorge após checagem de segredos) — o
+  repo era privado (anônimo 404); `PATCH /repos` → public; propagação ~20 s;
+  verificação anônima: repo 200, capturas em raw 200, página 200. Ver
+  DECISOES para a checagem prévia.

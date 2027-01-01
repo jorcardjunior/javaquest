@@ -1913,3 +1913,11 @@
   login **não** entraram nesta sessão: são a Fase 5 do PLANO-EVOLUCAO
   ("Compartilhar: autenticação, rate limit, deploy, licença — a fazer só
   quando amadurecer"), decisão futura do Jorge.
+- 2027-01-01 — REPO PUBLICADO — descoberto na verificação final: o repo era
+  **privado** (acesso anônimo 404 — vitrine invisível para recrutador). Jorge
+  deu OK explícito para publicar (pergunta com checagem prévia: `git ls-files`
+  só tem `.env.example`; `backups/` no `.gitignore` e fora do Git; nenhuma
+  chave em código/docs). `PATCH /repos` → visibility public; propagação
+  ~20 s; verificado anônimo: repo HTTP 200, `raw.githubusercontent` das
+  capturas HTTP 200, página do repo HTTP 200. Pin no perfil continua manual
+  (2 cliques: perfil → Customize your pins → javaquest).
