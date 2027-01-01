@@ -1447,3 +1447,23 @@ e ai a pessoa coloca o endpoint a url e a chave" → escolheu **"Agora: salvar
   saude ok/ok; `POST /api/tutor/perguntar` → **modo IA** — o
   `qwen4-local` do Basalt respondeu em PT-BR com analogia (caixa de sapato).
   Chat com IA local ligada, funcionando.
+
+- 2027-01-01 — Jorcard-AI chat — LACUNTA DE CONTEXTO NA REVISÃO (o Jorge
+  estava **dentro de um exercício**, perguntou "vc consegue ver o desafio que
+  estou?" e ouviu "só consigo ver a tela de desafios"). Evidência: (1) com o
+  código do exercício a IA vê o desafio exato — reproduzido duas vezes com o
+  `N1-M03-010` dele (com e sem histórico: descreveu o `if/else` sem `else`);
+  (2) sem código, ela responde que não vê; (3) auditoria das telas com
+  exercício inline: só duas — `/modulos/...` (ExercicioPage, botão leva o
+  código ✓) e `/revisao` (RevisaoPage — o botão da Layout lá ia **sem
+  código** ✗ e a página não tem botão "Travei"). O "desafio do dia" vai por
+  deep link para `/modulos/...?exercicio=...` ✓. Plano:
+  1. frontend — a Layout deixa de montar o botão genérico em `/revisao`;
+     `SessaoDeRevisao` monta o `BotaoJorcardAI` com o código do exercício em
+     revisão (mesmo padrão da ExercicioPage); testes adaptados
+     (RevisaoPage.test: `importActual` + provider — R14; Layout.test: /revisao)
+     + teste novo (o chat da revisão leva o código no pedido).
+  2. backend — resposta geral honesta: sem exercício no contexto, quando o
+     aluno pergunta qual desafio está fazendo, a IA diz que não vê e orienta
+     a abrir o chat de dentro do desafio (só prompt — sem mudança de contrato).
+  3. restart único do backend + verificação ao vivo + docs + relatório §6.
