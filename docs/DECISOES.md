@@ -1782,3 +1782,24 @@
   `Layout.test` e `ExercicioPage.test` passam a montar com
   `ChatTutorProvider` (o botão agora depende do provider — sem ele, o
   componente não tem contexto).
+- 2027-01-01 — Jorcard-AI chat — **decisões de implementação** (o contrato
+  acima não mudou). (1) `perguntar` reusa `responder()` — com exercício a
+  guarda anti-spoiler vale; na pergunta geral (`exercicio == null`) não há
+  gabarito a vazar, e a guarda não se aplica (checagem de nulidade explícita
+  em `responder`). (2) Offline é **honesto**: pergunta livre sem IA não tem
+  resposta curada — `chatOffline` orienta para a aba Tutor (e para os botões
+  que funcionam sem IA dentro dos exercícios). (3) O histórico vive no
+  frontend (`ChatTutorProvider` em nível de App): a conversa continua entre
+  telas; cada pedido leva os últimos 4 pares (truncados em 500). Não é
+  persistido — é da sessão do app (persistência em banco seria migration
+  futura, se o Jorge pedir). (4) Fast-refresh: `useChatTutor`/contexto foram
+  para `chatTutorContexto.ts` (.ts puro) — o oxlint acusou
+  `only-export-components` com provider+hook no mesmo arquivo. (5) R14 —
+  adaptações (não enfraquecimento): o mock de `react-router-dom` do
+  `ExercicioPage.test` passou a preservar o módulo real via `importActual`
+  (o Jorcard-AI usa `<Link>`); `Layout.test`/`ExercicioPage.test` embrulham
+  com `ChatTutorProvider`. (6) Rolagem do chat usa `scrollTop` (jsdom não
+  implementa `scrollIntoView` — sem infra nova no test-setup). (7)
+  **Evidências**: backend **284/0**, frontend **33 arquivos/201 testes** +
+  tsc + oxlint 0; ao vivo: `perguntar` OFFLINE com orientação, saude ok/ok,
+  Vite 200 em `/`, `/tutor` e `/modulos/N1-M01`.

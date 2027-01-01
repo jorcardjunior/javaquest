@@ -183,13 +183,13 @@ independente do conteúdo real de `conteudo/` — justificativa em `docs/DECISOE
 cd backend; .\mvnw.cmd test
 ```
 
-Saída esperada: `Tests run: 274, Failures: 0` e `BUILD SUCCESS`.
+Saída esperada: `Tests run: 284, Failures: 0` e `BUILD SUCCESS`.
 
 ```powershell
 cd frontend; npm run lint; if ($?) { npm test }
 ```
 
-Saída esperada: lint sem achados; `Test Files 33 passed (33)` e `Tests 199 passed (199)`.
+Saída esperada: lint sem achados; `Test Files 33 passed (33)` e `Tests 201 passed (201)`.
 
 Conferir a revisão do dia (precisa de um item vencido no banco; o erro mais simples é errar um
 exercício pela API e envelhecer o item):
@@ -338,9 +338,11 @@ perguntas/min e privacidade total (o teor da conversa nunca vai para log). Chefe
 cada pessoa pode ligar a **própria IA** ("Minha IA": URL/chave/modelo, chave
 write-only) com prioridade sobre o `.env` do site. Desde o **Jorcard-AI**
 (pedido do Jorge, 2027-01-01) um **botão flutuante** da IA aparece no canto
-da tela: na tela de exercício ele abre um painel para perguntar sobre o
-exercício — a IA conhece a lição do módulo (descrição + contexto de mercado)
-e o código — e nas demais páginas ele leva à aba Tutor.
+da tela em qualquer página: o clique abre o **chat** — em exercício ela
+responde com a lição do módulo (descrição + contexto de mercado) e o código
+do exercício; fora dele, a pergunta é geral. A conversa guarda **histórico**
+(últimos pares vão no pedido, via `POST /api/tutor/perguntar`) e continua
+entre telas; sem IA ligada, o chat orienta em vez de fingir resposta.
 
 Desde o **E3-9** cada mundo tem um **mini-projeto guiado** (navegação "Projetos" →
 `/projetos`): o artefato é construído na máquina do aluno e o site orienta, rastreia e

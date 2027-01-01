@@ -1380,3 +1380,37 @@ e ai a pessoa coloca o endpoint a url e a chave" → escolheu **"Agora: salvar
      (contexto+lição), fora dele pergunta geral; testes.
   3. docs + restart único do backend + verificação ao vivo do endpoint novo
      + relatório §6.
+
+- 2027-01-01 — Jorcard-AI chat — CONCLUÍDO — Jorge clicou no botão fora do
+  exercício, caiu na config e não achou o chat; confirmou "Sim, e com
+  histórico da conversa". (1) **Backend** (`5e41078`): `POST
+  /api/tutor/perguntar` — `PerguntarTutorRequest` (mensagem ≤500
+  obrigatória; `codigoExercicio` opcional, 404 se não existir; `historico`
+  ≤4 pares, cada campo ≤500); contexto com exercício+lição ou geral +
+  histórico no prompt; prompt de sistema ganha continuidade + exemplos
+  simples; guarda anti-spoiler só com exercício; **offline honesto**
+  (orienta em vez de fingir resposta). 10 testes novos (7 serviço + 3
+  controller). (2) **Frontend** (`3d28484`): `ChatTutorProvider` (conversa
+  compartilhada entre telas — sessão do app; histórico = últimos 4 pares no
+  corpo; falha tira a pergunta da lista — retry limpo) + `BotaoJorcardAI`
+  agora é painel de chat em QUALQUER tela (bolhas aluno/tutor + chip
+  IA/Curado, limpar conversa, link "Configurar minha IA"); em exercício leva
+  o código (contexto+lição), fora dele é geral. `Layout.test`/
+  `ExercicioPage.test` adaptados (provider + Link real via `importActual` —
+  R14). (3) O Docker Desktop caiu no meio da sessão (2ª vez) — subiu de
+  novo; o backend morreu junto (perdeu a conexão com o banco) e o Vite
+  também — os dois re.subidos no formato do launcher oficial.
+
+  Evidência (final da saída real):
+
+    [INFO] Tests run: 284, Failures: 0, Errors: 0, Skipped: 0
+    [INFO] BUILD SUCCESS    (exit 0; javaquest_test descartado)
+
+     Test Files  33 passed (33)
+          Tests  201 passed (201)
+
+  oxlint exit 0 (sem achados — hook/contexto foram para `chatTutorContexto.ts`
+  pelo fast-refresh); tsc -b + vite build ok. Ao vivo: `/api/saude` ok/ok;
+  `POST /api/tutor/perguntar` → OFFLINE com orientação honesta (sem IA
+  ligada); Vite 200 em `/`, `/tutor` e `/modulos/N1-M01`; progresso intacto
+  (749 exercícios, 50 tentativas, XP 1299).
