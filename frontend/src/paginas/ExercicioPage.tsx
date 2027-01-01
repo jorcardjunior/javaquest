@@ -52,6 +52,7 @@ function CartaoEntradaBoss({
   descricao,
   vidas,
   aoEnfrentar,
+  aoVoltar,
 }: {
   corNivel: string
   codigo: string
@@ -59,6 +60,7 @@ function CartaoEntradaBoss({
   descricao: string
   vidas: number
   aoEnfrentar: () => void
+  aoVoltar: () => void
 }) {
   return (
     <section
@@ -89,6 +91,12 @@ function CartaoEntradaBoss({
       </ul>
       <Botao className="mt-6 w-full" onClick={aoEnfrentar}>
         Enfrentar o chefe
+      </Botao>
+      {/* Saída honrosa (pedido do Jorge, 2027-01-01): quem não se sente
+          seguro de enfrentar precisa poder voltar — mesma linguagem do
+          chefe bloqueado, que já tem este botão. */}
+      <Botao variante="secundario" className="mt-2 w-full" onClick={aoVoltar}>
+        Voltar à trilha
       </Botao>
     </section>
   )
@@ -599,6 +607,7 @@ export function ExercicioPage() {
           descricao={descricaoChefe}
           vidas={totalBoss}
           aoEnfrentar={irParaChefe}
+          aoVoltar={() => navigate('/')}
         />
       )
     }
@@ -662,6 +671,7 @@ export function ExercicioPage() {
           setBossIniciado(true)
           setCarregando(true)
         }}
+        aoVoltar={() => navigate('/')}
       />
     )
   }

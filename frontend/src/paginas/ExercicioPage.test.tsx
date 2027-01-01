@@ -568,6 +568,22 @@ describe('ExercicioPage', () => {
     expect(navigateMock).toHaveBeenCalledWith('/')
   })
 
+  it('na entrada do chefe ha saida honrosa: voltar à trilha', async () => {
+    // Jorge (2027-01-01): quem não se sente seguro de enfrentar o chefe
+    // precisa poder voltar (revisar erros ou escolher outra coisa) — o
+    // cartão de entrada ganha o botão secundário "Voltar à trilha" (mesma
+    // linguagem do chefe bloqueado).
+    const usuario = userEvent.setup()
+    prepararChefe(MODULO_CHEFE, [1, 2, 3, 4, 5])
+    montar()
+
+    expect(await screen.findByRole('heading', { name: 'Chefe do módulo' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Enfrentar o chefe' })).toBeInTheDocument()
+
+    await usuario.click(screen.getByRole('button', { name: 'Voltar à trilha' }))
+    expect(navigateMock).toHaveBeenCalledWith('/')
+  })
+
   it('reprova no chefe com 3 de 5 e mostra a mensagem de nova tentativa', async () => {
     const usuario = userEvent.setup()
     prepararChefe(MODULO_CHEFE, [1, 2, 4])
