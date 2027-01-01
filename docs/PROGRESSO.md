@@ -1579,3 +1579,19 @@ e ai a pessoa coloca o endpoint a url e a chave" → escolheu **"Agora: salvar
   repo era privado (anônimo 404); `PATCH /repos` → public; propagação ~20 s;
   verificação anônima: repo 200, capturas em raw 200, página 200. Ver
   DECISOES para a checagem prévia.
+- 2027-01-01 — AUDITORIA DO PERFIL GITHUB + MELHORIAS (pedido do Jorge:
+  "olhe todos os repositorios e veja o que pode ser melhorado no meu github
+  pra deixar profissional"). Achados: perfil sem nome/bio/local, nada
+  pinado, README do perfil desatualizado (sem JavaQuest), repos duplicados
+  e vazios, nomes em CAPS com hífens, demo quebrada (Vercel 402). Aplicado
+  via API (token tem gist/repo/workflow): README do perfil reescrito em
+  PT-BR com JavaQuest em destaque + capturas (commit 549bf8f no repo
+  jorcardjunior); renomes `GERENCIAMENTO-DE-ESTOQUE-...`→`estoque-rest`,
+  `PONTO-DAS-OFERTAS-NOVO-PROJETO`→`ponto-das-ofertas`,
+  `BYLET.PERSONALIZADOS`→`bylet-personalizados`, `Ponto-Das-Ofertas-`→
+  `ponto-das-ofertas-legado` (com descrição de registro e link de demo
+  quebrada removido); redirect dos nomes antigos verificado (HTTP 200).
+  NÃO deu via API (ver DECISOES): campos do perfil (falta escopo user),
+  pin (schema não expõe), archive (`is_archived` ignorado em 3 tentativas,
+  R13) — instrução manual dada ao Jorge. Demo pública do javaquest segue
+  como Fase 5.

@@ -1921,3 +1921,19 @@
   ~20 s; verificado anônimo: repo HTTP 200, `raw.githubusercontent` das
   capturas HTTP 200, página do repo HTTP 200. Pin no perfil continua manual
   (2 cliques: perfil → Customize your pins → javaquest).
+- 2027-01-01 — AUDITORIA DO PERFIL — decisões e limites do token: o token
+  do Git Credential Manager tem escopos `gist, repo, workflow` (header
+  `X-OAuth-Scopes`) — **sem `user`**: (a) campos do perfil (nome/bio/
+  localização) e pin não dão via API → instrução manual dada ao Jorge
+  (textos prontos). (b) Archive: `PATCH is_archived:true` foi aceito (200)
+  mas o estado `archived` continuou false em 3 tentativas (lote, body
+  explícito, verificação GET) — R13: parar e documentar; archive dos 3
+  repos duplicados/vazios vira passo manual (Settings → Danger Zone).
+  (c) O que o escopo `repo` permitiu e foi feito: renomes (com redirect
+  automático verificado), limpar homepage quebrada (Vercel 402),
+  descrição do legado, README do perfil reescrito (contents API).
+  (d) Renomes escolhidos em minúsculas com hífen (`estoque-rest`,
+  `ponto-das-ofertas`, `bylet-personalizados`); os repos com deploy
+  Vercel (bylet, global-pet) mantêm o domínio do deploy — bylet pode
+  exigir um passo no painel da Vercel se o rename desconfigurar o git
+  remote do projeto (verificado só o HTTP da demo, não o redeploy).
