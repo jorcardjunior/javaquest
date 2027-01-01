@@ -1546,3 +1546,15 @@ e ai a pessoa coloca o endpoint a url e a chave" → escolheu **"Agora: salvar
   limpo, `main...origin/main` em dia. (3) Checagem R7: `git ls-files` só tem
   `.env.example` (nomes de variáveis, sem valores); `.env` nunca foi
   versionado. 447 arquivos no repo.
+- 2027-01-01 — VITRINE NO GITHUB (pedido do Jorge: "o quanto mais deixar esse
+  github que chame a atenção quando eu for aplicar pra vagas"). Passo 1 da
+  conversa de portfólio (o passo 2, deploy público + demo, e o 3, login — são
+  a Fase 5 do PLANO-EVOLUCAO, decisão futura do Jorge). Escopo desta sessão,
+  sem mudança de contrato: (1) capturas REAIS do site rodando (Playwright:
+  trilha, exercício CODIGO com Monaco, chat Jorcard-AI respondendo com a IA
+  do Jorge ligada, revisão, perfil) salvas em `docs/img/`; (2) README
+  reescrito como vitrine para recrutador (hero + features + decisões de
+  engenharia + stack + testes + como rodar preservado + links docs);
+  (3) descrição + tópicos do repo no GitHub e fixar o repo no perfil
+  (tentativa; se a autenticação não permitir, instrução manual de 2 cliques);
+  (4) push + log PROGRESSO/DECISOES + relatório §6.
