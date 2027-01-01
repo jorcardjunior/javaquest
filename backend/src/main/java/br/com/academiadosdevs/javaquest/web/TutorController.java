@@ -43,6 +43,16 @@ public class TutorController {
         return tutorService.explicarErro(request);
     }
 
+    /**
+     * "Jorcard-AI" (pedido do Jorge, 2027-01-01): chat livre — pergunta com
+     * contexto opcional do exercício (+ lição) e histórico da conversa;
+     * guardas de sempre vivem no serviço.
+     */
+    @PostMapping("/perguntar")
+    public TutorDto perguntar(@RequestBody(required = false) PerguntarTutorRequest request) {
+        return tutorService.perguntar(request);
+    }
+
     /** "Minha IA": o que a pessoa guardou — a chave nunca volta (write-only). */
     @GetMapping("/configuracao")
     public ConfiguracaoIaDto configuracao() {

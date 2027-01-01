@@ -13,6 +13,7 @@ import br.com.academiadosdevs.javaquest.repositorio.ModuloRepository;
 import br.com.academiadosdevs.javaquest.repositorio.TentativaRepository;
 import br.com.academiadosdevs.javaquest.repositorio.UsuarioRepository;
 import br.com.academiadosdevs.javaquest.web.ExplicarErroRequest;
+import br.com.academiadosdevs.javaquest.web.PerguntarTutorRequest;
 import br.com.academiadosdevs.javaquest.web.TraveiRequest;
 import br.com.academiadosdevs.javaquest.web.TutorDto;
 import org.junit.jupiter.api.BeforeEach;
@@ -28,6 +29,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.time.ZoneId;
+import java.util.ArrayList;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -229,6 +231,112 @@ class TutorServiceTest {
         assertTrue(usuario.getValue().contains("x".repeat(600) + "..."),
                 "licao truncada em 600 com reticencias");
         assertFalse(usuario.getValue().contains("x".repeat(601)), "nada alem do limite");
+    }
+
+    // ------------------------------------------------- Jorcard-AI (chat livre)
+
+    @Test
+    void perguntarComExercicioLevaLicaoEHistoricoNoPrompt() {
+        Modulo modulo = moduloRepository.findById("N1-M01").orElseThrow();
+        modulo.setDescricao("licao-publica-chat-xyz");
+        modulo.setContextoMercado("mercado-publico-chat-xyz");
+        moduloRepository.save(modulo);
+        String codigo = criarExercicio(TipoExercicio.MULTIPLA_ESCOLHA,
+                "{\"enunciado\":\"e\",\"conceitos\":[],\"dicasDisponiveis\":0}",
+                "{\"respostaCorreta\":\"A\",\"explicacao\":\"explicacao-chat-xyz\"}");
+        when(clienteTutorDeIA.estaConfigurado()).thenReturn(true);
+        when(clienteTutorDeIA.pedir(anyString(), anyString()))
+                .thenReturn("Uma variavel e um espaco nomeado na memoria.");
+
+        TutorDto dto = tutorService.perguntar(new PerguntarTutorRequest(
+                "o que e uma variavel?", codigo,
+                List.of(new PerguntarTutorRequest.ParHistorico(
+                        "pergunta-anterior-chat-xyz", "resposta-anterior-chat-xyz"))));
+
+        assertEquals(TutorDto.Modo.IA, dto.modo());
+        ArgumentCaptor<String> usuario = ArgumentCaptor.forClass(String.class);
+        verify(clienteTutorDeIA).pedir(anyString(), usuario.capture());
+        String prompt = usuario.getValue();
+        assertTrue(prompt.contains("o que e uma variavel?"), "pergunta atual no prompt");
+        assertTrue(prompt.contains("licao-publica-chat-xyz"), "licao do modulo no prompt");
+        assertTrue(prompt.contains("pergunta-anterior-chat-xyz"), "historico no prompt");
+        assertTrue(prompt.contains("resposta-anterior-chat-xyz"), "historico no prompt");
+    }
+
+    @Test
+    void perguntarGeralSemExercicioLevaHistoricoEPassaPelaGuarda() {
+        when(clienteTutorDeIA.estaConfigurado()).thenReturn(true);
+        when(clienteTutorDeIA.pedir(anyString(), anyString()))
+                .thenReturn("Java e uma linguagem orientada a objetos.");
+
+        TutorDto dto = tutorService.perguntar(new PerguntarTutorRequest(
+                "o que e programacao orientada a objetos?", null,
+                List.of(new PerguntarTutorRequest.ParHistorico(
+                        "pergunta-geral-anterior", "resposta-geral-anterior"))));
+
+        assertEquals(TutorDto.Modo.IA, dto.modo(),
+                "pergunta geral nao tem gabarito — a guarda nao vaza");
+        ArgumentCaptor<String> usuario = ArgumentCaptor.forClass(String.class);
+        verify(clienteTutorDeIA).pedir(anyString(), usuario.capture());
+        assertTrue(usuario.getValue().contains("pergunta geral"), "marcou como geral");
+        assertTrue(usuario.getValue().contains("pergunta-geral-anterior"), "historico no prompt");
+    }
+
+    @Test
+    void perguntarSemIaOrientaEmVezDeFingirResposta() {
+        when(clienteTutorDeIA.estaConfigurado()).thenReturn(false);
+
+        TutorDto dto = tutorService.perguntar(new PerguntarTutorRequest("oi, tudo bem?", null, null));
+
+        assertEquals(TutorDto.Modo.OFFLINE, dto.modo());
+        assertTrue(dto.mensagens().get(0).contains("aba Tutor"), "orienta para ligar a IA");
+        verify(clienteTutorDeIA, never()).pedir(anyString(), anyString());
+    }
+
+    @Test
+    void perguntarValidaCorpo() {
+        assertThrows(RespostaInvalidaException.class,
+                () -> tutorService.perguntar(new PerguntarTutorRequest("  ", null, null)));
+        assertThrows(RespostaInvalidaException.class,
+                () -> tutorService.perguntar(new PerguntarTutorRequest("x".repeat(501), null, null)));
+        List<PerguntarTutorRequest.ParHistorico> cincoPares = new ArrayList<>();
+        for (int i = 0; i < 5; i++) {
+            cincoPares.add(new PerguntarTutorRequest.ParHistorico("p" + i, "r" + i));
+        }
+        assertThrows(RespostaInvalidaException.class,
+                () -> tutorService.perguntar(new PerguntarTutorRequest("oi", null, cincoPares)));
+        assertThrows(RespostaInvalidaException.class,
+                () -> tutorService.perguntar(new PerguntarTutorRequest("oi", null,
+                        List.of(new PerguntarTutorRequest.ParHistorico("x".repeat(501), "r")))));
+        // No limite (4 pares, 500 chars por campo) passa.
+        assertEquals(TutorDto.Modo.OFFLINE,
+                tutorService.perguntar(new PerguntarTutorRequest("oi", null,
+                        List.of(new PerguntarTutorRequest.ParHistorico("x".repeat(500), "r")))).modo());
+    }
+
+    @Test
+    void perguntarComExercicioInexistenteLanca404() {
+        assertThrows(NaoEncontradoException.class,
+                () -> tutorService.perguntar(new PerguntarTutorRequest("oi", "NAO-EXISTE", null)));
+    }
+
+    @Test
+    void perguntarRateLimitEstouradoLanca429() {
+        when(limitador.permitir(anyLong())).thenReturn(false);
+        assertThrows(TutorRateLimitException.class,
+                () -> tutorService.perguntar(new PerguntarTutorRequest("oi", null, null)));
+    }
+
+    @Test
+    void perguntarComFalhaDaIaCaiNoOffline() {
+        when(clienteTutorDeIA.estaConfigurado()).thenReturn(true);
+        when(clienteTutorDeIA.pedir(anyString(), anyString()))
+                .thenThrow(new TutorIaFalhouException("IA inacessivel"));
+
+        TutorDto dto = tutorService.perguntar(new PerguntarTutorRequest("oi", null, null));
+
+        assertEquals(TutorDto.Modo.OFFLINE, dto.modo());
+        assertTrue(dto.mensagens().get(0).contains("aba Tutor"));
     }
 
     @Test

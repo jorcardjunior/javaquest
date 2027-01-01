@@ -9,6 +9,7 @@ import br.com.academiadosdevs.javaquest.repositorio.ConfigIaRepository;
 import br.com.academiadosdevs.javaquest.repositorio.ExercicioRepository;
 import br.com.academiadosdevs.javaquest.repositorio.TentativaRepository;
 import br.com.academiadosdevs.javaquest.web.ExplicarErroRequest;
+import br.com.academiadosdevs.javaquest.web.PerguntarTutorRequest;
 import br.com.academiadosdevs.javaquest.web.TraveiRequest;
 import br.com.academiadosdevs.javaquest.web.TutorDto;
 import org.slf4j.Logger;
@@ -28,6 +29,9 @@ import java.util.Optional;
  * "explique este erro" explica o engano em linguagem simples. O prompt também
  * leva a lição do módulo (título, descrição e contexto de mercado — conteúdo
  * público; o gabarito nunca entra — Jorcard-AI, pedido do Jorge 2027-01-01).
+ * O chat livre ({@code perguntar}, mesmo pedido) responde dúvidas com
+ * contexto do exercício + lição ou gerais, com histórico da conversa — sem
+ * IA ligada ele orienta em vez de fingir resposta.
  *
  * <p><b>Offline primeiro</b> (decisão do Jorge): a IA <b>desta pessoa</b>
  * (aba Tutor — URL/modelo em {@code config_ia}) tem prioridade sobre o
@@ -54,6 +58,8 @@ public class TutorService {
     private static final int MAX_CONTEXTO_CASO = 200;
     private static final int MAX_CONTEXTO_LICAO = 600;
     private static final int MAX_CONTEXTO_MERCADO = 400;
+    private static final int MAX_HISTORICO_PARES = 4;
+    private static final int MAX_HISTORICO_ITEM = 500;
 
     /** Prompt de sistema: tutor, nunca oráculo (doc 05 §4.4 — guardas R9). */
     private static final String PROMPT_SISTEMA = """
@@ -68,6 +74,9 @@ public class TutorService {
             - O contexto inclui a licao do modulo (descricao e contexto de \
             mercado); use-a para dar exemplos e analogias uteis, sem revelar \
             o gabarito.
+            - O historico da conversa (quando enviado) da continuidade ao \
+            papo — leve-o em conta. Em perguntas livres (fora de exercicio), \
+            ajude a aprender com exemplos simples.
             - Responda em portugues do Brasil, em texto curto (no maximo 3 \
             frases), em forma de pergunta quando for ajudar a pensar.
             """;
@@ -142,6 +151,30 @@ public class TutorService {
         return responder(exercicio, contextoExplicarErro(exercicio, respostaEnviada));
     }
 
+    /**
+     * "Jorcard-AI" (pedido do Jorge, 2027-01-01): chat livre — a pergunta do
+     * aluno leva o contexto do exercício (+ lição do módulo) quando vier
+     * código, ou é geral; o histórico da conversa dá continuidade. Guardas
+     * de sempre: rate limit, anti-spoiler (quando há exercício), fallback
+     * offline e privacidade (o teor nunca vai para log).
+     *
+     * @throws RespostaInvalidaException corpo inválido (422)
+     * @throws TutorRateLimitException   estourou o limite de 10/min (429)
+     * @throws NaoEncontradoException    exercício inexistente (404)
+     */
+    @Transactional(readOnly = true)
+    public TutorDto perguntar(PerguntarTutorRequest request) {
+        String mensagem = validarMensagemPergunta(request == null ? null : request.mensagem());
+        String codigoExercicio = request == null || isBranco(request.codigoExercicio())
+                ? null
+                : validarCodigo(request.codigoExercicio());
+        validarHistorico(request == null ? null : request.historico());
+        exigirLimite();
+        Exercicio exercicio = codigoExercicio == null ? null : buscar(codigoExercicio);
+        return responder(exercicio, contextoPerguntar(exercicio, mensagem,
+                request == null ? null : request.historico()));
+    }
+
     // ---------------------------------------------------------------- modo
 
     /**
@@ -153,7 +186,9 @@ public class TutorService {
         if (contexto.paraIA != null && cliente.estaConfigurado()) {
             try {
                 String resposta = cliente.pedir(PROMPT_SISTEMA, contexto.paraIA);
-                if (!vazaGabarito(resposta, exercicio)) {
+                // Pergunta geral (chat livre sem exercicio): nao ha gabarito
+                // a vazar — a guarda so se aplica com contexto de exercicio.
+                if (exercicio == null || !vazaGabarito(resposta, exercicio)) {
                     return new TutorDto(TutorDto.Modo.IA, List.of(resposta));
                 }
                 log.warn("Tutor: resposta da IA trazia literal do gabarito - "
@@ -209,6 +244,22 @@ public class TutorService {
                         + "Releia o enunciado e o codigo com calma."));
     }
 
+    /**
+     * Chat livre sem IA ligada: honestidade em vez de resposta fingida —
+     * orienta para a aba Tutor (ligar a IA) e para os botoes que funcionam
+     * sem IA dentro dos exercicios.
+     */
+    private TutorDto chatOffline(boolean comExercicio) {
+        String orientacao = comExercicio
+                ? "Sem IA ligada eu nao respondo perguntas livres. Neste exercicio, o botao "
+                    + "Travei faz perguntas que levam a pensar — e na aba Tutor voce liga a "
+                    + "sua IA para conversar comigo de verdade."
+                : "Sem IA ligada eu nao respondo perguntas livres. Na aba Tutor voce liga a "
+                    + "sua IA (ou a do site) e eu converso com voce — e dentro dos exercicios, "
+                    + "Travei e Explique este erro funcionam sem IA.";
+        return new TutorDto(TutorDto.Modo.OFFLINE, List.of(orientacao));
+    }
+
     // ---------------------------------------------------------------- prompts
 
     private record ContextoTutor(String paraIA, TutorDto paraOffline) {
@@ -243,6 +294,32 @@ public class TutorService {
         prompt.append("Explique o engano em linguagem simples, no maximo 3 frases. "
                 + "Nao revele a resposta correta.");
         return new ContextoTutor(prompt.toString(), explicarOffline(exercicio));
+    }
+
+    private ContextoTutor contextoPerguntar(Exercicio exercicio, String mensagem,
+                                            List<PerguntarTutorRequest.ParHistorico> historico) {
+        StringBuilder prompt = new StringBuilder();
+        if (exercicio != null) {
+            cabecalho(prompt, exercicio);
+        } else {
+            prompt.append("O aluno fez uma pergunta geral (fora de um exercicio).\n");
+        }
+        if (historico != null && !historico.isEmpty()) {
+            prompt.append("Historico da conversa (mais antigo primeiro):\n");
+            for (PerguntarTutorRequest.ParHistorico par : historico) {
+                prompt.append("Aluno: ").append(truncar(par.pergunta(), MAX_HISTORICO_ITEM))
+                        .append('\n');
+                prompt.append("Tutor: ").append(truncar(par.resposta(), MAX_HISTORICO_ITEM))
+                        .append('\n');
+            }
+        }
+        prompt.append("Pergunta atual do aluno: ").append(truncar(mensagem, MAX_MENSAGEM))
+                .append('\n');
+        prompt.append(exercicio != null
+                ? "Responda a duvida do aluno sobre este exercicio com clareza e "
+                    + "ajude-o a pensar — sem dar a resposta."
+                : "Ajude o aluno a aprender (Java e logica) com exemplos simples.");
+        return new ContextoTutor(prompt.toString(), chatOffline(exercicio != null));
     }
 
     private void cabecalho(StringBuilder prompt, Exercicio exercicio) {
@@ -360,6 +437,39 @@ public class TutorService {
             throw new RespostaInvalidaException("Informe o codigo do exercicio.");
         }
         return codigoExercicio.trim();
+    }
+
+    private static String validarMensagemPergunta(String mensagem) {
+        if (mensagem == null || mensagem.isBlank()) {
+            throw new RespostaInvalidaException("Informe a mensagem para o tutor.");
+        }
+        if (mensagem.length() > MAX_MENSAGEM) {
+            throw new RespostaInvalidaException("A mensagem do tutor deve ter no maximo "
+                    + MAX_MENSAGEM + " caracteres.");
+        }
+        return mensagem.trim();
+    }
+
+    private static void validarHistorico(List<PerguntarTutorRequest.ParHistorico> historico) {
+        if (historico == null) {
+            return;
+        }
+        if (historico.size() > MAX_HISTORICO_PARES) {
+            throw new RespostaInvalidaException("O historico da conversa deve ter no maximo "
+                    + MAX_HISTORICO_PARES + " pares de pergunta e resposta.");
+        }
+        for (PerguntarTutorRequest.ParHistorico par : historico) {
+            if (par == null || par.pergunta() == null || par.resposta() == null
+                    || par.pergunta().length() > MAX_HISTORICO_ITEM
+                    || par.resposta().length() > MAX_HISTORICO_ITEM) {
+                throw new RespostaInvalidaException("Cada par do historico precisa de pergunta "
+                        + "e resposta com no maximo " + MAX_HISTORICO_ITEM + " caracteres.");
+            }
+        }
+    }
+
+    private static boolean isBranco(String texto) {
+        return texto == null || texto.isBlank();
     }
 
     private JsonNode lerPublico(Exercicio exercicio) {

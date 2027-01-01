@@ -59,6 +59,49 @@ class TutorControllerTest {
     }
 
     @Test
+    void perguntarResponde200ComModoEMensagens() throws Exception {
+        // Jorcard-AI (pedido do Jorge, 2027-01-01): chat livre.
+        when(tutorService.perguntar(new PerguntarTutorRequest("o que e uma variavel?", null, null)))
+                .thenReturn(new TutorDto(TutorDto.Modo.IA,
+                        List.of("Uma variavel e um espaco nomeado na memoria.")));
+
+        mockMvc.perform(post("/api/tutor/perguntar")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"mensagem\":\"o que e uma variavel?\"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.modo").value("IA"))
+                .andExpect(jsonPath("$.mensagens[0]").value("Uma variavel e um espaco nomeado na memoria."));
+    }
+
+    @Test
+    void perguntarComHistoricoEExercicioChegaNoServico() throws Exception {
+        when(tutorService.perguntar(new PerguntarTutorRequest(
+                "e agora?", "N1-M01-001",
+                List.of(new PerguntarTutorRequest.ParHistorico("p1", "r1")))))
+                .thenReturn(new TutorDto(TutorDto.Modo.OFFLINE, List.of("ok")));
+
+        mockMvc.perform(post("/api/tutor/perguntar")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"mensagem\":\"e agora?\","
+                                + "\"codigoExercicio\":\"N1-M01-001\","
+                                + "\"historico\":[{\"pergunta\":\"p1\",\"resposta\":\"r1\"}]}"))
+                .andExpect(status().isOk());
+    }
+
+    @Test
+    void perguntarCorpoInvalidoResponde422() throws Exception {
+        when(tutorService.perguntar(new PerguntarTutorRequest("", null, null)))
+                .thenThrow(new RespostaInvalidaException("Informe a mensagem para o tutor."));
+
+        mockMvc.perform(post("/api/tutor/perguntar")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"mensagem\":\"\"}"))
+                .andExpect(status().isUnprocessableContent())
+                .andExpect(jsonPath("$.type")
+                        .value("urn:javaquest:problema:resposta-invalida"));
+    }
+
+    @Test
     void exercicioInexistenteResponde404() throws Exception {
         when(tutorService.travei(new TraveiRequest("ZZZ", null)))
                 .thenThrow(new NaoEncontradoException("Exercicio nao encontrado."));
