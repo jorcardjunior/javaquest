@@ -189,7 +189,7 @@ Saída esperada: `Tests run: 286, Failures: 0` e `BUILD SUCCESS`.
 cd frontend; npm run lint; if ($?) { npm test }
 ```
 
-Saída esperada: lint sem achados; `Test Files 33 passed (33)` e `Tests 201 passed (201)`.
+Saída esperada: lint sem achados; `Test Files 33 passed (33)` e `Tests 203 passed (203)`.
 
 Conferir a revisão do dia (precisa de um item vencido no banco; o erro mais simples é errar um
 exercício pela API e envelhecer o item):
@@ -338,9 +338,11 @@ perguntas/min e privacidade total (o teor da conversa nunca vai para log). Chefe
 cada pessoa pode ligar a **própria IA** ("Minha IA": URL/chave/modelo, chave
 write-only) com prioridade sobre o `.env` do site. Desde o **Jorcard-AI**
 (pedido do Jorge, 2027-01-01) um **botão flutuante** da IA aparece no canto
-da tela em qualquer página: o clique abre o **chat** — em exercício ela
-responde com a lição do módulo (descrição + contexto de mercado) e o código
-do exercício; fora dele, a pergunta é geral. A conversa guarda **histórico**
+da tela em qualquer página: o clique abre o **chat** — na página do módulo e
+na Revisão ela responde com a lição do módulo (descrição + contexto de
+mercado) e o código do exercício; fora delas, a pergunta é geral e ela diz
+que não vê o desafio (orientando abrir o chat de dentro dele). A conversa
+guarda **histórico**
 (últimos pares vão no pedido, via `POST /api/tutor/perguntar`) e continua
 entre telas; sem IA ligada, o chat orienta em vez de fingir resposta — e com
 IA ligada que falha, explica em vez de dizer "sem IA". A URL base da IA é

@@ -1467,3 +1467,18 @@ e ai a pessoa coloca o endpoint a url e a chave" → escolheu **"Agora: salvar
      aluno pergunta qual desafio está fazendo, a IA diz que não vê e orienta
      a abrir o chat de dentro do desafio (só prompt — sem mudança de contrato).
   3. restart único do backend + verificação ao vivo + docs + relatório §6.
+
+- 2027-01-01 — Jorcard-AI chat — LACUNTA DA REVISÃO CORRUIDA. (1) `18e1df2`:
+  `SessaoDeRevisao` monta o `BotaoJorcardAI` com o código do exercício em
+  revisão (mesmo padrão da ExercicioPage; a key zera o estado ao trocar) e a
+  Layout deixa de montar o botão genérico em `/revisao`. Testes:
+  RevisaoPage.test adaptado (`importActual` + provider + `MemoryRouter` — o
+  painel usa `<Link>`) + teste novo provando o código no pedido +
+  Layout.test (botão ausente em /revisao). (2) `61c3c69`: prompt geral
+  honesto — sem exercício, quando o aluno pergunta qual desafio está
+  fazendo, a IA diz que não vê e orienta abrir o chat de dentro do desafio.
+  (3) Restart único do backend (novo PID 16644) + verificação ao vivo:
+  geral → "Abra o chat de dentro do desafio (lá o botão leva o código)";
+  com `N1-M03-010` → "Você está no exercício N1-M03-010, do módulo de
+  Condicionais… if/else if sem else". Suítes: backend **286/0**, frontend
+  **33 arquivos/203 testes** + tsc + oxlint 0.

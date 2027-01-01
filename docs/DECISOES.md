@@ -1830,3 +1830,24 @@
   `GET /api/tutor/configuracao` → `http://127.0.0.1:8084/v1` +
   `qwen4-local`, `POST /api/tutor/perguntar` → **modo IA** com resposta
   real do Basalt; Vite 200.
+- 2027-01-01 — Jorcard-AI chat — **contexto na Revisão** (o Jorge estava
+  dentro de um exercício — de revisão — perguntou "vc consegue ver o desafio
+  que estou?" e ouviu que não via; auditoria: só `/modulos/...` e `/revisao`
+  renderizam exercício inline, e o botão da Layout em `/revisao` ia **sem
+  código** — a página nem tem botão "Travei"). Reprodução com evidência: com
+  o código a IA vê o desafio exato (N1-M03-010, com e sem histórico); sem
+  código, ela diz que não vê. Decisões: (1) `SessaoDeRevisao` monta o
+  `BotaoJorcardAI` com o código do exercício em revisão (mesmo padrão da
+  ExercicioPage — key por código; `boss` segue sem contexto) e a Layout
+  exclui `/revisao` do botão genérico (senão haveriam dois botões, um sem
+  contexto). (2) Resposta geral honesta: sem exercício no contexto, quando o
+  aluno pergunta qual desafio está fazendo, a IA diz que não vê e orienta
+  abrir o chat de dentro do desafio (só prompt — sem mudança de contrato).
+  (3) R14 — RevisaoPage.test: o mock de react-router-dom passou a preservar
+  o módulo via `importActual` (o painel usa `<Link>`) e o montar() embrulha
+  com `ChatTutorProvider` + `MemoryRouter` (Link precisa de contexto de
+  rota — sem ele, o teste novo quebrou com `useContext` nulo); asserções
+  antigas intactas (useNavigate segue trocado). (4) **Evidências**: backend
+  **286/0**, frontend **33 arquivos/203 testes** + tsc + oxlint 0; ao vivo:
+  geral → orientação "abra o chat de dentro do desafio"; com código → a IA
+  descreveu o N1-M03-010 exato (Condicionais, if/else if sem else).
